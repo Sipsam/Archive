@@ -1,19 +1,21 @@
 # Current task
 
-**V3-CAMERA-01** · First-person and third-person camera
+**V3-TRAP-01** · Trap corridor renewal design and technical investigation
 
-**Checkpoint** `READY_TO_COMMIT` · **Base** `e7c220fbea023db101d11eef8bd551b6980da806`
+**Checkpoint** `READY_TO_COMMIT` · **Base** `e6c15c045af0cef63eb296a315c8179944548be6`
 
-Complex · Gameplay, Rendering, UI and Animation. Local HEAD, origin/main and live main matched. V3-AUDIO-SETTINGS published 14 warmed map and six settings views with all 260 previous views verified. Preserve the untracked design PDF, all 280 published captures and prior playtest distributions. Optional ignored evidence is under `Docs/Development/CameraSystem/V1/`.
+Complex · Level, Gameplay, Network, Rendering and Audio. Lightweight Task-Centric Orchestration V2 uses the same session for all Worker roles. Shared scope comprises the design, architecture, two entry-point links and workflow state. The pre-existing untracked design PDF stays local. V3-AUDIO-SETTINGS and V3-CAMERA-01 receipts match their recorded source commits and 42 published file hashes. ROADMAP carries the camera publication and the preserved 302 official images.
 
-| Subtask | State | Scope and next check |
+| Subtask | State | Worker, dependency and result |
 | --- | --- | --- |
-| CAMERA01-A | `COMPLETED` | The owner uses the standby rig. Movement and pole read planar camera axes, and Return launch reads camera yaw. V is unused. The Generic body has mixed skin/head triangles with separate face and helmet material slots. Rig audit and preservation hashes are in ignored evidence. |
-| CAMERA01-B/C/D | `COMPLETED` | The derived mesh keeps 2,010 of 2,994 triangles and closes the neck with six triangles. D3D11 owner body, transition, input gating, view settings and direction checks passed. |
-| CAMERA01-E/F | `COMPLETED` | Focused D3D11 Relay movement, pole exchange, Return launch, timber, rafts, keypad, two non-default rematches and Seal/Return passed. Capped-20261129-030525362 passed settings and PvP on both peers. Normal-Capped verified physical V, settings, map protection, Host close and a replacement room. |
-| CAMERA01-G | `IN_PROGRESS` | Commit and push the reviewed camera, assets, focused fixtures and contracts. Verify actual remote main and publish warmed map and runtime views from the pushed source. Record the hash and publication outcome in ignored evidence. |
+| TRAP01-A | `COMPLETED` | Explore · Level and Gameplay. Verified active scene references, saved world bounds, current runtime-only route and checkpoint values. |
+| TRAP01-B | `COMPLETED` | Implement · Design. Approved geometry, effects, mechanics, damage, safety and lifecycle documented. Interim timing values use one-third and two-thirds interpolation. |
+| TRAP01-C | `COMPLETED` | Explore and Plan · Level and Rendering, after A. Existing overlapping layout ruled out for a simple retrofit. East hall and sewer bodies pass saved Collider screening. Candidate connections and rights were recorded. |
+| TRAP01-D/E | `COMPLETED` | Explore and Plan · Gameplay and Network, after A/B. Captured owner movement and server approval boundaries, re-entry/rematch, damage and the gem drop/respawn ordering risk. |
+| TRAP01-F/G | `COMPLETED` | Explore and Plan · Level, Gameplay, Audio and Rendering, after A/C. Documented current sewer, bare travel times, focused camera/audio checks and future CPU/GPU/GC/network measurements. |
+| TRAP01-H | `IN_PROGRESS` | Review, Validate and Finalize, after B–G. L0 links, values, latest visual receipts and docs-only scope passed. Stage the exact shared paths, check remote ancestry and publish to main. |
 
-Full world, full match and full E2E are deferred. Trap corridor development is outside this task.
+Optional ignored evidence is in `Docs/Development/TrapCorridorRenewal/V1/Planning/`, including the spatial script/output, L0 validation and artifact preservation manifests. A receipt checker initially expected the camera CSV schema for audio. The separate audio source receipt supplied the commit and all 20 image hashes then passed. Connector clearance, load-bearing support, runtime and performance checks belong to later stages. L5, playtest 04 and release stay deferred. Official capture is skipped for this documentation change. Finalize this request and wait for a new user request before implementing any successor.
 
 ## State and handoff
 

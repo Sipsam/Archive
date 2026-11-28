@@ -114,6 +114,8 @@ Use the levels relevant to the change. Select direct regressions and record unus
 
 Record each relevant result as `PASS`, `FAIL`, `BLOCKED`, `NOT_RUN` or `DEFERRED`, with its target and reason. Reuse prior results and Players only after comparing relevant code, saved mesh/scene, config, dependencies and build provenance. Distinguish static checks, recorded Collider playback and live Relay. Distinguish Editor and Windows Player rendering. Record commands, environment, version, scope, and optional local evidence as needed. Investigate the first failure and rerun the affected checks after a fix. Keep fixture placement and state overrides separate from production rules.
 
+V3-TRAP-01은 문서 및 저장 참조 조사이므로 L0를 적용한다. V3-TRAP-02~07의 공간·7종 함정·밀도·피해·하수도·두 시점·Relay 집중 검증은 [함정 회랑 검증 설계](../Architecture/TrapCorridorArchitecture.md#성능과-검증-설계)를 따른다. 전체 경기와 전체 E2E Relay는 [최종 통합](#final-integration-only)에서만 실행한다.
+
 ## Presentation UI check
 
 Open the saved V3Gameplay scene in Play mode, before joining a room, and use **Tools > Twin Edge > Presentation > Toggle UI Component Showcase** to inspect the controls over the live level. The menu item and Showcase exist in the Editor only.

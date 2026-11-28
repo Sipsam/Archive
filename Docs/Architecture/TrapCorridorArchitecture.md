@@ -1,0 +1,171 @@
+# Twin Edge V3 함정 회랑과 하수도 기술 설계
+
+조사 기준은 `e6c15c045af0cef63eb296a315c8179944548be6`의 Windows Unity 6000.3.27f1, URP/D3D11, NGO Authentication + Relay다. 현재 계약과 V3-TRAP-02~07 후보를 아래에 명시한다. [승인 상세 기획](../GameDesign/TrapCorridorRenewalDesign.md) · [현재 레벨](GameArchitecture.md) · [현재 게임플레이](GameplaySystems.md) · [현재 네트워크](Multiplayer.md)
+
+## 저장 레벨과 현재 런타임
+
+[Build Settings](../../ProjectSettings/EditorBuildSettings.asset)의 첫 씬은 [V3Gameplay](../../Assets/Game/Gameplay/Scenes/V3Gameplay.unity)다. [V3GameplayBootstrap](../../Assets/Game/Gameplay/Runtime/V3GameplayBootstrap.cs)이 [LevelBlockoutV3](../../Assets/Game/Level/Scenes/LevelBlockoutV3.unity)를 Additive로 연결한다. [FortressSectionV3](../../Assets/Game/Level/Runtime/FortressSectionV3.cs)에 저장된 generated 루트와 [FortressConfigV3](../../Assets/Game/Level/Data/FortressConfigV3.asset), [FortressGeneratorV3](../../Assets/Game/Level/Editor/FortressGeneratorV3.cs)를 비교했다. 성채 로컬 원점은 월드 (50,58,2144)다.
+
+아래 값은 m 단위, 순서 X/Y/Z다. 집계 bounds는 저장 씬의 BoxCollider 및 생성 MeshCollider AABB를 전체 Transform 계층으로 변환한 값이다. AABB 집계는 외곽 범위이며 그 안의 모든 지점이 고체라는 뜻은 아니다. 런타임 전용 오브젝트는 아래에 별도 계산했다.
+
+| 영역 또는 연결 | 월드 근거 |
+| --- | --- |
+| 성채 외부 | 저장 외부 Collider 337개, (-22.545,-52,2069.980)~(166.376,105,2449.534). 암반 하부와 접근로 포함. 성벽 중심선 외곽은 config의 X=-5~145, Z=2134~2429. 바닥 기초 (-6,50,2134)~(146,58,2430), 그 아래 RockLayer Y=30~50. 정문은 성벽 남쪽 X=50, Z≈2135.2, 공칭 12×12m. 지도용 CastleGate 표식은 (50,58,2144). |
+| 성채 내부 | Collider 244개, (0,57.6,2169)~(121,137,2400.5). keep 계획 X=8~94, Z=2179~2399. 현관 아치는 X=50, Z=2179이며 안뜰 X=20~100, Z=2147~2175 뒤에 있다. |
+| A/B 퍼즐방 | 바닥 Y=58. Z=2207–2233 / 2233–2277 / 2277–2307 / 2307–2355. A1~4의 X=50–70 / 50–84 / 50–74 / 50–88, 방 높이 8/13/10/16. B1~4의 X=22–50 / 28–50 / 14–50 / 20–50, 높이 10/9/14/12. 영구 RoomCeilings, 하중 없이도 실제 충돌하는 기초와 수직 리브가 존재한다. |
+| 지하문과 계단 | 지하문 실체 (50,58,2389), 생성 연결 발판 bounds (49.535,57.6,2386.03)~(70.465,58,2394.97). 뒤쪽 구조 문턱 X=66~74, Z=2399. 계단 첫 경유점 (70,58,2392), 지하 착지 중심 발 높이 (90,-2,2384). 계단 개구 계획 X=66~124, Z=2395~2419. 계단 구조 Collider 52개, (8,-4.8,2375)~(125.5,91,2420.5). |
+| 동굴 | Collider 83개, (4.067,-37,2168)~(132.25,30,2417). 설계 천장 Y=30, 용암 Y=-28, 동굴 바닥 Y=-34, 제단 (64,6,2197). Y=58에서 8~10m 아래는 Y=48~50이므로 동굴 천장보다 높지만 기존 기초와 RockLayer를 가른다. |
+| 성채 밖과 강 | 현재 복로는 기존 현관→안뜰→같은 남쪽 정문→접근로로 복귀한다. 접근 발판 X=44~56, Y=57.4~58, Z=2069.98~2147.02. 강 저장 Collider 집계 (-441.848,-90,1150)~(465.201,270.333,1900), 접근 지형 (-444.199,-90,1900)~(408.436,147.234,2140). 집계에는 협곡 사면이 포함된다. [ValleyConfigV3](../../Assets/Game/Level/Data/ValleyConfigV3.asset)의 물 중심 Y=40~50, Z=1150~1900, 상류 끝 (-166,52.8,2110). 상류 부두 Collider (67,50.8,1884)~(83,52,1900), 하류 (16,40.8,1150)~(32,42,1166). |
+| 체크포인트 | 저장 UpperCheckpoint (83,52,1882), LowerCheckpoint (32,42,1168)는 지도 UpperDock (76,52,1900), LowerDock (25,42,1150)와 다르다. 현재 왕로 지하문 트리거 중심 (50,58,2386.75), 7×2×3.8m, 복로 (50,58,2390.8), 7×2×3.2m, 슬롯 좌우 1.3m에서 지지면을 스냅한다. 기존 성채 복로 재입장/사망 대체 Pose는 X=52.3/47.7, Y=58.15, Z=2393, 왕로는 상류 부두로 복구한다. 실제 복로 다리 체크포인트는 `Return / Canyon bridge approach`, 중심 (12,190,654), trigger 12×3×5m다. [BridgeGameplay.Return](../../Assets/Game/Gameplay/Runtime/BridgeGameplay.Return.cs) |
+
+[CastleGameplay](../../Assets/Game/Gameplay/Runtime/CastleGameplay.cs), [Layout](../../Assets/Game/Gameplay/Runtime/CastleGameplay.Layout.cs), [Return](../../Assets/Game/Gameplay/Runtime/CastleGameplay.Return.cs)이 퍼즐, 개폐, 하수도와 함정을 소유한다. 왕로 4단계 A/B 송수신·문 발판과 두 키패드는 서버가 승인한다. 두 슬롯의 왕로 지하문 통과가 파티션 개방 조건이다. 현행 Return에서 저장 파티션 대신 같은 내부 바닥을 쓰고 5개 런타임 트랩과 차단벽이 생성된다. Fire/Spikes/Hammer/Arrow/Rock 중심은 (50,58,2226.24), (54,58,2255.84), (50,58,2285.44), (54,58,2315.04), (50,58,2344.64). 각 위치에 4m 높이 가로 차단벽 두 개가 있고 가운데 16m 개구가 남는다. 첫·마지막 피벗 간격은 118.4m다. 복로 지하문에서 keep 현관까지 축 방향 거리는 210m이며 실제 현행 회랑 통과 거리는 차단벽과 진입 위치에 따라 달라진다. 전조/활성/휴식 1.1/1.35/2.95초이며 X·Z 12m 미만 근접 조건에서 각 함정이 시작한다. 활성 시간을 복제하고 모델 경로의 이전·현재 AABB와 플레이어 AABB를 비교하며 발동당 슬롯 1회만 승인한다. 첫 피격 속도 ×0.55와 달리기 차단, 두 번째 피격은 지하문 복귀다. 성채 복구 보호는 2초다.
+
+현재 하수도는 같은 Return 루트의 X=18, Z=2381(입구)→2188(출구) 직선 중심축이며 양측 17m 램프와 Y=64의 159m 덮인 데크로 구성된다. 바닥 폭 5.6m, 벽 포함 약 6.2m, 덮개 밑 높이 약 3.125m다. 런타임 두 문은 Z=2381.1/2187.9, 문양 버튼은 Z=2383.8에 배치된다. 수로 감속이나 별도 피해는 없다. 회랑과 경로를 나누지만 평면상 기존 복로 회랑 영역과 겹치는 상층 통로다. 왕로 정답 네 그룹의 문양 12개, 슬롯당 진행과 공통 `sewerOpen`, 오답 무시·진행 보존, Clear, 문 두 개와 승인 버튼 피드백을 유지한다. 한 슬롯의 12개 정답 완료가 양쪽 문을 연다. 숨은 정답을 새 공개 상태로 전송할 필요는 없다.
+
+[CourseMapData](../../Assets/Game/UI/Runtime/CourseMapData.cs)와 [저장 V3CourseMap](../../Assets/Game/UI/Resources/V3CourseMap.asset) X/Z 구역은 강 [-506.831,499.846]×[1040,2154], 성채 외부 [-88,188]×[2079,2469], 내부 [5,97]×[2176,2402], 계단 [64,124]×[2374,2418], 공동 [3,133]×[2165,2420]이고 Radius는 120/60/40/50/50m다. 계단·공동은 높이를, 내부는 `CastleGameplay.Contains`와 공개 방 bounds를 본다. 동쪽 후보는 내부 시트 밖이고 일부가 외부 시트 Bounds를 넘는다. 기존 마커 추적, 구역 전환과 지도 클램프를 확인하고, 새 공간 공개가 필요하면 제안 범위는 공개 외곽/시트 조정에 한정한다. 개별 함정이나 하수도 선형을 지도 베이크 입력에 넣지 않는다.
+
+## 공간 후보와 단면
+
+기존 keep에 Y=58 회랑을 겹치는 비교안 X=25~75, Z=2246~2352는 검사 상자 Y=48~73에서 저장 Collider AABB 104건과 교차했다. 파티션 개방 후에도 기초와 방 천장이 남는다. 200개 타일에 필요한 개구를 만들려면 왕로의 공용 지지를 별도 구조로 분리해야 하므로, 이 위치는 보존 요구를 만족하는 단순 연결 변경으로 선택할 수 없다.
+
+동쪽 확장을 우선 실측 후보로 둔다. 다음은 조사로 도출한 후보 배치이며 현재 저장 씬에 존재하는 좌표가 아니다.
+
+| 후보 | 시험용 제어 영역 | 저장 Collider 교차 |
+| --- | --- | --- |
+| 석조 회랑 본체 | 내부 X=151~201, Z=2246~2352, 바닥 Y=58, 천장 Y=73, 구덩이 바닥 Y=48~50. 3m 입구 Z=2349~2352, 3m 출구 Z=2246~2249. 시험 X=149~203, Y=47~74, Z=2244~2354. | 0 |
+| 직선 하수도 본체 | 내부 폭 7m 후보 X=211~218, Z=2246~2352, 건조 보행 기준 Y=58. 시험 X=209~220, Y=56~64, Z=2244~2354. 아치 꼭대기와 진입부 오프셋은 후속 결정. | 0 |
+
+```text
+                     +Z (지하 계단)
+ (50,58,2389) 지하문 ─ 복로 전용 연결 A/B ─ 공통 분기
+        왕로 A/B 방 보존                 │            │
+  기존 keep X=8..94 | 동쪽 외벽    X=151..201    X=211..218
+                   |               회랑 106m     하수도 106m
+                   |                -Z 진행       -Z 진행
+    기존 현관 앞/안뜰 ◀ 복로 전용 연결 ─ 공통 합류
+    남쪽 정문 → 접근로 → 상류 부두 (저장)
+```
+
+- 연결 A 후보는 지하문 쪽 복로 전실에서 동쪽 외벽으로 나가 공동 분기와 양 입구 북단을 연결한다. 출구 남단에서 다시 서쪽으로 연결해 기존 현관 앞 또는 안뜰에 합류한다. 개구가 동쪽 성벽, 서비스 윙, 계단탑과 만나는 위치를 별도 단면으로 골라야 한다.
+- 연결 B 후보는 동쪽 벽의 외부 갤러리를 따라 북·남단으로 돌리고, 현재 계단 상단과 정문 접근로 주변의 복로 전용 분기/합류를 사용한다. 벽 관통을 줄일 여지가 있으나 연결 거리와 외벽 조망·우회 차단 비용이 커진다. 양 후보 모두 분기 이후 양쪽 연결 길이를 함께 비교하고 계단탑·퍼즐방·왕로 안뜰 동선을 고정 입력으로 둔다.
+- 본체 아래 지지까지 확인된 것은 아니다. 해당 고도에는 저장 충돌면이 없으므로 새 기단과 구덩이 외곽 지지 구조가 필요하다. 외곽 암벽, 장식 Renderer, 새 portal의 충돌, 복로 전용 문턱, 아래 암반 및 회랑/하수도 중간 무단 이동은 별도 단면·캡슐 스윕·낙하 검사 대상으로 잡는다. 내측 50×106×15m와 구덩이 유효 깊이를 새 메시 두께와 별개로 측정한다.
+- 본체 직선 비교는 106m 대 106m다. [V3NetworkPlayer](../../Assets/Game/Gameplay/Prefabs/V3NetworkPlayer.prefab)의 3.5m/s, 달리기 2.4배(8.4m/s)에서 정상/건조 직선은 약 30.29/12.62초, 전 구간 오염수 ×0.85 가정은 35.63/14.85초다. 현행 하수도 중심선은 `159 + 2√(17²+6²) = 195.06m`, 약 55.73/23.22초다. 모두 단순 기하·속도 산출이며 퍼즐, 체력, 장애물, PvP, 실제 건조·습윤 경로를 포함하는 플레이 시간은 공통 분기→합류에서 양쪽 모두 측정한다. 왕로를 살리기 위해 회랑 경로에는 인위적인 시간 보너스를 두지 않는다.
+
+현 시점에는 승인 치수 변경을 요구하는 증거가 없다. 동쪽 외벽/지지 시공과 구체 연결은 V3-TRAP-02의 실측 게이트다. 거기서 퍼즐방·계단 보존과 치수가 양립하지 않으면 후보와 근거를 남기고 승인 변경을 사용자에게 요청한다.
+
+## 자산과 권리
+
+표의 경로는 저장소 기준이다. 프로젝트의 팀 전달본·생성물에는 아래 저작권 감사에서 원저작자·배포 권한이 확인된 외부 파일과 팀 후보가 함께 있다. 팀 문서의 제작·납품 설명으로 재사용 후보를 지정했으며, 신규 출시 전 모델과 참조 텍스처·재질 단위로 팀 권리 기록을 대조한다. 기존 Player 포함 여부는 권리 확인 범위를 넓혀 주지 않는다. 아래 비용은 예상 병목이다. [팀 작업 에셋 카탈로그](../../Assets/05_Gimmick_Working_Assets/90_Catalog/README.txt) · [수정 모델 원본 안내](../../Assets/07_Revised_Gimmick_Models/README.md) · [품질 감사](TechnicalQualityAudit.md)
+
+| 필요 자산 | 실제 위치와 현재 사용 | 파생/부족 구성, Collider·재질·예상 비용 |
+| --- | --- | --- |
+| 돌 타일 | [CastleFloor.mat](../../Assets/Game/Level/Data/V3WorldMaterials/CastleFloor.mat), [팀 Floor 텍스처](../../Assets/Terrain3_Test/Castle/Floor). 현재 성채 기초·안뜰. | 팀 재질의 파생 후보. 단일 기초 MeshCollider를 각 타일 기하에 재사용할 수 없어 공통 5m 타일 메시·BoxCollider와 구덩이용 지지 구조를 만든다. 공유 재질 변형으로 200개 중복 Material과 큰 결합 바닥 재생성을 피한다. |
+| 성벽, 기둥, 천장, 아치 | [Wall.mat](../../Assets/Game/Level/Data/V3WorldMaterials/Wall.mat), [StairMasonry.mat](../../Assets/Game/Level/Data/V3WorldMaterials/StairMasonry.mat), [CastleRoof.mat](../../Assets/Game/Level/Data/V3WorldMaterials/CastleRoof.mat), [팀 Wall FBX](../../Assets/GimmickModels/03_Door/FIX_CASTLE_WALL_01.fbx). 현재 생성기 박스 벽·포털·현관 기둥·아치·지붕. | 생성기 박스/아치와 팀 URP 재질 재사용 후보. 정적 메시 공유와 단순 벽·기둥 Box 및 지붕 MeshCollider. 저층 아치·새 부벽·현관 연결 모델은 치수에 맞춰 제작한다. FBX 자체 Collider를 레벨 기준으로 삼기 전에 임포트와 재질 매핑 확인. |
+| 가시 | [MOV_TRAP_SPIKES_02](../../Assets/07_Revised_Gimmick_Models/04_Traps/MOV_TRAP_SPIKES_02.prefab). 성채 Spikes, 검토용 SpikeLift 분리. | 팀 가시의 시각 파생, 기존 시각 clone은 Collider 비활성, 현행 공격은 별도 Box. 실측 점프 높이용 짧은 가시/구멍 타일과 공유 금속 재질, 함정 공격 Collider 필요. |
+| 화염, 철 격자 | [MOV_TRAP_FIRE_02](../../Assets/07_Revised_Gimmick_Models/04_Traps/MOV_TRAP_FIRE_02.prefab), [WroughtIronGrille](../../Assets/07_Revised_Gimmick_Models/Materials/WroughtIronGrille.mat), [StoneBase](../../Assets/07_Revised_Gimmick_Models/Materials/StoneBase.mat). 성채 Fire. | 팀 격자·석재 받침·ParticleSystem. 프리팹의 여러 BoxCollider는 현재 시각 clone에서 꺼진다. 화염 공격은 타일 전체 전용 Collider. 오버드로가 큰 화염 입자를 풀로 제한하고, 안전에 필요한 코어 표현을 별도 보장한다. 격자와 배수구는 간단한 시각 파생 및 필요한 벽 Collider 사용. |
+| 화살, 발사 장치 | [MOV_TRAP_ARROW_01](../../Assets/05_Gimmick_Working_Assets/04_Jump_Map_Treasure/MOV_TRAP_ARROW_01.prefab), [팀 화살 FBX](../../Assets/02_Medieval_Fantasy_Models/04_Jump_Map/21_Platform_Spike_Fire_Arrow/MOV_TRAP_ARROW_01.fbx). 현재 움직이는 성채 시각 clone. | 팀 화살 메시 재사용 후보. 기존 모델 Collider 비활성 및 공격 Box 방식 대신 공유 메시·재질과 서버 sweep. 축별 벽 슬롯·무작위 위치를 읽을 수 있는 발사 장치와 충돌 효과를 별도 제작. |
+| 낙하 돌 | [MOV_TRAP_ROCK_02](../../Assets/07_Revised_Gimmick_Models/04_Traps/MOV_TRAP_ROCK_02.prefab). 성채 RollingRock. | 팀 돌 파트만 파생. 원본 SphereCollider와 조립물 Box는 현행 시각 clone에서 비활성. 천장 홈, 돌가루, 바닥 그림자 및 충돌 파편 추가. 고비용 물리 파편 대신 표현용 풀 사용. |
+| 붕괴 판, 파편 | [MOV_JUMP_VANISH_PLATFORM_01](../../Assets/05_Gimmick_Working_Assets/04_Jump_Map_Treasure/MOV_JUMP_VANISH_PLATFORM_01.prefab), [UndergroundVanishPlatform](../../Assets/Game/Gameplay/Runtime/UndergroundVanishPlatform.cs). 지하 소멸 및 작업 에셋 검토. | 기존 재질·실루엣은 참고 후보. 작업 프리팹 미리보기는 메시 숨김이다. 5m 구조, 독립 지지 Box·구덩이 분류, 균열 표시와 파편 메시 제작. 충돌 파편을 상시 생성하면 비용이 커진다. |
+| 충격파 | [GameplayEffects](../../Assets/Game/Gameplay/Runtime/GameplayEffects.cs) 씬 공용 기존 장식 입자/URP 재질. | 회랑 충격파 전용 모델의 현행 사용 근거는 발견되지 않았다. 메시 링과 저비용 재질을 제작하고 Collider 대신 서버 캡슐 검사. 투명 오버드로와 입자 상한 측정. |
+| 회전 칼날 | [MOV_TRAP_HAMMER_01](../../Assets/05_Gimmick_Working_Assets/03_Information_Sharing_Doors/MOV_TRAP_HAMMER_01.prefab) 성채 Hammer의 금속 표현 참고. 팀 기계 재질은 파생 후보. | 쌍날·중심축/전조 경로의 완성 구성은 확인되지 않았다. 날 메시와 공격 볼륨이 같은 길이·높이 파라미터를 읽도록 제작한다. 간결한 공유 메시, 날 sweep, 활성 슬롯만 업데이트. |
+| 하수도 벽돌·아치·배수관 | [UndergroundStone.mat](../../Assets/Game/Level/Data/V3WorldMaterials/UndergroundStone.mat), [Slate.mat](../../Assets/Game/Level/Data/FortressMaterials/Slate.mat). 현행 런타임 하수도 측벽·덮개와 데크. | 기존 Box deck/side는 신규 통로의 폭·건조로·수로턱 규격에 맞춰 새 생성물로 만든다. 습윤/이끼·배수관·배수구 파생, 레이어와 Collider를 분리한다. 모듈 공유로 셰이더 상태 전환을 줄인다. |
+| 오염수 | [ENV_WATER_FACET_02](../../Assets/07_Revised_Gimmick_Models/02_River/ENV_WATER_FACET_02.prefab), [MedievalFlowURP.shader](../../Assets/RaftSetup/MedievalFlowURP.shader). 팀 원형 검토 표면과 기존 라프트/흐름 자원. | 얕은 오염수의 신규 스트립, 물 바닥 Collider와 물 점유 볼륨이 필요하다. 강의 뗏목/수중 보석 판정과 별개로 만든다. 투명 겹침·반사·깊이 비용을 D3D11에서 확인한다. |
+| 횃불과 조명 | [FIX_CASTLE_TORCH_01](../../Assets/02_Medieval_Fantasy_Models/03_Door_Opening/16_Fire_Spike_Rock_Traps/FIX_CASTLE_TORCH_01.fbx) 팀 원본. 현행 Castle trapModels에는 미연결. | 장착 구조, 임포트 재질 및 장식 Collider 필요성 확인. 공유 방사 재질과 베이크 가능한 조명 우선. 함정마다 Realtime Light를 생성하지 않는다. |
+| 경고/발동음 | [metal-ringing.wav](../../Assets/Game/Audio/Clips/metal-ringing.wav), [sword-unsheathe3.wav](../../Assets/Game/Audio/Clips/sword-unsheathe3.wav), [swing2.wav](../../Assets/Game/Audio/Clips/swing2.wav), [swing3.wav](../../Assets/Game/Audio/Clips/swing3.wav), [Flame.ogg](../../Assets/Game/Audio/CourseClips/Flame.ogg). 현행 함정 경고·기계·화살·화염 및 동굴 루프. | CC0 고지 범위에서 재사용 가능. 7종 식별이 가능하도록 붕괴·낙하·칼날·충격용 레이어/foley가 부족하다. 피어별 16개 풀에 동시 요청이 몰릴 때 손실 계측. 오디오는 Collider/재질 해당 없음. [AudioCredits](../../Assets/Game/Audio/AudioCredits.txt) |
+| 하수도 환경음 | [CastleRoom.ogg](../../Assets/Game/Audio/CourseClips/CastleRoom.ogg), [RiverWater.ogg](../../Assets/Game/Audio/CourseClips/RiverWater.ogg), [RiverRain.ogg](../../Assets/Game/Audio/CourseClips/RiverRain.ogg). 현재 성채/계단 bed 및 강 공간음. | CC0 고지 범위에서 재편집 가능. 저연속 흐름, 드립과 잔향 조합을 파생하거나 팀 자체 녹음. 새 루프 수를 늘리기 전에 기존 채널을 재할당하고 루프 전환·메모리·우선순위를 측정한다. [AudioCredits](../../Assets/Game/Audio/AudioCredits.txt) |
+
+CC0 범위 확인은 기존 audio notice의 출처·클립과 감사의 [KayKit 텍스처](../../Assets/KayKit/addons/kaykit_dungeon_remastered/Assets/obj/dungeon_texture.png) blob 대조, 그리고 제공자 원문에 한정했다. 동일 저작자 전체 목록이나 유사 파일 이름으로 개별 권리를 추정하지 않는다. 제3자 후보는 이번 단계에 임포트하지 않았다.
+
+- KayKit Dungeon Remastered 1.0은 공개 패키지 고지 기준 CC0다. 벽·기둥·아치 후보로만 검토한다. 스타일과 Collider 정합을 보고 팀 생성물 우선으로 판단한다. [제공자 패키지](https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0) · [해당 릴리스 고지](https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/blob/b0ca9bd96a8072ab36a3a5464f00ed1e06a16d07/LICENSE.txt)
+- Poly Haven의 Charlotte Baglioni 제작 Mossy Brick Floor는 에셋 페이지와 제공자 라이선스에서 CC0 및 상업 배포 허용을 확인했다. 습윤 석재 표현에 맞을 경우 다운샘플한 공유 텍스처 후보로 사용한다. [Mossy Brick Floor](https://polyhaven.com/a/mossy_brick_floor) · [제공자 라이선스](https://polyhaven.com/license)
+- Kenney Impact Sounds 1.0은 원문 CC0다. 돌·금속 후보를 후속 청취하고 선택한 파일의 원본 버전과 파생 내역을 오디오 고지에 추가할 수 있다. 제작자가 확보되지 않은 쌍날/발사기·파편/충격파·아치/배수관·하수도 드립은 파생 또는 직접 제작을 기본 후보로 둔다. [Kenney Impact Sounds](https://kenney.nl/assets/impact-sounds)
+
+## 런타임 책임과 발동 스케줄
+
+아래 이름은 기존 `TwinEdge.Levels`·`TwinEdge.Gameplay`에 맞춘 후보이며 신규 런타임 코드는 없다.
+
+| 책임 | 후속 구조 후보 |
+| --- | --- |
+| 회랑 저작 | `TrapCorridorLayoutV3`에서 200개 안정 ID·행/열·월드 footprint·지지면·Collider·접근 그래프·발사 벽/축·경계/전실·복로 체크포인트를 검증한다. 하수도 진입, 습윤 볼륨, 건조로와 종점은 별도 데이터로 바인딩한다. |
+| 정의 및 상태 | `TrapCorridorDefinition`에 종류별 timing/weights와 표현 레퍼런스. 서버 배열에 `tileId, kind, revision, warnAt, activeAt, endAt, restUntil, eligibleAt` 및 seed/파라미터를 저장. 중앙 `TrapCorridorGameplay` 후보가 슬롯 상태, Match/Epoch, 격자와 섹터별 due-time 목록, 공격·투사체·붕괴·경로 통과를 소유한다. |
+| 왕로/하수도 | `CastleGameplay`는 왕로 정답·기존 개방/승인·공용 문양 상태의 단일 소유자다. 신규 회랑에는 서버가 승인한 진행과 복로 문턱만 넘긴다. 하수도 건조/습윤은 독립 영역 판정으로 `RiverGameplay`나 현행 `Contains`의 broad bounds에 기대지 않는다. |
+| 표현과 검증 | 클라이언트 뷰는 중앙 상태에서 시간과 파라미터를 읽고 콜라이더 전환, 파생 메시/입자/공간음을 일치시킨다. 서버 Collider와 피해가 우선이다. 저작/Development에서만 타일 ID, capsule/arrow/blade sweep과 상태 로그를 노출한다. |
+
+서버는 seeded 난수로 초기 due 시각을 분산하고 타일별로 최소 휴식 이후 개별 후보를 올린다. 구간별 시간 가중 위험 점유율 `Σ(전조+활성 tile-seconds)/(50×측정초)`를 소비량으로 잡아 목표에 맞춰 admission을 늘리거나 보류한다. 우선순위는 오래 기다린 due 후보와 분산된 무작위 순서를 조합한다. 목표보다 여유가 없으면 일정만 미루고 종류를 다시 뽑지 않는다. 종류 선택은 적격 admission마다 한 번 수행하고 타입별 유효 서식/벽·후속 참조를 검증한다. 계측 시 발동 건수 기준 종류별 실측 비율과 기간 가중 점유를 구분한다. 목표가 동일해도 지속 시간이 다른 종류는 더 오래 보인다. 종류별 가중 기대값의 비율 E[전조+활성] / E[전조+활성+휴식+추가 보류]로 초기 보류를 추정한다. 목표별 추가 보류 초기치는 E[전조+활성]/목표−E[전조+활성+휴식]이다. 음수면 보류 없이도 목표에 닿기 어려운지 확인한다. 이 산식에는 안전 탐색·유한 표본·시간 상관이 없으므로 장기 seed 검증으로 보정한다.
+
+퍼센트는 순간 상한이 아니다. 정지·시작 ramp-up과 정상 활성 구간을 따로 표기하고, peak 및 P95/P99 위험 타일 수를 계측한다. 1초 구간 평균을 정확히 맞추기 위해 전체 일정이나 원래 순서를 재시작하지 않는다. 장기간 seed 반복에서 목표 편차, zone별 보류 시간 및 starvation을 기록한 뒤 허용 오차와 실시간 상한이 필요한지 결정한다. 같은 tick에 다수 급증하는 경우에도 경고 시간 보장과 풀 포화를 확인한다.
+
+구조물 footprint는 활성 공격의 기존 물리 지정을 바꾸는 사유가 아니다. 전체 타일 범위를 예약하는 종류는 실제 이동 가능한 면적에서 표현과 공격을 맞춘다. 구조물 받침이 붕괴 중 지지면이 되지 않게 하며, 칼날 중심과 반경 sweep·낙하 드롭석·필요한 앵커의 간섭을 저작 단계에서 걸러 공통 6종이 발동할 수 있게 한다. 예를 들어 blade 중심과 swept ring 근처에 기둥을 두기 어려운 타일은 경계의 일부 공간으로 기둥을 옮긴다. 공통 확률을 조용히 다시 정규화하는 구현은 피한다. 화살은 정규 X/Z 방향 벽면만 저작하고 첫발 중앙과 기존 계약 폭에서 펼칠 두 발의 초기 경로를 모두 검증한다. 발사 후의 벽·기둥 차폐는 실제 판정이다.
+
+플레이어별 3×3은 현재 발 타일과 캡슐 폭을 사용한다. 타일을 여러 보행 표본과 연결 가능한 포털로 표시해 기둥 뒤와 대각선 모서리를 검사한다. 현재 감속 시 실제 속도 및 지원 바닥으로 탐색하며 장애물 캡슐 sweep, 수평 거리와 유효 착지, 현재 전조/활성 및 예약된 발동 시각으로 도달 가능성과 안전 유지 시간을 계산한다. 기본 후보는 점프 정밀 입력을 요구하지 않는 지원 경로다. 필요 시 점프 가능한 경로는 별도 관측 지표로 센다. 밀도를 만족하는 범위에서 양쪽 후보가 유지되는 admission을 먼저 고르고, 밀도 확보에 필요하면 예정 발동을 허용한다. 거절/실패는 플레이어 슬롯·구간·시각·지속·원인으로 집계한다. 폐쇄, 지지 상실, 예정 전조, 현재 감속 도달 불가, 밀도 우선으로 구분한다. 현재 타일 및 3×3 모서리·입구/출구 경계, 외부 화살 통과도 재현한다.
+
+## 물리, 피해, 보석과 이동
+
+[V3NetworkPlayer](../../Assets/Game/Gameplay/Prefabs/V3NetworkPlayer.prefab)는 [NetworkPlayer 원형](../../Assets/_Project/Prefabs/Player/NetworkPlayer.prefab)을 감싸며 높이 2m·반경 0.45m·center Y=1m 캡슐, jumpHeight 1.5m, 중력 20m/s²를 사용한다. 아래 캡슐/구간을 Host와 원격 Client에서 확인한다.
+
+| 대상 | 구현 및 회귀 후보 |
+| --- | --- |
+| 가시·화염 | 위치/높이를 합의한 Box 또는 단순 볼륨과 실제 캡슐을 비교한다. 가시는 공중 입력 여부와 무관하게 발이 실제 Collider를 넘었을 때만 피한다. 화염은 정상 발·몸 높이와 점프 최고점보다 높은 타일 기둥을 사용한다. 반복 활성 접촉은 기존 cave 함정과 별개인 신규 회랑 피해 게이트를 통과한다. |
+| 화살 | 서버의 3발 spawn 시각은 active 시작 후 0/0.25/0.50초다. 서버는 이전 위치→현재 위치로 얇은 sweep을 하여 먼저 닿는 벽·기둥·플레이어에서 제거한다. 30Hz에서 약 0.667m/tick이므로 끝점만 보는 검사는 위험하다. 이동 중 캐릭터 표본과 발사 시각 사이 상대 이동도 검증한다. 경계의 경로별 최대 거리 및 안전 구역을 포함한 출입구 끝에 lifetime guard를 둔다. 풀은 경기 ID와 투사체 ID로 재사용하고 종료 시각/좌표를 배치로 전달한다. |
+| 낙하 | 정지 상태에서 15m를 떨어뜨리면 g=20 가정에서도 약 1.22초가 걸린다. 최종 0.7초 전조 또는 0.5초 공격 시간만으로 기대 동작을 구현할 수 없다. 전조 내부의 별도 시각 궤적에 가속/초기속도를 부여해 공격 시작에 바닥 충돌을 맞추는 후보를 우선 검증한다. 공격 0.5초는 충돌부터 집행하고, 낙하 물체는 충돌 표현 뒤 정리한다. 전조 시작 전의 피해나 감지할 수 없는 공격을 만들지 않는다. |
+| 붕괴 | 서버는 제거 바닥과 pit의 전용 지지·경계 ID를 기록하고 시작 tick에 Collider를 비활성화한다. 일반 `SafeGround`/gem ray 및 체크포인트 지원에 pit 바닥·암반·하부 월드를 포함하지 않는다. 추락 깊이, 캡슐 진입, 정상 점프 교차를 구분하는 서버 fall plane/volume을 검증한다. active 2초 종료에 복원 예정이면 이전/현재 캡슐 표본과 실제 복원 부피를 먼저 검사한다. 구덩이 안 생명은 즉사·입구 이동 확정 후 복원, 플레이어 좌표 복제가 늦으면 해당 겹침에 한해 충돌 재활성 전 별도 판정을 둔다. 입구 스폰과 카메라가 동시 붕괴/정지/재입장에서도 물리적으로 들어가지는지 확인한다. |
+| 충격 | `GameplayCharacter.Contest`의 서버 시작→life를 검증하는 owner 이동 RPC→`CharacterController.Move` 1/120초 이하 세분 이동과 벽 정지를 재사용한다. PvP Hit/Thrown의 감쇠와 제어 종료 잔류 속도를 그대로 빌리면 거리 보장이 어렵다. 전용 motion 이유·거리 예산과 8방향의 5m/약 7m 제한을 제안한다. 0.35초 gate는 `(activationRevision, slot, life)`의 별도 시각이고 일반 I-frame을 조회하지 않는다. 잡기·던지기와 충돌했을 때 물리에는 적용하되 기존 상호작용 수명을 보존하는 우선순위를 후속 검증한다. |
+| 회전 칼날 | 같은 서버 시각 및 활성 파라미터로 중앙 회전 두 공격 볼륨과 메시를 만든다. 반경 2.3m와 초당 180°, 무작위 부호를 공유한다. 연속 각도 sweep과 양 에지 디버그 오버레이에서 시각과 Collider가 맞는지 검사한다. 점프 높이는 기존 캡슐의 실제 궤적과 칼날 높이로 정한다. |
+
+[PlayerMovement](../../Assets/_Project/Scripts/Player/PlayerMovement.cs)의 현재 `GroundSpeedScale`은 서버 `movementSpeedMultiplier`(잡힌 상태 경로) × Castle × Underground다. 기존 `wantsSprint`에는 Castle injury 제한이 있고, 스태미나·점프 승인 및 충돌 이동은 [GameplayCharacter.Contest](../../Assets/Game/Gameplay/Runtime/GameplayCharacter.Contest.cs)가 담당한다. 신규 회랑의 0.85/0.70과 오염수 0.85를 별도 사유로 전달하는 후보를 둔다. 기존 배율 합성이나 해당 사유의 중첩 정책을 이번에 결정하지 않는다. 습윤 경계, 진입/이탈 후 잔류 화살, 잡힌 상태, 점프 중 판정, 3인칭/1인칭 및 기존 이동 예외를 시험하고 정책이 필요한 실제 중첩을 확인한다. 최종 수치는 승인 피해 계약을 유지한다.
+
+서버는 안정 슬롯과 [GameplayCharacter](../../Assets/Game/Gameplay/Runtime/GameplayCharacter.cs)의 `RespawnCount`를 묶어 strike/slowUntil/resetAt/invulnerableUntil과 마지막 구역 진입을 저장한다. 0.35초 판정과 일반 피해는 server time으로 정렬한다. 같은 tick 다중 타격은 확정 시각과 안정적인 ID로 순서를 정하고 첫 승인부터 즉시 gate를 적용한다. 피격 번호와 별도로 감속·기록 만료를 계산하며 일반 예외와 피격 순서를 테스트한다. 안전 지대 진입/회랑 이탈은 서버 볼륨의 경계 사건으로 한 번만 reset한다. 입구와 출구에 계속 머무는 사람도 이후 화살에 맞고 기록이 유지된다. 일반 이동·충격·결투와 공유하는 스태미나 차감은 전용 서버 호출에서 `max(0,current−cost)`로 수행하고 기존 회복 지연과 동시 sprint 비용 순서를 검증한다. 기존 `SpendStamina`는 비용 미달이면 거절하는 경로도 있어 두 번째 피격 차감에 그대로 사용할 수 없다.
+
+[GemOwnership](../../Assets/Game/Gameplay/Runtime/GemOwnership.cs)의 `TryDropServer`는 1.5초 획득 보호를 적용한다. 승인된 회랑 피해만 호출할 수 있는 명시적 강제 드롭 사유를 추가하는 후보가 필요하다. 기존 `Release`의 owner/state/position/revision과 픽업 경합을 재사용한다. [RespawnManager](../../Assets/_Project/Scripts/Game/RespawnManager.cs)는 같은 프레임에 해당 소유자가 떨어뜨린 보석도 지역 목적지로 옮길 수 있다. 세 번째 피격 직후 일반 복구가 이를 상류 부두 등으로 덮으면 목표 위반이다. 회랑 사망 사유에서만 피격 위치/인접 유효 지지 최종 결과가 한 번 확정되게 한다. 붕괴 중 이미 바닥에 놓인 보석도 제거 상태가 바뀔 때 확인한다. 지지 후보는 같은 회랑/안전 구역 상단의 walkable mask, 캐릭터 캡슐 공간, 안정 경계 및 최근 제거 여부로 제한하고 가장 가까운 유효 지지, 결정적 동률 순서, 입구 안전 fallback을 제안한다. 기존 지하·강의 지역 복구, PvP drop 보호와 죽음 규칙은 다른 사유에서 기존 경로를 유지한다.
+
+## 권한, 재입장과 경기 수명
+
+[V3Gameplay의 NGO 설정](../../Assets/Game/Gameplay/Scenes/V3Gameplay.unity)은 30Hz, 패키지는 NGO 2.13.3 및 UTP 2.7.4이며 Fixed Timestep은 0.02초다. [OwnerNetworkTransform](../../Assets/_Project/Scripts/Networking/OwnerNetworkTransform.cs)은 일반 이동의 소유자 권한을 유지한다. 서버는 복제된 캡슐 위치 표본으로 일정, 충돌·화살 명중, 충격 방향, 일반 피해, 붕괴/사망, 감속·스태미나, 보석, 체크포인트 및 수명 전이를 승인한다. Client hit claim이 정본이 되는 경로는 도입하지 않는다. Host/Client 위치 표본 지연과 잘못 온 생명 이벤트를 관찰한다. [현재 NGO/UTP 기준](NetworkBaseline.md)
+
+[GameStateManager](../../Assets/_Project/Scripts/Game/GameStateManager.cs)의 `CommitFirstGemReturn`, NGO server time과 `MatchIdentity`(NetworkObjectId), [NetworkSpawnCoordinator](../../Assets/_Project/Scripts/Networking/NetworkSpawnCoordinator.cs)의 승인 슬롯과 씬 재생성을 재사용한다. 첫 보석과 Return 이후 지하문을 위쪽에서 바깥 방향으로 실제 통과한 첫 슬롯 사건에 한 번 시작한다. 단순 Phase 변경이나 재입장 스폰이 문 통과로 카운트되지 않게 한다. 시작한 일정은 빈 구역에서도 진행한다. 두 슬롯의 경로별 진입→같은 경로 종점→합류 통과를 승인한 뒤 pause한다. 재진입과 상대 종점이 같은 tick에 경합하면 승인된 경계 순서를 적용하고 현재 true/false crossing 기록을 확인해 중간 퇴장·입구 역주행을 종점으로 세지 않는다. pause 때 살아 있는 화살 제거, 활성 뷰 종료, 붕괴 캡슐 처리와 바닥 복원. 종료 전 회랑 재진입은 증가하는 활성 epoch과 새 seed로 시작한다. 복로 다리 시작 체크포인트의 실제 승인 이벤트를 안정 슬롯별로 latch하고 양쪽이면 완전 종료 상태로 고정한다. 연결 해제는 pass/bridge 비트를 부여하지 않는다.
+
+- 작은 서버 스냅샷 헤더에 match ID·epoch·layout version·lifecycle·스냅샷 revision·server time 기준을 둔다. 위험/붕괴 타일과 이미 진행 중인 화살을 담은 복구 스냅샷과 정상 운용의 변경분을 구분한다. 200개 배열을 서버에 두고 8bit 타일 ID, 비트셋, 종류, 활성 revision, 서버 시간 기준 오프셋과 발사/충격/칼날 파라미터를 배치로 동기화하는 후보를 우선 검증한다. 클라이언트는 오프셋을 절대 서버 시각으로 복원한다. 동기화를 시도할 수 없는 layout/epoch 또는 순번 간극에는 스냅샷 재동기화 정책을 적용한다.
+- 매 tick 배열 전체를 전송하거나 타일별 NetworkObject를 만들지 않는다. 신뢰성을 요구하는 전이와 Collider/스냅샷은 ordering 기준을 유지하고, 클라이언트가 계산하는 표현용 시간은 지속 전송을 피한다. 현재 NGO 전이와 유사하게 서버 시각의 현재 단계를 표시한다. 적용 지연을 계측하고, 최초 경고 손실을 줄이려는 lookahead는 승인 전조 시간을 바꾸지 않도록 타일 위험 점유와 발동 약속을 별개로 기록한다. 화살은 서버 발사 원점·초기 방향·시각을 사용해 피어에서 경로를 표현하고 충돌 승인으로 교정한다. 현행 큐·payload/relay 제약에서 스냅샷을 실측해 필요 시 분할한다.
+- 재입장 슬롯은 기존 방에서 새 NGO client ID와 새 PlayerObject를 받을 수 있다. 서버의 회랑 일정·pass/bridge·해금 상태를 유지하고 현재 활성 phase, 바닥 Collider, 진행 중 화살을 복원한다. 슬롯 복구와 owner 제어 전에 layout 첫 스냅샷과 수신 기준을 시드한다. 현재 안전 구역의 스폰이 기존 체크포인트 복구에 해당하면 명시적인 구역 진입 초기화 경로를 한 번 적용한다. 재입장 중 경고 SFX는 이미 지난 사건을 전부 재생하지 않는다.
+- 같은 방 재경기는 새 `V3Gameplay` Single 및 월드 Additive 인스턴스, 새 match identity, 새 seed, 새 타일·풀·피해·pass 상태로 시작한다. 이전 ID·epoch·life의 요청, 시각 callback, 투사체·복원, 음향을 버린다. Host 정상 종료, Client 이탈 후 재입장, Ready/Start, 방 교체와 같은 Relay 연결의 재경기 계약을 그대로 사용한다. [Multiplayer](Multiplayer.md)
+
+## 카메라, 하수도와 오디오
+
+[ThirdPersonCamera](../../Assets/_Project/Scripts/Camera/ThirdPersonCamera.cs), [GameplayInput](../../Assets/Game/Gameplay/Runtime/GameplayInput.cs), [GameplayCharacter.FirstPerson](../../Assets/Game/Gameplay/Runtime/GameplayCharacter.FirstPerson.cs)의 기존 V, 시야·감도·시점 전환 가드, 잡힐 때 3인칭, 조작 방향, owner body, 한 카메라 및 Listener를 유지한다. 구역에 들어와도 V 토글을 잠그지 않는다. 3인칭 sphere cast가 기둥 사이·아치·좁은 수로의 벽을 따라 빠르게 교정되는지, 아치 아래서 시점 전환·잡힘·풀림을 확인한다. 1인칭 극단 FOV와 바닥 카메라 각에서 고개를 들 필요 없이 보는 낙하 그림자·발사 벽 방향·붕괴 가장자리, 자기 몸·도구 가림을 확인한다. 기존 HUD, 조작법과 지도 모달, 흔들림·연출 강도 극단을 양쪽 시점에서 검증한다. 함정 승인 피격에서 기존 shake hook을 재사용할 때 PvP shake와 중복 경합을 확인하고, 0%에서는 전조/붉은 표면·실제 공격 형상을 계속 표시한다. [카메라 검증](../Playtest/ValidationSummary.md#v3-camera-01)
+
+[AudioService](../../Assets/Game/Audio/Runtime/AudioService.cs), [CourseAudio](../../Assets/Game/Audio/Runtime/CourseAudio.cs), [TimedTrapAudio](../../Assets/Game/Audio/Runtime/TimedTrapAudio.cs)와 [AudioArchitecture](AudioArchitecture.md)의 여섯 버스 설정을 사용한다. 상태 동기화를 보는 피어별 공간 경고·발동음으로 네트워크 중복 방송을 피하고, 피격 등 서버 승인 이벤트의 기존 cue와 분리한다. 현재 일회성 풀은 16개이며 비어 있는 채널을 먼저 쓰고 중요도가 낮은 voice를 교체한다. 회랑 밀도에서도 가까운·임박한 경고를 재생 우선순위에 맞춰 선별하고 승인 피격과 주요 게임 알림 우선순위를 유지한다. 수신 시간·거리·중복 cue cooldown 및 타일 그룹 경쟁으로 버려진 건수를 Development에서 센다.
+
+CourseAudio의 지속음 9개는 음악·bed 전환 쌍 4개와 water/rain/lava/flame/charge 5개다. 하수도는 위치/업데이트 컨텍스트에 따라 기존 Ambience bed 또는 기존 공간 loop 슬롯을 바꿔 물·드립·잔향을 재생하는 후보를 우선한다. 단일 Listener를 사용하고 양쪽 피어가 서로 다른 경로를 탈 때 로컬 구역별 믹싱을 확인한다. 지속음은 공용 슬롯과 구역별 잔향 표현으로 관리한다. 흐름·자연광·횃불은 보행 구역과 물 경계를 읽게 돕고 방향·거리 판단을 가리지 않아야 한다.
+
+## 성능과 검증 설계
+
+기존 [V3-PERF-01](../Playtest/ValidationSummary.md#v3-perf-01--월드와-전체-지도-렌더링)의 Host GPU 중앙값 33.47→22.08ms(지도 닫힘), 32.95→4.26ms(열림), [V3-PERF-02](../Playtest/ValidationSummary.md#v3-perf-02--cpu-gc-오디오와-자원-수명)의 시작 할당 8.00MB 절감과 대기실/결과 256/164 B/frame 절감은 각 기존 표본이다. [V3-NET-BASELINE](../Playtest/ValidationSummary.md#v3-net-baseline--network-traffic-and-resilience) 정상 A 이동에서 Host UTP Tx/Rx 9,115/6,555 B/s, Client 6,525/9,160 B/s였다. 이 수치를 회랑 측정값이나 경성 예산으로 사용하지 않는다.
+
+| 영역 | 저작/코드 선택과 기록 |
+| --- | --- |
+| 정적·동적 렌더링 | 내장 테스트에서 빈 회랑, 200개 지원 타일, 구조물·지붕·구덩이, 평균·피크 활성의 Renderer·Collider·배치·SetPass·삼각형 및 CPU/GPU frame time을 분리한다. 벽·기둥 정적 배칭, 타일 공유 메시·소수 재질부터 검토한다. 바닥 메시를 결합하더라도 개별 제거·표현·Collider를 지원한다. VFX 크기, 오버드로, 오염수 투명도, shadow/light, 프레임 상한과 지도 상태를 같이 기록한다. |
+| 스케줄러·물리 | 단일 업데이트로 due 후보와 두 슬롯 주변의 실제 위험 영역만 검사한다. 화살·파편·파티클 풀은 피크 기준으로 검증하고 200개 Update/Animator 없이 구현한다. tick별 스케줄 CPU, 듀 후보, sweep·낙하·Collider 변경 수, active/peak 화살, 리빌드/충돌 CPU와 steady/state-change GC를 프로파일한다. 동시에 여러 붕괴를 정지·복원할 때 프레임 스파이크를 확인한다. |
+| 전송·앱 수명 | 대기/정상/피크, 재입장 스냅샷과 재경기 별로 적용 지연 P50/P95/P99, 타일 변경 수, NGO messages/bytes, UTP B/s·retransmit, fragmentation과 메모리·할당을 기록한다. 정지/종료 후 서버·피어 풀과 pending 효과가 정리되는지 비교한다. |
+| 음향·D3D11 | 두 Windows Player의 GPU·CPU·GC를 피어별로 실제 계측한다. 연출 0%와 기본 설정, 양 시점, 시선 밀집/분리, 복로 상위 활성·하수도, 16+9 음원 사용과 우선 경고 누락을 비교한다. 같은 PC 경쟁 부하와 개별 PC 체감은 환경을 구분한다. |
+
+| 작업 | 집중 검증 및 완료 조건 |
+| --- | --- |
+| V3-TRAP-02 | L0/L1 실제 저장 및 생성 입력, 10×20/5m, 50×106/15m와 두 안전 구역·8~10m 깊이, 30~40 구조물과 모든 타일 유효 통로. 캡슐 sweep과 재현 가능한 world bounds로 지하·왕로 보존, 성문/강 연결, 분기·합류, 입구 respawn 지원 검증. |
+| V3-TRAP-03 | L1/L2 각 전조/활성, 타일 판정과 표시, 가시/칼날 점프와 칼날 간 간격·각속도·반경. 화살 위치·0.25초 간격·20m/s·충돌·수명, 낙하 타임라인, 붕괴/복원과 충격 8방향 거리·반복 간격·장애물 정지. 피격 승인과 표시를 isolated host와 owner 피어에서 비교. |
+| V3-TRAP-04 | L1~L3 seed 반복에서 구간별 장기 평균·순간 peak·종류 선택 통계·독립 주기·보류 지연과 안전 유지 실패. 두 피어에서 revision과 서버 시각, 왕로 비활성, 최초 문 통과, 빈 구역 활성, 양쪽 탈출·정지, 재진입·갱신, 다리 도달/완전 종료, 재입장·재경기 및 이전 이벤트 제거. 완전 종료 전 중간 재입장과 이탈을 포함. |
+| V3-TRAP-05 | L2~L4 1/2/3회, 현재/최대 스태미나 경계와 달리기·점프, 감속/피격 만료 별개, 같은 발동 반복, 0.35초 일반 무적·충격 예외·붕괴 즉사. 복로 안전 구역 화살과 진입 edge, 캡슐-바닥 복원, 보호 중 드롭·동일 프레임 세 번째 타격·붕괴 보석 복구. 양쪽 PvP, 지하 현행 피해·사망·체크포인트 회귀. |
+| V3-TRAP-06 | L1~L4 정답·오답·Clear·기억/해금 공유, 회랑 전체 우회/중간 이동 없음. 입구/출구·강 지원, 마른/젖은 걷기·달리기·점프와 환경음, PvP 드롭 및 카메라 아치, 실제 선택 경로 거리·시간. |
+| V3-TRAP-07 | L3/L4 D3D11 Relay 두 피어에서 양 시점·7종·밀도·안전·오디오/0%·성능·전송량 및 재입장/재경기 재검증. 구역 시작/종료, 양 경로와 기존 강·지하·다리 연결 집중 확인. 최신 정상 Player 집중 검증 후 공식 캡처. |
+
+[Playtest Guide](../Playtest/PlaytestGuide.md#scoped-validation)의 범위 분류를 따른다. 기존 [Run-Relay.ps1](../../Tools/Playtest/Run-Relay.ps1)의 `castleUnderground`, `castleKeypad`, `castleReconnect`, `cavernHazards`, `cameraControls`, `settings`, `contestRegions`, `rematch`를 직접 회귀에 사용한다. 현행 [CastleRelayReplay](../../Assets/Game/Gameplay/Testing/CastleRelayReplay.cs)는 구 복로 경로를 가정하므로 전환 전 분리된 신규 집중 시나리오와 레이아웃 readiness를 추가한다. 새 Case명은 도구의 ValidateSet에 들어간 뒤에만 실행 기록으로 남긴다. 체크인된 네트워크 프로브와 [NetworkBaseline 요약 도구](../../Tools/Playtest/Summarize-NetworkBaseline.py)로 base와 비교한다. 결과에는 소스·build hash·설정·seed·시나리오·피어·관측 길이·Dev/Normal 범위·측정 한계를 포함한다. L5, 전체 경기, 전체 E2E Relay는 사용자 승인 후 V3-INTEGRATION에서만 실행한다.
+
+## 구현 전환과 남은 결정
+
+- V3-TRAP-02는 레벨 데이터/생성물과 지원 검증부터 작업한다. 확장에 연결되는 실제 플레이 경로는 격리돼 있거나 기존 모드에서 폐쇄된 상태로 둔다. 보존하는 원본과 현재 월드 경로가 fresh clone에서 계속 작동하는지 먼저 확인한다.
+- 03~05의 신규 trap·서버·피해 바인딩과 06 하수도는 개발 전용 조건/격리 단계가 후보이며 기본 게임에서는 기존 Castle Return이 유일한 활성 경로다. 입구·기존 회랑·현재 하수도·부활 소유권이 서로 다른 경로에 동시에 열리지 않게 한다. 06의 모델 제작은 선행 공간을 확인한 뒤 진행할 수 있고 실제 전환은 04/05와 연결한다.
+- 07에서 왕로/신규 복로/문양 우회/복구/수명 게이트를 한 소스에서 검증한 뒤 출시 씬 바인딩을 한 번에 전환한다. 검증 중 실패하면 기존 바인딩 유지 상태에서 수정할 수 있게 하고, 구현 전환이 완료되기 전 중간 커밋에서 기존 경로를 제거하지 않는다.
+- 실측 필요 항목은 회랑 지지와 연결 clearance, 내부 벽 앵커/칼날 간섭, 붕괴 복원과 이동 지연, 습윤 속도 합성, 충격 중 PvP 잡기, 스냅샷 크기/밀도 허용 오차, 음향 가독성, 팀 원본 출시 권리다. 승인 변경이 필요해지는 지점은 공간 또는 계약의 양립 불가가 실측으로 확인됐을 때다. 현재 본체 후보와 제안 방식은 승인된 규칙을 그대로 사용한다.
+
+## 조사 재현과 산출물
+
+저장 YAML Transform, BoxCollider, 생성 MeshCollider의 로컬 AABB와 GUID를 Python으로 읽었다. `python Docs/Development/TrapCorridorRenewal/V1/Planning/spatial-audit.py` 결과와 원본 보존 SHA-256, 출처·검증 기록은 선택적 로컬 증거이며 해당 디렉터리는 Git에서 무시한다. 저장 Collider 분석은 정점별 삼각형 충돌·런타임 배치·렌더·물리 플레이 검증과 별개의 L0 근거다. 승인 치수와 경로 선택을 재현하는 데 필요한 월드 수치는 공유 문서 위 표에 있다. V3-TRAP-01은 L0 수치·링크·소스/산출물 보존 검증으로 마무리한다.
