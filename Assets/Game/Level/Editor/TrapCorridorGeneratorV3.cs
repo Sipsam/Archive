@@ -90,10 +90,10 @@ namespace TwinEdge.Levels.Editor
                 stone = FinishNames.Select((name, index) =>
                     MaterialAsset(name, new Material(floor), tints[index])).ToArray();
                 var lit = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-                lit.EnableKeyword("_EMISSION");
+                lit.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
                 lit.SetColor("_BaseColor", new Color(.76f, .19f, .045f));
                 lit.SetColor("_EmissionColor", new Color(1f, .27f, .05f) * 1.2f);
-                ember = MaterialAsset("SconceEmber", lit, 1f);
+                ember = MaterialAsset("SconceEmber", lit, 1f, material => BaseShaderGUI.SetMaterialKeywords(material));
                 tileMesh = MeshAsset("BeveledTile", BeveledTile);
                 arch = MeshAsset("VaultRib", VaultRib);
                 foundation = MeshAsset("BatteredPlinth", BatteredPlinth);
@@ -396,7 +396,7 @@ namespace TwinEdge.Levels.Editor
         private static void StaticMasonry(GameObject go) =>
             GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
 
-        private static Material MaterialAsset(string name, Material source, float tint)
+        private static Material MaterialAsset(string name, Material source, float tint, Action<Material> validate = null)
         {
             string path = $"{AssetFolder}/{name}.mat";
             source.name = name;
@@ -407,10 +407,12 @@ namespace TwinEdge.Levels.Editor
             if (existing)
             {
                 existing.CopyPropertiesFromMaterial(source);
+                validate?.Invoke(existing);
                 EditorUtility.SetDirty(existing);
                 UnityEngine.Object.DestroyImmediate(source);
                 return existing;
             }
+            validate?.Invoke(source);
             AssetDatabase.CreateAsset(source, path);
             return source;
         }
