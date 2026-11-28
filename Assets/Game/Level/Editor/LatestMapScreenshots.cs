@@ -154,7 +154,7 @@ namespace TwinEdge.Levels.Editor
             return output;
         }
 
-        static string CommittedTree()
+        internal static string CommittedTree()
         {
             if (Git("status --porcelain --untracked-files=no").Length != 0 ||
                 Git("ls-files --others --exclude-standard -- Assets Packages ProjectSettings").Length != 0)
@@ -251,7 +251,8 @@ namespace TwinEdge.Levels.Editor
                 ["River"] = all.Where(r => r.GetComponentInParent<ValleySectionV3>()?.part == ValleyPartV3.River &&
                     (r.name != "Terrain")).ToArray(),
                 ["Castle"] = all.Where(r => r.GetComponentInParent<FortressSectionV3>() is { } section &&
-                    (section.part == FortressPartV3.CastleExterior || section.part == FortressPartV3.CastleInterior)).ToArray(),
+                    (section.part == FortressPartV3.CastleExterior || section.part == FortressPartV3.CastleInterior) ||
+                    r.GetComponentInParent<TrapCorridorLayoutV3>()).ToArray(),
                 ["Underground"] = all.Where(InsideCave).ToArray()
             };
             var camera = new GameObject("Map capture camera").AddComponent<Camera>();

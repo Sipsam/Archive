@@ -417,3 +417,12 @@ Build a fresh Development D3D11 Player and a separate normal Windows Player. Sav
 Use `Run-Relay.ps1 -Case settings -Screenshots -AudioTrace` for V, map and Escape ownership, both perspective settings, mixed local preferences and re-entry. Review the 720p, 900p, 1080p and fixed 1440p captures for both camera views and the three settings tabs. Check the rendered body with the owner looking forward, down and during mechanic poses. Cover camera-relative movement with `cameraControls`, pole landing and exchange with `mountainExchange`, and Return launch input with `returnInput`. Select the affected `bridgeGuard`, `riverRecovery`, `contest`, `castleKeypad` and `rematch` cases for the shared gameplay and lifecycle paths. Add `-FirstPerson host`, `client` or `both` to seed a perspective in a Development fixture. Use `-FirstPerson client` for the PvP victim check while preserving the Host's raised third-person carry assertion. Add `-PoleGripFrames` for the isolated airborne owner view. Use separate run IDs and keep the old captures and playtest packages.
 
 Use actual keyboard and mouse input in the normal Windows Player to confirm V, settings, UI ownership and Development exclusion. Compare representative CPU and GPU samples at matching player locations and note view-dependent draw differences. Record the verified push and post-push warmed map and runtime publication independently. Full-world, full-match and full E2E runs belong to final integration.
+
+
+## V3-TRAP-02
+
+Unity 6000.3.27f1에서 `-batchmode -nographics -quit -executeMethod TwinEdge.Levels.Editor.TrapCorridorReviewV3.ValidateSaved`로 저장 레이아웃과 캐릭터 캡슐을 검사한다. 타일 정규 방향 보행과 달리기, 기둥 주위 대각선 우회, 개별 지지 제거, 점프, 닫힌 마개의 차단과 임시 개방 통과를 검사한다. 저장 씬과 경기 진행 상태는 쓰지 않는다. 격리 체크아웃에서 `TrapCorridorGeneratorV3.GenerateAndSave`를 실행하고 타일 매핑 SHA-256과 레이아웃 검사를 대조한다.
+
+작업 중 D3D11에서는 `-force-d3d11`과 `TwinEdge.Levels.Editor.TrapCorridorReviewV3.ReviewWithGraphics`를 사용한다. 1인칭 눈과 5m 3인칭 궤도는 에디터 카메라 참조 시점이다. 실제 V 입력, 리그 수명과 시점 전환의 Player 계약을 V3-CAMERA-01에서 확인했다. 에디터 `Camera.Render`의 CPU와 GC 표본은 Player 전체 프레임과 별도로 기록한다.
+
+푸시 확인 뒤 [공식 지도 캡처](#official-screenshots)는 깨끗한 별도 체크아웃에서 실행한다. 같은 커밋으로 1800×1200의 워밍업된 D3D11 배치 에디터를 시작해 `TwinEdge.Levels.Editor.TrapCorridorScreenshotsV3.CapturePublished`를 실행한다. 결과는 `Screenshots/Development/TrapCorridor/<short-commit>/`에 `development_trap_corridor_*`로 저장된다. 검증된 파일을 보관 위치에 추가하며 다른 커밋의 파일과 이전 플레이테스트 배포본을 보존한다. 전체 세계, 경기, E2E Relay는 최종 통합에서 다룬다.

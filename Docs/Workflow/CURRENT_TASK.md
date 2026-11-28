@@ -1,21 +1,21 @@
 # Current task
 
-**V3-TRAP-01** · Trap corridor renewal design and technical investigation
+**V3-TRAP-02** · Castle expansion and grid trap corridor
 
-**Checkpoint** `READY_TO_COMMIT` · **Base** `e6c15c045af0cef63eb296a315c8179944548be6`
+**Checkpoint** `READY_TO_COMMIT` · **Base** `3ab6e4f62c615297929ab3f04d02fcedf3c7a30a`
 
-Complex · Level, Gameplay, Network, Rendering and Audio. Lightweight Task-Centric Orchestration V2 uses the same session for all Worker roles. Shared scope comprises the design, architecture, two entry-point links and workflow state. The pre-existing untracked design PDF stays local. V3-AUDIO-SETTINGS and V3-CAMERA-01 receipts match their recorded source commits and 42 published file hashes. ROADMAP carries the camera publication and the preserved 302 official images.
+Complex · Level, Rendering and Gameplay · Lightweight Task-Centric Orchestration V2. Live remote main and local HEAD matched at intake. The design PDF was already untracked. V3-TRAP-01 is complete at the base commit.
 
-| Subtask | State | Worker, dependency and result |
+| Subtask | State | Worker, dependency and next action |
 | --- | --- | --- |
-| TRAP01-A | `COMPLETED` | Explore · Level and Gameplay. Verified active scene references, saved world bounds, current runtime-only route and checkpoint values. |
-| TRAP01-B | `COMPLETED` | Implement · Design. Approved geometry, effects, mechanics, damage, safety and lifecycle documented. Interim timing values use one-third and two-thirds interpolation. |
-| TRAP01-C | `COMPLETED` | Explore and Plan · Level and Rendering, after A. Existing overlapping layout ruled out for a simple retrofit. East hall and sewer bodies pass saved Collider screening. Candidate connections and rights were recorded. |
-| TRAP01-D/E | `COMPLETED` | Explore and Plan · Gameplay and Network, after A/B. Captured owner movement and server approval boundaries, re-entry/rematch, damage and the gem drop/respawn ordering risk. |
-| TRAP01-F/G | `COMPLETED` | Explore and Plan · Level, Gameplay, Audio and Rendering, after A/C. Documented current sewer, bare travel times, focused camera/audio checks and future CPU/GPU/GC/network measurements. |
-| TRAP01-H | `IN_PROGRESS` | Review, Validate and Finalize, after B–G. L0 links, values, latest visual receipts and docs-only scope passed. Stage the exact shared paths, check remote ancestry and publish to main. |
+| TRAP02-A | `COMPLETED` | Explore and Plan. Unity candidate probe found no hall or sewer overlap. Legacy keep, stair-tower lining and curtain stop the direct crossing. The selected A variant turns at Z=2363 south of the stair lining, beyond A/B, and joins the courtyard at Z=2170. Three sealed sockets replace the local wall solids. Validate the opened sockets in an unsaved fixture and the closed defaults in the saved scene. |
+| TRAP02-B–E | `COMPLETED` | Implement. Saved the hall, pit, 200 independent tiles, galleries, sockets and anchors. The isolated capsule crossed both temporarily opened castle interfaces and the closed fixtures blocked normal entry. |
+| TRAP02-F | `COMPLETED` | L0 reference audit, L1/L2 saved and regenerated CharacterController checks, D3D11 visual review and scoped two-peer Castle regression passed. |
+| TRAP02-G | `IN_PROGRESS` | Finalize exact staged paths, push to the verified live main and publish the 14 standard plus 11 development images in a clean checkout. |
 
-Optional ignored evidence is in `Docs/Development/TrapCorridorRenewal/V1/Planning/`, including the spatial script/output, L0 validation and artifact preservation manifests. A receipt checker initially expected the camera CSV schema for audio. The separate audio source receipt supplied the commit and all 20 image hashes then passed. Connector clearance, load-bearing support, runtime and performance checks belong to later stages. L5, playtest 04 and release stay deferred. Official capture is skipped for this documentation change. Finalize this request and wait for a new user request before implementing any successor.
+Optional ignored evidence is under `Docs/Development/TrapCorridorRenewal/V1/Layout/`. The candidate, generation, physics, D3D11, isolated Player and cold checkout runs use separate IDs. The prior 302 root screenshots, 58 nested images and other preservation manifest entries matched. The first physics run exposed occupied diagonal corners and a central pier alignment. The clear lane and continuous bypass paths passed. The refined tile visuals and corrected Unity-object digest passed on the final saved scene. The saved and regenerated mapping SHA-256 is `3422c2b9c92e11c5b67ded5629f44caf3ef72086dd7c422ee3605309c4f4ea49`.
+
+The staged scope is the isolated generated layout, supporting assets, three closed castle sockets, review and capture tools, and shared docs. Main's previous live source matched the base. Publication is separate from the source checks. Full world, match and E2E are deferred. V3-TRAP-03 and later tasks remain queued.
 
 ## State and handoff
 

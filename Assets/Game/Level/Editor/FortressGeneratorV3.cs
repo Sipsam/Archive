@@ -68,6 +68,8 @@ namespace TwinEdge.Levels.Editor
                     case FortressPartV3.UndergroundAccess:Access(g.transform);break;
                     default:Cavern(g.transform);break;
                 }
+                if (owner.gameObject.scene.GetRootGameObjects().Any(root => root.GetComponent<TrapCorridorLayoutV3>()))
+                    TrapCorridorPortalAuthoringV3.AddSockets(g.transform, owner.part, false);
                 Undo.RegisterCompleteObjectUndo(owner,"Publish fortress");if(owner.generated)Undo.DestroyObjectImmediate(owner.generated);owner.generated=g;
                 EditorUtility.SetDirty(owner);EditorSceneManager.MarkSceneDirty(owner.gameObject.scene);AssetDatabase.SaveAssets();Undo.FlushUndoRecordObjects();Undo.CollapseUndoOperations(group);
                 using(var sha=System.Security.Cryptography.SHA256.Create())
