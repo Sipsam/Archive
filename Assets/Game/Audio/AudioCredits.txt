@@ -29,6 +29,10 @@ inventory/metal-small1.wav  Underground platform activation
 inventory/wood-small.wav    Contact hits, bridge warning, raft damage, switch
 world/door.wav              Gate opening, bridge collapse, raft break
 
+V3-TRAP-03 reuses the credited RPG Sound Pack clips for seven corridor
+warning/activation pairs. The Unity cue catalog applies gain, spatial
+attenuation and pitch to the existing files. No new audio files were imported.
+
 V3-PRES-05 - Music, ambience and character/gameplay audio
 All entries below were verified 2026-11-27 as CC0 1.0 Universal on the listed release pages.
 https://creativecommons.org/publicdomain/zero/1.0/

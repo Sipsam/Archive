@@ -120,6 +120,15 @@ public sealed partial class V3GameplaySmoke : MonoBehaviour
             Application.Quit(failed ? 2 : 0);
             yield break;
         }
+        if (Environment.GetCommandLineArgs().Contains("-v3CorridorMechanics"))
+        {
+            yield return RunCorridorMechanics(game, remote);
+            if (host) yield return Until(() => !game.IsGameReady, "Corridor client left");
+            var leave = sessions.LeaveRoomAsync();
+            yield return Until(() => leave.IsCompleted && !manager.IsListening, "Corridor session closed");
+            Application.Quit(failed ? 2 : 0);
+            yield break;
+        }
         bool impaired = Environment.GetCommandLineArgs().Contains("-v3ImpairedRelay");
         if (impaired)
         {

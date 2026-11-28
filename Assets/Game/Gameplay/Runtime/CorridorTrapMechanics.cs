@@ -1,0 +1,514 @@
+using System;
+using System.Collections.Generic;
+using TwinEdge.Audio;
+using TwinEdge.Levels;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using static TwinEdge.Gameplay.CorridorTrapDefinition;
+using static TwinEdge.Gameplay.CorridorTrapPhysics;
+
+namespace TwinEdge.Gameplay
+{
+    public enum CorridorTrapEventKind { Contact, FallRecovery, Shock }
+    public enum CorridorProjectileEnd { Flying, World, Player, Boundary, Expired, Cleared }
+
+    public readonly struct CorridorTrapEvent
+    {
+        public readonly CorridorTrapEventKind EventKind;
+        public readonly CorridorTrapActivation Activation;
+        public readonly int Slot, Life;
+        public readonly double Time;
+        public readonly Vector3 Position;
+        public readonly int ProjectileId;
+        public readonly Vector3 ShockDisplacement;
+
+        internal CorridorTrapEvent(CorridorTrapEventKind eventKind, CorridorTrapActivation activation,
+            CorridorTrapTarget target, double time, Vector3 position, int projectileId = 0)
+        {
+            EventKind = eventKind;
+            Activation = activation;
+            Slot = target.Slot;
+            Life = target.Life;
+            Time = time;
+            Position = position;
+            ProjectileId = projectileId;
+            ShockDisplacement = eventKind == CorridorTrapEventKind.Shock ? activation.ShockDirection * 5 : Vector3.zero;
+        }
+    }
+
+    public struct CorridorProjectile
+    {
+        public CorridorTrapActivation Activation { get; internal set; }
+        public int Id { get; internal set; }
+        public int Shot { get; internal set; }
+        public Vector3 Origin { get; internal set; }
+        public Vector3 Direction { get; internal set; }
+        public float Speed => ArrowSpeed;
+        public double Start { get; internal set; }
+        public Vector3 Position { get; internal set; }
+        public CorridorProjectileEnd EndReason { get; internal set; }
+        public Vector3? ApprovedImpact { get; internal set; }
+    }
+
+    /// <summary>Explicitly driven corridor mechanics. The caller owns the match clock and target sampling.</summary>
+    public sealed class CorridorTrapMechanics : IDisposable
+    {
+        sealed class Slot
+        {
+            internal CorridorTrapActivation Activation;
+            internal TrapCorridorLayoutV3.Tile Tile;
+            internal CorridorTrapPhase Phase;
+            internal CorridorTrapView View;
+            internal int NextShot;
+            internal bool Open, RendererWasEnabled, SupportWasEnabled;
+            internal readonly Dictionary<(int Slot, int Life), double> SpecialEvents = new();
+        }
+
+        struct Arrow
+        {
+            internal CorridorProjectile State;
+            internal Transform View;
+            internal double LastTime;
+        }
+
+        readonly TrapCorridorLayoutV3 layout;
+        readonly PhysicsScene physics;
+        readonly bool authority;
+        readonly ulong match;
+        readonly uint epoch;
+        readonly CorridorTrapPresentation presentation;
+        readonly Slot[] occupied;
+        readonly uint[] revisions;
+        readonly List<Slot> active = new();
+        readonly Stack<Slot> unused = new();
+        readonly List<Arrow> arrows = new();
+        readonly List<CorridorTrapEvent> events = new();
+        readonly List<CorridorProjectile> projectileEvents = new();
+        static readonly Comparison<CorridorTrapEvent> ContactOrder = CompareContacts;
+        RaycastHit[] hits = new RaycastHit[16];
+        Collider[] overlaps = new Collider[8];
+        int nextProjectile;
+        double previous = double.NegativeInfinity;
+        bool ticking, disposed;
+
+        public event Action<CorridorTrapEvent> Detected;
+        public event Action<CorridorProjectile> ProjectileChanged;
+        public int OccupiedCount => active.Count;
+        public int ProjectileCount => arrows.Count;
+
+        public CorridorTrapMechanics(TrapCorridorLayoutV3 layout, bool authority, ulong match, uint epoch,
+            CorridorTrapPresentation presentation = null)
+        {
+            this.layout = layout ? layout : throw new ArgumentNullException(nameof(layout));
+            this.authority = authority;
+            this.match = match;
+            this.epoch = epoch;
+            this.presentation = presentation;
+            physics = layout.gameObject.scene.GetPhysicsScene();
+            occupied = new Slot[layout.tiles.Length];
+            revisions = new uint[occupied.Length];
+        }
+
+        public bool TryActivate(CorridorTrapActivation activation)
+        {
+            EnsureIdle();
+            int index = activation.TileId - 1;
+            if (activation.Match != match || activation.Epoch != epoch || (uint)index >= (uint)occupied.Length ||
+                occupied[index] != null || activation.Revision <= revisions[index]) return false;
+            var tile = layout.tiles[index];
+            if (activation.Zone != tile.zone || tile.id != activation.TileId ||
+                (authority && activation.WarningStart < previous) ||
+                (activation.Kind == CorridorTrapKind.Arrow && !tile.ArrowEligible)) return false;
+            var slot = unused.Count == 0 ? new Slot() : unused.Pop();
+            slot.Activation = activation;
+            slot.Tile = tile;
+            slot.Phase = CorridorTrapPhase.Pending;
+            slot.NextShot = 0;
+            slot.SpecialEvents.Clear();
+            occupied[index] = slot;
+            revisions[index] = activation.Revision;
+            active.Add(slot);
+            return true;
+        }
+
+        public bool TryGetPhase(int tileId, out CorridorTrapPhase phase)
+        {
+            var slot = tileId >= 1 && tileId <= occupied.Length ? occupied[tileId - 1] : null;
+            phase = slot?.Phase ?? CorridorTrapPhase.Rest;
+            return slot != null;
+        }
+
+        public bool TryGetProjectile(int id, out CorridorProjectile projectile)
+        {
+            foreach (var arrow in arrows)
+            {
+                if (arrow.State.Id != id) continue;
+                projectile = arrow.State;
+                return true;
+            }
+            projectile = default;
+            return false;
+        }
+
+        // Replica restoration is an explicit authoritative edge. Collapsing support
+        // locally at ActiveStart gives the owner the same floor for controller motion.
+        public bool ConfirmReplicaRestoration(int tileId, uint revision)
+        {
+            EnsureIdle();
+            if (authority || tileId < 1 || tileId > occupied.Length) return false;
+            var slot = occupied[tileId - 1];
+            if (slot == null || slot.Activation.Revision != revision ||
+                slot.Activation.Kind != CorridorTrapKind.Collapse || previous < slot.Activation.ActiveEnd) return false;
+            Restore(slot);
+            slot.Phase = CorridorTrapPhase.Rest;
+            return true;
+        }
+
+        public void Tick(double now, IReadOnlyList<CorridorTrapTarget> targets)
+        {
+            EnsureIdle();
+            if (!double.IsFinite(now) || authority && now < previous) throw new ArgumentOutOfRangeException(nameof(now));
+            // NGO can correct the estimated server clock backwards on a replica.
+            // Freeze its phase until the estimate catches up.
+            now = Math.Max(previous, now);
+            if (targets == null) throw new ArgumentNullException(nameof(targets));
+            ticking = true;
+            double from = double.IsNegativeInfinity(previous) ? now : previous;
+            try
+            {
+                for (int i = 0; i < active.Count; i++) UpdateSlot(active[i], from, now, targets);
+                presentation?.ExpireImpacts(now);
+                for (int i = arrows.Count - 1; i >= 0; i--) MoveArrow(i, from, now, targets);
+                for (int i = active.Count - 1; i >= 0; i--)
+                {
+                    var slot = active[i];
+                    if (now < slot.Activation.RestEnd || slot.Open) continue;
+                    occupied[slot.Activation.TileId - 1] = null;
+                    active.RemoveAt(i);
+                    unused.Push(slot);
+                }
+                previous = now;
+                foreach (var edge in projectileEvents) ProjectileChanged?.Invoke(edge);
+                if (events.Count > 1) events.Sort(ContactOrder);
+                foreach (var contact in events) Detected?.Invoke(contact);
+            }
+            finally
+            {
+                events.Clear();
+                projectileEvents.Clear();
+                ticking = false;
+            }
+        }
+
+        static int CompareContacts(CorridorTrapEvent a, CorridorTrapEvent b)
+        {
+            int time = a.Time.CompareTo(b.Time);
+            if (time != 0) return time;
+            int tile = a.Activation.TileId.CompareTo(b.Activation.TileId);
+            if (tile != 0) return tile;
+            int slot = a.Slot.CompareTo(b.Slot);
+            return slot != 0 ? slot : a.ProjectileId.CompareTo(b.ProjectileId);
+        }
+
+        void UpdateSlot(Slot slot, double from, double now, IReadOnlyList<CorridorTrapTarget> targets)
+        {
+            var activation = slot.Activation;
+            var tile = slot.Tile;
+            var phase = activation.PhaseAt(now);
+            if (phase == CorridorTrapPhase.Pending) return;
+            Vector3 audioPosition = activation.Kind == CorridorTrapKind.Arrow ? tile.arrowAnchor : tile.worldCenter;
+            if (slot.Phase == CorridorTrapPhase.Pending && phase == CorridorTrapPhase.Warning && now - activation.WarningStart < .45)
+                presentation?.Play(Cue(activation.Kind, false), audioPosition);
+            if (slot.Phase < CorridorTrapPhase.Active && phase == CorridorTrapPhase.Active &&
+                activation.Kind != CorridorTrapKind.Arrow && now - activation.ActiveStart < .45)
+                presentation?.Play(Cue(activation.Kind, true), audioPosition);
+
+            if (activation.Kind == CorridorTrapKind.Collapse)
+            {
+                if (phase == CorridorTrapPhase.Active && !slot.Open)
+                {
+                    slot.RendererWasEnabled = tile.floorRenderer.enabled;
+                    slot.SupportWasEnabled = tile.floorSupport.enabled;
+                    tile.floorRenderer.enabled = false;
+                    tile.floorSupport.enabled = false;
+                    slot.Open = true;
+                }
+                if (slot.Open)
+                {
+                    if (authority) DetectFalls(slot, now, targets);
+                    if (phase == CorridorTrapPhase.Rest)
+                    {
+                        bool occupiedPit = false;
+                        foreach (var target in targets)
+                        {
+                            if (!InPit(target, tile) && !SweptCapsuleBox(target, tile.floorBounds)) continue;
+                            occupiedPit = true;
+                            break;
+                        }
+                        if (authority && !occupiedPit) Restore(slot);
+                        else phase = CorridorTrapPhase.Restoring;
+                    }
+                }
+            }
+            else if (activation.Kind == CorridorTrapKind.Arrow)
+            {
+                // A replica animates the same seeded shots. It never approves impacts.
+                while (slot.NextShot < ArrowCount && activation.ActiveStart + slot.NextShot * ArrowInterval <= now)
+                    Launch(slot, slot.NextShot++, now);
+            }
+            else if (authority && (phase == CorridorTrapPhase.Active ||
+                     activation.Kind == CorridorTrapKind.Blade && from < activation.ActiveEnd && now >= activation.ActiveStart))
+            {
+                DetectAttacks(slot, from, now, targets);
+            }
+
+            slot.Phase = phase;
+            if (presentation == null) return;
+            if (phase == CorridorTrapPhase.Warning || phase == CorridorTrapPhase.Active || phase == CorridorTrapPhase.Restoring)
+            {
+                slot.View ??= presentation.Rent(activation.Kind);
+                slot.View.Show(activation, tile, phase, now, layout.interior.max.y);
+            }
+            else ReleaseView(slot);
+        }
+
+        void DetectAttacks(Slot slot, double from, double now, IReadOnlyList<CorridorTrapTarget> targets)
+        {
+            var activation = slot.Activation;
+            bool blade = activation.Kind == CorridorTrapKind.Blade;
+            double start = blade ? Math.Max(from, activation.ActiveStart) : now;
+            double end = blade ? Math.Min(now, activation.ActiveEnd) : now;
+            float startFraction = Fraction(from, now, start);
+            float endFraction = Fraction(from, now, end);
+            var volume = TileVolume(slot.Tile, activation.Kind switch
+            {
+                CorridorTrapKind.Spike => SpikeHeight,
+                CorridorTrapKind.Flame => FlameHeight,
+                CorridorTrapKind.Falling => FallingHeight,
+                _ => 2f
+            });
+            foreach (var target in targets)
+            {
+                var position = target.Center;
+                double contactTime = now;
+                if (blade)
+                {
+                    var a = target.CenterAt(startFraction);
+                    var b = target.CenterAt(endFraction);
+                    if (!BladeSweep(slot.Tile.worldCenter, target, a, b, BladeAngle(activation, start),
+                            BladeAngle(activation, end), out float hit)) continue;
+                    position = Vector3.LerpUnclamped(a, b, hit);
+                    contactTime = start + (end - start) * hit;
+                }
+                else if (CapsuleBoxDistance(position, target.HalfAxis, volume) > target.Radius) continue;
+
+                var eventKind = CorridorTrapEventKind.Contact;
+                if (activation.Kind == CorridorTrapKind.Shock)
+                {
+                    var key = (target.Slot, target.Life);
+                    if (slot.SpecialEvents.TryGetValue(key, out double last) && now - last < ShockRepeat) continue;
+                    slot.SpecialEvents[key] = now;
+                    eventKind = CorridorTrapEventKind.Shock;
+                }
+                else if (!blade)
+                {
+                    position.y = Mathf.Clamp(volume.center.y, position.y - target.HalfAxis, position.y + target.HalfAxis);
+                    position = volume.ClosestPoint(position);
+                }
+                events.Add(new CorridorTrapEvent(eventKind, activation, target, contactTime, position));
+            }
+        }
+
+        Bounds PitVolume(TrapCorridorLayoutV3.Tile tile)
+        {
+            float top = tile.floorBounds.min.y - .02f;
+            float bottom = layout.pit.min.y - .5f;
+            return new Bounds(new Vector3(tile.worldCenter.x, (top + bottom) * .5f, tile.worldCenter.z),
+                new Vector3(tile.floorBounds.size.x, top - bottom, tile.floorBounds.size.z));
+        }
+
+        bool InPit(CorridorTrapTarget target, TrapCorridorLayoutV3.Tile tile)
+        {
+            var pit = PitVolume(tile);
+            return CapsuleBoxDistance(target.Center, target.HalfAxis, pit) <= target.Radius;
+        }
+
+        void DetectFalls(Slot slot, double now, IReadOnlyList<CorridorTrapTarget> targets)
+        {
+            var pit = PitVolume(slot.Tile);
+            foreach (var target in targets)
+            {
+                if (!SweptCapsuleBox(target, pit) || !slot.SpecialEvents.TryAdd((target.Slot, target.Life), now)) continue;
+                events.Add(new CorridorTrapEvent(CorridorTrapEventKind.FallRecovery, slot.Activation, target, now, target.Center));
+            }
+        }
+
+        public bool IsTileRecoverySupport(Collider candidate)
+        {
+            if (!candidate || !candidate.enabled) return false;
+            foreach (var tile in layout.tiles)
+                if (candidate == tile.floorSupport) return true;
+            return false;
+        }
+
+        void Launch(Slot slot, int shot, double now)
+        {
+            double start = slot.Activation.ActiveStart + shot * ArrowInterval;
+            var state = new CorridorProjectile
+            {
+                Id = ++nextProjectile, Activation = slot.Activation, Shot = shot,
+                Origin = slot.Activation.ArrowOrigin(slot.Tile, shot), Direction = slot.Tile.arrowAxis,
+                Start = start
+            };
+            state.Position = state.Origin;
+            if (now - start < .2) presentation?.Play(Cue(CorridorTrapKind.Arrow, true), state.Origin);
+            arrows.Add(new Arrow { State = state, View = presentation?.RentArrow(), LastTime = start });
+            projectileEvents.Add(state);
+        }
+
+        void MoveArrow(int index, double from, double now, IReadOnlyList<CorridorTrapTarget> targets)
+        {
+            var arrow = arrows[index];
+            var state = arrow.State;
+            double endTime = Math.Min(now, state.Start + ArrowLifetime);
+            Vector3 delta = state.Direction * (ArrowSpeed * (float)(endTime - arrow.LastTime));
+            float length = delta.magnitude;
+            CorridorProjectileEnd reason = CorridorProjectileEnd.Flying;
+            float first = BoundaryFraction(state.Position, delta);
+            if (first < 1) reason = CorridorProjectileEnd.Boundary;
+            if (authority)
+            {
+                float wall = WorldHit(state, length, arrow.LastTime == state.Start);
+                if (wall <= first)
+                {
+                    first = wall;
+                    reason = CorridorProjectileEnd.World;
+                }
+                int slot = int.MaxValue;
+                float startFraction = Fraction(from, now, arrow.LastTime);
+                float endFraction = Fraction(from, now, endTime);
+                CorridorTrapTarget victim = default;
+                foreach (var target in targets)
+                {
+                    Vector3 start = target.CenterAt(startFraction);
+                    Vector3 end = target.CenterAt(endFraction);
+                    float hit = CapsuleEntry(state.Position - start, delta - (end - start),
+                        target.HalfAxis, target.Radius + ArrowRadius);
+                    if (!float.IsFinite(hit) || !(hit < first || hit == first &&
+                        (reason == CorridorProjectileEnd.Flying || reason == CorridorProjectileEnd.Player && target.Slot < slot))) continue;
+                    first = hit;
+                    reason = CorridorProjectileEnd.Player;
+                    slot = target.Slot;
+                    victim = target;
+                }
+                if (reason == CorridorProjectileEnd.Player)
+                    events.Add(new CorridorTrapEvent(CorridorTrapEventKind.Contact, state.Activation, victim,
+                        arrow.LastTime + (endTime - arrow.LastTime) * first, state.Position + delta * first, state.Id));
+            }
+            state.Position += delta * first;
+            if (reason == CorridorProjectileEnd.Flying && endTime >= state.Start + ArrowLifetime)
+                reason = CorridorProjectileEnd.Expired;
+            if (reason != CorridorProjectileEnd.Flying)
+            {
+                state.EndReason = reason;
+                if (reason is CorridorProjectileEnd.Player or CorridorProjectileEnd.World)
+                {
+                    state.ApprovedImpact = state.Position;
+                    presentation?.Impact(state.Position, now);
+                }
+                projectileEvents.Add(state);
+                presentation?.ReturnArrow(arrow.View);
+                arrows.RemoveAt(index);
+                return;
+            }
+            if (arrow.View) arrow.View.SetPositionAndRotation(state.Position, Quaternion.LookRotation(state.Direction));
+            arrow.State = state;
+            arrow.LastTime = endTime;
+            arrows[index] = arrow;
+        }
+
+        float BoundaryFraction(Vector3 start, Vector3 delta)
+        {
+            var limits = layout.interior;
+            limits.Encapsulate(layout.entrySafeZone);
+            limits.Encapsulate(layout.exitSafeZone);
+            limits.Expand(.1f);
+            if (!limits.Contains(start)) return 0;
+            if (limits.Contains(start + delta)) return 1;
+            int axis = delta.x != 0 ? 0 : 2;
+            float boundary = delta[axis] > 0 ? limits.max[axis] : limits.min[axis];
+            return Mathf.Clamp01((boundary - start[axis]) / delta[axis]);
+        }
+
+        float WorldHit(CorridorProjectile state, float length, bool atOrigin)
+        {
+            if (atOrigin)
+            {
+                int count;
+                while ((count = physics.OverlapSphere(state.Position, ArrowRadius, overlaps, ~0, QueryTriggerInteraction.Ignore)) == overlaps.Length)
+                    Array.Resize(ref overlaps, overlaps.Length * 2);
+                for (int i = 0; i < count; i++)
+                    if (IsWorld(overlaps[i])) return 0;
+            }
+            if (length <= 0) return float.PositiveInfinity;
+            int hitCount;
+            while ((hitCount = physics.SphereCast(state.Position, ArrowRadius, state.Direction, hits, length,
+                       ~0, QueryTriggerInteraction.Ignore)) == hits.Length)
+                Array.Resize(ref hits, hits.Length * 2);
+            float first = float.PositiveInfinity;
+            for (int i = 0; i < hitCount; i++)
+                if (IsWorld(hits[i].collider)) first = Mathf.Min(first, hits[i].distance / length);
+            return first;
+        }
+
+        static bool IsWorld(Collider collider) => collider && collider is not CharacterController &&
+            !collider.GetComponentInParent<GameplayCharacter>();
+        static float Fraction(double from, double to, double sample) =>
+            to > from ? Mathf.Clamp01((float)((sample - from) / (to - from))) : 1;
+
+        void ReleaseView(Slot slot)
+        {
+            if (slot.View == null) return;
+            presentation.Return(slot.Activation.Kind, slot.View);
+            slot.View = null;
+        }
+
+        static void Restore(Slot slot)
+        {
+            if (!slot.Open) return;
+            if (slot.Tile.floorSupport) slot.Tile.floorSupport.enabled = slot.SupportWasEnabled;
+            if (slot.Tile.floorRenderer) slot.Tile.floorRenderer.enabled = slot.RendererWasEnabled;
+            slot.Open = false;
+        }
+
+        void EnsureIdle()
+        {
+            if (disposed) throw new ObjectDisposedException(nameof(CorridorTrapMechanics));
+            if (ticking) throw new InvalidOperationException("Change corridor activations between ticks.");
+        }
+
+        // Dispose after the caller evacuates occupants or begins unloading the scene.
+        public void Dispose()
+        {
+            if (disposed) return;
+            EnsureIdle();
+            disposed = true;
+            foreach (var slot in active)
+            {
+                Restore(slot);
+                ReleaseView(slot);
+            }
+            foreach (var arrow in arrows)
+            {
+                presentation?.ReturnArrow(arrow.View);
+                var state = arrow.State;
+                state.EndReason = CorridorProjectileEnd.Cleared;
+                ProjectileChanged?.Invoke(state);
+            }
+            active.Clear();
+            Array.Clear(occupied, 0, occupied.Length);
+            arrows.Clear();
+            presentation?.ClearImpacts();
+        }
+    }
+}

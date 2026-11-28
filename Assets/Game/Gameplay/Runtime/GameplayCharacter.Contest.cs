@@ -34,7 +34,7 @@ namespace TwinEdge.Gameplay
         readonly NetworkVariable<double> attackStartedAt = new(), hitReactAt = new();
         readonly NetworkVariable<double> throwPoseUntil = new();
         readonly NetworkVariable<double> attackAt = new(), grabAt = new(), holdBegan = new(), disabledUntil = new(), sprintUntil = new();
-        enum ContestMotion : byte { Free, Held, Hit, Thrown }
+        enum ContestMotion : byte { Free, Held, Hit, Thrown, CorridorShock }
 
         GameStateManager contestGame;
         PlayerMovement contestMovement;
@@ -44,6 +44,7 @@ namespace TwinEdge.Gameplay
         readonly Queue<(double Time, Vector3 Feet)> recentLiftTargets = new();
         double recoverAt, spentAt, sprintIntentUntil, lastResistance, nextJumpAt, respawnUntil;
         float nextSprintSend, ownerJumpDeadline, ownerMotionClock, grabObstructedSince;
+        float ownerShockRemaining;
         bool ownerJumpAccepted, ownerMotionStarted, strikePending;
         int ownerLife;
         uint ownerJumpSequence, lastJumpSequence;
@@ -443,6 +444,17 @@ namespace TwinEdge.Gameplay
                 impulse, impulse == Vector3.zero ? 0 : throwControlSeconds);
         }
 
+        internal bool TryApplyCorridorShockServer(CorridorTrapEvent contact)
+        {
+            if (contact.EventKind != CorridorTrapEventKind.Shock || contact.Slot != LobbySlot ||
+                !IsCurrentLifeServer(contact.Life) || !contestGame.CanPlay || !CanUseMovementAction ||
+                BridgeGameplay.Current?.Holds(OwnerClientId) == true) return false;
+
+            SetMotionServer(ContestMotion.CorridorShock,
+                contact.ShockDisplacement / CorridorTrapDefinition.ShockSeconds, CorridorTrapDefinition.ShockSeconds);
+            return true;
+        }
+
         void SetMotionServer(ContestMotion motion, Vector3 impulse, float seconds, ulong carrier = NoPlayer)
         {
             disabledUntil.Value = Now + seconds;
@@ -459,6 +471,7 @@ namespace TwinEdge.Gameplay
             ownerImpulse = impulse;
             ownerHolder = carrier;
             ownerMotionClock = seconds;
+            if (motion == ContestMotion.CorridorShock) ownerShockRemaining = seconds;
             ownerMotionStarted = false;
             ownerJumpDeadline = 0;
         }
@@ -485,7 +498,9 @@ namespace TwinEdge.Gameplay
             }
 
             // Each substep uses the normal capsule, including wall, ceiling and floor contacts.
-            float remaining = Time.deltaTime;
+            bool corridorShock = ownerMotion == ContestMotion.CorridorShock;
+            float remaining = corridorShock ? Mathf.Min(Time.deltaTime, ownerShockRemaining) : Time.deltaTime;
+            if (corridorShock) ownerShockRemaining -= remaining;
             while (remaining > 0)
             {
                 float dt = Mathf.Min(remaining, 1f / 120);
@@ -501,7 +516,7 @@ namespace TwinEdge.Gameplay
                     ownerImpulse.z *= Mathf.Exp(-5 * dt);
                 }
             }
-            if (Time.timeAsDouble < ownerMotionTime + ownerMotionClock) return true;
+            if (corridorShock ? ownerShockRemaining > 0 : Time.timeAsDouble < ownerMotionTime + ownerMotionClock) return true;
             contestMovement.ContinueContestVelocity(ownerImpulse, ownerMotion == ContestMotion.Hit);
             ownerMotion = ContestMotion.Free;
             return true;

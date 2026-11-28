@@ -15,7 +15,11 @@ namespace TwinEdge.Audio
         Checkpoint, Recovery, Win, Lose,
         StepSoft, StepHard, Jump, Land, AttackVoice, HurtVoice, EffortVoice,
         PoleGrab, PoleSwap, PoleContact, TimberLift, TimberCarry, TimberInstall,
-        RaftBoard, RaftStroke, LaunchCharge, LaunchFire, LaunchLand
+        RaftBoard, RaftStroke, LaunchCharge, LaunchFire, LaunchLand,
+        CorridorSpikeWarning, CorridorSpikeActive, CorridorFlameWarning, CorridorFlameActive,
+        CorridorArrowWarning, CorridorArrowActive, CorridorFallingWarning, CorridorFallingActive,
+        CorridorCollapseWarning, CorridorCollapseActive, CorridorShockWarning, CorridorShockActive,
+        CorridorBladeWarning, CorridorBladeActive
     }
 
     [CreateAssetMenu(menuName = "Twin Edge/Audio Cue Catalog")]

@@ -426,3 +426,11 @@ Unity 6000.3.27f1에서 `-batchmode -nographics -quit -executeMethod TwinEdge.Le
 작업 중 D3D11에서는 `-force-d3d11`과 `TwinEdge.Levels.Editor.TrapCorridorReviewV3.ReviewWithGraphics`를 사용한다. 1인칭 눈과 5m 3인칭 궤도는 에디터 카메라 참조 시점이다. 실제 V 입력, 리그 수명과 시점 전환의 Player 계약을 V3-CAMERA-01에서 확인했다. 에디터 `Camera.Render`의 CPU와 GC 표본은 Player 전체 프레임과 별도로 기록한다.
 
 푸시 확인 뒤 [공식 지도 캡처](#official-screenshots)는 깨끗한 별도 체크아웃에서 실행한다. 같은 커밋으로 1800×1200의 워밍업된 D3D11 배치 에디터를 시작해 `TwinEdge.Levels.Editor.TrapCorridorScreenshotsV3.CapturePublished`를 실행한다. 결과는 `Screenshots/Development/TrapCorridor/<short-commit>/`에 `development_trap_corridor_*`로 저장된다. 검증된 파일을 보관 위치에 추가하며 다른 커밋의 파일과 이전 플레이테스트 배포본을 보존한다. 전체 세계, 경기, E2E Relay는 최종 통합에서 다룬다.
+
+## V3-TRAP-03
+
+Unity 6000.3.27f1에서 `-batchmode -nographics -quit -executeMethod TwinEdge.Levels.Editor.TrapCorridorMechanicsReview.ValidateSaved`를 실행한다. 실제 저장 씬과 V3NetworkPlayer 캡슐로 공격 시각, 스윕, 지지 제거와 복원 및 풀 상한을 검사한다. 저장된 ±X 앵커 40개와 별도의 Z 방향 벽 픽스처를 사용한다. 씬을 저장하지 않는다.
+
+PowerShell에서 `$env:TWIN_EDGE_V3_BUILD = 'Builds/V3Development-TRAP03-<run>'`을 지정해 `TwinEdge.Levels.Editor.TrapCorridorMechanicsReview.BuildFocusedPeer`를 실행한다. 같은 빌드의 `Tools/Playtest/Run-Relay.ps1 -Case corridorMechanics -FirstPerson client -Screenshots -AudioTrace -EvidenceRoot Docs/Development/TrapCorridorRenewal/V1/Mechanics`에 `-Build`와 고유 `-Run`을 전달한다. 실제 입장 후 V3 입력으로 점프하고 서버가 원격 캡슐과 화살을 검증하며 승인 충격을 원격 owner에게 전달한다. 시점과 연출 강도는 이 개발 시험에서만 로컬 메모리로 변경한다. 시험 폴더로 발동 시각과 바닥 복원 사건을 전달한다. 생산 스냅샷 검증은 V3-TRAP-04에서 진행한다.
+
+D3D11 작업 검토는 Unity `-batchmode -force-d3d11 -quit -executeMethod TwinEdge.Levels.Editor.TrapCorridorMechanicsScreenshots.CaptureReview`를 사용한다. 푸시 뒤 실제 main과 동일한 깨끗한 체크아웃에서 [공식 지도 캡처](#official-screenshots)를 실행하고, 같은 그래픽 모드에서 `TrapCorridorMechanicsScreenshots.CapturePublished`로 개발 검증용 1800×1200 세트를 만든다. 1인칭과 3인칭은 해당 소스 Development Player에서 고정 렌더 타깃으로 캡처한다. 기존 파일을 보존하고 공식 개발 검증 이미지에 commit과 출처를 표기한다.

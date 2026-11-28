@@ -674,3 +674,171 @@ MonoBehaviour:
     priority: 112
     simultaneous: 2
     repeatInterval: 0.09
+  - id: 55
+    clip: {fileID: 8300000, guid: bd8ee027431cd124286c1b605140b40f, type: 3}
+    output: {fileID: 1464727125624981262, guid: 52de2442b5130864f969e967d158b7bf, type: 2}
+    volume: 0.22
+    pitch: {x: 1.1, y: 1.1}
+    spatialBlend: 1
+    minDistance: 2.5
+    maxDistance: 22
+    rolloff: 1
+    priority: 110
+    simultaneous: 4
+    repeatInterval: 0.05
+  - id: 56
+    clip: {fileID: 8300000, guid: eb00ff7aac0e10e41812fee3720b2eaa, type: 3}
+    output: {fileID: 1464727125624981262, guid: 52de2442b5130864f969e967d158b7bf, type: 2}
+    volume: 0.35
+    pitch: {x: 0.75, y: 0.75}
+    spatialBlend: 1
+    minDistance: 2.5
+    maxDistance: 22
+    rolloff: 1
+    priority: 110
+    simultaneous: 4
+    repeatInterval: 0.05
+  - id: 57
+    clip: {fileID: 8300000, guid: 71ef6cf207778114faf326f8792e9041, type: 3}
+    output: {fileID: 1464727125624981262, guid: 52de2442b5130864f969e967d158b7bf, type: 2}
+    volume: 0.28
+    pitch: {x: 0.67, y: 0.67}
+    spatialBlend: 1
+    minDistance: 2.5
+    maxDistance: 22
+    rolloff: 1
+    priority: 110
+    simultaneous: 4
+    repeatInterval: 0.05
+  - id: 58
+    clip: {fileID: 8300000, guid: 71ef6cf207778114faf326f8792e9041, type: 3}
+    output: {fileID: 1464727125624981262, guid: 52de2442b5130864f969e967d158b7bf, type: 2}
+    volume: 0.38
+    pitch: {x: 1, y: 1}
+    spatialBlend: 1
+    minDistance: 2.5
+    maxDistance: 22
+    rolloff: 1
+    priority: 110
+    simultaneous: 4
+    repeatInterval: 0.05
+  - id: 59
+    clip: {fileID: 8300000, guid: 29df846b9a7cdfa40956ba9141d938f2, type: 3}
+    output: {fileID: 1464727125624981262, guid: 52de2442b5130864f969e967d158b7bf, type: 2}
+    volume: 0.32
+    pitch: {x: 1.3, y: 1.3}
+    spatialBlend: 1
+    minDistance: 2.5
+    maxDistance: 22
+    rolloff: 1
+    priority: 110
+    simultaneous: 4
+    repeatInterval: 0.05
+  - id: 60
+    clip: {fileID: 8300000, guid: a491b123840254342a935b60808aaa84, type: 3}
+    output: {fileID: 1464727125624981262, guid: 52de2442b5130864f969e967d158b7bf, type: 2}
+    volume: 0.42
+    pitch: {x: 1.2, y: 1.2}
+    spatialBlend: 1
+    minDistance: 2.5
+    maxDistance: 22
+    rolloff: 1
+    priority: 110
+    simultaneous: 4
+    repeatInterval: 0.05
+  - id: 61
+    clip: {fileID: 8300000, guid: da3d9505869a1414697fc072a44c2dfc, type: 3}
+    output: {fileID: 1464727125624981262, guid: 52de2442b5130864f969e967d158b7bf, type: 2}
+    volume: 0.35
+    pitch: {x: 0.82, y: 0.82}
+    spatialBlend: 1
+    minDistance: 2.5
+    maxDistance: 22
+    rolloff: 1
+    priority: 110
+    simultaneous: 4
+    repeatInterval: 0.05
+  - id: 62
+    clip: {fileID: 8300000, guid: 7f3e9ebf2b80f724f928ed69f59d0ebf, type: 3}
+    output: {fileID: 1464727125624981262, guid: 52de2442b5130864f969e967d158b7bf, type: 2}
+    volume: 0.5
+    pitch: {x: 0.66, y: 0.66}
+    spatialBlend: 1
+    minDistance: 2.5
+    maxDistance: 22
+    rolloff: 1
+    priority: 110
+    simultaneous: 4
+    repeatInterval: 0.05
+  - id: 63
+    clip: {fileID: 8300000, guid: da3d9505869a1414697fc072a44c2dfc, type: 3}
+    output: {fileID: 1464727125624981262, guid: 52de2442b5130864f969e967d158b7bf, type: 2}
+    volume: 0.42
+    pitch: {x: 0.58, y: 0.58}
+    spatialBlend: 1
+    minDistance: 2.5
+    maxDistance: 22
+    rolloff: 1
+    priority: 110
+    simultaneous: 4
+    repeatInterval: 0.05
+  - id: 64
+    clip: {fileID: 8300000, guid: 7f3e9ebf2b80f724f928ed69f59d0ebf, type: 3}
+    output: {fileID: 1464727125624981262, guid: 52de2442b5130864f969e967d158b7bf, type: 2}
+    volume: 0.48
+    pitch: {x: 0.95, y: 0.95}
+    spatialBlend: 1
+    minDistance: 2.5
+    maxDistance: 22
+    rolloff: 1
+    priority: 110
+    simultaneous: 4
+    repeatInterval: 0.05
+  - id: 65
+    clip: {fileID: 8300000, guid: d9048135dc3cc4b46a9e6437c69cbc82, type: 3}
+    output: {fileID: 1464727125624981262, guid: 52de2442b5130864f969e967d158b7bf, type: 2}
+    volume: 0.29
+    pitch: {x: 0.8, y: 0.8}
+    spatialBlend: 1
+    minDistance: 2.5
+    maxDistance: 22
+    rolloff: 1
+    priority: 110
+    simultaneous: 4
+    repeatInterval: 0.05
+  - id: 66
+    clip: {fileID: 8300000, guid: a491b123840254342a935b60808aaa84, type: 3}
+    output: {fileID: 1464727125624981262, guid: 52de2442b5130864f969e967d158b7bf, type: 2}
+    volume: 0.47
+    pitch: {x: 0.72, y: 0.72}
+    spatialBlend: 1
+    minDistance: 2.5
+    maxDistance: 22
+    rolloff: 1
+    priority: 110
+    simultaneous: 4
+    repeatInterval: 0.05
+  - id: 67
+    clip: {fileID: 8300000, guid: 8fe8429f70bd5ad4a9d056887fb2d62c, type: 3}
+    output: {fileID: 1464727125624981262, guid: 52de2442b5130864f969e967d158b7bf, type: 2}
+    volume: 0.3
+    pitch: {x: 0.9, y: 0.9}
+    spatialBlend: 1
+    minDistance: 2.5
+    maxDistance: 22
+    rolloff: 1
+    priority: 110
+    simultaneous: 4
+    repeatInterval: 0.05
+  - id: 68
+    clip: {fileID: 8300000, guid: eb00ff7aac0e10e41812fee3720b2eaa, type: 3}
+    output: {fileID: 1464727125624981262, guid: 52de2442b5130864f969e967d158b7bf, type: 2}
+    volume: 0.37
+    pitch: {x: 1.15, y: 1.15}
+    spatialBlend: 1
+    minDistance: 2.5
+    maxDistance: 22
+    rolloff: 1
+    priority: 110
+    simultaneous: 4
+    repeatInterval: 0.05

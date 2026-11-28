@@ -73,7 +73,7 @@
 
 CastleFloor, Wall, StairMasonry, UndergroundStone, WroughtIronGrille 재질과 프로젝트 기본 Cube를 재사용했다. 회랑 전용 파생 바닥 재질 4개, 방사 재질 1개, 타일·석조 리브·경사 기단 메시 3개를 추가했다. 팀 원본과 공용 재질을 보존했으며 외부 에셋을 도입하지 않았다. 고정 석재는 정적 배칭 플래그를 사용한다. 타일 메시와 지지는 개별 상태를 지원한다. 장식에는 국소 광원 8개와 방사 재질을 사용한다.
 
-V3-TRAP-03은 이 참조로 타일의 효과와 물리 상태를 구성한다. 후속 검증 범위는 활성 화살 차폐, 캡슐과 공격 볼륨의 실제 여유, 열린 타일 안에 캐릭터가 있을 때의 지지 복원 순서다. [집중 검증과 계측](../Playtest/ValidationSummary.md#v3-trap-02)
+V3-TRAP-03은 저장된 타일과 벽 참조로 효과와 물리 상태를 구성한다. [집중 검증과 계측](../Playtest/ValidationSummary.md#v3-trap-02)
 
 ## 자산과 권리
 
@@ -104,7 +104,7 @@ CC0 범위 확인은 기존 audio notice의 출처·클립과 감사의 [KayKit 
 
 ## 런타임 책임과 발동 스케줄
 
-아래 이름은 기존 `TwinEdge.Levels`·`TwinEdge.Gameplay`에 맞춘 후보이며 신규 런타임 코드는 없다.
+V3-TRAP-03은 아래 개별 작동을 제공한다. 일정과 생산 경로는 V3-TRAP-04 이후의 설계다.
 
 | 책임 | 후속 구조 후보 |
 | --- | --- |
@@ -139,6 +139,26 @@ CC0 범위 확인은 기존 audio notice의 출처·클립과 감사의 [KayKit 
 서버는 안정 슬롯과 [GameplayCharacter](../../Assets/Game/Gameplay/Runtime/GameplayCharacter.cs)의 `RespawnCount`를 묶어 strike/slowUntil/resetAt/invulnerableUntil과 마지막 구역 진입을 저장한다. 0.35초 판정과 일반 피해는 server time으로 정렬한다. 같은 tick 다중 타격은 확정 시각과 안정적인 ID로 순서를 정하고 첫 승인부터 즉시 gate를 적용한다. 피격 번호와 별도로 감속·기록 만료를 계산하며 일반 예외와 피격 순서를 테스트한다. 안전 지대 진입/회랑 이탈은 서버 볼륨의 경계 사건으로 한 번만 reset한다. 입구와 출구에 계속 머무는 사람도 이후 화살에 맞고 기록이 유지된다. 일반 이동·충격·결투와 공유하는 스태미나 차감은 전용 서버 호출에서 `max(0,current−cost)`로 수행하고 기존 회복 지연과 동시 sprint 비용 순서를 검증한다. 기존 `SpendStamina`는 비용 미달이면 거절하는 경로도 있어 두 번째 피격 차감에 그대로 사용할 수 없다.
 
 [GemOwnership](../../Assets/Game/Gameplay/Runtime/GemOwnership.cs)의 `TryDropServer`는 1.5초 획득 보호를 적용한다. 승인된 회랑 피해만 호출할 수 있는 명시적 강제 드롭 사유를 추가하는 후보가 필요하다. 기존 `Release`의 owner/state/position/revision과 픽업 경합을 재사용한다. [RespawnManager](../../Assets/_Project/Scripts/Game/RespawnManager.cs)는 같은 프레임에 해당 소유자가 떨어뜨린 보석도 지역 목적지로 옮길 수 있다. 세 번째 피격 직후 일반 복구가 이를 상류 부두 등으로 덮으면 목표 위반이다. 회랑 사망 사유에서만 피격 위치/인접 유효 지지 최종 결과가 한 번 확정되게 한다. 붕괴 중 이미 바닥에 놓인 보석도 제거 상태가 바뀔 때 확인한다. 지지 후보는 같은 회랑/안전 구역 상단의 walkable mask, 캐릭터 캡슐 공간, 안정 경계 및 최근 제거 여부로 제한하고 가장 가까운 유효 지지, 결정적 동률 순서, 입구 안전 fallback을 제안한다. 기존 지하·강의 지역 복구, PvP drop 보호와 죽음 규칙은 다른 사유에서 기존 경로를 유지한다.
+
+## V3-TRAP-03 독립 함정 구현
+
+[CorridorTrapDefinition](../../Assets/Game/Gameplay/Runtime/CorridorTrapDefinition.cs)의 전조와 휴식은 양끝 사이 1/3 및 2/3을 계산한다. 선택 가중치는 승인된 구간별 표를 사용한다. [CorridorTrapMechanics](../../Assets/Game/Gameplay/Runtime/CorridorTrapMechanics.cs)의 호출자가 종류, 안정 타일 ID, zone, match, epoch, 증가 revision, 전조 시작 서버 시각 및 seed를 전달한다. 중앙 `Tick`은 두 시점의 같은 생명 캡슐 표본을 받는다. 활성 구간은 시작을 포함하고 끝을 제외한다. 타일당 현재 발동 하나와 최근 revision을 보관하고 종료 후 지원을 복원하고 시각 자원을 풀에 반환한다.
+
+| 함정 | 판정 및 표현 |
+| --- | --- |
+| 가시 | 저장된 5×5m footprint에서 Y=58부터 0.85m의 공격 볼륨과 캡슐을 비교한다. 팀 `MOV_TRAP_SPIKES_02` 단철가시 메시 16개와 어두운 바닥 소켓을 사용한다. 가시는 예고 중 올라와 활성 첫 시각에 정해진 높이에 닿는다. |
+| 화염 | 5×5×5m 공격 볼륨을 매 활성 표본 검사한다. `MOV_TRAP_FIRE_02` 단철 격자와 바닥 불씨 및 5m 코어 화염 메시를 사용한다. 추가 불씨만 연출 강도에 따라 숨긴다. |
+| 화살 | Y=59.15에서 20m/s로 0/0.25/0.50초에 발사한다. 첫 발은 중앙이며 나머지 두 발은 타일 폭에 반지름 0.02m 여유를 둔 seed 표본이다. 저장된 40개 앵커는 ±X다. 월드 sphere sweep과 직전·현재 이동 캡슐의 상대 경로를 비교해 가장 이른 충돌을 승인한다. 동률이면 월드 차폐를 먼저 적용하고 플레이어끼리는 슬롯으로 결정한다. 화살은 4초의 별도 수명과 안전 지대를 포함한 경계를 갖는다. 팀 `MOV_TRAP_ARROW_01` 메시와 세 철제 발사구, 안쪽 방향 표시, 재사용 충돌 링을 사용한다. |
+| 낙하 | 팀 `MOV_TRAP_ROCK_02` 돌이 천장 하단에서 내려와 전조가 끝날 때 Y=58에 닿는다. 활성 첫 표본에서 충돌 링과 5×5×4m 공격 부피가 함께 나타난다. 돌은 충돌 초기에 사라지고 판정은 0.5초까지 유지한다. |
+| 붕괴 | `floorRenderer`와 `floorSupport`를 한 타일 단위로 끈다. 균열 전조와 활성 붉은 가장자리를 표시한다. 캡슐이 바닥판 하단 아래 구덩이에 진입하면 슬롯·생명·발동당 복구를 요청한다. 2초가 지나도 구덩이 또는 복원판을 가로지르는 캡슐이 있으면 복원을 보류한다. replica 뷰는 해당 revision의 서버 복원 확인을 받는다. 유효 타일 지원은 활성 타일 BoxCollider의 동일성으로 구분한다. |
+| 충격 | seed에서 8방향을 고르고 축당 5m를 0.5초 동안 기존 owner 이동 RPC와 최대 1/120초 CharacterController 하위 단계에 전달한다. 직선 최대 5m, 대각선 최대 7.071m이며 측면 충돌에서 수평 성분을 끊는다. 이동 중 일반 조작을 제한하고 종료 때 남은 수평 힘을 넘기지 않는다. 동일 발동·슬롯·생명의 접촉 재요청 간격은 0.35초다. 캐리·PvP 모션·특수 이동 중에는 기존 제어가 우선하며 진행 중 충격도 중첩하지 않는다. |
+| 칼날 | 타일 중심에 Y=58.45–58.69의 폭 0.24m 상자 두 개를 배치한다. 철 날과 공격 볼륨은 가장 먼 모서리까지의 반경 2.3m, 초당 180° 및 seed 방향을 공유한다. 서버는 이전 각도와 현재 각도 사이의 캡슐 분리 거리와 칼날 끝 이동 상한을 비교한다. 마지막 분할의 보수적 허용 범위는 4mm다. |
+
+`Detected`는 일반 접촉, 추락 복구 또는 충격을 발동 식별자, 슬롯, 생명, 시각, 위치 및 해당되는 투사체 ID와 함께 전달한다. `ProjectileChanged`는 발사와 종료의 원점·방향·시각·판정 위치·소멸 사유를 전달한다. V3-TRAP-04가 서버 tick 및 경기 수명, 발동 스냅샷, 승인 화살 종점과 바닥 복원 전송을 연결한다. V3-TRAP-05가 일반 피해 gate와 쓰리 아웃·보석·체크포인트를 연결한다.
+
+[TrapMechanicAssets](../../Assets/Game/Level/Data/TrapCorridorV3/TrapMechanicAssets.asset)는 팀 모델의 메시를 선택한다. 저장 타일은 붕괴에 재사용한다. [CorridorTrapPresentation](../../Assets/Game/Gameplay/Runtime/CorridorTrapPresentation.cs)은 직접 작성한 발사구·균열·링·화염·쌍날을 팀 돌·철·방사 재질과 조합한다. 필수 전조, 활성 붉은 테두리와 공격 형상은 연출 강도 0%에서 유지한다. 시각 슬롯·화살·충돌 표현은 풀로 재사용하고 [공간음](AudioArchitecture.md#이벤트-소유권)은 같은 시각 경계를 한 번만 소비한다. 원본 프리팹의 Collider, Animator 및 ParticleSystem은 복제하지 않는다.
+
+정상 Castle Return과 저장된 닫힌 마개는 유지한다. 격리 에디터와 Development Player 시험에서 개별 발동을 요청한다. [검증 결과](../Playtest/ValidationSummary.md#v3-trap-03)
 
 ## 권한, 재입장과 경기 수명
 

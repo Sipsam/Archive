@@ -22,6 +22,10 @@ namespace TwinEdge.Presentation
         internal const bool DefaultFullscreen = false;
         static int firstMouse, thirdMouse, firstFov, thirdFov, shake, effectPercent;
         static bool prefersFirstPerson;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        static readonly bool corridorFixture =
+            System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-v3CorridorMechanics") >= 0;
+#endif
         internal static Vector2Int LastWindowSize { get; set; }
 
         internal static bool PrefersFirstPerson
@@ -129,6 +133,10 @@ namespace TwinEdge.Presentation
 
         static void Save(string key, int value)
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            // The two local fixture peers share Windows PlayerPrefs.
+            if (corridorFixture && key is (PerspectiveKey or EffectKey)) return;
+#endif
             PlayerPrefs.SetInt(key, value);
             PlayerPrefs.Save();
         }

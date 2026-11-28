@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory)][string]$Build,
     [Parameter(Mandatory)][string]$Run,
-    [ValidateSet('rematch','networkResult','networkCombat','networkClose','networkCloseResult','networkCloseRematch','networkCloseUnreachable','networkCloseClientLoss','presentation','settings','transition','transitionRecovery','foundation','foundationImpaired','cameraControls','poleRecovery','bridge','bridgeContact','bridgeDisconnect','bridgeGuard','river','riverRecovery','castleUnderground','castleReconnect','castleKeypad','cavernHazards','cavernReconnect','contest','contestRegions','contestLifecycle','return','returnInput','returnReconnect','mountain','mountainExchange','mountainFromSpawn','mountainEntry','full','canyon','approach','summit','castle','castleWalk','riverLink','middle','finish')]
+    [ValidateSet('rematch','networkResult','networkCombat','networkClose','networkCloseResult','networkCloseRematch','networkCloseUnreachable','networkCloseClientLoss','presentation','settings','transition','transitionRecovery','foundation','foundationImpaired','cameraControls','corridorMechanics','poleRecovery','bridge','bridgeContact','bridgeDisconnect','bridgeGuard','river','riverRecovery','castleUnderground','castleReconnect','castleKeypad','cavernHazards','cavernReconnect','contest','contestRegions','contestLifecycle','return','returnInput','returnReconnect','mountain','mountainExchange','mountainFromSpawn','mountainEntry','full','canyon','approach','summit','castle','castleWalk','riverLink','middle','finish')]
     [string]$Case = 'foundation',
     [string]$PolePlan = 'Docs/Development/Gameplay/V1/MountainPole/ContinuousPlan.json',
     [string]$ReturnPlan = 'Docs/Development/Gameplay/V1/MountainReturn/Route.json',
@@ -86,6 +86,7 @@ try {
         }
         '^foundationImpaired$' { $extra = @('-v3ImpairedRelay') }
         '^cameraControls$' { $extra = @('-v3CameraControls'); $captureFlag = '-v3ControlScreenshots' }
+        '^corridorMechanics$' { $extra = @('-v3CorridorMechanics'); $captureFlag = '-v3CorridorScreenshots' }
         '^poleRecovery$' { $mode = 'poleSmoke'; $evidence = 'poleEvidence' }
         '^bridge' {
             $mode = 'bridgeSmoke'; $evidence = 'bridgeEvidence'; $timeout = 560 + 30 * ($BridgeCarryRepeats - 1); $captureFlag = '-bridgeScreenshots'
@@ -228,9 +229,20 @@ finally {
             if (Test-Path -LiteralPath $codeFile) { Remove-Item -LiteralPath $codeFile }
         }
     }
-    if (($Case -eq 'rematch' -or $NetworkProfile) -and $createdOutput) {
+    if (($Case -in 'rematch','corridorMechanics' -or $NetworkProfile) -and $createdOutput) {
         foreach ($name in 'join-code.txt', 'join-code.tmp', 'replacement-code.txt', 'replacement-code.tmp') {
             $codeFile = Join-Path $output $name
+            if ($Case -eq 'corridorMechanics' -and (Test-Path -LiteralPath $codeFile)) {
+                $code = (Get-Content -Raw -LiteralPath $codeFile).Trim()
+                if ($code) {
+                    foreach ($log in Get-ChildItem -LiteralPath $output -File -Filter '*.log') {
+                        $contents = [IO.File]::ReadAllText($log.FullName)
+                        if ($contents.Contains($code)) {
+                            [IO.File]::WriteAllText($log.FullName, $contents.Replace($code, '[redacted]'))
+                        }
+                    }
+                }
+            }
             if (Test-Path -LiteralPath $codeFile) { Remove-Item -LiteralPath $codeFile }
         }
     }
