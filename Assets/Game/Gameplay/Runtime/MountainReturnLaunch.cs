@@ -187,8 +187,7 @@ namespace TwinEdge.Gameplay
                     CancelRpc(Revision.Value);
                     return;
                 }
-                var camera = Camera.main;
-                yaw = camera != null ? camera.transform.eulerAngles.y : transform.eulerAngles.y;
+                yaw = movement.ViewYaw;
                 pitch = Mathf.Clamp(pitch + input.Move.ReadValue<Vector2>().y * config.aimDegreesPerSecond * Time.deltaTime, config.minPitch, config.maxPitch);
                 if (!input.Launch.IsPressed())
                 {

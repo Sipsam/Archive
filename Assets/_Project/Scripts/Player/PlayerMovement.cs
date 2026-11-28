@@ -424,6 +424,14 @@ public sealed class PlayerMovement : NetworkBehaviour
 
     internal void GetMovementAxes(out Vector3 forward, out Vector3 right)
     {
+        if (ownerCamera && ownerCamera.isActiveAndEnabled)
+        {
+            Quaternion heading = Quaternion.Euler(0, ViewYaw, 0);
+            forward = heading * Vector3.forward;
+            right = heading * Vector3.right;
+            return;
+        }
+
         Transform reference = cameraTransform;
         if (reference == null && Camera.main != null)
         {
@@ -435,4 +443,8 @@ public sealed class PlayerMovement : NetworkBehaviour
         forward = Vector3.ProjectOnPlane(forward, Vector3.up).normalized;
         right = Vector3.ProjectOnPlane(right, Vector3.up).normalized;
     }
+
+    internal float ViewYaw => ownerCamera && ownerCamera.isActiveAndEnabled
+        ? ownerCamera.IntentYaw
+        : (cameraTransform ? cameraTransform : Camera.main ? Camera.main.transform : transform).eulerAngles.y;
 }

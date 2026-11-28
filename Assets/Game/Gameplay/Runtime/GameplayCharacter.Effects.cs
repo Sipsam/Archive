@@ -29,8 +29,11 @@ namespace TwinEdge.Gameplay
         void OnImpact(double before, double after)
         {
             if (after > 0 && Now - after < .32)
+            {
                 GameplayEffects.Emit(contestGame, GameplayEffects.Kind.Hit, transform.position + Vector3.up * .98f,
                     -transform.forward * .38f);
+                PresentCameraImpact(.055f);
+            }
         }
 
         void OnLaunchEffect(LaunchState before, LaunchState after)
@@ -38,7 +41,16 @@ namespace TwinEdge.Gameplay
             if (after == LaunchState.Flying && before == LaunchState.Charging)
                 GameplayEffects.Emit(contestGame, GameplayEffects.Kind.Launch, transform.position + Vector3.up * .09f, -transform.forward);
             if (after == LaunchState.Landing && before == LaunchState.Flying)
+            {
                 landingEffectUntil = Time.time + .22f;
+                PresentCameraImpact(.065f);
+            }
+        }
+
+        void PresentCameraImpact(float amplitude)
+        {
+            if (IsOwner && V3GameplayBootstrap.Current?.standbyCamera is Camera worldCamera)
+                worldCamera.GetComponent<ThirdPersonCamera>()?.PlayImpact(this, amplitude);
         }
 
         void RenderAttackTrail()
@@ -64,7 +76,10 @@ namespace TwinEdge.Gameplay
                 if (current == Motion.Takeoff)
                     takeoffEffectUntil = now + .12f;
                 if (current == Motion.Land && IsAirMotion(previousEffectMotion))
+                {
                     landingEffectUntil = now + .2f;
+                    PresentCameraImpact(.035f);
+                }
                 previousEffectMotion = current;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                 if (GameplayEffects.Trace)

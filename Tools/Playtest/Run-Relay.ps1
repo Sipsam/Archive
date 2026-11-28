@@ -11,6 +11,7 @@ param(
     [switch]$PolishTrace,
     [switch]$PoleGripFrames,
     [switch]$PresentationMetrics,
+    [ValidateSet('host','client','both')][string]$FirstPerson,
     [ValidateSet('A','B','C','D','E')][string]$NetworkProfile,
     [switch]$NetworkBaseline,
     [ValidateSet(1024,1280,1600,1920,2560)][int]$Width = 1024,
@@ -168,6 +169,10 @@ try {
     }
     foreach ($role in 'host','client') {
         $arguments = $graphics + @('-runInBackground',"-$mode",$role,"-$evidence",$output,'-logFile',"$output/$role.log") + $extra
+        if ($FirstPerson) {
+            $perspective = if ($FirstPerson -in $role,'both') { 'first' } else { 'third' }
+            $arguments += @('-v3FixturePerspective', $perspective)
+        }
         if ($NetworkProfile) { $arguments += @('-relayNetworkProbe', $output, $role, $NetworkProfile) }
         $quoted = $arguments | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }
         $windowStyle = if ($NetworkProfile -and !$Headless) { 'Normal' } else { 'Hidden' }

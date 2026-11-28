@@ -1,5 +1,7 @@
 # V3 게임 구조
 
+[게임플레이 카메라](CameraArchitecture.md)는 소유자 시점, 입력 방향, 로컬 몸 표시 및 메뉴·지도와의 수명 계약을 정의한다.
+
 최신 게임 규칙의 기획 원본은 [통합 기획서](../GameDesign/TwinEdge_Latest_GamePlanning_IntegratedSummary.pdf)에 있다.
 UI·음향·연출 기준과 uGUI 전환 경계는 [프레젠테이션 설계](../GameDesign/PresentationDesign.md)를 따른다. 믹서, 큐와 음량 저장은 [오디오 구조](AudioArchitecture.md)에 기록한다.
 

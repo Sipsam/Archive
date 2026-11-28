@@ -70,8 +70,13 @@ V3-PRES-01 사용자 승인 기준. 이후 화면, 음향과 연출 구현은 �
 | 사운드 · 전체 음량, 배경 음악, 게임 효과음, 환경음, UI 효과음, 캐릭터 음성 | 각각 100%, 정수 0–100% | [AudioService와 버스별 저장 키](../Architecture/AudioArchitecture.md#로컬-음량-설정) |
 | 화면 모드 | 창모드, 전체화면 | `TwinEdge.DisplayFullscreen`, `LocalPresentationSettings`가 Windows 전체화면 창과 창모드를 적용 |
 | 미니맵 표시 | 켜짐 | `TwinEdge.MinimapVisible`, `CourseMapPresentation.MinimapVisible`을 HUD, N키와 설정에서 공유 |
-| 마우스 감도 | 100%, 10–200% | `TwinEdge.MouseSensitivityPercent`, `ThirdPersonCamera`의 기존 마우스 델타 배율 |
+| 화면 · 1인칭 FOV | 65°, 정수 50–90° | `TwinEdge.FirstPersonFov`, 게임플레이 카메라의 수직 FOV |
+| 화면 · 3인칭 FOV | 60°, 정수 45–90° | `TwinEdge.ThirdPersonFov`, 게임플레이 카메라의 수직 FOV |
+| 조작·연출 · 1인칭 및 3인칭 마우스 감도 | 각각 100%, 정수 10–200% | `TwinEdge.FirstPersonMouseSensitivityPercent`와 `TwinEdge.ThirdPersonMouseSensitivityPercent` |
 | 연출 효과 강도 | 100%, 0–100% | `TwinEdge.EffectIntensityPercent`, `LocalPresentationSettings.EffectPercent` 및 `MatchTransitionPresentation.EffectIntensity` |
+| 조작·연출 · 카메라 흔들림 강도 | 50%, 정수 0–100% | `TwinEdge.CameraShakeIntensityPercent`, 연출 효과 강도와 곱하여 적용 |
+
+기존 `TwinEdge.MouseSensitivityPercent`의 범위를 보정해 아직 저장되지 않은 시점별 감도 키의 초기값으로 사용한다. 기본값 복원은 `TwinEdge.FirstPersonView`에 저장된 선호 시점도 3인칭으로 되돌린다. [시점 전환과 로컬 표시 계약](../Architecture/CameraArchitecture.md)
 
 화면 모드는 현재 렌더 크기를 요청하고 이전 창 크기를 복원에 사용한다. 모드 변경을 15초 안에 확인하면 재실행에 사용할 값을 저장한다. 취소, Esc, 시간 초과는 이전 모드와 크기를 요청한다. 명시적인 화면 모드 실행 인수가 있으면 해당 실행의 인수를 우선한다. 모드 변경은 Windows Player에서 제공한다.
 

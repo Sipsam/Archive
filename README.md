@@ -34,6 +34,8 @@ cd Team_DES
 1. Unity에서 **Tools > Twin Edge > Gameplay > Build V3 Windows Playtest Player**를 선택합니다.
 2. `Builds/V3Playtest/`의 런타임 파일을 폴더 단위로 전달합니다.
 3. 두 플레이어는 같은 빌드를 각자 풀고 `V3Gameplay.exe`를 실행합니다.
+
+플레이 중 `V`로 1인칭과 3인칭을 전환합니다. 설정의 화면 탭에서 시점별 FOV를, 조작·연출 탭에서 시점별 마우스 감도와 카메라 흔들림을 조절합니다.
 4. Host는 **Create room**으로 방을 만들고 **Copy**로 방 코드를 공유합니다.
 5. Client는 코드를 붙여 넣고 **Join room**을 선택합니다.
 6. 두 플레이어의 씬, 스폰, 카메라 초기화가 끝나면 자동으로 경기가 시작됩니다. 산길을 따라 시작 봉우리로 올라갑니다.

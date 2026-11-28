@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using TwinEdge.Gameplay;
 using TwinEdge.Levels;
+using TwinEdge.Presentation;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -55,6 +56,8 @@ public sealed partial class V3GameplaySmoke
         var own = player.GetComponent<GameplayCharacter>();
         var hitter = host ? own : remote;
         var victim = host ? remote : own;
+        var cameraRig = Camera.main.GetComponent<ThirdPersonCamera>();
+        bool checkForcedView = CameraFixture.Enabled && !host && LocalPresentationSettings.PrefersFirstPerson;
         var gem = GemOwnership.Current;
         contestMouse = InputSystem.AddDevice<Mouse>();
         Vector3 summit = MarkerPoint("Mountain.V3.ReturnFinish");
@@ -69,7 +72,7 @@ public sealed partial class V3GameplaySmoke
         Vector3 before = victim.transform.position;
         if (host) yield return Click();
         yield return Until(() => hitter.AttackReadyAtForTest > 0, "real mouse attack registered");
-        if (ContestScreenshots)
+        if (ContestScreenshots && !CameraFixture.Enabled)
         {
             // A synchronous GPU capture can consume the recoil window. Capture separate swings.
             yield return Until(() => hitter.ContestPoseAppliedForTest, "swing pose ready for capture");
@@ -86,7 +89,7 @@ public sealed partial class V3GameplaySmoke
         before = victim.transform.position;
         if (host) yield return Click();
         yield return Until(() => victim.ControlledUntilForTest > 0, "server hit and stun replicated");
-        if (ContestScreenshots)
+        if (ContestScreenshots && !CameraFixture.Enabled)
         {
             yield return Until(() => hitter.ContestPoseAppliedForTest && victim.ContestPoseAppliedForTest,
                 "impact poses ready for capture");
@@ -105,7 +108,8 @@ public sealed partial class V3GameplaySmoke
         yield return Until(() => manager.ServerTime.Time > hitter.GrabReadyAtForTest + .1, "stride test grab cooldown expired");
 
         yield return PlacePair(arena, 1.55f, "grab-ready");
-        Camera.main.GetComponent<ThirdPersonCamera>().FaceInitialSpawn(Quaternion.Euler(0, host ? 60 : -115, 0));
+        cameraRig.FaceInitialSpawn(Quaternion.Euler(0, host ? 60 : -115, 0));
+        if (checkForcedView) Check(cameraRig.ShowsFirstPerson, "victim begins in preferred first person");
         if (host) yield return Tap(Key.F);
         yield return Until(() => hitter.HeldForTest == victim.OwnerClientId && victim.HolderForTest == hitter.OwnerClientId,
             "grab acknowledged by both network variables");
@@ -113,6 +117,15 @@ public sealed partial class V3GameplaySmoke
             hitter.ChargeForTest > .35f, "synchronized carry pose and charge");
         Check(victim.AnimationState == "Idle" && victim.ContestPoseAppliedForTest &&
             hitter.ContestPoseAppliedForTest, "both characters show the held/carry rig over grounded locomotion");
+        if (checkForcedView)
+        {
+            yield return Until(() => !cameraRig.ShowsFirstPerson &&
+                Mathf.Abs(Camera.main.fieldOfView - LocalPresentationSettings.ThirdFov) < .01f,
+                "held owner forced into third person");
+            yield return Tap(Key.V);
+            Check(!cameraRig.ShowsFirstPerson && LocalPresentationSettings.PrefersFirstPerson,
+                "V does not bypass held view or overwrite preference");
+        }
         if (ContestScreenshots)
         {
             yield return new WaitForEndOfFrame();
@@ -123,6 +136,8 @@ public sealed partial class V3GameplaySmoke
             for (int i = 0; i < 8; i++) yield return Tap(Key.F);
         yield return Until(() => hitter.HeldForTest == ulong.MaxValue && victim.HolderForTest == ulong.MaxValue,
             "distinct F presses released the victim");
+        if (checkForcedView)
+            yield return Until(() => cameraRig.ShowsFirstPerson, "resistance restores first person");
         double cooldown = hitter.GrabReadyAtForTest;
         if (host) yield return Tap(Key.F);
         yield return new WaitForSeconds(.25f);
@@ -139,6 +154,8 @@ public sealed partial class V3GameplaySmoke
         before = victim.transform.position;
         if (host) yield return Tap(Key.F);
         yield return Until(() => hitter.HeldForTest == ulong.MaxValue, "F released into throw");
+        if (checkForcedView)
+            yield return Until(() => cameraRig.ShowsFirstPerson, "throw restores first person");
         yield return Until(() => victim.transform.position.x > before.x + 2.5f, "throw travelled over time");
         yield return Until(() => manager.ServerTime.Time > hitter.GrabReadyAtForTest + .1 &&
             hitter.StaminaFraction > .7f, "carrier recovered enough for exhaustion probe");

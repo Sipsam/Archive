@@ -6,12 +6,14 @@ namespace TwinEdge.Gameplay
     // One private copy of the project's Player map, enabled only for the owning player.
     public sealed class GameplayInput : MonoBehaviour
     {
+        internal const string PerspectiveKeyLabel = "V";
         public InputActionAsset actions;
         InputActionAsset instance;
         public InputAction Launch { get; private set; }
         public InputAction LaunchCancel { get; private set; }
         public InputAction Attack { get; private set; }
         public InputAction Grab { get; private set; }
+        internal InputAction TogglePerspective { get; private set; }
         bool capturedLastFrame;
         int interactFrame = -1;
         public bool AttackReady => capturedLastFrame;
@@ -24,7 +26,7 @@ namespace TwinEdge.Gameplay
         // Headless smoke has no OS cursor. Never enabled by normal gameplay or release builds.
         public bool SimulateCapturedCursor { private get; set; }
 #endif
-        bool CapturedCursor
+        internal bool CapturedCursor
         {
             get
             {
@@ -56,6 +58,8 @@ namespace TwinEdge.Gameplay
             Sprint = map.FindAction("Sprint", true); Interact = map.FindAction("Interact", true);
             Attack = map.FindAction("Attack", true);
             Grab = map.AddAction("GrabOpponent", InputActionType.Button, "<Keyboard>/f");
+            TogglePerspective = map.AddAction("TogglePerspective", InputActionType.Button,
+                "<Keyboard>/" + PerspectiveKeyLabel);
             Launch = map.AddAction("ReturnLaunch", UnityEngine.InputSystem.InputActionType.Button, "<Keyboard>/r");
             LaunchCancel = map.AddAction("ReturnCancel", UnityEngine.InputSystem.InputActionType.Button, "<Keyboard>/escape");
             map.Enable();

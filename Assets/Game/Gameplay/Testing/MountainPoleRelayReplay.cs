@@ -48,6 +48,8 @@ namespace TwinEdge.Gameplay {
     {
      orbitGripSaved = true;
      SaveGrip(snapshot, firstGripOrbit, "airborne");
+    if (CameraFixture.Enabled)
+     PoleRuntimeCapture.SaveOwnerView(Path.Combine(output, $"{prefix}-pole-airborne-owner.png"));
     }
    }
    if (snapshot.phase == PolePhase.Landed && snapshot.Pivot == firstGripPivot && landedFrames < 5)

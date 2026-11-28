@@ -58,6 +58,7 @@ namespace TwinEdge.Gameplay
         internal bool HasStamina => stamina.Value > 0;
         internal bool SprintAllowed => IsSpawned && sprintUntil.Value > Now && stamina.Value > 0;
         internal Transform CarriedOpponent => IsSpawned && held.Value != NoPlayer ? Peer(held.Value)?.transform : null;
+        internal bool IsHeldForCamera => IsSpawned && (holder.Value != NoPlayer || ownerMotion == ContestMotion.Held);
         internal bool BlocksContestImpulse => ownerMotion != ContestMotion.Free;
         internal bool BlocksOwnerInteraction => ownerMotion != ContestMotion.Free || held.Value != NoPlayer;
         internal bool BlocksServerInteraction => holder.Value != NoPlayer || held.Value != NoPlayer || Now < disabledUntil.Value || Now < respawnUntil;

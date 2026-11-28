@@ -32,9 +32,21 @@ namespace TwinEdge.Gameplay
             yield return PressKeypadKey(Key.M);
             Require(modal.activeInHierarchy && !root.Modals.Cast<Transform>().Any(t => t.name == "Detailed map" && t.gameObject.activeSelf),
                 "map hotkey leaves the keypad modal in control");
+            bool preferred = LocalPresentationSettings.PrefersFirstPerson;
+            yield return PressKeypadKey(Key.V);
+            Require(LocalPresentationSettings.PrefersFirstPerson == preferred, "keypad owns V");
             yield return PressKeypadKey(Key.Escape);
             Require(!modal.activeSelf && !root.Screens.Find("Escape Menu").gameObject.activeSelf &&
                 !EventSystem.current.currentSelectedGameObject, "one Escape closes only the keypad and clears focus");
+            if (CameraFixture.Enabled && preferred && screenshots && host)
+            {
+                // The keypad aims the player at the wall. Look along the corridor for the owner view.
+                var rig = Camera.main.GetComponent<ThirdPersonCamera>();
+                var facing = rig.IntentRotation;
+                rig.FaceSpawn(Quaternion.Euler(0, rig.IntentYaw + 80, 0));
+                yield return CaptureKeypad("castle-first-person", null, 1600);
+                rig.FaceSpawn(facing);
+            }
             yield return PressKeypadKey(Key.M);
             Require(root.HasModal, "full map opens after keypad cancellation");
             yield return PressKeypadKey(Key.Escape);

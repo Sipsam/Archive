@@ -58,15 +58,14 @@ namespace TwinEdge.Gameplay
             yield return Wait(() => Landing.gameObject.activeSelf && !Root.IsTransitioning, "main menu interactive");
             var width = Screen.width;
             var height = Screen.height;
-            if (!restoreSettingsProbe)
-            {
-                PlayerPrefs.SetInt("TwinEdge.MouseSensitivityPercent", -300);
-                PlayerPrefs.SetInt("TwinEdge.EffectIntensityPercent", 600);
-            }
             Click(Landing, "설정");
             var master = SettingSlider("전체 음량");
-            var mouse = SettingSlider("마우스 감도");
-            var effect = SettingSlider("효과 강도");
+            var mouse = SettingSlider("3인칭 마우스 감도");
+            var firstMouse = SettingSlider("1인칭 마우스 감도");
+            var firstFov = SettingSlider("1인칭 FOV");
+            var thirdFov = SettingSlider("3인칭 FOV");
+            var shake = SettingSlider("카메라 흔들림 강도");
+            var effect = SettingSlider("연출 효과 강도");
             const string display = "화면 모드";
             const string minimap = "미니맵 표시";
             const string nickname = "TwinEdge.Nickname";
@@ -77,21 +76,28 @@ namespace TwinEdge.Gameplay
             {
                 Require(Screen.fullScreen && ReadVolumes().SequenceEqual(restartVolumes) &&
                     audioSettings.Select(setting => (int)SettingSlider(setting.Label).value).SequenceEqual(restartVolumes) &&
-                    mouse.value == 175 && effect.value == 25 &&
+                    mouse.value == 175 && firstMouse.value == 120 && firstFov.value == 76 && thirdFov.value == 53 &&
+                    shake.value == 35 && effect.value == 25 && LocalPresentationSettings.PrefersFirstPerson &&
                     !CourseMapPresentation.MinimapVisible, "confirmed display and all values restored after Player restart");
                 Click(Settings, "기본값 복원");
                 Click(Dialog, "확인");
                 yield return Wait(() => !Screen.fullScreen && Root.HasModal, "defaults preview windowed mode");
                 Click(Dialog, "확인");
                 Require(ReadVolumes().All(value => value == 100) &&
-                    audioSettings.All(setting => SettingSlider(setting.Label).value == 100) && mouse.value == 100 && effect.value == 100 &&
+                    audioSettings.All(setting => SettingSlider(setting.Label).value == 100) && mouse.value == 100 &&
+                    firstMouse.value == 100 && firstFov.value == 65 && thirdFov.value == 60 && shake.value == 50 &&
+                    effect.value == 100 && !LocalPresentationSettings.PrefersFirstPerson &&
                     CourseMapPresentation.MinimapVisible && PlayerPrefs.GetString(nickname) == savedName,
                     "defaults restore current settings and preserve nickname");
                 yield break;
             }
 
             Require(!Screen.fullScreen, "Player starts windowed for display trial");
-            Require(mouse.value == 10 && effect.value == 100, "bad saved percentages clamped in controls");
+            int migrated = Mathf.Clamp(PlayerPrefs.GetInt("TwinEdge.MouseSensitivityPercent", 100), 10, 200);
+            Require(firstMouse.value == Mathf.Clamp(PlayerPrefs.GetInt("TwinEdge.FirstPersonMouseSensitivityPercent", migrated), 10, 200) &&
+                mouse.value == Mathf.Clamp(PlayerPrefs.GetInt("TwinEdge.ThirdPersonMouseSensitivityPercent", migrated), 10, 200),
+                "new mouse keys take precedence and inherit clamped legacy settings when absent");
+            Require(!LocalPresentationSettings.PrefersFirstPerson, "fresh preference defaults to third person");
             foreach (int size in new[] { 1280, 1600, 1920, 2560 })
             {
                 Screen.SetResolution(size, size * 9 / 16, FullScreenMode.Windowed);
@@ -128,10 +134,15 @@ namespace TwinEdge.Gameplay
             }
             SetSliders(restartVolumes);
             Click(Settings, "조작·연출");
-            Require(Settings.GetComponentsInChildren<Slider>().Length == 2, "controls tab shows only two controls sliders");
+            Require(Settings.GetComponentsInChildren<Slider>().Length == 4, "controls tab shows four controls sliders");
             yield return CheckMouseSensitivity(mouse);
             mouse.value = 175;
+            firstMouse.value = 120;
+            firstFov.value = 76;
+            thirdFov.value = 53;
+            shake.value = 35;
             effect.value = 25;
+            LocalPresentationSettings.PrefersFirstPerson = true;
             Click(Settings, "화면");
             if (CourseMapPresentation.MinimapVisible) Click(Settings, minimap);
             Require(PlayerPrefs.GetString(nickname) == savedName, "settings preserve nickname");
@@ -212,6 +223,9 @@ namespace TwinEdge.Gameplay
             var local = game.manager.LocalClient.PlayerObject;
             var input = local.GetComponent<GameplayInput>();
             input.SimulateCapturedCursor = true;
+            bool initialPerspective = LocalPresentationSettings.PrefersFirstPerson;
+            yield return Press(keys, Key.V);
+            Require(LocalPresentationSettings.PrefersFirstPerson == initialPerspective, "countdown blocks V");
             yield return Press(keys, Key.Escape);
             Require(!EscapeMenu.gameObject.activeSelf && !input.AcceptsInput, "countdown Escape preserves action guard");
             yield return Wait(() => State.AcceptsGameplay && View("Gameplay HUD").activeInHierarchy &&
@@ -219,6 +233,7 @@ namespace TwinEdge.Gameplay
 
             int originalEffect = LocalPresentationSettings.EffectPercent;
             bool originalMap = CourseMapPresentation.MinimapVisible;
+            yield return CheckCameraPerspectives(local.GetComponent<GameplayCharacter>(), keys);
             var mini = View("Minimap");
             if (host)
             {
@@ -237,7 +252,7 @@ namespace TwinEdge.Gameplay
                 yield return null;
                 Require(mini.activeInHierarchy == originalMap, "settings toggles the same value as N");
                 Click(Settings, "조작·연출");
-                SettingSlider("효과 강도").value = originalEffect == 37 ? 41 : 37;
+                SettingSlider("연출 효과 강도").value = originalEffect == 37 ? 41 : 37;
                 Require(audioSettings.Select(setting => (int)SettingSlider(setting.Label).value).SequenceEqual(changedAudio),
                     "match settings open with the same six saved values");
                 Click(Settings, "사운드");
@@ -311,6 +326,15 @@ namespace TwinEdge.Gameplay
             Require(LocalPresentationSettings.EffectPercent == originalEffect && CourseMapPresentation.MinimapVisible == originalMap,
                 "local settings survive re-entry");
             Require(ReadVolumes().SequenceEqual(host ? changedAudio : originalAudio), "audio settings survive manual re-entry");
+            Require(LocalPresentationSettings.PrefersFirstPerson == host &&
+                LocalPresentationSettings.FirstFov == (host ? 78 : 63) &&
+                LocalPresentationSettings.ThirdFov == (host ? 57 : 61) &&
+                LocalPresentationSettings.FirstMousePercent == (host ? 126 : 72) &&
+                LocalPresentationSettings.ThirdMousePercent == (host ? 73 : 117) &&
+                LocalPresentationSettings.ShakePercent == (host ? 35 : 65),
+                "independent local camera settings survive manual re-entry");
+            yield return Wait(() => Mathf.Abs(game.standbyCamera.fieldOfView - (host ? 78 : 61)) < .01f,
+                "selected camera FOV restored after re-entry");
             yield return Barrier("before-host-leave");
             if (host)
             {

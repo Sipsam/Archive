@@ -201,6 +201,7 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   animator: {fileID: 4447214307476119673}
   capeRenderer: {fileID: 2144767085870447360}
+  firstPersonBodyMesh: {fileID: 4300000, guid: 46e78cc9fc80c7a459f7ed53fc87163d, type: 2}
   maximumStamina: 100
   jumpCost: 3
   sprintPerSecond: 2

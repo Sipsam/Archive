@@ -1,14 +1,19 @@
 # Current task
 
-**V3-AUDIO-SETTINGS** · Expanded audio settings
+**V3-CAMERA-01** · First-person and third-person camera
 
-**Checkpoint** `READY_TO_COMMIT` · **Base** `6abac7700150a0bf69c1e42475d861442b50d0ba`
+**Checkpoint** `READY_TO_COMMIT` · **Base** `e7c220fbea023db101d11eef8bd551b6980da806`
 
-Standard · Audio, UI and Testing. Local HEAD, origin/main and live main matched at the start. V3-PRES-FOLLOWUP was pushed and officially published from that hash. Its receipt records 14 map and six runtime images and verification of the 240 prior images. The 260 images have been hashed for this task. Preserve the untracked design PDF, playtest distribution and prior evidence.
+Complex · Gameplay, Rendering, UI and Animation. Local HEAD, origin/main and live main matched. V3-AUDIO-SETTINGS published 14 warmed map and six settings views with all 260 previous views verified. Preserve the untracked design PDF, all 280 published captures and prior playtest distributions. Optional ignored evidence is under `Docs/Development/CameraSystem/V1/`.
 
-L0 source and serialized routing review passed. The verified D3D11 Development Player is under `Builds/V3Development/AudioSettingsVerified`. Unity and WASAPI passed all six gain steps and the local Player passed display confirmation, restart, reset and layout checks. Scoped Relay `settings` and `rematch` passed on both peers. Optional ignored evidence is under `Docs/Development/AudioSettings/V1/Verified/` and includes build hashes, measurements, four-size captures and peer receipts. The first build exposed a missing import and then the builder's direct-child constraint. The first layout review identified vertically stretched rows. The first Relay run identified shared Windows PlayerPrefs reads. The corrected build passed the affected checks.
+| Subtask | State | Scope and next check |
+| --- | --- | --- |
+| CAMERA01-A | `COMPLETED` | The owner uses the standby rig. Movement and pole read planar camera axes, and Return launch reads camera yaw. V is unused. The Generic body has mixed skin/head triangles with separate face and helmet material slots. Rig audit and preservation hashes are in ignored evidence. |
+| CAMERA01-B/C/D | `COMPLETED` | The derived mesh keeps 2,010 of 2,994 triangles and closes the neck with six triangles. D3D11 owner body, transition, input gating, view settings and direction checks passed. |
+| CAMERA01-E/F | `COMPLETED` | Focused D3D11 Relay movement, pole exchange, Return launch, timber, rafts, keypad, two non-default rematches and Seal/Return passed. Capped-20261129-030525362 passed settings and PvP on both peers. Normal-Capped verified physical V, settings, map protection, Host close and a replacement room. |
+| CAMERA01-G | `IN_PROGRESS` | Commit and push the reviewed camera, assets, focused fixtures and contracts. Verify actual remote main and publish warmed map and runtime views from the pushed source. Record the hash and publication outcome in ignored evidence. |
 
-Finalize scope is the audio service and mixer, shared settings, affected Development fixtures and contracts. Commit and push the reviewed source, verify live main and record official capture publication independently from a clean checkout. Full world, full match, full E2E, trap corridor work and distribution remain deferred.
+Full world, full match and full E2E are deferred. Trap corridor development is outside this task.
 
 ## State and handoff
 

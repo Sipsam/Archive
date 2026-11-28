@@ -15,7 +15,7 @@ namespace TwinEdge.Presentation
         enum Lesson { Basics, Maps, Pole, Timber, SharedRaft, Castle, Crossing, Seal, Gem, Contest, SoloRaft, Bridge, Launch, Finish }
         static readonly string[] Lessons =
         {
-            "WASD 이동 · Shift 달리기 · Space 점프 · E 상호작용",
+            "WASD 이동 · Shift 달리기 · Space 점프 · E 상호작용 · " + GameplayInput.PerspectiveKeyLabel + " 시점 전환",
             "미니맵은 북쪽 고정입니다. M 전체 지도 · N 미니맵 표시",
             "막대 양끝을 잡고 중심과 회전 역할을 나누세요. 착지한 뒤 E로 교대합니다.",
             "목재 양끝을 잡고 설치 위치까지 함께 옮기세요. 두 사람 모두 E를 눌러 설치합니다.",
@@ -32,9 +32,11 @@ namespace TwinEdge.Presentation
         };
 
         V3GameplayBootstrap game;
+        ThirdPersonCamera cameraRig;
         PresentationRoot root;
         RectTransform overlay, staminaFill, pulse;
         GameObject staminaPanel, contextPanel, promptRow, tutorialPanel, notificationPanel, controls;
+        GameObject crosshair;
         Text context, promptKey, promptAction, tutorial, notification;
         Image track, bar, pulseImage;
         Canvas worldFeedback;
@@ -43,6 +45,7 @@ namespace TwinEdge.Presentation
         CourseMapPresentation map;
         MatchTransitionPresentation transitions;
         GameplayCharacter local;
+        GameplayInput localInput;
         string roomId;
         ulong matchIdentity;
         uint seenLessons;
@@ -61,9 +64,18 @@ namespace TwinEdge.Presentation
         {
             game = bootstrap;
             root = game.Presentation;
+            cameraRig = game.standbyCamera.GetComponent<ThirdPersonCamera>();
             overlay = UiKit.Rect(root.Overlays, "Gameplay HUD");
             UiKit.Stretch(overlay);
             overlay.gameObject.SetActive(false);
+
+            var dot = UiKit.Rect(overlay, "First-person crosshair");
+            Place(dot, new Vector2(.5f, .5f), Vector2.zero, new Vector2(8, 8));
+            var point = dot.gameObject.AddComponent<CrosshairDot>();
+            point.raycastTarget = false;
+            point.color = PresentationTheme.PrimaryText;
+            crosshair = dot.gameObject;
+            crosshair.SetActive(false);
 
             var stamina = Panel(ui, overlay, new Vector2(1, 0), new Vector2(-26, 24), new Vector2(218, 52));
             staminaPanel = stamina.parent.gameObject;
@@ -131,6 +143,7 @@ namespace TwinEdge.Presentation
             if (local != peer)
             {
                 local = peer;
+                localInput = peer.GetComponent<GameplayInput>();
                 if (roomId != game.sessions.MatchRoomId || matchIdentity != game.state.MatchIdentity)
                 {
                     roomId = game.sessions.MatchRoomId;
@@ -465,6 +478,10 @@ namespace TwinEdge.Presentation
         {
             if (!active) return;
             var camera = game.standbyCamera;
+            bool showCrosshair = cameraRig.ShowsFirstPerson && !local.IsHeldForCamera && game.state.AcceptsGameplay &&
+                !PresentationRoot.BlocksGameplay && !DoorPuzzleUI.IsPanelVisible &&
+                localInput.CapturedCursor;
+            if (crosshair.activeSelf != showCrosshair) crosshair.SetActive(showCrosshair);
             if (!camera || !camera.isActiveAndEnabled) return;
             foreach (var name in names) name.Draw(camera, overlay, sightHits);
             bool show = Time.unscaledTime < pulseUntil;

@@ -26,7 +26,7 @@ namespace TwinEdge.Presentation
         readonly Slider[] soundSliders = new Slider[soundSettings.Length];
         readonly UiButton[] settingsTabs = new UiButton[3];
         readonly RectTransform[] settingsBodies = new RectTransform[3];
-        Slider mouseSlider, effectSlider;
+        Slider firstFovSlider, thirdFovSlider, firstMouseSlider, thirdMouseSlider, effectSlider, shakeSlider;
         Action cancelDialog, confirmDialog;
         bool restoreCapture;
         float displayDeadline;
@@ -59,7 +59,7 @@ namespace TwinEdge.Presentation
             for (int i = 0; i < soundSettings.Length; i++)
             {
                 var (bus, label) = soundSettings[i];
-                soundSliders[i] = AddPercent(settingsBodies[0], label, 0, 100,
+                soundSliders[i] = AddSlider(settingsBodies[0], label, 0, 100,
                     value => AudioService.SetVolumePercent(bus, value));
             }
 
@@ -70,10 +70,18 @@ namespace TwinEdge.Presentation
                 CourseMapPresentation.MinimapVisible = !CourseMapPresentation.MinimapVisible;
                 RefreshSettings();
             }, out minimapValue);
-            mouseSlider = AddPercent(settingsBodies[2], "마우스 감도", LocalPresentationSettings.MinMousePercent,
-                LocalPresentationSettings.MaxMousePercent, value => LocalPresentationSettings.MousePercent = value);
-            effectSlider = AddPercent(settingsBodies[2], "효과 강도", 0, 100,
+            firstFovSlider = AddSlider(settingsBodies[1], "1인칭 FOV", LocalPresentationSettings.MinFirstFov,
+                LocalPresentationSettings.MaxFov, value => LocalPresentationSettings.FirstFov = value, "°");
+            thirdFovSlider = AddSlider(settingsBodies[1], "3인칭 FOV", LocalPresentationSettings.MinThirdFov,
+                LocalPresentationSettings.MaxFov, value => LocalPresentationSettings.ThirdFov = value, "°");
+            firstMouseSlider = AddSlider(settingsBodies[2], "1인칭 마우스 감도", LocalPresentationSettings.MinMousePercent,
+                LocalPresentationSettings.MaxMousePercent, value => LocalPresentationSettings.FirstMousePercent = value);
+            thirdMouseSlider = AddSlider(settingsBodies[2], "3인칭 마우스 감도", LocalPresentationSettings.MinMousePercent,
+                LocalPresentationSettings.MaxMousePercent, value => LocalPresentationSettings.ThirdMousePercent = value);
+            effectSlider = AddSlider(settingsBodies[2], "연출 효과 강도", 0, 100,
                 value => LocalPresentationSettings.EffectPercent = value);
+            shakeSlider = AddSlider(settingsBodies[2], "카메라 흔들림 강도", 0, 100,
+                value => LocalPresentationSettings.ShakePercent = value);
             SelectSettingsTab(0);
             var buttons = Row(panel, 56);
             ui.Button(buttons, "기본값 복원", ConfirmDefaults);
@@ -110,7 +118,7 @@ namespace TwinEdge.Presentation
             return row;
         }
 
-        Slider AddPercent(Transform parent, string title, int min, int max, Action<int> apply)
+        Slider AddSlider(Transform parent, string title, int min, int max, Action<int> apply, string unit = "%")
         {
             var row = SettingsRow(parent, title);
             var control = UiKit.Rect(row, title);
@@ -141,10 +149,10 @@ namespace TwinEdge.Presentation
             // Update the label for both selection changes and silent synchronization.
             slider.onValueChanged.AddListener(amount =>
             {
-                value.text = $"{amount:0}%";
+                value.text = $"{amount:0}{unit}";
                 if (!syncingSettings) apply((int)amount);
             });
-            value.text = $"{slider.value:0}%";
+            value.text = $"{slider.value:0}{unit}";
             return slider;
         }
 
@@ -166,7 +174,11 @@ namespace TwinEdge.Presentation
             syncingSettings = true;
             for (int i = 0; i < soundSliders.Length; i++)
                 soundSliders[i].value = AudioService.GetVolumePercent(soundSettings[i].Bus);
-            mouseSlider.value = LocalPresentationSettings.MousePercent;
+            firstFovSlider.value = LocalPresentationSettings.FirstFov;
+            thirdFovSlider.value = LocalPresentationSettings.ThirdFov;
+            firstMouseSlider.value = LocalPresentationSettings.FirstMousePercent;
+            thirdMouseSlider.value = LocalPresentationSettings.ThirdMousePercent;
+            shakeSlider.value = LocalPresentationSettings.ShakePercent;
             effectSlider.value = LocalPresentationSettings.EffectPercent;
             syncingSettings = false;
             displayValue.text = Screen.fullScreen ? "전체화면" : "창모드";
@@ -256,7 +268,7 @@ namespace TwinEdge.Presentation
             {
                 AudioService.ResetVolumes();
                 CourseMapPresentation.MinimapVisible = true;
-                LocalPresentationSettings.MousePercent = LocalPresentationSettings.DefaultPercent;
+                LocalPresentationSettings.ResetCameraDefaults();
                 LocalPresentationSettings.EffectPercent = LocalPresentationSettings.DefaultPercent;
                 if (!Application.isEditor)
                 {

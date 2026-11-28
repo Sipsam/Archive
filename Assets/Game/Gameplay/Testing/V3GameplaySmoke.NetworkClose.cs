@@ -96,7 +96,7 @@ public sealed partial class V3GameplaySmoke
         string oldRoom = sessions.MatchRoomId;
         string nickname = oldPlayer.GetComponent<GameplayCharacter>().Nickname;
         int volume = AudioService.MasterPercent;
-        int mouse = LocalPresentationSettings.MousePercent;
+        int mouse = LocalPresentationSettings.ThirdMousePercent;
         int effects = LocalPresentationSettings.EffectPercent;
         bool minimap = CourseMapPresentation.MinimapVisible;
         probe.Segment = "close-host";
@@ -153,7 +153,7 @@ public sealed partial class V3GameplaySmoke
             FindObjectsByType<EventSystem>(FindObjectsSortMode.None).Length == 1 &&
             FindObjectsByType<AudioListener>(FindObjectsSortMode.None).Count(listener => listener.enabled) == 1,
             "Replacement has new players, clean match, lobby input ownership and one UI and audio listener");
-        Check(volume == AudioService.MasterPercent && mouse == LocalPresentationSettings.MousePercent &&
+        Check(volume == AudioService.MasterPercent && mouse == LocalPresentationSettings.ThirdMousePercent &&
             effects == LocalPresentationSettings.EffectPercent && minimap == CourseMapPresentation.MinimapVisible,
             "Local audio, input and presentation preferences survived replacement");
         probe.NoteClose("replacement room and both player slots ready");

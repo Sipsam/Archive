@@ -22,7 +22,8 @@ Use this command to reproduce the windowed Direct3D 11 setup used for the Window
 
 | Input | Use |
 | --- | --- |
-| Mouse | Orbit the local character after capture. Direction also aims mountain launches. |
+| Mouse | Look around after capture. The same yaw aims mountain launches in either perspective. |
+| V | Switch first-person and third-person views. The saved preference returns after a PvP grab releases. |
 | WASD | Move relative to your camera's horizontal view. The pivot can walk on supported ground while the partner is airborne or on another summit. The orbit player uses A/D to turn relative to their view and W/S to raise or lower the pole. |
 | Left Shift | Sprint using stamina, including as the grounded pole pivot. Hold with W/S on either raft for a stronger stroke. |
 | Space | Jump. |
@@ -406,3 +407,11 @@ Build an isolated Windows Development Player to a direct staging child of `Build
 Run the existing `-presentationLocalSettings` and `-presentationRestoreSettings` checks in two processes sequentially. Preserve and restore local settings for these probes, including the five new volume keys. The settings and reset fixtures cover the real controls, display confirmation, restart persistence, and all six values. Inspect the three settings tabs with screenshots enabled at 1280×720, 1600×900, 1920×1080 and 2560×1440.
 
 Run `Run-Relay.ps1 -Case settings -Screenshots -AudioTrace` for both menu contexts, Esc, local independence and manual re-entry. Run `-Case rematch -AudioTrace` with distinct nondefault volume values seeded before launch for same-room reconstruction. Full match, full-world and full E2E remain deferred. Follow the post-push official screenshot procedure for the map and affected tabs.
+
+## V3-CAMERA-01
+
+Build a fresh Development D3D11 Player and a separate normal Windows Player. Save source and build hashes under the ignored CameraSystem evidence directory. For the local settings fixture, seed the legacy sensitivity key before process startup and remove the new profile keys in the isolated test preferences. Preserve local settings around the run. Exercise `-presentationLocalSettings` and `-presentationRestoreSettings` sequentially. Confirm that a saved new value takes precedence if the legacy value changes between runs.
+
+Use `Run-Relay.ps1 -Case settings -Screenshots -AudioTrace` for V, map and Escape ownership, both perspective settings, mixed local preferences and re-entry. Review the 720p, 900p, 1080p and fixed 1440p captures for both camera views and the three settings tabs. Check the rendered body with the owner looking forward, down and during mechanic poses. Cover camera-relative movement with `cameraControls`, pole landing and exchange with `mountainExchange`, and Return launch input with `returnInput`. Select the affected `bridgeGuard`, `riverRecovery`, `contest`, `castleKeypad` and `rematch` cases for the shared gameplay and lifecycle paths. Add `-FirstPerson host`, `client` or `both` to seed a perspective in a Development fixture. Use `-FirstPerson client` for the PvP victim check while preserving the Host's raised third-person carry assertion. Add `-PoleGripFrames` for the isolated airborne owner view. Use separate run IDs and keep the old captures and playtest packages.
+
+Use actual keyboard and mouse input in the normal Windows Player to confirm V, settings, UI ownership and Development exclusion. Compare representative CPU and GPU samples at matching player locations and note view-dependent draw differences. Record the verified push and post-push warmed map and runtime publication independently. Full-world, full-match and full E2E runs belong to final integration.

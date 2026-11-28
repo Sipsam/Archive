@@ -44,6 +44,10 @@ public sealed partial class V3GameplaySmoke
         yield return SyncContest("initial-lobby");
     }
 
+    static (bool First, int FirstFov, int ThirdFov, int FirstMouse, int ThirdMouse, int Shake) RematchCameraSettings() =>
+        (LocalPresentationSettings.PrefersFirstPerson, LocalPresentationSettings.FirstFov, LocalPresentationSettings.ThirdFov,
+            LocalPresentationSettings.FirstMousePercent, LocalPresentationSettings.ThirdMousePercent, LocalPresentationSettings.ShakePercent);
+
     IEnumerator RunRematches(GameStateManager state)
     {
         string code = sessions.CurrentJoinCode;
@@ -51,7 +55,7 @@ public sealed partial class V3GameplaySmoke
         var buses = (AudioService.VolumeBus[])Enum.GetValues(typeof(AudioService.VolumeBus));
         int[] volumes = buses.Select(AudioService.GetVolumePercent).ToArray();
         bool minimap = CourseMapPresentation.MinimapVisible;
-        int mouse = LocalPresentationSettings.MousePercent;
+        var cameraSettings = RematchCameraSettings();
         int effects = LocalPresentationSettings.EffectPercent;
         bool fullscreen = Screen.fullScreen;
         Check(SessionPresentation.FormatResultTime(3599.99) == "59:59" &&
@@ -216,7 +220,7 @@ public sealed partial class V3GameplaySmoke
                 "same room and clean lobby with no automatic start");
             Check(ResultField<uint>(Bootstrap.Presentation.GetComponent<GameplayPresentation>(), "seenLessons") == 0 &&
                 buses.Select(AudioService.GetVolumePercent).SequenceEqual(volumes) && CourseMapPresentation.MinimapVisible == minimap &&
-                LocalPresentationSettings.MousePercent == mouse && LocalPresentationSettings.EffectPercent == effects &&
+                RematchCameraSettings() == cameraSettings && LocalPresentationSettings.EffectPercent == effects &&
                 Screen.fullScreen == fullscreen, "tutorial history resets and all local settings survive");
             if (Environment.GetCommandLineArgs().Contains("-twinAudioTrace"))
                 Check(courseTrack?.Contains("WaitingForPlayers") == true && courseTrack.Contains(" Menu "), "rematch returned to menu music");
