@@ -14,7 +14,19 @@ namespace TwinEdge.Presentation
         GameObject settingsPage, escapePage, localDialog;
         UiButton resumeButton, settingsBack, displayButton, dialogCancel, dialogConfirm;
         Text displayValue, minimapValue, dialogTitle, dialogMessage;
-        Slider masterSlider, mouseSlider, effectSlider;
+        static readonly (AudioService.VolumeBus Bus, string Label)[] soundSettings =
+        {
+            (AudioService.VolumeBus.Master, "전체 음량"),
+            (AudioService.VolumeBus.Music, "배경 음악"),
+            (AudioService.VolumeBus.GameplaySfx, "게임 효과음"),
+            (AudioService.VolumeBus.Ambience, "환경음"),
+            (AudioService.VolumeBus.UI, "UI 효과음"),
+            (AudioService.VolumeBus.CharacterVoice, "캐릭터 음성")
+        };
+        readonly Slider[] soundSliders = new Slider[soundSettings.Length];
+        readonly UiButton[] settingsTabs = new UiButton[3];
+        readonly RectTransform[] settingsBodies = new RectTransform[3];
+        Slider mouseSlider, effectSlider;
         Action cancelDialog, confirmDialog;
         bool restoreCapture;
         float displayDeadline;
@@ -31,19 +43,38 @@ namespace TwinEdge.Presentation
             ui.Button(pause, "방 나가기", ConfirmLeave);
 
             settingsPage = Page("Settings", 184);
-            var panel = Panel(settingsPage, new Vector2(.5f, .5f), new Vector2(790, 630));
+            var panel = Panel(settingsPage, new Vector2(.5f, .5f), new Vector2(790, 650));
             Label(panel, "설정", 36, 60, PresentationTheme.PrimaryText);
-            masterSlider = AddPercent(panel, "사운드  /  전체 음량", 0, 100, AudioService.SetMasterPercent);
-            displayButton = AddChoice(panel, "화면  /  화면 모드", ToggleDisplay, out displayValue);
+            var tabs = Row(panel, 56);
+            string[] tabLabels = { "사운드", "화면", "조작·연출" };
+            for (int i = 0; i < tabLabels.Length; i++)
+            {
+                int tab = i;
+                settingsTabs[i] = ui.Button(tabs, tabLabels[i], () => SelectSettingsTab(tab));
+                settingsBodies[i] = UiKit.Rect(panel, tabLabels[i] + " 설정");
+                UiKit.Measure(settingsBodies[i], 366);
+                UiKit.Stack(settingsBodies[i], 6, 0);
+            }
+
+            for (int i = 0; i < soundSettings.Length; i++)
+            {
+                var (bus, label) = soundSettings[i];
+                soundSliders[i] = AddPercent(settingsBodies[0], label, 0, 100,
+                    value => AudioService.SetVolumePercent(bus, value));
+            }
+
+            displayButton = AddChoice(settingsBodies[1], "화면 모드", ToggleDisplay, out displayValue);
             displayButton.interactable = !Application.isEditor;
-            AddChoice(panel, "화면  /  미니맵 표시", () =>
+            AddChoice(settingsBodies[1], "미니맵 표시", () =>
             {
                 CourseMapPresentation.MinimapVisible = !CourseMapPresentation.MinimapVisible;
                 RefreshSettings();
             }, out minimapValue);
-            mouseSlider = AddPercent(panel, "조작  /  마우스 감도", LocalPresentationSettings.MinMousePercent,
+            mouseSlider = AddPercent(settingsBodies[2], "마우스 감도", LocalPresentationSettings.MinMousePercent,
                 LocalPresentationSettings.MaxMousePercent, value => LocalPresentationSettings.MousePercent = value);
-            effectSlider = AddPercent(panel, "연출  /  효과 강도", 0, 100, value => LocalPresentationSettings.EffectPercent = value);
+            effectSlider = AddPercent(settingsBodies[2], "효과 강도", 0, 100,
+                value => LocalPresentationSettings.EffectPercent = value);
+            SelectSettingsTab(0);
             var buttons = Row(panel, 56);
             ui.Button(buttons, "기본값 복원", ConfirmDefaults);
             settingsBack = ui.Button(buttons, "뒤로 가기", CloseSettings);
@@ -72,6 +103,7 @@ namespace TwinEdge.Presentation
         RectTransform SettingsRow(Transform parent, string title)
         {
             var row = Row(parent, 56);
+            row.GetComponent<LayoutElement>().flexibleHeight = 0;
             row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
             var label = Label(row, title, 24, 56, PresentationTheme.PrimaryText);
             label.GetComponent<LayoutElement>().minWidth = 348;
@@ -116,11 +148,24 @@ namespace TwinEdge.Presentation
             return slider;
         }
 
+        void SelectSettingsTab(int selected)
+        {
+            for (int i = 0; i < settingsTabs.Length; i++)
+            {
+                bool active = i == selected;
+                settingsBodies[i].gameObject.SetActive(active);
+                var colors = PresentationTheme.Controls(false);
+                if (active) colors.normalColor = colors.selectedColor = PresentationTheme.Stone;
+                settingsTabs[i].colors = colors;
+            }
+        }
+
         bool syncingSettings;
         void RefreshSettings()
         {
             syncingSettings = true;
-            masterSlider.value = AudioService.MasterPercent;
+            for (int i = 0; i < soundSliders.Length; i++)
+                soundSliders[i].value = AudioService.GetVolumePercent(soundSettings[i].Bus);
             mouseSlider.value = LocalPresentationSettings.MousePercent;
             effectSlider.value = LocalPresentationSettings.EffectPercent;
             syncingSettings = false;
@@ -130,6 +175,7 @@ namespace TwinEdge.Presentation
 
         void OpenSettings()
         {
+            SelectSettingsTab(0);
             RefreshSettings();
             root.ShowScreen(settingsPage, true, settingsBack.gameObject, aboveOverlay: true);
         }
@@ -206,9 +252,9 @@ namespace TwinEdge.Presentation
 
         void ConfirmDefaults()
         {
-            ShowLocalDialog("기본값을 복원할까요?", "현재 화면의 설정을 기본값으로 되돌립니다.", () =>
+            ShowLocalDialog("기본값을 복원할까요?", "모든 탭의 설정을 기본값으로 되돌립니다.", () =>
             {
-                AudioService.SetMasterPercent(100);
+                AudioService.ResetVolumes();
                 CourseMapPresentation.MinimapVisible = true;
                 LocalPresentationSettings.MousePercent = LocalPresentationSettings.DefaultPercent;
                 LocalPresentationSettings.EffectPercent = LocalPresentationSettings.DefaultPercent;

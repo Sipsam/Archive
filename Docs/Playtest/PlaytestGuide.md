@@ -397,3 +397,12 @@ For lifetime checks, take snapshots after equivalent settling intervals before a
 2. 같은 일반 Player를 두 인스턴스로 실행한다. `-force-d3d11 -screen-fullscreen 0 -screen-width 1280 -screen-height 720` 및 서로 다른 `-logFile`을 사용한다. 실제 UI로 한글 메뉴와 닉네임 저장, Relay 생성·참여, 두 캐릭터와 준비, 시작과 카운트다운, 왕로 스폰·HUD·지도·이동·스태미나, 오디오, 설정·Esc 및 퇴장을 확인한다. 가능한 경우 참가자 수동 재입장을 확인한다. F3 입력과 Player 어셈블리의 개발 전용 코드 제외도 확인한다.
 3. 실행 파일, 런타임 폴더, 빌더가 동봉한 폰트 라이선스와 오디오 출처·CC0 전문, 3차 안내 및 2차 피드백 참고 항목을 ZIP 루트에 넣는다. `*_DoNotShip`, 로그와 내부 자료는 제외한다. ZIP 멤버를 원본과 SHA-256으로 대조하고 파일 수, 바이트 수 및 ZIP SHA-256을 기록한다.
 4. 일반 Player 스모크와 별도 PC 두 사람의 테스트를 독립적으로 기록한다. 전체 경기, 전체 월드 및 전체 E2E Relay는 최종 통합 범위다. 로컬 증거는 선택적으로 `Docs/Development/ThirdHumanPlaytest/V1/`에 보관한다.
+
+
+## V3-AUDIO-SETTINGS
+
+Build an isolated Windows Development Player to a direct staging child of `Builds/` and keep the verified candidate under `Builds/V3Development/`. Run `-force-d3d11 -twinAudioSettingsProbe` with WASAPI loopback on the default Windows playback endpoint. The probe plays a controlled tone through the existing mixer groups and records `AUDIO_SETTINGS_SIGNAL` windows at 100%, 50% and 0%. Compare digital output against the approved baseline attenuation and check that half Master composed with half Music produces one quarter of the full Music amplitude. The Unity probe reports mixer values, source playback and mute state, and Listener volume. Keep Unity and WASAPI results separate.
+
+Run the existing `-presentationLocalSettings` and `-presentationRestoreSettings` checks in two processes sequentially. Preserve and restore local settings for these probes, including the five new volume keys. The settings and reset fixtures cover the real controls, display confirmation, restart persistence, and all six values. Inspect the three settings tabs with screenshots enabled at 1280×720, 1600×900, 1920×1080 and 2560×1440.
+
+Run `Run-Relay.ps1 -Case settings -Screenshots -AudioTrace` for both menu contexts, Esc, local independence and manual re-entry. Run `-Case rematch -AudioTrace` with distinct nondefault volume values seeded before launch for same-room reconstruction. Full match, full-world and full E2E remain deferred. Follow the post-push official screenshot procedure for the map and affected tabs.

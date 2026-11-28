@@ -20,7 +20,35 @@ namespace TwinEdge.Gameplay
         Transform Settings => Root.Screens.Find("Settings");
         Transform EscapeMenu => Root.Screens.Find("Escape Menu");
         Transform Dialog => Root.Modals.Cast<Transform>().Single(item => item.gameObject.activeSelf);
-        Slider SettingSlider(string name) => Settings.GetComponentsInChildren<Slider>().Single(item => item.name == name);
+        Slider SettingSlider(string name) => Settings.GetComponentsInChildren<Slider>(true).Single(item => item.name == name);
+
+        static readonly (AudioService.VolumeBus Bus, string Label)[] audioSettings =
+        {
+            (AudioService.VolumeBus.Master, "전체 음량"),
+            (AudioService.VolumeBus.Music, "배경 음악"),
+            (AudioService.VolumeBus.GameplaySfx, "게임 효과음"),
+            (AudioService.VolumeBus.Ambience, "환경음"),
+            (AudioService.VolumeBus.UI, "UI 효과음"),
+            (AudioService.VolumeBus.CharacterVoice, "캐릭터 음성")
+        };
+
+        int[] ReadVolumes() => audioSettings.Select(setting => AudioService.GetVolumePercent(setting.Bus)).ToArray();
+
+        void SetSliders(int[] values)
+        {
+            for (int i = 0; i < audioSettings.Length; i++) SettingSlider(audioSettings[i].Label).value = values[i];
+            Require(ReadVolumes().SequenceEqual(values), "sound slider values are applied and saved");
+        }
+
+        IEnumerator CaptureSettingsTabs(string label, Camera camera)
+        {
+            foreach (var (tab, suffix) in new[] { ("사운드", "Sound"), ("화면", "Display"), ("조작·연출", "Controls") })
+            {
+                Click(Settings, tab);
+                yield return CaptureSettingsView(label + suffix, camera);
+            }
+            Click(Settings, "사운드");
+        }
 
         static void Click(Transform page, string name) =>
             page.GetComponentsInChildren<Button>().Single(item => item.name == name).onClick.Invoke();
@@ -36,22 +64,27 @@ namespace TwinEdge.Gameplay
                 PlayerPrefs.SetInt("TwinEdge.EffectIntensityPercent", 600);
             }
             Click(Landing, "설정");
-            var master = SettingSlider("사운드  /  전체 음량");
-            var mouse = SettingSlider("조작  /  마우스 감도");
-            var effect = SettingSlider("연출  /  효과 강도");
-            const string display = "화면  /  화면 모드";
-            const string minimap = "화면  /  미니맵 표시";
+            var master = SettingSlider("전체 음량");
+            var mouse = SettingSlider("마우스 감도");
+            var effect = SettingSlider("효과 강도");
+            const string display = "화면 모드";
+            const string minimap = "미니맵 표시";
             const string nickname = "TwinEdge.Nickname";
             var savedName = PlayerPrefs.GetString(nickname);
+            int[] restartVolumes = { 50, 24, 38, 0, 70, 86 };
+            Click(Settings, "화면");
             if (restoreSettingsProbe)
             {
-                Require(Screen.fullScreen && master.value == 50 && mouse.value == 175 && effect.value == 25 &&
+                Require(Screen.fullScreen && ReadVolumes().SequenceEqual(restartVolumes) &&
+                    audioSettings.Select(setting => (int)SettingSlider(setting.Label).value).SequenceEqual(restartVolumes) &&
+                    mouse.value == 175 && effect.value == 25 &&
                     !CourseMapPresentation.MinimapVisible, "confirmed display and all values restored after Player restart");
                 Click(Settings, "기본값 복원");
                 Click(Dialog, "확인");
                 yield return Wait(() => !Screen.fullScreen && Root.HasModal, "defaults preview windowed mode");
                 Click(Dialog, "확인");
-                Require(master.value == 100 && mouse.value == 100 && effect.value == 100 &&
+                Require(ReadVolumes().All(value => value == 100) &&
+                    audioSettings.All(setting => SettingSlider(setting.Label).value == 100) && mouse.value == 100 && effect.value == 100 &&
                     CourseMapPresentation.MinimapVisible && PlayerPrefs.GetString(nickname) == savedName,
                     "defaults restore current settings and preserve nickname");
                 yield break;
@@ -82,6 +115,8 @@ namespace TwinEdge.Gameplay
             Click(Dialog, "확인");
             Require(PlayerPrefs.GetInt("TwinEdge.DisplayFullscreen") == 1, "fullscreen confirmation persisted");
 
+            Click(Settings, "사운드");
+            Require(Settings.GetComponentsInChildren<Slider>().Length == 6, "sound tab shows only six sound sliders");
             foreach (int percent in new[] { 0, 100, 50 })
             {
                 master.value = percent;
@@ -91,12 +126,16 @@ namespace TwinEdge.Gameplay
                 Debug.Log($"SETTINGS_AUDIO percent={percent} utc={System.DateTime.UtcNow:O}");
                 yield return Delay(1.3f);
             }
+            SetSliders(restartVolumes);
+            Click(Settings, "조작·연출");
+            Require(Settings.GetComponentsInChildren<Slider>().Length == 2, "controls tab shows only two controls sliders");
             yield return CheckMouseSensitivity(mouse);
             mouse.value = 175;
             effect.value = 25;
+            Click(Settings, "화면");
             if (CourseMapPresentation.MinimapVisible) Click(Settings, minimap);
             Require(PlayerPrefs.GetString(nickname) == savedName, "settings preserve nickname");
-            yield return CaptureSettingsView("MainSettings", game.standbyCamera);
+            yield return CaptureSettingsTabs("MainSettings", game.standbyCamera);
         }
 
         IEnumerator CheckMouseSensitivity(Slider slider)
@@ -136,14 +175,17 @@ namespace TwinEdge.Gameplay
 
         IEnumerator RunSettingsRelay()
         {
-            const string minimap = "화면  /  미니맵 표시";
+            const string minimap = "미니맵 표시";
             yield return Wait(() => Landing.gameObject.activeSelf && !Root.IsTransitioning, "main menu interactive");
+            int[] originalAudio = ReadVolumes();
+            int[] changedAudio = { 50, 27, 0, 48, 81, 64 };
             if (host)
             {
                 var menuCamera = GameObject.Find("Menu World Camera").GetComponent<Camera>();
                 yield return CaptureSettingsView("Landing", menuCamera);
                 Click(Landing, "설정");
-                yield return CaptureSettingsView("MainSettings", menuCamera);
+                yield return CaptureSettingsTabs("MainSettings", menuCamera);
+                SetSliders(changedAudio);
                 Click(Settings, "뒤로 가기");
                 yield return Wait(() => Landing.gameObject.activeSelf && !Root.IsTransitioning, "settings returns to main menu");
                 var create = game.sessions.CreateRoomAsync("솔마루");
@@ -159,6 +201,7 @@ namespace TwinEdge.Gameplay
                 yield return Join();
             }
 
+            Require(ReadVolumes().SequenceEqual(host ? changedAudio : originalAudio), "local audio survives room create or join");
             yield return Wait(() => State.IsGameReady && LobbyAction().isActiveAndEnabled, "settings lobby ready");
             if (!host) LobbyAction().onClick.Invoke();
             yield return Wait(() => State.ClientReady, "client ready");
@@ -189,16 +232,28 @@ namespace TwinEdge.Gameplay
                 Require(EscapeMenu.gameObject.activeSelf && !input.AcceptsInput && Cursor.visible, "Escape owns local input and cursor");
                 yield return CaptureSettingsView("EscapeMenu", game.standbyCamera);
                 Click(EscapeMenu, "설정");
+                Click(Settings, "화면");
                 Click(Settings, minimap);
                 yield return null;
                 Require(mini.activeInHierarchy == originalMap, "settings toggles the same value as N");
-                SettingSlider("연출  /  효과 강도").value = originalEffect == 37 ? 41 : 37;
-                yield return CaptureSettingsView("MatchSettings", game.standbyCamera);
+                Click(Settings, "조작·연출");
+                SettingSlider("효과 강도").value = originalEffect == 37 ? 41 : 37;
+                Require(audioSettings.Select(setting => (int)SettingSlider(setting.Label).value).SequenceEqual(changedAudio),
+                    "match settings open with the same six saved values");
+                Click(Settings, "사운드");
+                SetSliders(new[] { 73, 0, 35, 65, 89, 12 });
+                yield return CaptureSettingsTabs("MatchSettings", game.standbyCamera);
+                SetSliders(changedAudio);
+                Click(Settings, "기본값 복원");
+                yield return Press(keys, Key.Escape);
+                Require(!Root.HasModal && Settings.gameObject.activeSelf && ReadVolumes().SequenceEqual(changedAudio),
+                    "Escape dismisses defaults confirmation before closing settings");
             }
             yield return Barrier("host-menu-open");
             double before = State.ElapsedSeconds;
             if (!host)
             {
+                Require(ReadVolumes().SequenceEqual(originalAudio), "host slider adjustments leave the client audio independent");
                 Require(input.AcceptsInput, "host menu leaves client input available");
                 Require(Mathf.Approximately(MatchTransitionPresentation.EffectIntensity, originalEffect / 100f),
                     $"host setting leaves client effects independent (initial {originalEffect}, current {LocalPresentationSettings.EffectPercent})");
@@ -255,6 +310,7 @@ namespace TwinEdge.Gameplay
                 "match ready after manual re-entry");
             Require(LocalPresentationSettings.EffectPercent == originalEffect && CourseMapPresentation.MinimapVisible == originalMap,
                 "local settings survive re-entry");
+            Require(ReadVolumes().SequenceEqual(host ? changedAudio : originalAudio), "audio settings survive manual re-entry");
             yield return Barrier("before-host-leave");
             if (host)
             {
@@ -263,6 +319,9 @@ namespace TwinEdge.Gameplay
                 Click(Dialog, "확인");
             }
             yield return Wait(() => !game.sessions.HasSession && Landing.gameObject.activeSelf, "host leave returns both peers to landing");
+            Require(ReadVolumes().SequenceEqual(host ? changedAudio : originalAudio), "audio settings survive return to main menu");
+            if (host)
+                for (int i = 0; i < audioSettings.Length; i++) AudioService.SetVolumePercent(audioSettings[i].Bus, originalAudio[i]);
             InputSystem.RemoveDevice(keys);
         }
 
@@ -367,6 +426,13 @@ namespace TwinEdge.Gameplay
                     if (!string.IsNullOrWhiteSpace(text.text) && text.enabled && text.transform.IsChildOf(Root.Screens))
                         Require(text.preferredHeight <= text.rectTransform.rect.height + 1,
                             $"{label} {width} fits {text.text}");
+                if (Settings.gameObject.activeInHierarchy)
+                {
+                    foreach (var slider in Settings.GetComponentsInChildren<Slider>())
+                        Require(((RectTransform)slider.transform).rect.height <= 57, $"{label} {width} keeps {slider.name} compact");
+                    foreach (var button in Settings.GetComponentsInChildren<Button>().Where(button => button.name is "화면 모드" or "미니맵 표시"))
+                        Require(((RectTransform)button.transform).rect.height <= 57, $"{label} {width} keeps {button.name} compact");
+                }
                 target.Save(Path.Combine(folder, $"{Role}-{label}-{width}x{height}.png"));
             }
         }

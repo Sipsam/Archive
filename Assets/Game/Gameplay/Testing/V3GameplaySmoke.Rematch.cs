@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using TwinEdge.Audio;
 using TwinEdge.Gameplay;
 using TwinEdge.Presentation;
 using Unity.Netcode;
@@ -47,7 +48,8 @@ public sealed partial class V3GameplaySmoke
     {
         string code = sessions.CurrentJoinCode;
         const string guest = "파하가나다라마바사아자차";
-        int master = TwinEdge.Audio.AudioService.MasterPercent;
+        var buses = (AudioService.VolumeBus[])Enum.GetValues(typeof(AudioService.VolumeBus));
+        int[] volumes = buses.Select(AudioService.GetVolumePercent).ToArray();
         bool minimap = CourseMapPresentation.MinimapVisible;
         int mouse = LocalPresentationSettings.MousePercent;
         int effects = LocalPresentationSettings.EffectPercent;
@@ -213,7 +215,7 @@ public sealed partial class V3GameplaySmoke
                 !state.HasRematchVote(0) && !state.HasRematchVote(1) && sessions.CurrentJoinCode == code,
                 "same room and clean lobby with no automatic start");
             Check(ResultField<uint>(Bootstrap.Presentation.GetComponent<GameplayPresentation>(), "seenLessons") == 0 &&
-                TwinEdge.Audio.AudioService.MasterPercent == master && CourseMapPresentation.MinimapVisible == minimap &&
+                buses.Select(AudioService.GetVolumePercent).SequenceEqual(volumes) && CourseMapPresentation.MinimapVisible == minimap &&
                 LocalPresentationSettings.MousePercent == mouse && LocalPresentationSettings.EffectPercent == effects &&
                 Screen.fullScreen == fullscreen, "tutorial history resets and all local settings survive");
             if (Environment.GetCommandLineArgs().Contains("-twinAudioTrace"))

@@ -10,9 +10,20 @@
 - 믹서는 Master 아래에 Music, Gameplay SFX, Ambience, UI, Character Voice를 둔다. 큐별 이득과 함께 Gameplay SFX는 −7 dB, UI는 −6 dB의 기본 버스 여유를 둔다. Music −16 dB, Ambience −18 dB, Character Voice −9 dB의 내부 여유를 둔다.
 - 메뉴 카메라가 월드를 그리면 해당 카메라의 Listener를 사용하고, 그 외에는 저장된 경기 카메라의 Listener를 사용한다. 대기실 미리보기에는 Listener가 없다. 기존 화면 전환이 카메라와 Listener를 함께 전환한다.
 
-## Master 저장 계약
+## 로컬 음량 설정
 
-`AudioService.MasterPercent`는 0–100 정수 값을 반환하며 기본은 100이다. `SetMasterPercent(int)`는 범위를 제한하고 로컬 PlayerPrefs 키 `TwinEdge.Audio.MasterPercent`에 즉시 저장한다. 양수는 믹서 파라미터 `MasterVolumeDb`에 `20 × log10(percent / 100)`로 적용한다. 0은 −80 dB와 Listener 출력 0을 함께 적용한다. Master 아래의 기존 및 이후 소스에 이 값이 적용되며, 서비스의 Start에서 재실행 후 복원한다. 공통 설정의 전체 음량 슬라이더는 이 API를 직접 사용하며 슬라이더 값을 변경할 때 UI Click을 재생하지 않는다.
+| 버스 | 100% 이득 | PlayerPrefs 키 |
+| --- | --- | --- |
+| Master | 0 dB | `TwinEdge.Audio.MasterPercent` |
+| Music | −16 dB | `TwinEdge.Audio.MusicPercent` |
+| Gameplay SFX | −7 dB | `TwinEdge.Audio.GameplaySfxPercent` |
+| Ambience | −18 dB | `TwinEdge.Audio.AmbiencePercent` |
+| UI | −6 dB | `TwinEdge.Audio.UIPercent` |
+| Character Voice | −9 dB | `TwinEdge.Audio.CharacterVoicePercent` |
+
+각 값은 0–100 정수이며 저장값이 없으면 100이다. 양수는 위 기본 이득에 `20 × log10(percent / 100)`를 더해 기존 그룹의 노출된 파라미터에 적용한다. 0%는 −80 dB와 함께 소스를 음소거하며 재생 위치와 페이드 상태를 유지한다. Master 0%는 대신 Listener 출력을 0으로 만들어 모든 소리를 음소거한다. 자식 버스는 Listener 출력을 변경하지 않는다.
+
+`MasterPercent`와 `SetMasterPercent(int)`는 기존 계약을 유지한다. 공통 설정 화면의 음량 슬라이더는 즉시 적용하고 로컬에 저장하며 UI Click을 재생하지 않는다. 첫 서비스의 Start가 여섯 값을 로드한다. 실행 중에는 프로세스별 값을 사용해 세션 전환과 씬 재구성 뒤에도 같은 음량을 유지한다. 다음 실행에서는 디스크의 로컬 저장값을 읽는다. 확인된 기본값 복원은 여섯 음량 키를 100으로 변경하며 다른 오디오 외 설정은 각 소유 시스템에서 처리한다.
 
 ## 이벤트 소유권
 
@@ -70,7 +81,7 @@
 
 ## 결과와 재경기
 
-확정 결과는 기존 Winner 변경에서 로컬 Win 또는 Lose 효과음을 한 번 재생한다. 결과 화면 자체는 승패음을 재생하지 않는다. Finished 동기화에는 새 Winner 이벤트가 없으며, CourseAudio는 복원된 서버 슬롯을 읽어 승리의 Sunset Plains 또는 패배의 Whispers in the Fog를 선택한다. 재경기 씬 전환과 방 나가기는 이전 소스와 반복음을 정리하고 대기실·메인 메뉴에서 기존 메뉴 음악을 재생한다. 새 서비스가 기존 Master 설정을 복원한다.
+확정 결과는 기존 Winner 변경에서 로컬 Win 또는 Lose 효과음을 한 번 재생한다. 결과 화면 자체는 승패음을 재생하지 않는다. Finished 동기화에는 새 Winner 이벤트가 없으며, CourseAudio는 복원된 서버 슬롯을 읽어 승리의 Sunset Plains 또는 패배의 Whispers in the Fog를 선택한다. 재경기 씬 전환과 방 나가기는 이전 소스와 반복음을 정리하고 대기실·메인 메뉴에서 기존 메뉴 음악을 재생한다. 새 서비스가 여섯 로컬 음량 설정을 복원한다.
 
 ## 런타임 계측
 

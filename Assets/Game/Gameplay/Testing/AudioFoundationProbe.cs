@@ -19,12 +19,13 @@ namespace TwinEdge.Gameplay.Testing
             string[] args = Environment.GetCommandLineArgs();
             bool restore = args.Contains("-twinAudioRestore");
             bool course = args.Contains("-twinCourseAudioProbe");
-            if (!restore && !course && !args.Contains("-twinAudioProbe")) return;
+            bool settings = args.Contains("-twinAudioSettingsProbe");
+            if (!restore && !course && !settings && !args.Contains("-twinAudioProbe")) return;
             var probe = new GameObject("Audio Foundation Probe").AddComponent<AudioFoundationProbe>();
-            probe.StartCoroutine(probe.Run(restore, course));
+            probe.StartCoroutine(probe.Run(restore, course, settings));
         }
 
-        IEnumerator Run(bool restore, bool course)
+        IEnumerator Run(bool restore, bool course, bool settings)
         {
             Application.runInBackground = true;
             var game = V3GameplayBootstrap.Current;
@@ -54,8 +55,13 @@ namespace TwinEdge.Gameplay.Testing
                 yield break;
             }
 
-            PlayerPrefs.SetInt(Backup, PlayerPrefs.GetInt(AudioService.MasterPreference, -1));
             var service = game.GetComponent<AudioService>();
+            if (settings)
+            {
+                yield return RunVolumeSettings(service, catalog);
+                yield break;
+            }
+            PlayerPrefs.SetInt(Backup, PlayerPrefs.GetInt(AudioService.MasterPreference, -1));
             if (course)
             {
                 yield return RunCourse(service, listeners[0]);
@@ -201,6 +207,82 @@ namespace TwinEdge.Gameplay.Testing
                     yield return null;
                 }
             }
+        }
+
+        IEnumerator RunVolumeSettings(AudioService service, AudioCueCatalog catalog)
+        {
+            var buses = new[]
+            {
+                (AudioService.VolumeBus.Music, "Music", "MusicVolumeDb", -16f),
+                (AudioService.VolumeBus.GameplaySfx, "Gameplay SFX", "GameplaySfxVolumeDb", -7f),
+                (AudioService.VolumeBus.Ambience, "Ambience", "AmbienceVolumeDb", -18f),
+                (AudioService.VolumeBus.UI, "UI", "UIVolumeDb", -6f),
+                (AudioService.VolumeBus.CharacterVoice, "Character Voice", "CharacterVoiceVolumeDb", -9f)
+            };
+            var allSources = service.GetComponentsInChildren<AudioSource>();
+            if (!Check(service.PooledSources.Length == 16 && allSources.Length == 25, "16 one-shots and nine loop sources"))
+                yield break;
+            AudioService.ResetVolumes();
+            service.SuspendCourseAudio();
+
+            const int rate = 48000;
+            var tone = AudioClip.Create("Volume settings reference tone", rate, 1, rate, false);
+            var samples = new float[rate];
+            for (int i = 0; i < samples.Length; i++) samples[i] = .1f * Mathf.Sin(2 * Mathf.PI * 440 * i / rate);
+            tone.SetData(samples, 0);
+            var courses = Resources.Load<CourseAudioCatalog>("V3CourseAudio");
+            var routedSources = new[]
+            {
+                allSources.First(source => source.outputAudioMixerGroup == courses.musicOutput),
+                service.PooledSources[0],
+                allSources.First(source => source.outputAudioMixerGroup == courses.ambienceOutput),
+                service.PooledSources[1],
+                service.PooledSources[2]
+            };
+            for (int i = 0; i < buses.Length; i++)
+            {
+                var source = routedSources[i];
+                source.outputAudioMixerGroup = catalog.mixer.FindMatchingGroups(buses[i].Item2).Single(group => group.name == buses[i].Item2);
+                source.clip = tone;
+                source.loop = true;
+                source.spatialBlend = 0;
+                source.volume = 1;
+                source.Play();
+                AudioService.SetVolumePercent(buses[i].Item1, 0);
+            }
+
+            for (int i = 0; i < buses.Length; i++)
+            {
+                var (bus, _, parameter, baseline) = buses[i];
+                foreach (int percent in new[] { 100, 50, 0 })
+                {
+                    AudioService.SetVolumePercent(bus, percent);
+                    float expected = percent == 0 ? -80 : baseline + AudioService.MasterDecibels(percent);
+                    if (!Check(catalog.mixer.GetFloat(parameter, out float actual) && Mathf.Abs(actual - expected) < .01f &&
+                        AudioListener.volume == 1 && routedSources[i].isPlaying && routedSources[i].mute == (percent == 0) &&
+                        routedSources.Where((source, index) => index != i).All(source => source.mute),
+                        $"{bus} {percent}% mixer={actual:F3} with playback and isolated mute state")) yield break;
+                    Debug.Log($"AUDIO_SETTINGS_SIGNAL {DateTime.UtcNow:O} {bus}-{percent}");
+                    yield return new WaitForSecondsRealtime(1);
+                }
+            }
+
+            AudioService.SetVolumePercent(AudioService.VolumeBus.Music, 50);
+            AudioService.SetVolumePercent(AudioService.VolumeBus.UI, 100);
+            AudioService.SetVolumePercent(AudioService.VolumeBus.UI, 0);
+            if (!Check(!routedSources[0].mute && routedSources[3].mute, "UI mute leaves active Music unchanged")) yield break;
+            foreach (int percent in new[] { 100, 50, 0 })
+            {
+                AudioService.SetMasterPercent(percent);
+                if (!Check(MixerGain(catalog, AudioService.MasterDecibels(percent)) &&
+                    AudioListener.volume == (percent == 0 ? 0 : 1) && routedSources[0].isPlaying && !routedSources[0].mute,
+                    $"Master {percent}% composes with Music at 50%")) yield break;
+                Debug.Log($"AUDIO_SETTINGS_SIGNAL {DateTime.UtcNow:O} Master-{percent}");
+                yield return new WaitForSecondsRealtime(1);
+            }
+            AudioService.ResetVolumes();
+            Debug.Log("AUDIO_SETTINGS_PROBE_PASS");
+            Application.Quit();
         }
 
         static void MarkSignal(string name) => Debug.Log($"AUDIO_COURSE_SIGNAL {DateTime.UtcNow:O} {name}");

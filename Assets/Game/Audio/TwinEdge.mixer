@@ -103,6 +103,16 @@ AudioMixerController:
   m_ExposedParameters:
   - guid: 09eb16de1bff2bb469c92e4c15292f48
     name: MasterVolumeDb
+  - guid: 03d2b26d966260a4a8e3e16581747fed
+    name: MusicVolumeDb
+  - guid: 16f637d948dcd3e45a2d4c85070a549e
+    name: UIVolumeDb
+  - guid: 944a71f8ef608fc4e8951c6134f7f5cf
+    name: GameplaySfxVolumeDb
+  - guid: abfca42689e6cba4b84be19f4b907df8
+    name: AmbienceVolumeDb
+  - guid: f4b3f4fa05e7be04b89e650bc10a591c
+    name: CharacterVoiceVolumeDb
   m_AudioMixerGroupViews:
   - guids:
     - 961299489d21c1b4598b4c1845b209f7

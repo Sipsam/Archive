@@ -1,7 +1,9 @@
 ﻿using System;
+using System.Collections.Generic;
 using TwinEdge.Gameplay;
 using TwinEdge.Presentation;
 using UnityEngine;
+using UnityEngine.Audio;
 
 namespace TwinEdge.Audio
 {
@@ -11,6 +13,18 @@ namespace TwinEdge.Audio
         public const string MasterParameter = "MasterVolumeDb";
         const int VoiceCount = 16;
 
+        public enum VolumeBus { Master, Music, GameplaySfx, Ambience, UI, CharacterVoice }
+
+        static readonly (string Preference, string Parameter, string Group, float BaseDb)[] volumeBuses =
+        {
+            (MasterPreference, MasterParameter, "Master", 0),
+            ("TwinEdge.Audio.MusicPercent", "MusicVolumeDb", "Music", -16),
+            ("TwinEdge.Audio.GameplaySfxPercent", "GameplaySfxVolumeDb", "Gameplay SFX", -7),
+            ("TwinEdge.Audio.AmbiencePercent", "AmbienceVolumeDb", "Ambience", -18),
+            ("TwinEdge.Audio.UIPercent", "UIVolumeDb", "UI", -6),
+            ("TwinEdge.Audio.CharacterVoicePercent", "CharacterVoiceVolumeDb", "Character Voice", -9)
+        };
+
         struct Voice
         {
             internal AudioSource Source;
@@ -18,6 +32,7 @@ namespace TwinEdge.Audio
             internal double Started;
         }
 
+        static readonly int?[] cachedVolumes = new int?[volumeBuses.Length];
         static AudioService current;
         AudioCueCatalog catalog;
         CourseAudio course;
@@ -26,6 +41,9 @@ namespace TwinEdge.Audio
         readonly Voice[] voices = new Voice[VoiceCount];
         AudioCueCatalog.Entry[] cues;
         double[] lastPlayed;
+        readonly Dictionary<AudioMixerGroup, VolumeBus> sourceBuses = new();
+        readonly bool[] muted = new bool[volumeBuses.Length];
+        AudioSource[] sources;
         AudioListener listener;
         bool started;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -34,13 +52,34 @@ namespace TwinEdge.Audio
         const bool trace = false;
 #endif
 
-        public static int MasterPercent => Mathf.Clamp(PlayerPrefs.GetInt(MasterPreference, 100), 0, 100);
+        public static int MasterPercent => GetVolumePercent(VolumeBus.Master);
 
-        public static void SetMasterPercent(int percent)
+        public static void SetMasterPercent(int percent) => SetVolumePercent(VolumeBus.Master, percent);
+
+        public static int GetVolumePercent(VolumeBus bus) =>
+            cachedVolumes[(int)bus] ??= Mathf.Clamp(PlayerPrefs.GetInt(volumeBuses[(int)bus].Preference, 100), 0, 100);
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetCachedVolumes() => Array.Clear(cachedVolumes, 0, cachedVolumes.Length);
+
+        public static void SetVolumePercent(VolumeBus bus, int percent)
         {
-            PlayerPrefs.SetInt(MasterPreference, Mathf.Clamp(percent, 0, 100));
+            SaveVolume(bus, percent);
             PlayerPrefs.Save();
-            if (current && current.started) current.ApplyMaster();
+        }
+
+        public static void ResetVolumes()
+        {
+            for (int i = 0; i < volumeBuses.Length; i++) SaveVolume((VolumeBus)i, 100);
+            PlayerPrefs.Save();
+        }
+
+        static void SaveVolume(VolumeBus bus, int percent)
+        {
+            percent = Mathf.Clamp(percent, 0, 100);
+            cachedVolumes[(int)bus] = percent;
+            PlayerPrefs.SetInt(volumeBuses[(int)bus].Preference, percent);
+            if (current && current.started) current.ApplyVolume(bus, percent);
         }
 
         internal static float MasterDecibels(int percent) => percent <= 0 ? -80 : 20 * Mathf.Log10(percent / 100f);
@@ -87,12 +126,18 @@ namespace TwinEdge.Audio
         void Start()
         {
             if (!catalog || !catalog.mixer) return;
-            started = true;
-            ApplyMaster();
             var content = Resources.Load<CourseAudioCatalog>("V3CourseAudio");
             courseMap = Resources.Load<CourseMapData>("V3CourseMap");
             if (content && courseMap) course = new CourseAudio(transform, content, courseMap);
             else Debug.LogError("Twin Edge course audio catalog or zone map is missing.");
+            sources = GetComponentsInChildren<AudioSource>();
+            foreach (var group in catalog.mixer.FindMatchingGroups(""))
+                for (int i = 1; i < volumeBuses.Length; i++)
+                    if (group.name == volumeBuses[i].Group) sourceBuses.Add(group, (VolumeBus)i);
+
+            for (int i = 0; i < volumeBuses.Length; i++)
+                ApplyVolume((VolumeBus)i, GetVolumePercent((VolumeBus)i));
+            started = true;
         }
 
         void LateUpdate()
@@ -101,13 +146,27 @@ namespace TwinEdge.Audio
                 course.Tick(game, listener, trace);
         }
 
-        void ApplyMaster()
+        void ApplyVolume(VolumeBus bus, int percent)
         {
-            int percent = MasterPercent;
-            if (!catalog.mixer.SetFloat(MasterParameter, MasterDecibels(percent)))
-                Debug.LogError($"Twin Edge audio mixer is missing the exposed {MasterParameter} parameter.");
-            // The mixer gain floor is finite. Listener volume provides hard silence at zero.
-            AudioListener.volume = percent == 0 ? 0 : 1;
+            int index = (int)bus;
+            var definition = volumeBuses[index];
+            bool mute = percent == 0;
+            float gain = mute ? -80 : definition.BaseDb + MasterDecibels(percent);
+            if (!catalog.mixer.SetFloat(definition.Parameter, gain))
+                Debug.LogError($"Twin Edge audio mixer is missing the exposed {definition.Parameter} parameter.");
+
+            if (bus == VolumeBus.Master)
+            {
+                AudioListener.volume = mute ? 0 : 1;
+                return;
+            }
+
+            // The mixer floor is finite. Mute the sources too, preserving playback and fade state.
+            if (muted[index] == mute) return;
+            muted[index] = mute;
+            foreach (var source in sources)
+                if (source.outputAudioMixerGroup && sourceBuses.TryGetValue(source.outputAudioMixerGroup, out var route) && route == bus)
+                    source.mute = mute;
         }
 
         public static bool Play(AudioCueId id, Vector3 position = default) =>
@@ -151,6 +210,7 @@ namespace TwinEdge.Audio
             source.transform.position = position;
             source.clip = cue.clip;
             source.outputAudioMixerGroup = cue.output;
+            source.mute = sourceBuses.TryGetValue(cue.output, out var bus) && muted[(int)bus];
             source.volume = cue.volume;
             source.pitch = Mathf.Lerp(cue.pitch.x, cue.pitch.y, (float)pitchRandom.NextDouble());
             source.spatialBlend = cue.spatialBlend;
