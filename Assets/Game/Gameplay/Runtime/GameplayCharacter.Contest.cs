@@ -30,6 +30,8 @@ namespace TwinEdge.Gameplay
 
         readonly NetworkVariable<float> stamina = new();
         readonly NetworkVariable<CorridorStrikeState> corridorStrike = new();
+        CorridorStrikeState ownerStrikeHint;
+        float ownerStrikeStamina;
         readonly NetworkVariable<ulong> holder = new(NoPlayer), held = new(NoPlayer);
         readonly NetworkVariable<int> resistance = new();
         readonly NetworkVariable<double> attackStartedAt = new(), hitReactAt = new();
@@ -56,19 +58,22 @@ namespace TwinEdge.Gameplay
         Vector3 ownerImpulse;
 
         double Now => NetworkManager.ServerTime.Time;
-        internal float StaminaFraction => stamina.Value / maximumStamina;
+        internal float StaminaFraction => (UsesOwnerStrikeHint ? ownerStrikeStamina : stamina.Value) / maximumStamina;
         internal int OwnerLife => ownerLife;
         internal bool HasStamina => stamina.Value > 0;
         internal bool SprintAllowed => IsSpawned && sprintUntil.Value > Now && stamina.Value > 0;
         internal bool CorridorWalkAllowed => holder.Value == NoPlayer && Now >= disabledUntil.Value && !SpecialMovement && !Attached;
         internal bool CorridorSprintAllowed => SprintAllowed && CanSprintServer();
-        internal CorridorStrikeState CorridorStrike => corridorStrike.Value;
+        bool UsesOwnerStrikeHint => IsOwner && !IsServer && ownerStrikeHint.Revision > corridorStrike.Value.Revision &&
+            contestGame && ownerStrikeHint.Match == contestGame.MatchIdentity && ownerStrikeHint.Life == ownerLife &&
+            V3GameplayBootstrap.Current?.Corridor is { } corridor && ownerStrikeHint.Epoch >= corridor.Epoch;
+        internal CorridorStrikeState CorridorStrike => UsesOwnerStrikeHint ? ownerStrikeHint : corridorStrike.Value;
         internal float CorridorSpeedScale
         {
             get
             {
                 if (!IsSpawned || !contestGame) return 1f;
-                var strike = corridorStrike.Value;
+                var strike = CorridorStrike;
                 var corridor = V3GameplayBootstrap.Current?.Corridor;
                 if (corridor == null || strike.Match != contestGame.MatchIdentity || strike.Epoch < corridor.Epoch ||
                     strike.Life != (IsServer ? RespawnCount.Value : ownerLife)) return 1f;
@@ -261,11 +266,27 @@ namespace TwinEdge.Gameplay
             return true;
         }
 
-        internal void SetCorridorStrikeServer(CorridorStrikeState strike)
+        internal void SetCorridorStrikeServer(CorridorStrikeState strike, bool notifyOwner = false)
         {
             if (!IsServer) return;
             strike.Revision = corridorStrike.Value.Revision + 1;
             corridorStrike.Value = strike;
+            if (notifyOwner && !IsOwner) CorridorStrikeHintRpc(strike, stamina.Value);
+        }
+
+        [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server, Delivery = RpcDelivery.Unreliable)]
+        void CorridorStrikeHintRpc(CorridorStrikeState strike, float approvedStamina)
+        {
+            // The reliable variable remains the recovery path and is authoritative
+            // as soon as it has this revision or later.
+            if (!IsOwner || IsServer || !contestGame || strike.Match != contestGame.MatchIdentity ||
+                strike.Life != ownerLife || strike.Revision <= CorridorStrike.Revision) return;
+            ownerStrikeHint = strike;
+            ownerStrikeStamina = approvedStamina;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (CorridorTrapController.DamageFixture)
+                Debug.Log($"TRAP07 OWNER_HINT slot={LobbySlot} state={strike.Revision} life={strike.Life} wall={CorridorTrapController.ProbeWallClock:F6}");
+#endif
         }
 
         internal void ApplyCorridorStrikeStaminaServer(int strikes)

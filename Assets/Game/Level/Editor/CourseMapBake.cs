@@ -27,6 +27,8 @@ namespace TwinEdge.Presentation.Editor
             var fortress = roots.SelectMany(r => r.GetComponentsInChildren<FortressSectionV3>()).ToDictionary(s => s.part);
             var river = valley[ValleyPartV3.River];
             var castle = fortress[FortressPartV3.CastleExterior];
+            var corridor = roots.Select(root => root.GetComponent<TrapCorridorLayoutV3>())
+                .Single(layout => layout && layout.HasCastlePortals);
             var config = castle.config;
             var markers = roots.SelectMany(r => r.GetComponentsInChildren<LevelMarker>()).ToDictionary(m => m.id);
             var data = AssetDatabase.LoadAssetAtPath<CourseMapData>(AtlasPath);
@@ -56,6 +58,10 @@ namespace TwinEdge.Presentation.Editor
             Take(landscape, valley[ValleyPartV3.CastleApproach].generated.transform, n => n == "Terrain", 0);
             Take(landscape, castle.generated.transform, n => n == "Foundation" || n.StartsWith("Curtain_", StringComparison.Ordinal) ||
                 n.StartsWith("Tower_", StringComparison.Ordinal) || n == "OuterRockEscarpment", 1);
+            var hall = corridor.interior;
+            var hallFootprint = Rect.MinMaxRect(hall.min.x, hall.min.z, hall.max.x, hall.max.z);
+            data.ReturnHallFootprint = hallFootprint;
+            Floor(landscape, Vector3.up * hall.max.y, hallFootprint, 1);
             Rect whole = BoundsOf(landscape, 10);
             Texture2D outdoor = Raster("V3MapOutdoor", whole, landscape, 1.6f);
             data.Overview = new Sheet { Bounds = whole, TextureBounds = whole, Texture = outdoor, Radius = 120 };
@@ -64,6 +70,7 @@ namespace TwinEdge.Presentation.Editor
             // Public building footprint only. Omit private room contents, traps, and every sewer surface.
             Floor(indoor, config.origin, config.keep, 3);
             foreach (var room in config.rooms) Floor(indoor, config.origin + Vector3.up * .15f, room.plan, 1);
+            Floor(indoor, Vector3.up * hall.min.y, hallFootprint, 3);
             var stairs = new List<Surface>();
             Take(stairs, fortress[FortressPartV3.UndergroundAccess].generated.transform,
                 n => n.StartsWith("WalkableRamp_", StringComparison.Ordinal) ||
@@ -79,7 +86,7 @@ namespace TwinEdge.Presentation.Editor
                     data.BridgeEnd.x + 75, data.BridgeEnd.z + 34), 60),
                 Outdoor(Zone.Canyon, Rect.MinMaxRect(-190, data.BridgeEnd.z - 28, 170, data.LowerDock.z + 26), 120),
                 Outdoor(Zone.River, Rect.MinMaxRect(whole.xMin, data.LowerDock.z - 110, whole.xMax, data.CastleGate.z + 10), 120),
-                Outdoor(Zone.CastleExterior, Rect.MinMaxRect(config.origin.x - 138, data.CastleGate.z - 65, config.origin.x + 138,
+                Outdoor(Zone.CastleExterior, Rect.MinMaxRect(config.origin.x - 138, data.CastleGate.z - 65, Mathf.Max(config.origin.x + 138, hall.max.x + 23),
                     data.CastleGate.z + config.keep.yMax + 70), 60),
                 Separate(Zone.CastleInterior, indoor, 40),
                 Separate(Zone.Stair, stairs, 50),
@@ -100,6 +107,7 @@ namespace TwinEdge.Presentation.Editor
             Add("summit", Kind.Checkpoint, data.LastSummit);
             Add("lower-dock", Kind.Checkpoint, Marker("Valley.V3.LowerCheckpoint"));
             Add("upper-dock", Kind.Checkpoint, Marker("Valley.V3.UpperCheckpoint"));
+            Add(ReturnCorridorCheckpointPin, Kind.Checkpoint, corridor.checkpoint.position);
             foreach (var marker in markers.Values.Where(m => m.id.StartsWith("Mountain.V3.Peak_", StringComparison.Ordinal))
                 .OrderBy(m => m.id, StringComparer.Ordinal))
                 Add(marker.id, Kind.Peak, marker.transform.position);

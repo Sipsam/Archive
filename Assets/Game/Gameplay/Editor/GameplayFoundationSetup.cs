@@ -62,6 +62,8 @@ namespace TwinEdge.Gameplay.Editor
                 AssetDatabase.LoadAssetAtPath<Font>(TwinEdge.Presentation.Editor.PresentationShowcase.FontPath);
             presentation.FindProperty("presentationEmblem").objectReferenceValue =
                 AssetDatabase.LoadAssetAtPath<Sprite>(TwinEdge.Presentation.Editor.PresentationShowcase.EmblemPath);
+            presentation.FindProperty("commissionedCorridorAssets").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<CorridorTrapAssets>(TwinEdge.Levels.Editor.TrapCorridorMechanicsReview.AssetsPath);
             presentation.ApplyModifiedPropertiesWithoutUndo();
             var network = new GameObject("NetworkManager");
             var manager = network.AddComponent<NetworkManager>();

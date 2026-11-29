@@ -52,10 +52,13 @@ namespace TwinEdge.Levels.Editor
             Undo.SetCurrentGroupName("Regenerate isolated trap corridor");
             try
             {
-                generator.Build(root.AddComponent<TrapCorridorLayoutV3>());
+                var layout = root.AddComponent<TrapCorridorLayoutV3>();
+                generator.Build(layout);
                 Undo.RegisterCreatedObjectUndo(root, "Generate trap corridor");
                 foreach (var section in scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren<FortressSectionV3>()))
                     if (section.generated) TrapCorridorPortalAuthoringV3.AddSockets(section.generated.transform, section.part, true);
+                TrapCorridorPortalAuthoringV3.BindSavedSockets(layout);
+                if (!layout.HasCastlePortals) throw new InvalidOperationException("Expected three Castle Return sockets.");
                 if (existing) Undo.DestroyObjectImmediate(existing);
                 Undo.CollapseUndoOperations(group);
                 EditorSceneManager.MarkSceneDirty(scene);

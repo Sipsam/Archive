@@ -5,6 +5,7 @@ namespace TwinEdge.Presentation
 {
     public sealed class CourseMapData : ScriptableObject
     {
+        public const string ReturnCorridorCheckpointPin = "return-corridor";
         public enum Zone { Mountain, Bridge, Canyon, River, CastleExterior, CastleInterior, Stair, Cavern, Finish }
         public enum Kind { Self, Partner, Gem, Goal, Checkpoint, Gimmick, Peak, Finish }
 
@@ -31,6 +32,7 @@ namespace TwinEdge.Presentation
         public Pin[] Pins;
         public Vector3 BridgeStart, BridgeEnd, LowerDock, UpperDock, CastleGate, CaveStart, Seal, Finish, FirstSummit, LastSummit;
         public Vector3 StairTop;
+        public Rect ReturnHallFootprint;
         public float CavernCeiling;
 
         public static Vector2 Xz(Vector3 value) => new(value.x, value.z);
@@ -53,7 +55,8 @@ namespace TwinEdge.Presentation
         bool CastleGameplayContains(Vector3 point) =>
             TwinEdge.Gameplay.CastleGameplay.Current?.Contains(point) == true ||
             (point.y >= CastleGate.y - 3 && point.y <= CastleGate.y + 13 &&
-             Sheets[(int)Zone.CastleInterior].Bounds.Contains(Xz(point)));
+             (ReturnHallFootprint.width > 0 ? ReturnHallFootprint : Sheets[(int)Zone.CastleInterior].Bounds)
+             .Contains(Xz(point)));
 
         public static bool IsInteriorFloor(Zone zone) => zone is Zone.CastleInterior or Zone.Stair or Zone.Cavern;
         public static bool SeparateFloor(Zone a, Zone b) => a != b && (IsInteriorFloor(a) || IsInteriorFloor(b));

@@ -68,9 +68,13 @@ namespace TwinEdge.Levels.Editor
                     case FortressPartV3.UndergroundAccess:Access(g.transform);break;
                     default:Cavern(g.transform);break;
                 }
-                if (owner.gameObject.scene.GetRootGameObjects().Any(root => root.GetComponent<TrapCorridorLayoutV3>()))
+                var corridor = owner.gameObject.scene.GetRootGameObjects()
+                    .Select(root => root.GetComponent<TrapCorridorLayoutV3>()).SingleOrDefault(layout => layout);
+                if (corridor)
                     TrapCorridorPortalAuthoringV3.AddSockets(g.transform, owner.part, false);
                 Undo.RegisterCompleteObjectUndo(owner,"Publish fortress");if(owner.generated)Undo.DestroyObjectImmediate(owner.generated);owner.generated=g;
+                if (corridor && owner.part is FortressPartV3.CastleExterior or FortressPartV3.CastleInterior)
+                    TrapCorridorPortalAuthoringV3.BindSavedSockets(corridor);
                 EditorUtility.SetDirty(owner);EditorSceneManager.MarkSceneDirty(owner.gameObject.scene);AssetDatabase.SaveAssets();Undo.FlushUndoRecordObjects();Undo.CollapseUndoOperations(group);
                 using(var sha=System.Security.Cryptography.SHA256.Create())
                     File.AppendAllLines(Notes+"CastleGenerationHashes.txt",Directory.GetFiles(folder,"*",SearchOption.AllDirectories).Select(path=>path.Replace('\\','/')+"|"+BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(path)))).ToArray());

@@ -40,7 +40,6 @@ namespace TwinEdge.Gameplay
 
         void BuildSewer()
         {
-            sewerPlateProperties = new MaterialPropertyBlock();
             var sewer = Group(returnLayout, "Sewer bypass");
             float deckSouth = SewerExit + RampLength, deckNorth = SewerEntry - RampLength;
             SewerSegment(sewer, new Vector3(SewerX, 0, SewerExit), new Vector3(SewerX, SewerHeight, deckSouth), false);
@@ -76,17 +75,22 @@ namespace TwinEdge.Gameplay
 
         void DrawSewerPads()
         {
+            sewerPlateProperties ??= new MaterialPropertyBlock();
             for (int glyph = 0; glyph < sewerPressTimes.Count; glyph++)
             {
                 double elapsed = sewerPressTimes[glyph] < 0 ? SewerPressSeconds : Now - sewerPressTimes[glyph];
                 float press = Mathf.Clamp01((float)elapsed / .08f) *
                     Mathf.Clamp01((SewerPressSeconds - (float)elapsed) / .22f);
-                sewerCaps[glyph].localPosition = Vector3.up * Mathf.Lerp(.26f, .02f, press);
+                var position = Vector3.up * Mathf.Lerp(.26f, .02f, press);
                 sewerPlateProperties.SetColor(SewerPlateColor, Color.Lerp(accentMaterial.color, SewerAcceptedColor, press));
-                sewerPlates[glyph].SetPropertyBlock(sewerPlateProperties);
+                if (!commissionedReturn)
+                {
+                    sewerCaps[glyph].localPosition = position;
+                    sewerPlates[glyph].SetPropertyBlock(sewerPlateProperties);
+                }
                 if (renewalPanel && renewalPanel.gameObject.activeSelf)
                 {
-                    renewalCaps[glyph].localPosition = sewerCaps[glyph].localPosition;
+                    renewalCaps[glyph].localPosition = position;
                     renewalPlates[glyph].SetPropertyBlock(sewerPlateProperties);
                 }
             }

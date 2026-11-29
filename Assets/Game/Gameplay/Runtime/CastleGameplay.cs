@@ -182,8 +182,9 @@ namespace TwinEdge.Gameplay
             int slot = Slot(player.OwnerClientId);
             if (!IsSpawned || !IsServer || slot < 0 || !Contains(player.transform.position)) return false;
             Checkpoint basement = game.Phase == FoundationPhase.Return ? returnBasement : outboundBasement;
-            bool reachedBasement = basement != null &&
-                player.GetComponent<GameplayCharacter>().CheckpointName.Value.ToString() == basement.name;
+            string checkpoint = player.GetComponent<GameplayCharacter>().CheckpointName.Value.ToString();
+            bool reachedBasement = basement != null && checkpoint == basement.name ||
+                commissionedReturn && Returning && checkpoint == CorridorTrapController.EntranceCheckpoint;
             if (!reachedBasement)
             {
                 Pose pose = Returning ? ReturnPose(slot) : DockPose(slot);
@@ -249,7 +250,7 @@ namespace TwinEdge.Gameplay
 
             if (!Returning && PartitionsOpen && game.Phase == FoundationPhase.Return)
                 returnStart.Value = Now;
-            if (Returning && game.CanPlay) TickTrapDamage();
+            if (!commissionedReturn && Returning && game.CanPlay) TickTrapDamage();
         }
 
         internal bool ApprovesCorridorDoorCrossing(Vector3 before, Vector3 after)

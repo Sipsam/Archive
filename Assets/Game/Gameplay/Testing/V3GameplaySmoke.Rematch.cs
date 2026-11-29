@@ -382,7 +382,7 @@ public sealed partial class V3GameplaySmoke
 
     static void SetResultField(Component owner, string name, object value) => ResultFieldInfo(owner, name).SetValue(owner, value);
 
-    static void SetResultFixture<T>(Component owner, string name, T value) where T : unmanaged =>
+    internal static void SetResultFixture<T>(Component owner, string name, T value) where T : unmanaged =>
         ResultField<NetworkVariable<T>>(owner, name).Value = value;
 }
 #endif

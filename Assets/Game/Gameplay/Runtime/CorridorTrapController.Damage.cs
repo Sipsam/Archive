@@ -67,14 +67,8 @@ namespace TwinEdge.Gameplay
             var region = State is CorridorLifecycle.Running or CorridorLifecycle.Paused && game.Phase == FoundationPhase.Return
                 ? DamageRegion(feet) : CorridorDamageRegion.Outside;
             var strike = character.CorridorStrike;
-            if (!resumeAtEntrance[slot] && (lifecycle.Bridge & (1 << slot)) == 0 &&
-                region is CorridorDamageRegion.Entrance or CorridorDamageRegion.Hall)
-            {
-                var point = EntrancePose(slot);
-                game.GetComponent<RespawnManager>().SetCheckpoint(character.GetComponent<PlayerMovement>(),
-                    point.position, point.rotation, EntranceCheckpoint);
-                resumeAtEntrance[slot] = true;
-            }
+            if (!productionReturn && region is CorridorDamageRegion.Entrance or CorridorDamageRegion.Hall)
+                ApproveEntranceCheckpoint(slot, character);
             else if (region == CorridorDamageRegion.Outside && character.CheckpointName.Value != EntranceCheckpointLabel)
                 resumeAtEntrance[slot] = false;
 
@@ -89,6 +83,15 @@ namespace TwinEdge.Gameplay
             strike.Life = sample.Life;
             strike.Region = region;
             character.SetCorridorStrikeServer(strike);
+        }
+
+        void ApproveEntranceCheckpoint(int slot, GameplayCharacter character)
+        {
+            if (resumeAtEntrance[slot] || (lifecycle.Bridge & (1 << slot)) != 0) return;
+            var point = EntrancePose(slot);
+            game.GetComponent<RespawnManager>().SetCheckpoint(character.GetComponent<PlayerMovement>(),
+                point.position, point.rotation, EntranceCheckpoint);
+            resumeAtEntrance[slot] = true;
         }
 
         Pose EntrancePose(int slot)
@@ -145,8 +148,8 @@ namespace TwinEdge.Gameplay
             if (!strike.TryStrike(contact.Activation.Kind, lastServerTick)) return "immune";
             if (strike.Strikes == 3) return RespawnInCorridor(character, slot, feet) ? "strike-3" : "life";
 
-            character.SetCorridorStrikeServer(strike);
             character.ApplyCorridorStrikeStaminaServer(strike.Strikes);
+            character.SetCorridorStrikeServer(strike, notifyOwner: true);
             GemOwnership.Current?.DropForCorridorServer(this, character.OwnerClientId, feet);
             return strike.Strikes == 1 ? "strike-1" : "strike-2";
         }

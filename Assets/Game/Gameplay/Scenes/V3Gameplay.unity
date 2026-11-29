@@ -957,6 +957,7 @@ MonoBehaviour:
   presentationEmblem: {fileID: 21300000, guid: 146a62dc28524244b11061fbd44fc313, type: 3}
   victory: {fileID: 5008348457023331957, guid: d67a42efa169aa44cb9d1554c2e35542, type: 3}
   defeat: {fileID: 1132547922023742953, guid: d67a42efa169aa44cb9d1554c2e35542, type: 3}
+  commissionedCorridorAssets: {fileID: 11400000, guid: 2bb582656f7d461195933e021109b870, type: 2}
 --- !u!1 &2040233503
 GameObject:
   m_ObjectHideFlags: 0

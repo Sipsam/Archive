@@ -15,7 +15,7 @@ namespace TwinEdge.Gameplay
         {
             if (!ready || !sewer || sewerRenewal == sewer && renewalPanel) return;
             sewerRenewal = sewer;
-            renewalPanel = Group(layout, "Isolated sewer glyph stations");
+            renewalPanel = Group(layout, "Sewer glyph stations");
             renewalPanel.position = sewer.panel.position;
             firstRenewalStation = stations.Count;
             for (int glyph = 0; glyph < Glyphs.Length; glyph++)

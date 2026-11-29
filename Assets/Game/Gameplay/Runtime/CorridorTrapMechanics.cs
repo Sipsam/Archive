@@ -143,9 +143,10 @@ namespace TwinEdge.Gameplay
             var prior = occupied[index];
             if (prior != null)
             {
-                // The newer server admission certifies that rest has elapsed. A lagging
-                // replica clock can still be retaining the older presentation.
-                if (!explicitReplica || activation.WarningStart < prior.Activation.RestEnd ||
+                // An approved future warning may replace a finished presentation
+                // while the tile's rest interval is still elapsing.
+                if ((!explicitReplica && (!authority || prior.Phase != CorridorTrapPhase.Rest || prior.Open)) ||
+                    activation.WarningStart < prior.Activation.RestEnd ||
                     !tile.floorSupport.enabled) return false;
                 ReleaseView(prior);
                 active.Remove(prior);

@@ -828,3 +828,27 @@ Windows Unity 6000.3.27f1 and candidate source based on `40bc41ffb2d41b0a134de39
 - In that run both Host and Client measured dry walk/sprint 3.500/8.400m/s and wet walk/sprint 2.975/7.140m/s using displacement and elapsed simulation time. The later dry leg was 74.523m/21.292s on Host and 74.178m/21.194s on Client. Each peer stopped on its own merge approval, so the recorded gallery legs include replica and waiting behavior. The Host completed the staged glyph entry in 9.865s, including the wrong input probe and short placements beside the pads.
 - The mixed run's covered hall interior segment measured 100.184m in 11.933s from 359 server position samples with admissions held. The same run separately verified physical entry, endpoint and merge. This sample measures clear-lane sprinting. Active hazard evasion and human route-choice timing remain separate.
 - Pre-push preservation `preservation-prepush-20261129-224230740` matched 426 hashes including 423 PNGs, both listed archive ZIPs and the untracked design PDF. Official captures are a post-push step. Full world, full match and full E2E Relay remain deferred to final integration.
+
+## V3-TRAP-07 · 집중 통합 검증
+
+기준은 실제 main `511536b85494caeeccd10815b53b04ba0cbd51cb`이며 선택적 로컬 근거는 `Docs/Development/TrapCorridorRenewal/V1/Integration/`에 있다.
+
+- 기존 426개 해시와 TRAP-06 공식 PNG 26개가 일치했다. 현 보존 목록의 PNG 449장은 공식 스크린샷 폴더의 전체 파일 목록과 일치했다. 기존 ZIP과 미추적 디자인 PDF도 확인했다.
+- 1280×720 D3D11 Development Player 두 개와 실제 secure Relay 30 Hz의 기준 일정 A/C/D가 모두 0/0으로 끝났다. 같은 발동의 Client 전조와 서버 활성 시각을 맞춘 D 표본 422개 중 160개가 500ms 미만이며 2개는 서버 활성 이후였다. 실제 표시 프레임과 추정 시계는 구분한다. 재입장이나 에포크 경계에서 한쪽에만 있는 로그는 같은 짝의 지속 시간으로 계산하지 않았다.
+- 최초 후보의 1.5초 lead는 D에서 372개 중 19개를 500ms 미만으로 기록했고 서버 활성 이후의 전조 기록은 0개였다. 이 후보는 Final 밀도 35.64%로 가속 검증에 실패했다. 미래 휴지 완료 시각으로 예약을 평가한 후속 후보는 20개 시드의 30분 시험에서 구간별 20.0192%, 24.9985%, 34.9977%, 39.9910%와 전체 30.0016%를 기록했다. 이전 후보의 Relay 수치를 후속 소스의 결과에 합산하지 않는다.
+- 초기 격리 Damage C/D는 두 피어 모두 0/0이다. D에서 원격 슬롯의 일반 피격 두 건은 서버 승인 이후 약 390ms, 354ms에 owner에서 관측됐다. 이 표본은 규모가 작으며 생산 경로의 피해 지연을 대표하지 않는다.
+- 수정된 소켓 참조로 저장 캡슐 검사와 지도 베이크가 통과했다. 하수도 저장 검사와 가속 일정 검증도 통과했다. 첫 왕로·지하 입력 재생은 실제 키패드, 협동과 첫 보석을 확인했으나 잘못된 소켓 참조로 기존 복로를 사용했다. 신규 회랑 완주나 하수도 통과의 근거에는 포함하지 않는다.
+- `focused-last-row-A-20261129-235850289`의 Host는 시드 `1925120332`에서 실제 활성 회랑을 통과했다. 분기에서 공통 합류 승인까지 160.322m, 24.727초, 사망 0회였다. 같은 실행의 Client는 12문양 공유 개방 후 247.108m, 52.351초로 합류했다. 문양 입력 26.317초와 오염수 18m 구간 3.014초가 포함된다. 실제 이동 거리에는 시험 입력의 우회와 패널 접근이 포함된다. 두 슬롯 승인 후 회랑이 일시 정지했다. Client가 안뜰의 기존 현관 기둥에 걸려 정문·부두 이어 달리기는 별도 검증이 필요하다.
+- 같은 실행의 Host 회랑 구간은 실제 D3D11 프레임 1,284개를 기록했다. Main Thread P50/P95/P99는 16.777/28.283/35.793ms, GPU 유효 표본 1,191개의 P50/P95/P99는 14.754/25.425/30.038ms였다. Render Thread는 유효 표본이 없었다. GC 기록에는 Development 운전자와 계측이 포함된다. 기존 복로와 같은 가시 영역의 대조 성능으로 해석할 수 없다.
+- 재예약 후보의 C/D 일정 시험 및 A/C/D 피해 시험은 0/0이다. D의 365개 전조 짝 중 8개가 500ms 미만이며 서버 활성 이후 시작은 0개였다. 활성 기록이 있고 전조 짝이 없는 D의 17건과 C의 27건은 모두 재입장 스냅샷으로 받은 발동이었다. 일정 기반 Client 지지 제거 11건의 서버 활성 대비 차이는 중앙값 323ms와 최대 369ms였다. 모든 지원 전이와 스냅샷 패킷 분할 수를 대표하는 표본 범위에는 미달한다.
+- 일정 A 재시도 `schedule-rejoin-retry-A-20261130-000120126`는 안정된 카메라 참조에서 재입장 이후 양쪽 다리 체크포인트와 최종 정지를 확인해 0/0으로 끝났다. 일정 기반 지원 제거가 서버 활성보다 앞선 표본은 재시도 13개에서 관측되지 않았다. 지연 범위는 85–183ms였다. 부하가 겹친 첫 A에 약 331ms 앞선 로그 짝 한 건이 있어 별도로 보존했다.
+- 일반 D3D11 빌드의 `normal-smoke-20261130-000612736`에서 두 창의 실제 UI 방 생성·참여, 준비·시작, 왕로 스폰, 카메라·오디오 설정, V 전환, M 지도와 닫은 뒤 렌더링, F3 개발 UI 미노출, Host 종료 확인과 Client 안내를 확인했다. 시험 및 임페어먼트 진입점은 어셈블리에 없었다. 일반 Player의 직접 플레이는 왕로 시작 구간까지다.
+- 최신 안뜰 운전자에서 혼합 경로와 양쪽 회랑 경로가 모두 0/0이다. 혼합 실행 시드 `1722107118`에서 Host 회랑은 292.692m/43.051초, Client 하수도는 233.964m/48.488초였다. 양쪽 회랑 시드 `225902892`의 Host는 233.831m/36.154초, Client는 230.748m/38.028초였다. 두 실행의 각 슬롯 사망은 0회였다. 두 피어가 정문에서 부두까지 연속 이동했고 분리된 다리 접근 배치에서 실제 체크포인트 두 번으로 현재 경기의 회랑을 종료했다.
+- `production-castle-input-A-20261130-003817530`은 기존 성채 정문 앞에서 출발해 A/B 퍼즐과 키패드, 지하문, 지하 협동, 공동 봉인, 첫 보석, 역방향 지하 통과, 신규 복로와 상류 부두까지 0/0으로 끝났다. 준비 과정에서 실제로 버린 보석을 상대 슬롯이 회수했다. 시드 `1348746290`에서 Host 회랑은 192.743m/33.646초, Client 하수도는 234.232m/48.951초였다. 두 슬롯 모두 신규 복로에서 사망 0회였다.
+- 실제 A 양쪽 회랑에서 1.00/0.85/0.70 배율의 안전 탐색 결과는 각각 264/10/9개였다. 확보 실패는 각각 12/2/4개였고 가장 긴 연속 실패는 0.667/0.200/0.433초였다. 왕로부터 연결한 A의 0.70 최대 실패는 1.067초였다. 밀도 우선과 실제 지지·장애물 조건을 유지한 결과다.
+- 종료 C 재시도와 세 번째 D는 기존 Host 종료, Client 안내, 새 Relay 방 참여까지 각각 0/0이다. 처음 C는 새 방 접속 시간 초과, 처음 D는 준비 단계, 두 번째 D는 시험 Esc 입력에서 중단됐다. 같은 방 재경기 A는 0/0이다.
+- `owner-hint-mixed-A-20261130-005919893`에서 Host의 8m 이내 경고 요청은 62건으로 수락 56건, 반복 억제 4건, 우선순위 제외 2건이었다. 전체 요청은 거리 제외 3929건, 수락 708건, 반복 억제 44건, 우선순위 제외 6건, 동시 큐 제한 4건이었다. Client 하수도 내부에서 물·물방울 루프가 활성화되고 이탈 이후 정리됐다. 이 로그는 게임의 오디오 재생 요청과 공간음 상태를 기록하며 사람 청취 평가는 별도로 남는다.
+- 최종 owner HUD 변경의 D 피해 시험 `owner-hud-damage-D-20261130-011348553`은 0/0이다. 앞선 D 표본 949ms/1060ms에 대해 최종 원격 감속 두 건은 279ms/296ms였다. 첫째와 둘째 승인 순간의 스태미나 0.500/0.700이 같은 owner 기록에서 일치했다. 개별 두 건의 비교이며 신뢰성 있는 복제는 누락 수신과 재입장의 상태 경로로 유지한다.
+- 최종 일반 빌드 `normal-owner-build-20261130-010432746`에서 생산 팔레트와 승인 피해 수신이 존재하고 개발 운전자·임페어먼트 진입점이 제외됐다. 실제 D3D11 메뉴 부팅과 정상 종료가 통과했다.
+- 최종 owner HUD 변경의 격리 피해 A/C/D가 모두 0/0이다. 같은 소스의 Unity 믹서 참조 신호에서 여섯 버스의 100/50/0%, 음소거 격리, Master 합성을 확인했다. 하수도 트레이스와 달리 참조 시험은 일정한 신호를 사용했다. 신규 하수도의 WASAPI 출력과 사람 청취는 미측정이다.
+- 전체 월드·경기·E2E는 최종 통합 범위다. 별도 PC, 사람의 경로 선택·난이도, 연출·지도·시점의 전 조합에 대한 동등 조건 성능 비교 및 배포 권리의 최종 감사가 남는다. 이번 작업에서는 기존 원본 에셋과 음원을 사용했다.

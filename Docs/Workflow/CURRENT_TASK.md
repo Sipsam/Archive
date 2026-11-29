@@ -1,20 +1,22 @@
 # Current task
 
-**V3-TRAP-06** · Sewer bypass renewal and wet movement
+**V3-TRAP-07** · Trap corridor production integration, quality and performance
 
-**Checkpoint** `READY_TO_COMMIT` · **Base** `40bc41ffb2d41b0a134de39950ac0af7e71a85d5`
+**Checkpoint** `READY_TO_COMMIT` · **Base** `511536b85494caeeccd10815b53b04ba0cbd51cb`
 
-Complex · Level, Gameplay, Rendering, Audio and Network · Lightweight Task-Centric Orchestration V2. Live Castle Return remains active through TRAP-06.
+Complex · Level, Gameplay, Network, Physics, Rendering, Audio and UI · Lightweight Task-Centric Orchestration V2. One Codex carried out the Worker roles sequentially.
 
-| Subtask | State | Worker and result |
+| Subtask | State | Scope and exit |
 | --- | --- | --- |
-| TRAP06-A | `COMPLETED` | Explore confirmed the reserved anchors, sealed galleries, legacy puzzle owner, and live main. |
-| TRAP06-B/C | `COMPLETED` | Saved and regenerated capsules and final D3D11 review passed in `saved-retry-20261129-212136674`, `regenerated-saved-20261129-215824791` and `review-final-20261129-220138637`. |
-| TRAP06-D–G | `COMPLETED` | `sewer-acceptance-A-20261129-222939195` passed both actual paths, movement, glyphs, PvP, gem, cameras, mixed epoch, manual rejoin and both existing bridge approvals. Reused mixer and local audio traces passed. |
-| TRAP06-H | `COMPLETED` | Normal exclusion, same-room rematch and corrected Castle keypad passed. `castle-return-retry-20261129-223226318` passed actual legacy Return and both original routes with 0/0. |
-| TRAP06-I | `IN_PROGRESS` | Review the exact index, commit and verify remote main. Official maps and development views follow verification. |
+| TRAP07-A | `COMPLETED` | Verified live main and the TRAP-06 publication receipt. All 452 prior hashes matched, including 449 PNGs. Isolated baseline schedule A/C/D and the instrumented legacy Windows performance sample passed. |
+| TRAP07-B/C | `COMPLETED` | Assigned the palette and saved Castle Collider references, isolated the former Return, and verified the new checkpoint and both production routes. Saved capsule, sewer and map checks passed. |
+| TRAP07-D | `COMPLETED` | The future reservation restored approved density. Isolated A/C/D schedule and final A/C/D damage passed. Owner D hit and stamina results match the approved revisions. Recorded support timing, the loaded A outlier and snapshot-only warning observations. |
+| TRAP07-E/F | `COMPLETED` | Actual Castle puzzle through first gem and both production routes passed. Mixed and both-hall A runs reached the upstream dock through the saved gate. Both actual approved bridge checkpoints stopped the corridor in a separate approach fixture. |
+| TRAP07-G | `COMPLETED` | Recorded actual D3D11 frame, GPU, CPU, GC and network samples, visible warnings in both views, in-game audio and mixer reference. Stored unsupported counters, visual coverage limits and human evaluation separately. |
+| TRAP07-H | `COMPLETED` | Verified ordinary Player UI, controls, map and F3 exclusion. Final normal Windows Player booted and quit. Scoped rejoin, rematch and graceful Host closure passed, including C/D retries. |
+| TRAP07-I | `IN_PROGRESS` | Review exact diff and live main, commit and push. Then publish official captures from the verified clean source and recheck archive hashes. |
 
-Optional ignored evidence under `Docs/Development/TrapCorridorRenewal/V1/Sewer/`. Intake `intake-20261129-210645283` verified 426 hashes including 423 PNGs and the pre-existing untracked PDF. TRAP-05 receipt in `Damage/finalize-20261129-152921645/receipt.txt` matches live main.
+Optional ignored evidence is under `Docs/Development/TrapCorridorRenewal/V1/Integration/`. See [validation results](../Playtest/ValidationSummary.md#v3-trap-07--집중-통합-검증) for passing and failed runs, scope and limits. Final builds are identified in `owner-hud-build-20261130-010901234` and `normal-owner-build-20261130-010432746`. The pre-existing design PDF remains untracked. Full world, full match, full E2E Relay, distribution and human playtest are deferred to their separately authorized stages.
 
 ## State and handoff
 

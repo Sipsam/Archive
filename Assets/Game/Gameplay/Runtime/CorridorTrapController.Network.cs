@@ -19,6 +19,7 @@ namespace TwinEdge.Gameplay
         readonly Dictionary<int, CorridorProjectile> flying = new();
         readonly List<ulong> recipients = new(1);
         SupportEdge[] replicaSupport;
+        uint[] scheduledRemovals;
         uint batchRevision;
         bool lifecycleChanged;
 
@@ -47,6 +48,7 @@ namespace TwinEdge.Gameplay
             else
             {
                 replicaSupport = new SupportEdge[layout.tiles.Length];
+                scheduledRemovals = new uint[layout.tiles.Length];
                 network.CustomMessagingManager.RegisterNamedMessageHandler(StateMessage, ReceiveState);
             }
         }
@@ -215,6 +217,13 @@ namespace TwinEdge.Gameplay
                 mechanics.Dispose();
                 mechanics = new CorridorTrapMechanics(layout, false, match, packetEpoch, presentation, true);
                 Array.Clear(replicaSchedule, 0, replicaSchedule.Length);
+                for (int i = 0; i < scheduledRemovals.Length; i++)
+                {
+                    // A cancelled schedule that never removed support on the server
+                    // does not own the floor in the new lifecycle.
+                    if (scheduledRemovals[i] != 0 && !replicaSupport[i].Removed) SetSupport(i, true);
+                    scheduledRemovals[i] = 0;
+                }
             }
             if (snapshot)
             {
@@ -258,6 +267,7 @@ namespace TwinEdge.Gameplay
                     ObserveReceive(a, receiveEstimate, snapshot);
                 }
             }
+            RemoveScheduledReplicaSupport(receiveEstimate);
             for (int i = 0; i < projectileCount; i++)
             {
                 var arrow = ReadProjectile(ref reader, match, packetEpoch);
@@ -316,8 +326,27 @@ namespace TwinEdge.Gameplay
             }
             else if (!last.Removed || edge.Epoch != last.Epoch || edge.Revision != last.Revision) return;
             last = edge;
+            scheduledRemovals[edge.Tile - 1] = 0;
             SetSupport(edge.Tile - 1, !edge.Removed);
             ObserveSupport(edge.Tile, edge.Removed);
+        }
+
+        void RemoveScheduledReplicaSupport(double serverEstimate)
+        {
+            if (State != CorridorLifecycle.Running) return;
+            for (int index = 0; index < replicaSchedule.Length; index++)
+            {
+                var activation = replicaSchedule[index];
+                var last = replicaSupport[index];
+                if (activation.Kind != CorridorTrapKind.Collapse || activation.Revision == 0 ||
+                    activation.Epoch != epoch || serverEstimate < activation.ActiveStart || visualTime >= activation.ActiveEnd ||
+                    scheduledRemovals[index] == activation.Revision || last.Removed ||
+                    last.Epoch == activation.Epoch && last.Revision >= activation.Revision)
+                    continue;
+                scheduledRemovals[index] = activation.Revision;
+                SetSupport(index, false);
+                ObserveScheduledSupport(activation, serverEstimate);
+            }
         }
 
         void SetSupport(int index, bool supported)
@@ -330,5 +359,6 @@ namespace TwinEdge.Gameplay
         partial void ObservePacket(bool send, bool snapshot, int bytes, int activations, int supports, int projectiles, double age);
         partial void ObserveReceive(CorridorTrapActivation activation, double time, bool snapshot);
         partial void ObserveVisualMiss(CorridorTrapActivation activation, double time);
+        partial void ObserveScheduledSupport(CorridorTrapActivation activation, double time);
     }
 }

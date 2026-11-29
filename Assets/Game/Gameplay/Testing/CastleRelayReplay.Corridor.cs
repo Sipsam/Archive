@@ -1,0 +1,286 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+using System;
+using System.Collections;
+using System.Linq;
+using TwinEdge.Levels;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace TwinEdge.Gameplay
+{
+    public sealed partial class CastleRelayReplay
+    {
+        IEnumerator ReplayFromReturnStations()
+        {
+            // Focused setup ends north of the actual basement threshold. Every
+            // crossing, glyph press, damage outcome and retry after that uses play.
+            var altar = UndergroundGameplay.Current.Altar;
+            var gem = GemOwnership.Current;
+            var south = Quaternion.LookRotation(Vector3.back);
+            player.PlaceAtOwner(V3GameplayBootstrap.SafeGround(altar + Vector3.right * (host ? 1 : -2)), south);
+            yield return Rendezvous("focused-altar");
+            if (host)
+            {
+                castle.PrepareSewerRecordsForTest();
+                Require(game.AdvanceFoundation(FoundationPhase.SealPending), "staged completed Outbound for focused Return");
+                gem.UnlockServer(V3GameplayBootstrap.SafeGround(altar) + Vector3.up);
+            }
+            yield return Wait(() => gem.State == GemState.Available, "focused altar pickup available");
+            if (host) gem.RequestAcquire();
+            yield return Wait(() => (!host || game.FirstGemPickupApproved) && game.AcceptsGameplay && castle.Returning,
+                "actual first pickup approves Return");
+            for (int i = 0; i < sewerAnswer.Length; i++) sewerAnswer[i] = castle.SewerGlyphForTest(i);
+            player.PlaceAtOwner(V3GameplayBootstrap.SafeGround(castle.World(host ? 2.3f : -2.3f, 0, 247.5f)), south);
+            yield return Rendezvous("focused-door-approach");
+            yield return new WaitForSeconds(.4f);
+            Require(V3GameplayBootstrap.Current.ActiveSewer, "focused replay has production bindings");
+            Debug.Log("TRAP07 FIXTURE placement finished before the physical basement crossing");
+            yield return Walk(host ? 2.3f : -2.3f, 241.5f);
+            yield return TraverseCommissionedReturn();
+            yield return TraverseGate(true);
+            Capture("gate-exit");
+            yield return TraverseProductionDockLink();
+            yield return ApproveProductionBridgeCheckpoints();
+        }
+
+        IEnumerator TraverseCommissionedReturn()
+        {
+            var bootstrap = V3GameplayBootstrap.Current;
+            var corridor = bootstrap.Corridor;
+            var layout = corridor.Layout;
+            var sewer = bootstrap.ActiveSewer;
+            var fork = layout.fork.position;
+            var merge = layout.merge.position;
+            var turn = layout.courtyardInterface.position;
+            bool hall = fullMatch == null && (host || Environment.GetCommandLineArgs().Contains("-castleBothHall"));
+            float lane = host ? -1.1f : 1.1f;
+            float worldX = player.transform.position.x;
+            yield return WalkCorridorPoint(new Vector3(worldX, fork.y, fork.z + lane));
+            yield return WalkCorridorPoint(fork + new Vector3(lane, 0, lane), sprint: true);
+            yield return Wait(() => character.CheckpointName.Value.ToString() == CorridorTrapController.EntranceCheckpoint,
+                "saved Return corridor checkpoint approved");
+            Capture("production-entrance-checkpoint");
+            yield return Rendezvous("production-fork");
+            Capture("production-fork");
+            SetCorridorProbeSegment("production-fork");
+            yield return PresentationMetrics.Sample(output, role, "return-fork");
+            float started = Time.realtimeSinceStartup;
+            float glyphSeconds = 0;
+            int deaths = character.RespawnCount.Value;
+            var route = new CorridorRouteMeasurement(player.transform.position);
+            StartCoroutine(MeasureCorridorRoute(route));
+            if (hall)
+            {
+                SetCorridorProbeSegment("production-hall");
+                yield return TraverseActiveHall(corridor, lane);
+            }
+            else
+            {
+                float sewerX = sewer.channel.center.x + (host ? -2.35f : 2.35f);
+                if (fullMatch != null ? host : !host)
+                {
+                    float glyphStart = Time.realtimeSinceStartup;
+                    var first = Station(CastleGameplay.Action.SewerPad, -1, 4, sewerAnswer[0]);
+                    yield return UseAndConfirm(first, () => castle.Progress(slot).SewerLength == 1, "first production glyph");
+                    yield return UseAndConfirm(Station(CastleGameplay.Action.ClearSewer, -1, 4),
+                        () => castle.Progress(slot).SewerLength == 0, "production glyph Clear");
+                    var wrong = Station(CastleGameplay.Action.SewerPad, -1, 4, (sewerAnswer[0] + 1) % 3);
+                    yield return Use(wrong);
+                    Require(castle.Progress(slot).SewerLength == 0 && !castle.SewerOpen, "wrong glyph leaves both gates locked");
+                    yield return EnterSewer(sewerAnswer);
+                    glyphSeconds = Time.realtimeSinceStartup - glyphStart;
+                }
+                yield return Wait(() => castle.SewerOpen && sewer.gates.All(gate => !gate.gameObject.activeInHierarchy),
+                    "shared glyph solution opens both production gates", 190);
+                Capture("production-sewer-unlocked");
+                SetCorridorProbeSegment("production-sewer");
+                yield return WalkCorridorPoint(new Vector3(sewerX, fork.y, fork.z - 1));
+                float wetX = sewer.channel.center.x + lane * .65f;
+                float wetStart = sewer.interior.max.z - 20;
+                float wetEnd = sewer.interior.max.z - 38;
+                yield return WalkCorridorPoint(new Vector3(sewerX, fork.y, wetStart), sprint: true);
+                Require(character.SewerSpeedScale == 1, "dry sewer approach has ordinary speed");
+                Capture("production-sewer-dry");
+                yield return WalkCorridorPoint(new Vector3(wetX, fork.y, wetStart));
+                yield return Wait(() => character.SewerSpeedScale == SewerLayoutV3.WetSpeedScale,
+                    "production sewer owner receives wet speed after entering water");
+                Capture("production-sewer-water");
+                float wetStarted = Time.realtimeSinceStartup;
+                yield return WalkCorridorPoint(new Vector3(wetX, fork.y, wetEnd), sprint: true);
+                Debug.Log($"TRAP07 SEWER slot={slot} wetCentreLineMetres={wetStart - wetEnd:F2} wetSeconds={Time.realtimeSinceStartup - wetStarted:F3}");
+                yield return WalkCorridorPoint(new Vector3(sewerX, fork.y, wetEnd));
+                yield return Wait(() => character.SewerSpeedScale == 1, "production sewer owner recovers dry speed");
+                yield return WalkCorridorPoint(new Vector3(sewerX, merge.y, merge.z + lane), sprint: true);
+                yield return WalkCorridorPoint(merge + new Vector3(-2, 0, lane), sprint: true);
+            }
+            yield return Wait(() => (corridor.Completed & (1 << slot)) != 0, "physical route and common merge approved");
+            route.Done = true;
+            SetCorridorProbeSegment("production-exit");
+            Debug.Log($"TRAP07 ROUTE slot={slot} hall={hall} seed={(host ? corridor.MatchSeed : 0)} " +
+                $"deaths={character.RespawnCount.Value - deaths} metres={route.Metres:F3} " +
+                $"seconds={Time.realtimeSinceStartup - started:F3} glyphSeconds={glyphSeconds:F3}");
+            yield return Rendezvous("production-merged");
+            Capture("production-common-merge");
+            yield return Wait(() => corridor.Completed == 3 && corridor.State == CorridorLifecycle.Paused,
+                "both approved trips pause the scheduler");
+            yield return WalkCorridorPoint(new Vector3(156 + lane, merge.y, merge.z + lane));
+            yield return WalkCorridorPoint(new Vector3(156 + lane, turn.y, turn.z + lane), sprint: true);
+            // The keep porch piers reach farther south than the north exit lane.
+            // Turn in the open courtyard before crossing their X footprint.
+            yield return WalkCorridorPoint(new Vector3(64 + lane, turn.y, turn.z + lane), sprint: true);
+            yield return WalkCorridorPoint(new Vector3(64 + lane, turn.y, turn.z - 4 + lane));
+            yield return WalkCorridorPoint(new Vector3(50 + lane, turn.y, turn.z - 4 + lane));
+        }
+
+        static void SetCorridorProbeSegment(string segment)
+        {
+#if DEVELOPMENT_BUILD
+            if (RelayNetworkProbe.Current is { } probe) probe.Segment = segment;
+#endif
+        }
+
+        IEnumerator TraverseProductionDockLink()
+        {
+            var valley = FindObjectsByType<ValleySectionV3>(FindObjectsSortMode.None)
+                .First(section => section.part == ValleyPartV3.CastleApproach).config;
+            var dock = RiverGameplay.Current.Landing(true, slot).position;
+            foreach (var point in FullMatchRelayReplay.CastleApproachPoints(dock, valley, player.transform.position, true))
+                yield return WalkCorridorPoint(point, sprint: true);
+            Require(player.IsGrounded && Vector3.Distance(player.transform.position, dock) < 1.5f,
+                "production Return reaches upstream dock through the saved approach");
+            Capture("production-upstream-dock");
+        }
+
+        IEnumerator ApproveProductionBridgeCheckpoints()
+        {
+            var corridor = V3GameplayBootstrap.Current.Corridor;
+            var bridge = BridgeGameplay.Current;
+            yield return Rendezvous("production-upstream");
+            if (host) V3GameplaySmoke.SetResultFixture(bridge, "deliveries", bridge.TotalDeliveries);
+            yield return Wait(() => bridge.ReturnActive, "separate bridge fixture has completed outbound delivery");
+            var bridgeSide = Vector3.Cross(Vector3.up, bridge.Forward) * (host ? -1.3f : 1.3f);
+            var approach = bridge.EndPoint + bridge.Forward * 7.8f + bridgeSide;
+            player.PlaceAtOwner(V3GameplayBootstrap.SafeGround(approach), Quaternion.LookRotation(-bridge.Forward));
+            yield return Rendezvous("focused-bridge-approach");
+            yield return new WaitForSeconds(.4f);
+            if (host) yield return WalkCorridorPoint(bridge.EndPoint + bridge.Forward * 4f + bridgeSide);
+            yield return Wait(() => corridor.Bridge == 1 && corridor.State != CorridorLifecycle.Stopped,
+                "one physical bridge approval leaves this epoch eligible for reentry");
+            yield return Rendezvous("focused-first-bridge");
+            if (!host) yield return WalkCorridorPoint(bridge.EndPoint + bridge.Forward * 4f + bridgeSide);
+            yield return Wait(() => corridor.Bridge == 3 && corridor.State == CorridorLifecycle.Stopped,
+                "two physical bridge approvals permanently stop the current match epoch");
+        }
+
+        sealed class CorridorRouteMeasurement
+        {
+            internal Vector3 Previous;
+            internal float Metres;
+            internal bool Done;
+
+            internal CorridorRouteMeasurement(Vector3 start) => Previous = start;
+        }
+
+        IEnumerator MeasureCorridorRoute(CorridorRouteMeasurement route)
+        {
+            while (!route.Done)
+            {
+                var current = player.transform.position;
+                var distance = Vector3.ProjectOnPlane(current - route.Previous, Vector3.up).magnitude;
+                if (distance < 3f) route.Metres += distance;
+                route.Previous = current;
+                yield return null;
+            }
+        }
+
+        IEnumerator WalkCorridorPoint(Vector3 point, bool sprint = false)
+        {
+            var local = point - castle.World(0, 0, 0);
+            yield return Walk(local.x, local.z, sprint);
+        }
+
+        IEnumerator TraverseActiveHall(CorridorTrapController corridor, float lane)
+        {
+            var layout = corridor.Layout;
+            var entry = layout.entryBoundary.position;
+            var exit = layout.exitBoundary.position;
+            int centerColumn = lane < 0 ? 4 : 5;
+            yield return WalkCorridorPoint(entry + new Vector3(lane, 0, 1));
+            float deadline = Time.realtimeSinceStartup + 180;
+            int life = character.RespawnCount.Value;
+            int target = centerColumn;
+            int hallView = 0;
+            var queue = new int[layout.tiles.Length];
+            var first = new int[layout.tiles.Length];
+            var neighbors = new int[4];
+            while (player.transform.position.z > exit.z + 1.25f)
+            {
+                Require(Time.realtimeSinceStartup < deadline, $"active hall timed out at {player.transform.position:F2}", log: false);
+                Vector3 feet = player.transform.position;
+                if (screenshots && hallView < 3 && feet.z < entry.z - (hallView + 1) * 24)
+                {
+                    var lens = Camera.main;
+                    CaptureView($"production-active-hall-{++hallView}", lens.transform.position,
+                        lens.transform.position + Vector3.back);
+                }
+                if (character.RespawnCount.Value != life)
+                {
+                    life = character.RespawnCount.Value;
+                    target = centerColumn;
+                    Debug.Log($"TRAP07 HALL retry slot={slot} life={life} checkpoint={character.CheckpointName.Value}");
+                }
+                if ((layout.tiles[target].worldCenter - feet).sqrMagnitude < .36f ||
+                    corridor.ObservedTileDanger(target))
+                {
+                    int row = Mathf.Clamp(Mathf.FloorToInt((entry.z - 3 - feet.z) / 5), 0, TrapCorridorLayoutV3.Rows - 1);
+                    int column = Mathf.Clamp(Mathf.FloorToInt((feet.x - layout.interior.min.x) / 5), 0, TrapCorridorLayoutV3.Columns - 1);
+                    int current = row * TrapCorridorLayoutV3.Columns + column;
+                    target = NextHallTile(corridor, current, centerColumn, queue, first, neighbors);
+                }
+                bool leaveHall = feet.z <= exit.z + 6.1f && Mathf.Abs(feet.x - exit.x) < 2.85f;
+                var destination = leaveHall ? exit + new Vector3(lane, 0, -2) : layout.tiles[target].worldCenter;
+                Vector3 direction = destination - feet;
+                direction.y = 0;
+                SteerWorld(Vector3.ClampMagnitude(direction / .55f, 1));
+                SetKeys(direction.magnitude > 1.1f ? new[] { Key.LeftShift } : Array.Empty<Key>());
+                yield return null;
+            }
+            SteerWorld(Vector3.zero);
+            SetKeys();
+            yield return WalkCorridorPoint(exit + new Vector3(lane, 0, -2));
+            yield return WalkCorridorPoint(layout.merge.position + new Vector3(.35f, 0, lane));
+            yield return WalkCorridorPoint(layout.merge.position + new Vector3(-2, 0, lane));
+        }
+
+        static int NextHallTile(CorridorTrapController corridor, int current, int exitColumn,
+            int[] queue, int[] first, int[] neighbors)
+        {
+            const int columns = TrapCorridorLayoutV3.Columns;
+            Array.Fill(first, -1);
+            first[current] = current;
+            queue[0] = current;
+            int count = 1, best = current;
+            int goal = queue.Length - columns + exitColumn;
+            for (int head = 0; head < count; head++)
+            {
+                int tile = queue[head];
+                if (tile == goal) return first[tile];
+                if (tile / columns > best / columns ||
+                    tile / columns == best / columns && Mathf.Abs(tile % columns - exitColumn) < Mathf.Abs(best % columns - exitColumn))
+                    best = tile;
+                neighbors[0] = tile + columns;
+                neighbors[1] = tile % columns > 0 ? tile - 1 : -1;
+                neighbors[2] = tile % columns < columns - 1 ? tile + 1 : -1;
+                neighbors[3] = tile - columns;
+                foreach (int next in neighbors)
+                {
+                    if ((uint)next >= queue.Length || first[next] != -1 || corridor.ObservedTileDanger(next)) continue;
+                    first[next] = tile == current ? next : first[tile];
+                    queue[count++] = next;
+                }
+            }
+            return first[best];
+        }
+    }
+}
+#endif

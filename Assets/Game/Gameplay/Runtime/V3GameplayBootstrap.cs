@@ -34,6 +34,7 @@ namespace TwinEdge.Gameplay
         [SerializeField] CorridorTrapAssets commissionedCorridorAssets;
         TrapCorridorLayoutV3 corridorLayout;
         SewerLayoutV3 sewerLayout;
+        bool productionReturn;
         internal CorridorTrapController Corridor { get; private set; }
         internal SewerLayoutV3 ActiveSewer { get; private set; }
 
@@ -94,13 +95,26 @@ namespace TwinEdge.Gameplay
                     if (preview.name == "MountainPreviewCamera") preview.enabled = false;
             state.GetComponent<BridgeGameplay>().Bind(scene);
             state.GetComponent<RiverGameplay>().Bind(scene);
-            var castle = state.GetComponent<CastleGameplay>();
-            castle.Bind(scene);
-            state.GetComponent<UndergroundGameplay>().Bind(scene);
             corridorLayout = scene.GetRootGameObjects().Select(root => root.GetComponent<TrapCorridorLayoutV3>())
                 .FirstOrDefault(layout => layout);
             sewerLayout = scene.GetRootGameObjects().Select(root => root.GetComponent<SewerLayoutV3>())
                 .FirstOrDefault(layout => layout);
+            productionReturn = commissionedCorridorAssets && corridorLayout && corridorLayout.HasCastlePortals && sewerLayout;
+            if (commissionedCorridorAssets && !productionReturn)
+            {
+                WorldFailed = true;
+                Debug.LogError("The commissioned V3 Return requires three saved Castle portals and both route layouts.", this);
+                return;
+            }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (SewerFixture || SchedulingFixture || CorridorTrapController.DamageFixture)
+                productionReturn = false;
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-castleLegacyReturn") >= 0)
+                productionReturn = false;
+#endif
+            state.GetComponent<CastleGameplay>().Bind(scene, productionReturn ? corridorLayout : null,
+                productionReturn ? sewerLayout : null);
+            state.GetComponent<UndergroundGameplay>().Bind(scene);
         }
 
         IEnumerator Start()
@@ -110,6 +124,7 @@ namespace TwinEdge.Gameplay
             if (!SceneManager.GetSceneByName(levelScene).isLoaded)
                 yield return SceneManager.LoadSceneAsync(levelScene, LoadSceneMode.Additive);
             DisableLevelPreview(SceneManager.GetSceneByName(levelScene), LoadSceneMode.Additive);
+            if (WorldFailed) yield break;
             var markers = SceneManager.GetSceneByName(levelScene).GetRootGameObjects()
                 .SelectMany(root => root.GetComponentsInChildren<LevelMarker>()).ToDictionary(marker => marker.id);
             if (!markers.TryGetValue("Mountain.V3.Start", out var start) ||
@@ -207,16 +222,20 @@ namespace TwinEdge.Gameplay
             Corridor = null;
             if (!ActiveSewer) return;
             ActiveSewer = null;
-            CastleGameplay.Current?.SetSewerCommissioned(false);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (SewerFixture && corridorLayout)
-                foreach (var seal in corridorLayout.commissioningSeals) seal.gameObject.SetActive(true);
+            {
+                CastleGameplay.Current?.SetSewerCommissioned(false);
+                corridorLayout.SetSewerSealsOpen(false);
+            }
 #endif
         }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         internal static readonly bool SewerFixture =
             System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-v3CorridorSewer") >= 0;
+        static readonly bool SchedulingFixture =
+            System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-v3CorridorScheduling") >= 0;
 #endif
 
         void RenderCorridor()
@@ -229,33 +248,26 @@ namespace TwinEdge.Gameplay
             if (Corridor == null && corridorLayout)
             {
                 var palette = commissionedCorridorAssets;
-                bool commissioned = palette &&
-                    corridorLayout.commissioningSeals.All(seal => !seal.enabled || !seal.gameObject.activeInHierarchy);
-                bool enabled = commissioned;
+                ActiveSewer = productionReturn ? sewerLayout : null;
+                bool enabled = productionReturn;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-                if (SewerFixture || CorridorTrapController.DamageFixture ||
-                    System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-v3CorridorScheduling") >= 0)
+                if (SewerFixture || CorridorTrapController.DamageFixture || SchedulingFixture)
                 {
-                    palette = Resources.FindObjectsOfTypeAll<CorridorTrapAssets>().Single();
+                    if (!palette) palette = Resources.FindObjectsOfTypeAll<CorridorTrapAssets>().Single();
                     enabled = true;
                 }
                 if (SewerFixture && sewerLayout)
                 {
-                    commissioned = true;
-                    foreach (var seal in corridorLayout.commissioningSeals) seal.gameObject.SetActive(false);
+                    ActiveSewer = sewerLayout;
+                    corridorLayout.SetSewerSealsOpen(true);
+                    var castle = CastleGameplay.Current;
+                    castle.BindSewerRenewal(ActiveSewer);
+                    castle.SetSewerCommissioned(true);
                 }
 #endif
                 if (enabled)
-                {
-                    ActiveSewer = commissioned ? sewerLayout : null;
-                    if (ActiveSewer && CastleGameplay.Current is { } castle)
-                    {
-                        castle.BindSewerRenewal(ActiveSewer);
-                        castle.SetSewerCommissioned(true);
-                    }
-                    Corridor = new CorridorTrapController(manager, state, corridorLayout, palette, sewer: ActiveSewer);
-                }
-                else corridorLayout = null;
+                    Corridor = new CorridorTrapController(manager, state, corridorLayout, palette,
+                        sewer: ActiveSewer, productionReturn: productionReturn);
             }
             Corridor?.Render();
         }

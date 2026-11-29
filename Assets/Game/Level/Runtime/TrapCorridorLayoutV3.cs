@@ -55,6 +55,22 @@ namespace TwinEdge.Levels
         public Transform sewerEntry;
         public Transform sewerExit;
         public BoxCollider[] commissioningSeals;
+        public BoxCollider[] castlePortals;
+
+        public bool HasCastlePortals => castlePortals is { Length: 3 } &&
+            castlePortals[0] && castlePortals[1] && castlePortals[2];
+
+        public void SetCastlePortalsOpen(bool open)
+        {
+            foreach (var portal in castlePortals)
+                if (portal.gameObject.activeSelf == open) portal.gameObject.SetActive(!open);
+        }
+
+        public void SetSewerSealsOpen(bool open)
+        {
+            foreach (var seal in commissioningSeals)
+                if (seal.gameObject.activeSelf == open) seal.gameObject.SetActive(!open);
+        }
 
         public static int TileId(int row, int column) => (row - 1) * Columns + column;
     }

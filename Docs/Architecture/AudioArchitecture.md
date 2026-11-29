@@ -93,3 +93,5 @@ V3-TRAP-04 plays the 14 corridor cues from the server schedule boundaries and ap
 ## 격리 하수도 환경음
 
 로컬 피어의 하수도 내부 판정은 저장된 SewerLayoutV3를 사용한다. 기존 CastleRoom bed와 Ambience 출력의 공간음 두 슬롯을 하수도에서 재사용한다. 물 슬롯은 기존 RiverWater의 음량을 낮춰 수로 표면에 놓고, 비 슬롯은 프로젝트에서 합성한 SewerDrips로 전환한다. 드립 클립 자체에 실내 반향이 포함돼 있다. 클립 교체 시 이전 음은 페이드아웃한 뒤 정리한다. 이 구간의 로컬 위치는 공개 지도에 새 구역이나 마커를 추가하지 않는다. 기존 Master와 Ambience 설정을 사용한다. [오디오 고지](../../Assets/Game/Audio/AudioCredits.txt)
+
+생산 복로에서도 동일한 음원과 기존 한 번 재생 16개 및 지속음 9개 슬롯을 사용한다. Development `-twinAudioTrace`는 회랑 큐 수락, 거리, 반복, 동시 큐 제한, 우선순위 및 슬롯 사용을 구분해 기록한다. [실제 Player 표본과 청취 검증 범위](../Playtest/ValidationSummary.md#v3-trap-07--집중-통합-검증)

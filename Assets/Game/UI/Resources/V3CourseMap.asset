@@ -94,7 +94,7 @@ MonoBehaviour:
       serializedVersion: 2
       x: -88
       y: 2079
-      width: 276
+      width: 312
       height: 390
     TextureBounds:
       serializedVersion: 2
@@ -109,13 +109,13 @@ MonoBehaviour:
       serializedVersion: 2
       x: 5
       y: 2176
-      width: 92
+      width: 199
       height: 226
     TextureBounds:
       serializedVersion: 2
       x: 5
       y: 2176
-      width: 92
+      width: 199
       height: 226
     Texture: {fileID: 2800000, guid: fa8290ce63e19f241a24a0e74d0ff0ff, type: 3}
     Radius: 40
@@ -198,6 +198,9 @@ MonoBehaviour:
   - Id: upper-dock
     Kind: 4
     Position: {x: 83, y: 52, z: 1882}
+  - Id: return-corridor
+    Kind: 4
+    Position: {x: 176, y: 58, z: 2350.5}
   - Id: Mountain.V3.Peak_01
     Kind: 6
     Position: {x: -43, y: 134.5, z: -154.00002}
@@ -290,4 +293,10 @@ MonoBehaviour:
   FirstSummit: {x: 0, y: 132, z: -225}
   LastSummit: {x: 12, y: 190, z: 285}
   StairTop: {x: 50, y: 58, z: 2389}
+  ReturnHallFootprint:
+    serializedVersion: 2
+    x: 151
+    y: 2246
+    width: 50
+    height: 106
   CavernCeiling: 30

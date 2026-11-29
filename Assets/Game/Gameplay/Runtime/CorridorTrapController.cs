@@ -34,6 +34,8 @@ namespace TwinEdge.Gameplay
         readonly Func<CorridorTrapActivation, bool> admit;
         readonly uint seed;
         readonly bool authority;
+        readonly bool productionReturn;
+        readonly bool[] crossedCastleDoor = new bool[2];
         CorridorTrapMechanics mechanics;
         CorridorTrapScheduler scheduler;
         double visualTime = double.NegativeInfinity;
@@ -68,10 +70,12 @@ namespace TwinEdge.Gameplay
         {
             int index = tileId - 1;
             var a = authority ? scheduler?.ActivationAt(index) ?? default : replicaSchedule[index];
-            bool removed = authority ? open[index].Revision != 0 : replicaSupport[index].Removed;
+            bool removed = authority ? open[index].Revision != 0 :
+                replicaSupport[index].Removed || scheduledRemovals[index] != 0;
             if (removed)
             {
-                uint supportEpoch = authority ? open[index].Epoch : replicaSupport[index].Epoch;
+                uint supportEpoch = authority ? open[index].Epoch :
+                    scheduledRemovals[index] != 0 ? epoch : replicaSupport[index].Epoch;
                 return State == CorridorLifecycle.Running && supportEpoch == epoch && a.Revision != 0 && now < a.ActiveEnd
                     ? CorridorSupportState.Removed : CorridorSupportState.RestorePending;
             }
@@ -82,12 +86,14 @@ namespace TwinEdge.Gameplay
         internal Func<GameplayCharacter, float> SafetySpeedScale { get; set; }
 
         internal CorridorTrapController(NetworkManager network, GameStateManager game,
-            TrapCorridorLayoutV3 layout, CorridorTrapAssets assets, uint? fixedSeed = null, SewerLayoutV3 sewer = null)
+            TrapCorridorLayoutV3 layout, CorridorTrapAssets assets, uint? fixedSeed = null, SewerLayoutV3 sewer = null,
+            bool productionReturn = false)
         {
             this.network = network;
             this.game = game;
             this.layout = layout;
             this.sewer = sewer;
+            this.productionReturn = productionReturn;
             authority = network.IsServer;
             spawns = network.GetComponent<NetworkSpawnCoordinator>();
             seed = fixedSeed ?? unchecked((uint)Guid.NewGuid().GetHashCode());
@@ -138,6 +144,9 @@ namespace TwinEdge.Gameplay
                 }
                 return;
             }
+            // Use NGO's buffered server estimate for physical support. The more
+            // aggressive visual correction can run ahead of a delayed server frame.
+            RemoveScheduledReplicaSupport(estimate);
             mechanics.Tick(visualTime, Array.Empty<CorridorTrapTarget>());
             if (State != CorridorLifecycle.Inactive) ObservePressure(visualTime);
         }
@@ -238,14 +247,28 @@ namespace TwinEdge.Gameplay
                 }
                 bool continuous = sample.Character == character && sample.Client == peer.ClientId && sample.Life == life &&
                     sample.Placement == placement && (feet - sample.Feet).sqrMagnitude < 25;
-                if (!continuous) lifecycle.Cancel(slot);
+                if (!continuous)
+                {
+                    lifecycle.Cancel(slot);
+                    // Death and rejoin place the owner inside the hall's entry plane.
+                    // Resume that leg only at the server-assigned entrance pose.
+                    if (productionReturn && resumeAtEntrance[slot] &&
+                        (feet - EntrancePose(slot).position).sqrMagnitude < .36f &&
+                        lifecycle.State is CorridorLifecycle.Running or CorridorLifecycle.Paused)
+                        lifecycle.Enter(slot, CorridorRoute.Hall);
+                }
                 else if (game.CanPlay)
                 {
                     if (castle && castle.ApprovesCorridorDoorCrossing(sample.Feet, feet))
+                    {
+                        crossedCastleDoor[slot] = true;
                         lifecycle.FirstDoorCrossing();
+                    }
                     if (lifecycle.State is CorridorLifecycle.Running or CorridorLifecycle.Paused &&
                         game.Phase == FoundationPhase.Return)
                     {
+                        if (productionReturn && crossedCastleDoor[slot] && ApproachingFork(feet))
+                            ApproveEntranceCheckpoint(slot, character);
                         if (sewerOpen) TrackSewer(slot, sample.Feet, feet);
                         TrackHall(slot, sample.Feet, feet);
                     }
@@ -271,6 +294,13 @@ namespace TwinEdge.Gameplay
                 lifecycle.Cancel(slot);
                 samples[slot] = default;
             }
+        }
+
+        bool ApproachingFork(Vector3 feet)
+        {
+            Vector3 offset = feet - layout.fork.position;
+            return offset.x is >= -4 and <= 3 && Mathf.Abs(offset.z) <= 3 &&
+                offset.y is >= -.3f and < 2;
         }
 
         void TrackHall(int slot, Vector3 before, Vector3 after)
@@ -446,7 +476,7 @@ namespace TwinEdge.Gameplay
             mechanics.Dispose();
             if (!authority && layout)
                 for (int i = 0; i < open.Length; i++)
-                    if (replicaSupport[i].Removed) SetSupport(i, true);
+                    if (replicaSupport[i].Removed || scheduledRemovals[i] != 0) SetSupport(i, true);
             presentation.Dispose();
         }
 

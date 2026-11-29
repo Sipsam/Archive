@@ -142366,6 +142366,10 @@ MonoBehaviour:
   commissioningSeals:
   - {fileID: 1306289443}
   - {fileID: 2120936728}
+  castlePortals:
+  - {fileID: 14965665}
+  - {fileID: 1023705685}
+  - {fileID: 1215846383}
 --- !u!4 &641814404
 Transform:
   m_ObjectHideFlags: 0

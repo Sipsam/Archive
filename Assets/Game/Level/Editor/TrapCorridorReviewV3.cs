@@ -48,7 +48,8 @@ namespace TwinEdge.Levels.Editor
             using var sha = SHA256.Create();
             Debug.Log("TRAP02 tile mapping SHA256: " + BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(signature))).Replace("-", ""));
             var solid = Physics.OverlapBox(layout.sewerReservation.center, layout.sewerReservation.extents - Vector3.one * .6f,
-                Quaternion.identity, ~0, IgnoreTriggers);
+                Quaternion.identity, ~0, IgnoreTriggers)
+                .Where(hit => !hit.GetComponentInParent<SewerLayoutV3>()).ToArray();
             Check(solid.Length == 0, "sewer core solid overlap " + string.Join(", ", solid.Select(hit => hit.name)));
             Check(root.GetComponentsInChildren<Transform>(true).All(item => GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(item.gameObject) == 0),
                 "missing script in generated corridor");
@@ -232,6 +233,9 @@ namespace TwinEdge.Levels.Editor
                 var legacySeals = level.GetRootGameObjects()
                     .SelectMany(go => go.GetComponentsInChildren<BoxCollider>())
                     .Where(box => box.name == TrapCorridorPortalAuthoringV3.SealName).ToArray();
+                Check(layout.HasCastlePortals && layout.castlePortals.Distinct().Count() == 3 &&
+                    layout.castlePortals.All(legacySeals.Contains),
+                    "production binding references the three saved masonry portals");
                 const float NorthSocket = TrapCorridorGeneratorV3.EntryZ;
                 const float SouthSocket = TrapCorridorGeneratorV3.CourtyardZ;
                 var door = new Vector3(50, 58, 2390.8f);

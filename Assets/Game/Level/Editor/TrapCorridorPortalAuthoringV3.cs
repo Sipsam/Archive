@@ -9,6 +9,20 @@ namespace TwinEdge.Levels.Editor
     {
         internal const string SealName = "Closed Return portal";
 
+        internal static void BindSavedSockets(TrapCorridorLayoutV3 layout)
+        {
+            Undo.RecordObject(layout, "Bind Castle Return sockets");
+            layout.castlePortals = layout.gameObject.scene.GetRootGameObjects()
+                .SelectMany(root => root.GetComponentsInChildren<FortressSectionV3>(true))
+                .Where(section => section.generated && section.part is FortressPartV3.CastleInterior or FortressPartV3.CastleExterior)
+                .SelectMany(section => section.generated.GetComponentsInChildren<BoxCollider>(true))
+                .Where(box => box.name == SealName)
+                .OrderByDescending(box => box.transform.position.z)
+                .ThenBy(box => box.transform.position.x)
+                .ToArray();
+            EditorUtility.SetDirty(layout);
+        }
+
         // The sealed shell occupies the same volume as the original BoxCollider.
         // The only removable solid is a masonry panel spanning the prepared doorway.
         internal static void AddSockets(Transform generated, FortressPartV3 part, bool recordUndo)

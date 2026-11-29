@@ -11,6 +11,19 @@ namespace TwinEdge.Gameplay
         double nextPressure;
         long damageTicks, damageBytes;
 
+        internal uint MatchSeed => seed;
+
+        partial void ObserveScheduledSupport(CorridorTrapActivation a, double time) =>
+            Trace($"TRAP07 SUPPORT_SCHEDULED match={a.Match} epoch={a.Epoch} tile={a.TileId} rev={a.Revision} clock={time:F6} wall={ProbeWallClock:F6}");
+
+        internal bool ObservedTileDanger(int index)
+        {
+            var tile = layout.tiles[index];
+            return !tile.floorRenderer.enabled ||
+                mechanics.TryGetPhase(tile.id, out var phase) &&
+                phase is CorridorTrapPhase.Warning or CorridorTrapPhase.Active;
+        }
+
         internal bool SewerPathTestHoldsAdmissions { get; private set; }
 
         internal void HoldAdmissionsForSewerPathTest()

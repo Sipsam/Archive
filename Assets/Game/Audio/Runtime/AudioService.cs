@@ -181,12 +181,20 @@ namespace TwinEdge.Audio
             if ((int)id >= cues.Length) return false;
             var cue = cues[(int)id];
             if (cue == null || !cue.clip || !cue.output || !listener || !listener.isActiveAndEnabled) return false;
-            if (cue.spatialBlend > 0 && (listener.transform.position - position).sqrMagnitude >= cue.maxDistance * cue.maxDistance)
+            float distanceSquared = cue.spatialBlend > 0 ? (listener.transform.position - position).sqrMagnitude : 0;
+            if (cue.spatialBlend > 0 && distanceSquared >= cue.maxDistance * cue.maxDistance)
+            {
+                TraceCorridorVoice(id, distanceSquared, "distance");
                 return false;
+            }
             double now = AudioSettings.dspTime;
-            if (now - lastPlayed[(int)id] < cue.repeatInterval) return false;
+            if (now - lastPlayed[(int)id] < cue.repeatInterval)
+            {
+                TraceCorridorVoice(id, distanceSquared, "repeat");
+                return false;
+            }
 
-            int free = -1, replace = -1, count = 0;
+            int free = -1, replace = -1, count = 0, occupied = 0;
             for (int i = 0; i < voices.Length; i++)
             {
                 ref Voice voice = ref voices[i];
@@ -195,6 +203,7 @@ namespace TwinEdge.Audio
                     if (free < 0) free = i;
                     continue;
                 }
+                occupied++;
                 if (voice.Cue == cue) count++;
                 if (voice.Cue.priority <= cue.priority) continue;
                 if (replace < 0 || voice.Cue.priority > voices[replace].Cue.priority ||
@@ -205,6 +214,7 @@ namespace TwinEdge.Audio
             int slot = free >= 0 ? free : replace;
             if (slot < 0 || count >= cue.simultaneous)
             {
+                TraceCorridorVoice(id, distanceSquared, count >= cue.simultaneous ? "cue-limit" : "priority", occupied);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                 if (trace && (uint)((int)id - (int)AudioCueId.CorridorSpikeWarning) < 14)
                     Debug.LogFormat(LogType.Log, LogOption.NoStacktrace, null,
@@ -229,10 +239,22 @@ namespace TwinEdge.Audio
             selected.Cue = cue;
             selected.Started = lastPlayed[(int)id] = now;
             source.Play();
+            TraceCorridorVoice(id, distanceSquared, "accepted", occupied + (free >= 0 ? 1 : 0));
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (trace) Debug.Log($"AUDIO_PLAY {id} {now:F3} {position:F2}");
 #endif
             return true;
+        }
+
+        [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
+        void TraceCorridorVoice(AudioCueId id, float distanceSquared, string result, int occupied = -1)
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (trace && (uint)((int)id - (int)AudioCueId.CorridorSpikeWarning) < 14)
+                Debug.LogFormat(LogType.Log, LogOption.NoStacktrace, null,
+                    "TRAP07 AUDIO cue={0} result={1} metres={2:F2} occupied={3}",
+                    id, result, Mathf.Sqrt(distanceSquared), occupied);
+#endif
         }
 
         internal static void StopSession(bool keepMenuMusic = true)

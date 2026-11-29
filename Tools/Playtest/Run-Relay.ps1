@@ -11,6 +11,8 @@ param(
     [switch]$PolishTrace,
     [switch]$PoleGripFrames,
     [switch]$PresentationMetrics,
+    [switch]$CastleBothHall,
+    [switch]$CastleReturnStations,
     [ValidateSet('host','client','both')][string]$FirstPerson,
     [ValidateSet('A','B','C','D','E')][string]$NetworkProfile,
     [switch]$NetworkBaseline,
@@ -40,6 +42,7 @@ if ($NetworkProfile -and ($Case -in 'full','foundationImpaired' -or ($NetworkPro
     throw 'Use network profiles with isolated cases. Profile E belongs to the network baseline.'
 }
 if ($Case -match '^network' -and !$NetworkProfile) { throw 'Network cases require a network profile.' }
+if (($CastleBothHall -or $CastleReturnStations) -and $Case -ne 'castleUnderground') { throw 'Castle route options require castleUnderground.' }
 $project = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
 Push-Location -LiteralPath $project
 $players = @()
@@ -108,6 +111,8 @@ try {
         }
         '^(castleUnderground|castleReconnect|castleKeypad|cavern)' {
             $mode = 'castleReplay'; $evidence = 'castleEvidence'; $timeout = 1250; $captureFlag = '-castleScreenshots'
+            if ($CastleBothHall) { $extra = @('-castleBothHall') }
+            if ($CastleReturnStations) { $extra += '-castleReturnStations' }
             if ($Case -eq 'castleReconnect') { $extra = @('-castleOutboundReconnect') }
             if ($Case -eq 'castleKeypad') { $extra = @('-castleKeypadOnly') }
             if ($Case -eq 'cavernHazards') { $extra = @('-castleCavernProbe','-castleCavernHazards'); $marker = 'hazards-pass' }

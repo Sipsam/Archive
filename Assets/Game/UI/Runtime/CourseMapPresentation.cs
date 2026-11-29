@@ -227,7 +227,9 @@ namespace TwinEdge.Presentation
                 else points.Add(new Point(Kind.Gem, gem.Position));
             }
             points.Add(new Point(Kind.Goal, target));
-            foreach (var pin in pins) points.Add(new Point(pin.Kind, pin.Position));
+            foreach (var pin in pins)
+                if (pin.Id != ReturnCorridorCheckpointPin || returning)
+                    points.Add(new Point(pin.Kind, pin.Position));
             var detail = data.Sheets[(int)zone];
             if (IsOpen)
             {

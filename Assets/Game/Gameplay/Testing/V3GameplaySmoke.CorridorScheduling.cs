@@ -148,7 +148,9 @@ public sealed partial class V3GameplaySmoke
         }
         yield return Until(() => bridge.ReturnActive, "TRAP04 fixture installed the existing bridge");
         var approach = bridge.EndPoint + bridge.Forward * 4;
-        camera = Camera.main.GetComponent<ThirdPersonCamera>();
+        yield return Until(() => Bootstrap.standbyCamera.isActiveAndEnabled && !Bootstrap.Presentation.IsTransitioning,
+            "TRAP04 owner view restored after rejoin");
+        camera = Bootstrap.standbyCamera.GetComponent<ThirdPersonCamera>();
         ContestPlace(approach + bridge.Forward * 3.8f + Vector3.Cross(Vector3.up, bridge.Forward) * (host ? -1.3f : 1.3f),
             Quaternion.LookRotation(-bridge.Forward));
         camera.FaceInitialSpawn(Quaternion.LookRotation(-bridge.Forward));

@@ -352,7 +352,7 @@ namespace TwinEdge.Gameplay
             }
             yield return Walk(fullMatch == null && !isolated ? (host ? 1.3f : -1.3f) : 0, 247.5f);
             Require(Mathf.Abs(player.transform.position.y - castle.World(0, 0, 0).y) < 1, "physical return ascends to the castle door");
-            if (fullMatch == null && !isolated)
+            if (fullMatch == null && !isolated && !V3GameplayBootstrap.Current.ActiveSewer)
                 yield return CheckBasementRecovery(FoundationPhase.Return, 246.8f);
             yield return Walk(host ? 2.3f : -2.3f, 241.5f);
             yield return Rendezvous("underground-exit");

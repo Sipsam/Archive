@@ -70,6 +70,8 @@ V3의 `SessionPresentation`은 해당 프레임의 기믹 취소보다 먼저 Es
 
 [집중 검증](../Playtest/PlaytestGuide.md#v3-pres-09-animation-and-vfx)
 
-## 격리 하수도 이동과 문양
+## 복로 하수도 이동과 문양
 
 신규 하수도의 0.85 배율은 연속 건조로와 분리된 수로의 발 높이에서 판정한다. 서버가 승인한 물 상태는 기존 PlayerMovement의 독립 속도 요인이다. 기본 보행과 달리기 3.5m/s 및 8.4m/s에 적용하면 2.975m/s 및 7.14m/s다. 경계의 이탈 여유는 3.5cm이며 물 위 점프와 건조로 이동에서 해제된다. 기존 달리기, 점프, 스태미나, PvP 및 보석 물리는 공용 경로를 사용한다. 기존 상층 하수도와 격리 하수도 문양 발판은 CastleGameplay의 동일한 진행, 12개 정답, 승인 표시, Clear 및 공유 해금을 사용한다. [저장 레벨과 격리 경로](TrapCorridorArchitecture.md#v3-trap-06-격리-하수도)
+
+생산 복로에서 CastleGameplay는 갤러리의 문양 패널 한 벌만 생성한다. 복로 슬롯의 공통 체크포인트는 지하문에서 분기까지 이어지는 움직임을 승인한 뒤 저장된 입구 포즈를 배정한다. 왕로 체크포인트는 기존 지하문 포즈를 유지한다. 회랑 피해와 부활은 CorridorTrapController의 생명 검증을 사용한다. [복로 구성](TrapCorridorArchitecture.md#v3-trap-07-생산-바인딩-후보)

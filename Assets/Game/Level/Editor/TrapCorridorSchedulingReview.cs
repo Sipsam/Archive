@@ -38,7 +38,8 @@ namespace TwinEdge.Levels.Editor
                 {
                     int index = activation.TileId - 1;
                     var prior = previous[index];
-                    Require(prior.Revision == 0 || now >= prior.RestEnd, "base rest was shortened");
+                    Require(prior.Revision == 0 || now >= prior.ActiveEnd && activation.WarningStart >= prior.RestEnd,
+                        "the next warning cannot shorten the previous attack or rest");
                     Require(activation.Kind != CorridorTrapKind.Arrow || layout.tiles[index].ArrowEligible, "ineligible arrow");
                     previous[index] = activation;
                     batch++;

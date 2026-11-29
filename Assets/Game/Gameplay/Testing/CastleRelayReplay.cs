@@ -87,11 +87,16 @@ namespace TwinEdge.Gameplay
                 yield return RunCavernProbe();
                 yield break;
             }
-            var position = V3GameplayBootstrap.SafeGround(castle.World(host ? -1 : 2, 0, -19));
-            player.PlaceAtOwner(position, Quaternion.identity);
-            Debug.Log("CASTLE SETUP placed outside the curtain gate");
-            yield return new WaitForSeconds(.5f);
-            yield return ReplayCourse();
+            if (Environment.GetCommandLineArgs().Contains("-castleReturnStations"))
+                yield return ReplayFromReturnStations();
+            else
+            {
+                var position = V3GameplayBootstrap.SafeGround(castle.World(host ? -1 : 2, 0, -19));
+                player.PlaceAtOwner(position, Quaternion.identity);
+                Debug.Log("CASTLE SETUP placed outside the curtain gate");
+                yield return new WaitForSeconds(.5f);
+                yield return ReplayCourse();
+            }
             if (outboundReconnect) yield break;
             File.WriteAllText(Path.Combine(output, role + "-pass.txt"), keypadOnly
                 ? "PASS: Relay, castle stage inputs, uGUI keypad, physical basement gate and reconnect"
@@ -290,7 +295,17 @@ namespace TwinEdge.Gameplay
             if (walkOnly) yield break;
             var underground = UndergroundGameplay.Current;
             yield return TraverseUnderground(underground);
-            yield return Wait(() => castle.Returning && game.Phase == FoundationPhase.Return, "gem pickup starts the castle return traps");
+            yield return Wait(() => castle.Returning && game.Phase == FoundationPhase.Return, "gem pickup starts the castle Return");
+            Require(V3GameplayBootstrap.Current.ActiveSewer || Environment.GetCommandLineArgs().Contains("-castleLegacyReturn"),
+                "saved production Return commissioned or explicit legacy fixture");
+            if (V3GameplayBootstrap.Current.ActiveSewer)
+            {
+                yield return TraverseCommissionedReturn();
+                yield return TraverseGate(true);
+                Capture("gate-exit");
+                if (fullMatch == null) yield return TraverseProductionDockLink();
+                yield break;
+            }
             Capture("return-corridor");
             CaptureView("return-layout", castle.World(5, 5.5f, 232), castle.World(2, 1, 181));
 
@@ -371,7 +386,9 @@ namespace TwinEdge.Gameplay
             // The curtain gate is at local Z=-8.8 and the keep portal at Z=35.
             // Keep the same lane across both openings and turn only in the clear halls.
             float x = host ? -1.2f : 2.1f;
-            float[] points = { -19, -14, -4, 30, 41 };
+            float[] points = returning && V3GameplayBootstrap.Current.ActiveSewer
+                ? new float[] { -19, -14, -4, 25 }
+                : new float[] { -19, -14, -4, 30, 41 };
             if (returning) Array.Reverse(points);
             foreach (float z in points)
             {

@@ -76,12 +76,24 @@ namespace TwinEdge.Gameplay
             AddMarker("NetworkMessageManager.SendBatch");
             AddMarker("NetworkMessageManager.ReceiveBatchBatch");
             AddMarker("GC Allocated In Frame");
-            if (CorridorTrapController.DamageFixture || Array.IndexOf(Environment.GetCommandLineArgs(), "-v3CorridorScheduling") >= 0)
+            var args = Environment.GetCommandLineArgs();
+            bool castle = Array.IndexOf(args, "-castleReplay") >= 0;
+            if (CorridorTrapController.DamageFixture || Array.IndexOf(args, "-v3CorridorScheduling") >= 0 || castle)
             {
                 AddMarker("TwinEdge.Corridor.Schedule");
                 AddMarker("TwinEdge.Corridor.Safety");
                 AddMarker("TwinEdge.Corridor.Mechanics");
-                if (CorridorTrapController.DamageFixture) AddMarker("TwinEdge.Corridor.Damage");
+                if (CorridorTrapController.DamageFixture || castle) AddMarker("TwinEdge.Corridor.Damage");
+            }
+            if (castle)
+            {
+                AddMarker("Main Thread");
+                AddMarker("Render Thread");
+                AddMarker("Draw Calls Count");
+                AddMarker("Batches Count");
+                AddMarker("SetPass Calls Count");
+                AddMarker("Triangles Count");
+                AddMarker("Total Used Memory");
             }
             frames.WriteLine("time,segment,frameMs,gpuMs," +
                 string.Join(",", markerNames.Select(name => name + ".count," + name + ".value")));

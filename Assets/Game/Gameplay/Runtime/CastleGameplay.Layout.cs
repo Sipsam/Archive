@@ -33,9 +33,10 @@ namespace TwinEdge.Gameplay
         readonly GameObject[] digits = new GameObject[2];
         readonly List<GameObject> reservations = new();
         Transform layout, partitions, chambers, returnLayout;
-        GameObject basementGate;
+        GameObject basementGate, legacyReturnBarrier;
+        TrapCorridorLayoutV3 commissionedReturn;
 
-        internal void Bind(Scene scene)
+        internal void Bind(Scene scene, TrapCorridorLayoutV3 corridor = null, SewerLayoutV3 sewer = null)
         {
             if (ready && boundScene == scene) return;
             if (!scene.isLoaded) return;
@@ -76,6 +77,11 @@ namespace TwinEdge.Gameplay
             }
             boundScene = scene;
             if (layout != null) Destroy(layout.gameObject);
+            commissionedReturn = corridor;
+            renewalPanel = null;
+            sewerRenewal = null;
+            firstRenewalStation = int.MaxValue;
+            legacyReturnBarrier = null;
             stations.Clear();
             reservations.Clear();
             Array.Clear(displayedSewerRecords, 0, displayedSewerRecords.Length);
@@ -126,9 +132,25 @@ namespace TwinEdge.Gameplay
                 Block(keypads[lane].transform, "Keypad", Vector3.zero, new Vector3(.9f, 1.1f, .55f), accentMaterial, false);
                 Label(keypads[lane].transform, "LOCK " + Lane(lane), Vector3.up, 180);
             }
-            BuildSewer();
-            BuildTraps();
+            if (commissionedReturn)
+            {
+                // The Return portal turns east before this wall. The original south
+                // keep exit stays available for the entire outbound phase.
+                float z = commissionedReturn.returnInterface.position.z - config.origin.z - 7f;
+                legacyReturnBarrier = Block(returnLayout, "Sealed former Return passage",
+                    new Vector3(config.keep.center.x, 4, z), new Vector3(config.keep.width, 8, 1), stoneMaterial);
+            }
+            else
+            {
+                BuildSewer();
+                BuildTraps();
+            }
             ready = true;
+            if (commissionedReturn)
+            {
+                BindSewerRenewal(sewer);
+                SetSewerCommissioned(true);
+            }
             ApplyViews();
             Physics.SyncTransforms();
             Vector3 threshold = config.origin + h;
@@ -136,7 +158,7 @@ namespace TwinEdge.Gameplay
             outboundBasement = V3GameplayBootstrap.CreateFoundationCheckpoint(layout, respawns,
                 "Outbound / Basement entrance", FoundationPhase.Outbound, threshold + Vector3.back * 2.25f,
                 Quaternion.identity, approachSize, 1.3f, progressGate: () => DoorOpen);
-            returnBasement = V3GameplayBootstrap.CreateFoundationCheckpoint(layout, respawns,
+            returnBasement = commissionedReturn ? null : V3GameplayBootstrap.CreateFoundationCheckpoint(layout, respawns,
                 "Return / Basement entrance", FoundationPhase.Return, threshold + Vector3.forward * 1.8f,
                 Quaternion.Euler(0, 180, 0), new Vector3(7, 2, 3.2f), 1.3f,
                 progressGate: () => Returning && PartitionsOpen);
@@ -370,11 +392,18 @@ namespace TwinEdge.Gameplay
             SetActive(chambers.gameObject, !IsSpawned || !PartitionsOpen);
             SetActive(returnLayout.gameObject, returning);
             SetActive(basementGate, !IsSpawned || !DoorOpen);
+            if (commissionedReturn)
+            {
+                bool routeOpen = returning && game.Phase == FoundationPhase.Return && !game.TransitionBlocksInput;
+                commissionedReturn.SetCastlePortalsOpen(routeOpen);
+                commissionedReturn.SetSewerSealsOpen(routeOpen);
+                SetActive(legacyReturnBarrier, returning);
+            }
             UpdateSewerGates();
             for (int lane = 0; lane < 2; lane++)
             {
                 SetActive(digits[lane], Stage == Stages);
-                SetActive(sewerDoors[lane], !SewerOpen);
+                if (!commissionedReturn) SetActive(sewerDoors[lane], !SewerOpen);
             }
             for (int i = 0; i < Stages; i++)
             {
@@ -411,7 +440,7 @@ namespace TwinEdge.Gameplay
             }
             if (returning)
             {
-                DrawTraps();
+                if (!commissionedReturn) DrawTraps();
                 DrawSewerPads();
             }
         }
@@ -434,7 +463,7 @@ namespace TwinEdge.Gameplay
             var p = Progress(slot);
             if (Returning)
             {
-                if (nearRenewal || NearSewer(player.transform.position)) return SewerOpen ? "하수도 문이 열렸습니다." :
+                if (nearRenewal || !commissionedReturn && NearSewer(player.transform.position)) return SewerOpen ? "하수도 문이 열렸습니다." :
                     $"하수도 문양 입력 {p.SewerLength}/{answer.Length}";
                 return p.Injured ? "부상 · 이동이 느려지고 달릴 수 없습니다." : "성채 회랑을 통과하세요.";
             }

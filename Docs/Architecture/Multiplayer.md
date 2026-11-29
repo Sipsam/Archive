@@ -77,3 +77,7 @@ The corridor runs on NGO 30 Hz and the existing 0.02 s Fixed Timestep and `Owner
 OwnerNetworkTransform을 사용하는 현재 슬롯의 복제 캡슐을 기존 회랑 서버 tick에서 샘플링한다. 물 상태는 0이면 건조, 양수이면 해당 생명 번호에 1을 더한 값이다. PlayerObject의 owner 읽기 전용 변수는 전이 시에만 갱신한다. Host는 서버 정본을 읽고 원격 owner는 복제된 현재 생명의 값을 사용한다. 물에 대한 로컬 예측은 사용하지 않는다. 경계 진행 중 위치 불연속, 생명 변경 및 슬롯 제거가 발생하면 미완료 경로를 취소한다. 실제 회랑 또는 하수도 종점과 공통 합류를 지난 두 슬롯의 완료가 기존 일시 정지 계약을 사용한다. [레벨과 경계](TrapCorridorArchitecture.md#v3-trap-06-격리-하수도)
 
 문양 판정은 CastleGameplay의 기존 단계·슬롯 진행 revision 및 거리 검사에 현재 경기 ID 검사를 더한다. 이전 경기 ID와 해당 슬롯의 이전 입력 revision은 거부된다. 비공개 정답과 힌트의 기존 공개 규칙을 유지한다.
+
+생산 복로의 붕괴 복제본은 승인된 경기·epoch·발동의 미래 시간과 NGO의 버퍼된 서버 추정 시각으로 지원면을 제거할 수 있다. 복원은 서버가 실제 점유 종료를 확인한 뒤 보내는 지원 상태를 따른다. 취소·재입장 시 이전 예약을 버리고 현재 열린 구덩이는 지원 상태 또는 다시 받은 스냅샷에서 이어 간다. 일반 이동 OwnerNetworkTransform과 서버 피해 승인 경로를 유지한다. [생산 복로 집중 검증](../Playtest/ValidationSummary.md#v3-trap-07--집중-통합-검증)
+
+일반 첫째·둘째 피격은 신뢰성 있는 상태 변수와 별도로 원격 owner에게 승인된 피격 revision과 해당 순간의 스태미나를 한 번 전달한다. owner는 현재 경기와 생명에 해당하고 더 새로운 revision일 때만 이 값을 사용한다. 신뢰성 있는 복제가 같은 revision에 도달하면 그 값을 읽는다. 서버의 스태미나·보석·생명과 절대 기한이 기존 승인 계약을 유지한다.

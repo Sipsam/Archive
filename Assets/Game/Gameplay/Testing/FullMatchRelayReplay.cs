@@ -454,11 +454,16 @@ namespace TwinEdge.Gameplay
         IEnumerator CastleApproach(Vector3 dock, CastleGameplay castle, bool returning)
         {
             Vector3 gate = castle.World(Host ? -1 : 2, 0, -19);
+            foreach (var point in CastleApproachPoints(dock, valley, gate, returning))
+                yield return Walk(point);
+        }
+
+        internal static Vector3[] CastleApproachPoints(Vector3 dock, ValleyConfigV3 valley, Vector3 gate, bool returning)
+        {
             Vector3 bank = new(dock.x + 9, dock.y, dock.z);
             Vector3 rim = new(dock.x + 9, dock.y, valley.river.Last().z + 6);
             Vector3 approach = new(valley.castleEntry.x, valley.castleEntry.y, 1980);
-            var path = returning ? new[] { approach, rim, bank, dock } : new[] { bank, rim, approach, gate };
-            foreach (var point in path) yield return Walk(point);
+            return returning ? new[] { approach, rim, bank, dock } : new[] { bank, rim, approach, gate };
         }
 
         internal IEnumerator Walk(Vector3 target, float tolerance = .28f, bool sprint = true, Func<bool> arrived = null)

@@ -7,7 +7,8 @@ namespace TwinEdge.Gameplay
     public sealed class CorridorTrapScheduler
     {
         public const double RampSeconds = 2.5;
-        public const double ScheduleLead = .50;
+        public const double ScheduleLead = 1.50;
+        const double MinimumWarningLeadAfterDue = .50;
         public const int ZoneSize = 50;
         static readonly double[] Targets = { 10, 12.5, 17.5, 20 };
 
@@ -95,8 +96,10 @@ namespace TwinEdge.Gameplay
                     for (int i = first; i < first + ZoneSize; i++)
                     {
                         Inspected++;
-                        if (schedules[i].Due > now || !hasSupport(i)) continue;
-                        int cost = now - schedules[i].Due >= 3 ? 0 : safetyCost(i, warningStart);
+                        ref var candidate = ref schedules[i];
+                        double candidateHold = warningStart - (candidate.Due + MinimumWarningLeadAfterDue);
+                        if (candidateHold < 0 || candidate.Activation.ActiveEnd > now || !hasSupport(i)) continue;
+                        int cost = candidateHold >= 3 ? 0 : safetyCost(i, warningStart);
                         if (cost > bestCost || cost == bestCost && selected >= 0 && schedules[i].Due >= schedules[selected].Due)
                             continue;
                         selected = i;
@@ -115,7 +118,7 @@ namespace TwinEdge.Gameplay
                     }
                     var activation = new CorridorTrapActivation(kind, tile, match, epoch, slot.Activation.Revision + 1,
                         warningStart, Next(ref slot.Random));
-                    double hold = now - slot.Due;
+                    double hold = warningStart - (slot.Due + MinimumWarningLeadAfterDue);
                     TotalHold += hold;
                     MaxHold = Math.Max(MaxHold, hold);
                     slot.Due = activation.RestEnd + .05 + Unit(ref slot.Random) * .60;

@@ -119,3 +119,7 @@ The server admission, weighted selection, safety search, state replication and l
 ## V3-TRAP-06 구현 참조
 
 격리 하수도의 실제 저장 위치, 건조로·수로·천장 치수, 두 문의 공통 해금 및 갤러리 접속은 [하수도 아키텍처](../Architecture/TrapCorridorArchitecture.md#v3-trap-06-격리-하수도)에 기록한다. 정상 복로 연결은 V3-TRAP-07에서 진행한다.
+
+## V3-TRAP-07 구현 참조
+
+첫 보석 획득을 승인한 뒤 기존 지하문에서 동쪽 복로 입구로 연결한다. 승인된 입구 체크포인트는 두 분기에서 사용한다. 회랑과 해금된 하수도는 안뜰 앞에서 합류하고 남쪽 정문을 통해 기존 강 접근로로 연결된다. [생산 바인딩과 검증 상태](../Architecture/TrapCorridorArchitecture.md#v3-trap-07-생산-바인딩-후보)
