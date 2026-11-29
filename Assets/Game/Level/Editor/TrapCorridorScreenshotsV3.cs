@@ -67,6 +67,7 @@ namespace TwinEdge.Levels.Editor
                 Shot("masonry_and_tiles", new Vector3(156, 65, 2342), new Vector3(177, 60, 2314));
                 Shot("vault_ribs", new Vector3(174, 60.5f, 2324), new Vector3(175, 70, 2294));
                 Shot("underground_door_approach", new Vector3(62, 64, 2391), new Vector3(88, 60, 2363));
+                Shot("east_yard_return_passage", new Vector3(120, 82, 2340), new Vector3(115, 58, 2363));
                 Shot("sewer_reservation", new Vector3(220, 67, 2369), new Vector3(211.5f, 59, 2318));
 
                 camera.fieldOfView = 65;

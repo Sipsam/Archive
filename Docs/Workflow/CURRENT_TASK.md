@@ -1,22 +1,14 @@
 # Current task
 
-**V3-TRAP-07** · Trap corridor production integration, quality and performance
+**V3-TRAP-FOLLOWUP** · Castle Return boundary and escape prevention
 
-**Checkpoint** `READY_TO_COMMIT` · **Base** `511536b85494caeeccd10815b53b04ba0cbd51cb`
+**Checkpoint** `READY_TO_COMMIT` · **Base** `84b3c0f1f7571264074ff1ec149ed2b63672e9b7`
 
-Complex · Level, Gameplay, Network, Physics, Rendering, Audio and UI · Lightweight Task-Centric Orchestration V2. One Codex carried out the Worker roles sequentially.
+Standard · Level, Gameplay and Physics. Local HEAD, origin/main and live main match the verified TRAP-07 source. The optional local TRAP-07 publication receipt records 58 D3D11 PNGs, including 14 standard maps. The pre-existing design PDF remains untracked.
 
-| Subtask | State | Scope and exit |
-| --- | --- | --- |
-| TRAP07-A | `COMPLETED` | Verified live main and the TRAP-06 publication receipt. All 452 prior hashes matched, including 449 PNGs. Isolated baseline schedule A/C/D and the instrumented legacy Windows performance sample passed. |
-| TRAP07-B/C | `COMPLETED` | Assigned the palette and saved Castle Collider references, isolated the former Return, and verified the new checkpoint and both production routes. Saved capsule, sewer and map checks passed. |
-| TRAP07-D | `COMPLETED` | The future reservation restored approved density. Isolated A/C/D schedule and final A/C/D damage passed. Owner D hit and stamina results match the approved revisions. Recorded support timing, the loaded A outlier and snapshot-only warning observations. |
-| TRAP07-E/F | `COMPLETED` | Actual Castle puzzle through first gem and both production routes passed. Mixed and both-hall A runs reached the upstream dock through the saved gate. Both actual approved bridge checkpoints stopped the corridor in a separate approach fixture. |
-| TRAP07-G | `COMPLETED` | Recorded actual D3D11 frame, GPU, CPU, GC and network samples, visible warnings in both views, in-game audio and mixer reference. Stored unsupported counters, visual coverage limits and human evaluation separately. |
-| TRAP07-H | `COMPLETED` | Verified ordinary Player UI, controls, map and F3 exclusion. Final normal Windows Player booted and quit. Scoped rejoin, rematch and graceful Host closure passed, including C/D retries. |
-| TRAP07-I | `IN_PROGRESS` | Review exact diff and live main, commit and push. Then publish official captures from the verified clean source and recheck archive hashes. |
+The saved capsule entered both sides of the east yard and followed the foundation south from Z=2363 to about 2186. Two authored masonry walls now join the keep portal to the north gallery. Saved capsule, lower terrain, regeneration and D3D11 review passed. The TRAP-07 receipt and all 58 recorded image hashes matched. The first Development build failed on a missing presentation namespace in the replay, and the corrected build succeeded.
 
-Optional ignored evidence is under `Docs/Development/TrapCorridorRenewal/V1/Integration/`. See [validation results](../Playtest/ValidationSummary.md#v3-trap-07--집중-통합-검증) for passing and failed runs, scope and limits. Final builds are identified in `owner-hud-build-20261130-010901234` and `normal-owner-build-20261130-010432746`. The pre-existing design PDF remains untracked. Full world, full match, full E2E Relay, distribution and human playtest are deferred to their separately authorized stages.
+The mixed D3D11 Relay A run passed both adjacent boundaries, owner movement and cameras, charged throw, injected shock, checkpoint, locked sewer and both routes through the gate to the dock. The outbound keypad run passed. See [validation and limits](../Playtest/ValidationSummary.md#v3-trap-followup). Optional ignored evidence is under `Docs/Development/TrapCorridorRenewal/V2/Boundary/`. Next verify and push the commit, then publish official D3D11 captures from that source. Full world, full match and full E2E Relay are deferred.
 
 ## State and handoff
 

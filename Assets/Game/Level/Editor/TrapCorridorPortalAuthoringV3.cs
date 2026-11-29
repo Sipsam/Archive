@@ -8,6 +8,7 @@ namespace TwinEdge.Levels.Editor
     internal static class TrapCorridorPortalAuthoringV3
     {
         internal const string SealName = "Closed Return portal";
+        internal const string EntryPassageName = "Return passage through east yard";
 
         internal static void BindSavedSockets(TrapCorridorLayoutV3 layout)
         {
@@ -37,7 +38,30 @@ namespace TwinEdge.Levels.Editor
                 var keep = generated.Find("PermanentStructure");
                 var wall = keep.Cast<Transform>().Where(child => child.name == "EastOuter").OrderBy(child => child.position.z).Last();
                 Cut(wall, TrapCorridorGeneratorV3.EntryZ, 4.4f, recordUndo);
+                AddEntryPassage(keep, wall, recordUndo);
             }
+        }
+
+        private static void AddEntryPassage(Transform keep, Transform wall, bool recordUndo)
+        {
+            if (keep.Find(EntryPassageName)) return;
+
+            var passage = new GameObject(EntryPassageName);
+            passage.transform.SetParent(keep, false);
+            // Start inside the keep jambs and lap the gallery walls. The saved
+            // castle foundation is the walking surface between the two portals.
+            float start = wall.position.x;
+            float end = TrapCorridorGeneratorV3.EntryGalleryStartX + .5f;
+            float floor = TrapCorridorGeneratorV3.Floor;
+            foreach (int side in new[] { -1, 1 })
+            {
+                var curtain = TrapCorridorGeneratorV3.Block(passage.transform,
+                    side < 0 ? "South passage wall" : "North passage wall",
+                    (start + end) / 2, floor + 2, TrapCorridorGeneratorV3.EntryZ + side * TrapCorridorGeneratorV3.GalleryHalfWidth,
+                    end - start, 6, .5f, wall.GetComponent<MeshRenderer>().sharedMaterial);
+                curtain.gameObject.layer = wall.gameObject.layer;
+            }
+            if (recordUndo) Undo.RegisterCreatedObjectUndo(passage, "Enclose Castle Return passage");
         }
 
         private static void Cut(Transform wall, float worldZ, float width, bool recordUndo)

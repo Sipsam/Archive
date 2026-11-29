@@ -21,6 +21,7 @@ namespace TwinEdge.Levels.Editor
         private const float OpeningHalfWidth = 3;
         private const float Axis = (West + East) / 2;
         internal const float EntryZ = 2363, CourtyardZ = 2170;
+        internal const float EntryGalleryStartX = 130, GalleryHalfWidth = 3;
         private const float ExitZ = 2240, GalleryX = 156;
         private static readonly string[] FinishNames = { "Ashlar", "PaleAshlar", "WeatheredAshlar", "DarkAshlar" };
 
@@ -261,9 +262,9 @@ namespace TwinEdge.Levels.Editor
                 DeckZ(parent, 214.5f, ExitZ + 3, South, .06f);
 
                 // Continuous guard walls stop at the hall and reserved sewer mouths.
-                RailX(parent, 130, Axis - 3, EntryZ - 3);
+                RailX(parent, EntryGalleryStartX, Axis - 3, EntryZ - GalleryHalfWidth);
                 RailX(parent, Axis + 3, 211.5f, EntryZ - 3);
-                RailX(parent, 130, 218, EntryZ + 3);
+                RailX(parent, EntryGalleryStartX, 218, EntryZ + GalleryHalfWidth);
                 RailZ(parent, Axis - 3, North + 2, EntryZ - 3);
                 RailZ(parent, Axis + 3, North + 2, EntryZ - 3);
                 RailZ(parent, 211.5f, North, EntryZ - 3);
@@ -352,7 +353,7 @@ namespace TwinEdge.Levels.Editor
             return anchor;
         }
 
-        private static BoxCollider Block(Transform parent, string name, float x, float y, float z,
+        internal static BoxCollider Block(Transform parent, string name, float x, float y, float z,
             float width, float height, float length, Material material)
         {
             GameObject go = material ? GameObject.CreatePrimitive(PrimitiveType.Cube) : new GameObject();

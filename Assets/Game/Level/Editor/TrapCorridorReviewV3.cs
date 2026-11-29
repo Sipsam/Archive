@@ -250,6 +250,15 @@ namespace TwinEdge.Levels.Editor
                 {
                     CheckPath(door, northTurn, layout.fork.position, layout.entryBoundary.position);
                     CheckPath(layout.fork.position, new Vector3(214.5f, 58, NorthSocket), new Vector3(214.5f, 58, 2353));
+                    foreach (float x in new[] { 95.8f, 110f, 127f, 130f, 134f })
+                    foreach (int side in new[] { -1, 1 })
+                    {
+                        var inside = new Vector3(x, 58, NorthSocket);
+                        bool escaped = Walk(inside, inside + Vector3.forward * (side * 5f), 8.4f);
+                        Check(!escaped && controller.isGrounded &&
+                              Mathf.Abs(probe.transform.position.z - NorthSocket) < 3f,
+                            $"east yard boundary at X={x} side={side} (ended {probe.transform.position})");
+                    }
                     CheckPath(layout.exitBoundary.position, layout.merge.position, new Vector3(156, 58, 2240),
                         new Vector3(156, 58, SouthSocket), courtyard, new Vector3(50, 58, 2136), new Vector3(50, 58, 2080));
                     CheckPath(layout.merge.position, new Vector3(214.5f, 58, 2240), new Vector3(214.5f, 58, 2245));

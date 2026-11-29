@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Linq;
 using TwinEdge.Levels;
+using TwinEdge.Presentation;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -36,11 +37,120 @@ namespace TwinEdge.Gameplay
             Require(V3GameplayBootstrap.Current.ActiveSewer, "focused replay has production bindings");
             Debug.Log("TRAP07 FIXTURE placement finished before the physical basement crossing");
             yield return Walk(host ? 2.3f : -2.3f, 241.5f);
+            yield return CheckReturnBoundary(V3GameplayBootstrap.Current.Corridor.Layout);
             yield return TraverseCommissionedReturn();
             yield return TraverseGate(true);
             Capture("gate-exit");
             yield return TraverseProductionDockLink();
             yield return ApproveProductionBridgeCheckpoints();
+        }
+
+        IEnumerator CheckReturnBoundary(TrapCorridorLayoutV3 layout)
+        {
+            var entry = layout.returnInterface.position;
+            float side = host ? -1 : 1;
+            Vector3 across = Vector3.forward * side;
+            var center = new Vector3(host ? 110 : 122, entry.y, entry.z);
+
+            yield return WalkCorridorPoint(new Vector3(player.transform.position.x, entry.y, entry.z));
+            var barrierApproach = new Vector3(host ? 11f : 91.8f, entry.y, entry.z);
+            yield return WalkCorridorPoint(barrierApproach);
+            yield return Push(Vector3.back, true, false, 1.6f);
+            Require(player.transform.position.z - entry.z is < -5f and > -6.5f && player.IsGrounded,
+                "former Return barrier stops an owner capsule at the keep wall");
+            yield return WalkCorridorPoint(barrierApproach);
+            foreach (var (sprint, jump) in new[] { (false, false), (true, false), (false, true), (true, true) })
+            {
+                yield return WalkCorridorPoint(center);
+                yield return Wait(() => character.StaminaFraction >= .95f && player.IsGrounded,
+                    "owner ready for east yard boundary input", 14);
+                yield return Push(across, sprint, jump, 1.2f);
+                Require(player.IsGrounded && Mathf.Abs(player.transform.position.z - entry.z) is > 1.5f and < 2.8f,
+                    $"east yard wall stops owner input sprint={sprint} jump={jump}");
+            }
+
+            if (Camera.main && Camera.main.TryGetComponent(out ThirdPersonCamera orbit))
+            {
+                orbit.FaceSpawn(Quaternion.LookRotation(LocalPresentationSettings.PrefersFirstPerson ? across : -across));
+                yield return new WaitForSeconds(.35f);
+                var lens = Camera.main.transform.position;
+                Require(orbit.ShowsFirstPerson == LocalPresentationSettings.PrefersFirstPerson &&
+                    (lens.z - entry.z) * side < 2.75f &&
+                    (orbit.ShowsFirstPerson || Vector3.Distance(lens, player.transform.position + Vector3.up * 1.55f) < 1.6f),
+                    $"owner camera stays on the passage side of the wall, first person={orbit.ShowsFirstPerson}");
+                Capture("east-yard-wall");
+            }
+
+            // The Client is the carrier because the Host has the first gem.
+            // Placement isolates the throw from approach movement and keeps both players in the passage.
+            var throwStart = new Vector3(116, entry.y, entry.z + 1.85f);
+            var facing = Quaternion.LookRotation(Vector3.back);
+            player.PlaceAtOwner(V3GameplayBootstrap.SafeGround(throwStart + Vector3.back * (host ? 1.55f : 0)), facing);
+            yield return Rendezvous("east-yard-throw-setup");
+            var peer = PlayerForSlot(host ? 1 : 0);
+            var carrier = host ? peer : character;
+            var victim = host ? character : peer;
+            if (!host) yield return Press(Key.F);
+            yield return Wait(() => carrier.HeldForTest == victim.OwnerClientId && carrier.ChargeForTest >= .98f,
+                "Client reaches full throw charge inside the passage", 8);
+            if (!host) yield return Press(Key.F);
+            yield return Wait(() => carrier.HeldForTest == ulong.MaxValue, "Client releases the charged throw");
+            if (host)
+                yield return Wait(() => player.transform.position.z < entry.z - 1.6f && player.IsGrounded,
+                    "thrown owner contacted the masonry and landed");
+            Require(Mathf.Abs(victim.transform.position.z - entry.z) < 2.8f, "charged throw stays inside the passage");
+            yield return Rendezvous("east-yard-throw-complete");
+            yield return WalkCorridorPoint(new Vector3(host ? 113 : 119, entry.y, entry.z));
+
+            if (host)
+            {
+                // Feed an approved shock to the real owner motion path at the connector.
+                // There is no trap in this fixture location.
+                var cc = player.GetComponent<CharacterController>();
+                var target = new CorridorTrapTarget(slot, character.RespawnCount.Value, cc, player.transform.position);
+                uint seed = 0;
+                CorridorTrapActivation activation;
+                do
+                {
+                    activation = new CorridorTrapActivation(CorridorTrapKind.Shock, layout.tiles[0], 0, 1, 1,
+                        manager.ServerTime.Time, seed++);
+                } while (activation.ShockDirection != Vector3.back);
+                Require(character.TryApplyCorridorShockServer(new CorridorTrapEvent(CorridorTrapEventKind.Shock,
+                    activation, target, manager.ServerTime.Time, player.transform.position)), "boundary fixture shock approved");
+                yield return new WaitForSeconds(.7f);
+                Require(player.IsGrounded && player.transform.position.z - entry.z is < -1.5f and > -2.8f,
+                    "owner shock hits the wall and stays inside the passage");
+            }
+            yield return Rendezvous("east-yard-boundary-complete");
+
+            GameplayCharacter PlayerForSlot(int lobbySlot) => manager.SpawnManager.SpawnedObjectsList
+                .Where(item => item.IsPlayerObject).Select(item => item.GetComponent<GameplayCharacter>())
+                .Single(item => item && item.LobbySlot == lobbySlot);
+
+            IEnumerator Press(Key key)
+            {
+                SetKeys(key);
+                yield return new WaitForSeconds(.08f);
+                SetKeys();
+            }
+
+            IEnumerator Push(Vector3 direction, bool sprint, bool jump, float seconds)
+            {
+                float feet = player.transform.position.y;
+                float peak = feet;
+                SteerWorld(direction);
+                if (jump) SetKeys(sprint ? new[] { Key.Space, Key.LeftShift } : new[] { Key.Space });
+                else SetKeys(sprint ? new[] { Key.LeftShift } : Array.Empty<Key>());
+                float until = Time.realtimeSinceStartup + seconds;
+                do
+                {
+                    yield return null;
+                    peak = Mathf.Max(peak, player.transform.position.y);
+                } while (Time.realtimeSinceStartup < until);
+                SetKeys();
+                SteerWorld(Vector3.zero);
+                if (jump) Require(peak - feet > 1, $"east yard boundary jump took off, apex={peak - feet:F2}m");
+            }
         }
 
         IEnumerator TraverseCommissionedReturn()
@@ -79,6 +189,18 @@ namespace TwinEdge.Gameplay
                 float sewerX = sewer.channel.center.x + (host ? -2.35f : 2.35f);
                 if (fullMatch != null ? host : !host)
                 {
+                    if (fullMatch == null && Environment.GetCommandLineArgs().Contains("-castleReturnStations"))
+                    {
+                        yield return WalkCorridorPoint(new Vector3(sewerX, fork.y, fork.z - 1));
+                        yield return WalkCorridorPoint(new Vector3(sewerX, fork.y, sewer.interior.max.z + 1.5f));
+                        SteerWorld(Vector3.back);
+                        yield return new WaitForSeconds(1.4f);
+                        SteerWorld(Vector3.zero);
+                        Require(!castle.SewerOpen && player.IsGrounded &&
+                            player.transform.position.z > sewer.interior.max.z,
+                            "locked production portcullis stops owner input");
+                        yield return WalkCorridorPoint(new Vector3(sewerX, fork.y, fork.z - 1));
+                    }
                     float glyphStart = Time.realtimeSinceStartup;
                     var first = Station(CastleGameplay.Action.SewerPad, -1, 4, sewerAnswer[0]);
                     yield return UseAndConfirm(first, () => castle.Progress(slot).SewerLength == 1, "first production glyph");
