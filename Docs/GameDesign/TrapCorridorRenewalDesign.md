@@ -109,3 +109,7 @@ V3-TRAP-02의 저장 레벨은 승인 치수를 성채 동쪽에 적용한다. �
 7×7m 타일, 20m 천장, 2회 피격 사망, 감속 중 점프 또는 달리기 제한, 안전 타일 최우선 정책을 폐기한다. 기존 통합 PDF의 하수도 오입력 피해와 3초 제한도 적용하지 않는다. 현행 승인 로직은 오답 이후 기존 입력을 유지하고 계속 시도할 수 있다.
 
 실제 연결 경로·지지 구조, 안전 탐색 표본, 가시/칼날 높이와 낙하 타임라인, 충격 이동 제어, 보석 지지 판정, 오염수와 타 배율의 관계, 표현 자산과 전송 인코딩은 후속 구현 전 확인할 기술 항목이다. 승인된 규칙을 변경해야 할 실측 충돌이 발견되면 근거와 규칙을 보존할 수 있는 후보를 제시해 사용자 결정 후 진행한다.
+
+## V3-TRAP-04 implementation reference
+
+The server admission, weighted selection, safety search, state replication and lifecycle use the approved tables above. The existing Castle Return remains the live route until the integration stage. [Server scheduling and synchronization](../Architecture/TrapCorridorArchitecture.md#v3-trap-04-server-scheduling-and-synchronization)

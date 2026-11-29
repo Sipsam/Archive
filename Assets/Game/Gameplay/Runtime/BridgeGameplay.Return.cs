@@ -64,8 +64,12 @@ namespace TwinEdge.Gameplay
                 "Return / Canyon bridge approach", FoundationPhase.Return, EndPoint + Forward * 4,
                 Quaternion.LookRotation(-Forward), new Vector3(layout.walkWidth, 3, 5), 1.5f,
                 progressGate: () => ReturnActive);
+            returnApproach.FoundationApproved += ApproveCorridorBridge;
             retryPositionsReady = true;
         }
+
+        static void ApproveCorridorBridge(PlayerMovement player) =>
+            V3GameplayBootstrap.Current?.Corridor?.ApproveBridge(player);
 
         internal bool NearbyWarning(Vector3 feet)
         {

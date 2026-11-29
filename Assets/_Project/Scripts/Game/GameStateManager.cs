@@ -96,13 +96,19 @@ public sealed class GameStateManager : NetworkBehaviour
     void TraceTransition(string action) =>
         Debug.Log($"MATCH_TRANSITION {action} kind={Transition.Kind} seq={Transition.Sequence} time={MatchServerTime:F3} start={Transition.Start:F3} end={Transition.End:F3}");
 
+    internal bool FirstGemPickupApproved { get; private set; }
+
     internal bool CommitFirstGemReturn(ulong carrier, Vector3 point, uint gemRevision)
     {
         if (!IsServer || !foundationMode || !AcceptsGameplay || Phase != FoundationPhase.SealPending ||
             !NetworkManager.GetComponent<NetworkSpawnCoordinator>().TryGetSlot(carrier, out int slot)) return false;
         BeginTransition(MatchTransition.Return, ReturnPresentationSeconds, point, slot, gemRevision);
         bool advanced = AdvanceFoundation(FoundationPhase.Return);
-        if (advanced) EmitWorldCue(AudioCueId.GemPickup, point);
+        if (advanced)
+        {
+            FirstGemPickupApproved = true;
+            EmitWorldCue(AudioCueId.GemPickup, point);
+        }
         return advanced;
     }
 
@@ -391,6 +397,7 @@ public sealed class GameStateManager : NetworkBehaviour
 
     public override void OnNetworkSpawn()
     {
+        FirstGemPickupApproved = false;
         countdownAudioSequence = 0;
         countdownAudioBeat = -1;
         foundationPhase.OnValueChanged += OnFoundationChanged;

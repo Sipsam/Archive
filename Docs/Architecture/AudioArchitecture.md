@@ -87,3 +87,5 @@
 ## 런타임 계측
 
 V3-PERF-02의 Windows D3D11 Relay에서 메뉴와 결과에는 한 소스, 산악·성채·복로에는 두 소스, 강과 지하에는 환경 공간음을 포함해 세 소스의 재생을 관측했다. Unity Audio Profiler에서 DSP 및 Streaming CPU와 Decode 버퍼를 기록했다. 오디오 서비스의 포함 시간은 스크립트 마커를 사용했다. 전체 풀 용량은 피어당 25개이며 세션 정리 뒤에는 메뉴 음악 한 소스가 남았다. [구간별 수치와 계측 범위](../Playtest/ValidationSummary.md#오디오-cpu와-스트리밍)
+
+V3-TRAP-04 plays the 14 corridor cues from the server schedule boundaries and approved arrow launches. Each replica suppresses historical snapshot cues. The corridor uses the existing distance, repeat interval, priority and voice rules. Development diagnostics distinguish accepted and rejected requests and record voice exhaustion or cue limits when the existing trace is enabled. [Corridor presentation and synchronization](TrapCorridorArchitecture.md#v3-trap-04-server-scheduling-and-synchronization)

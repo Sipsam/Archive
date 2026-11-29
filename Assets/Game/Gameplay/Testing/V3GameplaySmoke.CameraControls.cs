@@ -283,10 +283,10 @@ public sealed partial class V3GameplaySmoke
         yield return ControlBarrier(label.Replace(' ', '-'));
     }
 
-    IEnumerator ControlBarrier(string stage)
+    IEnumerator ControlBarrier(string stage, float timeout = 30)
     {
         File.WriteAllText(ControlPath(stage, host), "ready");
-        yield return Until(() => File.Exists(ControlPath(stage, !host)), stage + " peer synchronization");
+        yield return Until(() => File.Exists(ControlPath(stage, !host)), stage + " peer synchronization", timeout);
     }
 
     string ControlPath(string stage, bool forHost, string extension = "txt") =>

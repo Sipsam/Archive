@@ -103,6 +103,7 @@ namespace TwinEdge.Gameplay
             if (!IsSpawned) return;
             if (awaitingFoundationReady && IsOwner && NetworkManager.IsConnectedClient &&
                 V3GameplayBootstrap.Current is { ReadyForNetworkPlay: true } bootstrap &&
+                bootstrap.Corridor?.BlocksLocalMotion(transform.position) != true &&
                 bootstrap.standbyCamera.GetComponent<ThirdPersonCamera>().IsInitializedFor(transform.Find("CameraTarget")))
             {
                 awaitingFoundationReady = false;

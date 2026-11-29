@@ -45,6 +45,7 @@ namespace TwinEdge.Gameplay
         public Vector3 Direction { get; internal set; }
         public float Speed => ArrowSpeed;
         public double Start { get; internal set; }
+        public double End { get; internal set; }
         public Vector3 Position { get; internal set; }
         public CorridorProjectileEnd EndReason { get; internal set; }
         public Vector3? ApprovedImpact { get; internal set; }
@@ -60,7 +61,7 @@ namespace TwinEdge.Gameplay
             internal CorridorTrapPhase Phase;
             internal CorridorTrapView View;
             internal int NextShot;
-            internal bool Open, RendererWasEnabled, SupportWasEnabled;
+            internal bool Open, RendererWasEnabled, SupportWasEnabled, Retired;
             internal readonly Dictionary<(int Slot, int Life), double> SpecialEvents = new();
         }
 
@@ -75,7 +76,10 @@ namespace TwinEdge.Gameplay
         readonly PhysicsScene physics;
         readonly bool authority;
         readonly ulong match;
-        readonly uint epoch;
+        uint epoch;
+        readonly bool explicitReplica;
+        readonly Dictionary<int, Arrow> replicaArrows = new();
+        readonly List<int> expiredReplicaArrows = new();
         readonly CorridorTrapPresentation presentation;
         readonly Slot[] occupied;
         readonly uint[] revisions;
@@ -91,16 +95,22 @@ namespace TwinEdge.Gameplay
         double previous = double.NegativeInfinity;
         bool ticking, disposed;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal bool TraceAuthority { get; set; }
+#endif
+
         public event Action<CorridorTrapEvent> Detected;
         public event Action<CorridorProjectile> ProjectileChanged;
+        public event Action<CorridorTrapActivation, bool> SupportChanged;
         public int OccupiedCount => active.Count;
-        public int ProjectileCount => arrows.Count;
+        public int ProjectileCount => arrows.Count + replicaArrows.Count;
 
         public CorridorTrapMechanics(TrapCorridorLayoutV3 layout, bool authority, ulong match, uint epoch,
-            CorridorTrapPresentation presentation = null)
+            CorridorTrapPresentation presentation = null, bool explicitReplica = false)
         {
             this.layout = layout ? layout : throw new ArgumentNullException(nameof(layout));
             this.authority = authority;
+            this.explicitReplica = explicitReplica;
             this.match = match;
             this.epoch = epoch;
             this.presentation = presentation;
@@ -109,21 +119,33 @@ namespace TwinEdge.Gameplay
             revisions = new uint[occupied.Length];
         }
 
-        public bool TryActivate(CorridorTrapActivation activation)
+        public bool TryActivate(CorridorTrapActivation activation, double silentThrough = double.NegativeInfinity)
         {
             EnsureIdle();
             int index = activation.TileId - 1;
             if (activation.Match != match || activation.Epoch != epoch || (uint)index >= (uint)occupied.Length ||
-                occupied[index] != null || activation.Revision <= revisions[index]) return false;
+                activation.Revision <= revisions[index]) return false;
             var tile = layout.tiles[index];
             if (activation.Zone != tile.zone || tile.id != activation.TileId ||
                 (authority && activation.WarningStart < previous) ||
                 (activation.Kind == CorridorTrapKind.Arrow && !tile.ArrowEligible)) return false;
+            var prior = occupied[index];
+            if (prior != null)
+            {
+                // The newer server admission certifies that rest has elapsed. A lagging
+                // replica clock can still be retaining the older presentation.
+                if (!explicitReplica || activation.WarningStart < prior.Activation.RestEnd ||
+                    !tile.floorSupport.enabled) return false;
+                ReleaseView(prior);
+                active.Remove(prior);
+                unused.Push(prior);
+            }
             var slot = unused.Count == 0 ? new Slot() : unused.Pop();
             slot.Activation = activation;
             slot.Tile = tile;
-            slot.Phase = CorridorTrapPhase.Pending;
+            slot.Phase = activation.PhaseAt(silentThrough);
             slot.NextShot = 0;
+            slot.Retired = false;
             slot.SpecialEvents.Clear();
             occupied[index] = slot;
             revisions[index] = activation.Revision;
@@ -140,6 +162,12 @@ namespace TwinEdge.Gameplay
 
         public bool TryGetProjectile(int id, out CorridorProjectile projectile)
         {
+            if (replicaArrows.TryGetValue(id, out var replica))
+            {
+                projectile = replica.State;
+                projectile.Position = ProjectilePosition(projectile, previous);
+                return true;
+            }
             foreach (var arrow in arrows)
             {
                 if (arrow.State.Id != id) continue;
@@ -178,11 +206,13 @@ namespace TwinEdge.Gameplay
             {
                 for (int i = 0; i < active.Count; i++) UpdateSlot(active[i], from, now, targets);
                 presentation?.ExpireImpacts(now);
+                if (explicitReplica) RenderReplicaArrows(now);
                 for (int i = arrows.Count - 1; i >= 0; i--) MoveArrow(i, from, now, targets);
                 for (int i = active.Count - 1; i >= 0; i--)
                 {
                     var slot = active[i];
-                    if (now < slot.Activation.RestEnd || slot.Open) continue;
+                    if ((!slot.Retired && now < slot.Activation.RestEnd) || slot.Open ||
+                        explicitReplica && slot.Phase == CorridorTrapPhase.Restoring) continue;
                     occupied[slot.Activation.TileId - 1] = null;
                     active.RemoveAt(i);
                     unused.Push(slot);
@@ -214,16 +244,21 @@ namespace TwinEdge.Gameplay
         {
             var activation = slot.Activation;
             var tile = slot.Tile;
-            var phase = activation.PhaseAt(now);
+            var phase = slot.Retired ? CorridorTrapPhase.Rest : activation.PhaseAt(now);
             if (phase == CorridorTrapPhase.Pending) return;
             Vector3 audioPosition = activation.Kind == CorridorTrapKind.Arrow ? tile.arrowAnchor : tile.worldCenter;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if ((explicitReplica || TraceAuthority) && slot.Phase != phase &&
+                phase is CorridorTrapPhase.Warning or CorridorTrapPhase.Active)
+                Debug.LogFormat(LogType.Log, LogOption.NoStacktrace, null, "{0}", $"TRAP04 VISUAL authority={authority} match={activation.Match} epoch={activation.Epoch} tile={activation.TileId} rev={activation.Revision} phase={phase} clock={now:F6} local={Time.unscaledTimeAsDouble:F6} wall={CorridorTrapController.ProbeWallClock:F6} warning={activation.WarningStart:F6} active={activation.ActiveStart:F6}");
+#endif
             if (slot.Phase == CorridorTrapPhase.Pending && phase == CorridorTrapPhase.Warning && now - activation.WarningStart < .45)
                 presentation?.Play(Cue(activation.Kind, false), audioPosition);
             if (slot.Phase < CorridorTrapPhase.Active && phase == CorridorTrapPhase.Active &&
                 activation.Kind != CorridorTrapKind.Arrow && now - activation.ActiveStart < .45)
                 presentation?.Play(Cue(activation.Kind, true), audioPosition);
 
-            if (activation.Kind == CorridorTrapKind.Collapse)
+            if (activation.Kind == CorridorTrapKind.Collapse && !explicitReplica)
             {
                 if (phase == CorridorTrapPhase.Active && !slot.Open)
                 {
@@ -232,10 +267,11 @@ namespace TwinEdge.Gameplay
                     tile.floorRenderer.enabled = false;
                     tile.floorSupport.enabled = false;
                     slot.Open = true;
+                    if (authority) SupportChanged?.Invoke(activation, true);
                 }
                 if (slot.Open)
                 {
-                    if (authority) DetectFalls(slot, now, targets);
+                    if (authority && !slot.Retired) DetectFalls(slot, now, targets);
                     if (phase == CorridorTrapPhase.Rest)
                     {
                         bool occupiedPit = false;
@@ -245,18 +281,27 @@ namespace TwinEdge.Gameplay
                             occupiedPit = true;
                             break;
                         }
-                        if (authority && !occupiedPit) Restore(slot);
+                        if (authority && !occupiedPit)
+                        {
+                            Restore(slot);
+                            SupportChanged?.Invoke(activation, false);
+                        }
                         else phase = CorridorTrapPhase.Restoring;
                     }
                 }
             }
-            else if (activation.Kind == CorridorTrapKind.Arrow)
+            else if (activation.Kind == CorridorTrapKind.Collapse && phase == CorridorTrapPhase.Rest &&
+                     !tile.floorSupport.enabled)
+            {
+                phase = CorridorTrapPhase.Restoring;
+            }
+            else if (activation.Kind == CorridorTrapKind.Arrow && !explicitReplica && !slot.Retired)
             {
                 // A replica animates the same seeded shots. It never approves impacts.
                 while (slot.NextShot < ArrowCount && activation.ActiveStart + slot.NextShot * ArrowInterval <= now)
                     Launch(slot, slot.NextShot++, now);
             }
-            else if (authority && (phase == CorridorTrapPhase.Active ||
+            else if (authority && !slot.Retired && (phase == CorridorTrapPhase.Active ||
                      activation.Kind == CorridorTrapKind.Blade && from < activation.ActiveEnd && now >= activation.ActiveStart))
             {
                 DetectAttacks(slot, from, now, targets);
@@ -264,7 +309,7 @@ namespace TwinEdge.Gameplay
 
             slot.Phase = phase;
             if (presentation == null) return;
-            if (phase == CorridorTrapPhase.Warning || phase == CorridorTrapPhase.Active || phase == CorridorTrapPhase.Restoring)
+            if (!slot.Retired && (phase == CorridorTrapPhase.Warning || phase == CorridorTrapPhase.Active || phase == CorridorTrapPhase.Restoring))
             {
                 slot.View ??= presentation.Rent(activation.Kind);
                 slot.View.Show(activation, tile, phase, now, layout.interior.max.y);
@@ -358,7 +403,7 @@ namespace TwinEdge.Gameplay
             {
                 Id = ++nextProjectile, Activation = slot.Activation, Shot = shot,
                 Origin = slot.Activation.ArrowOrigin(slot.Tile, shot), Direction = slot.Tile.arrowAxis,
-                Start = start
+                Start = start, End = start + ArrowLifetime
             };
             state.Position = state.Origin;
             if (now - start < .2) presentation?.Play(Cue(CorridorTrapKind.Arrow, true), state.Origin);
@@ -411,6 +456,7 @@ namespace TwinEdge.Gameplay
             if (reason != CorridorProjectileEnd.Flying)
             {
                 state.EndReason = reason;
+                state.End = arrow.LastTime + (endTime - arrow.LastTime) * first;
                 if (reason is CorridorProjectileEnd.Player or CorridorProjectileEnd.World)
                 {
                     state.ApprovedImpact = state.Position;
@@ -466,6 +512,84 @@ namespace TwinEdge.Gameplay
         static float Fraction(double from, double to, double sample) =>
             to > from ? Mathf.Clamp01((float)((sample - from) / (to - from))) : 1;
 
+        internal void ApplyProjectile(CorridorProjectile state, double now, bool snapshot)
+        {
+            EnsureIdle();
+            if (!explicitReplica || state.Activation.Epoch != epoch || state.Activation.Match != match) return;
+            if (state.EndReason != CorridorProjectileEnd.Flying)
+            {
+                if (replicaArrows.Remove(state.Id, out var ended)) presentation?.ReturnArrow(ended.View);
+                if (state.ApprovedImpact.HasValue && now - state.End < .2)
+                    presentation?.Impact(state.ApprovedImpact.Value, now);
+                return;
+            }
+            if (now >= state.End || replicaArrows.ContainsKey(state.Id)) return;
+            var view = presentation?.RentArrow();
+            if (view) view.SetPositionAndRotation(ProjectilePosition(state, now), Quaternion.LookRotation(state.Direction));
+            replicaArrows.Add(state.Id, new Arrow { State = state, View = view });
+            if (!snapshot && now - state.Start < .2)
+                presentation?.Play(Cue(CorridorTrapKind.Arrow, true), state.Origin);
+        }
+
+        static Vector3 ProjectilePosition(CorridorProjectile state, double now) =>
+            state.Origin + state.Direction * (ArrowSpeed * (float)Math.Max(0, now - state.Start));
+
+        void RenderReplicaArrows(double now)
+        {
+            foreach (var item in replicaArrows)
+            {
+                var arrow = item.Value;
+                if (now >= arrow.State.End)
+                {
+                    presentation?.ReturnArrow(arrow.View);
+                    expiredReplicaArrows.Add(item.Key);
+                }
+                else if (arrow.View) arrow.View.position = ProjectilePosition(arrow.State, now);
+            }
+            foreach (int id in expiredReplicaArrows) replicaArrows.Remove(id);
+            expiredReplicaArrows.Clear();
+        }
+
+        // Retain physically open supports until the server can restore them safely.
+        internal void StopAttacks(double now)
+        {
+            EnsureIdle();
+            for (int i = active.Count - 1; i >= 0; i--)
+            {
+                var slot = active[i];
+                slot.Retired = true;
+                ReleaseView(slot);
+                if (slot.Open) continue;
+                occupied[slot.Activation.TileId - 1] = null;
+                active.RemoveAt(i);
+                unused.Push(slot);
+            }
+            ClearArrows(now);
+        }
+
+        internal void BeginEpoch(uint value)
+        {
+            EnsureIdle();
+            epoch = value;
+            Array.Clear(revisions, 0, revisions.Length);
+        }
+
+        void ClearArrows(double now)
+        {
+            foreach (var arrow in arrows)
+            {
+                presentation?.ReturnArrow(arrow.View);
+                var state = arrow.State;
+                state.EndReason = CorridorProjectileEnd.Cleared;
+                state.End = now;
+                ProjectileChanged?.Invoke(state);
+            }
+            arrows.Clear();
+            foreach (var arrow in replicaArrows.Values) presentation?.ReturnArrow(arrow.View);
+            replicaArrows.Clear();
+            presentation?.ClearImpacts();
+        }
+
         void ReleaseView(Slot slot)
         {
             if (slot.View == null) return;
@@ -498,17 +622,9 @@ namespace TwinEdge.Gameplay
                 Restore(slot);
                 ReleaseView(slot);
             }
-            foreach (var arrow in arrows)
-            {
-                presentation?.ReturnArrow(arrow.View);
-                var state = arrow.State;
-                state.EndReason = CorridorProjectileEnd.Cleared;
-                ProjectileChanged?.Invoke(state);
-            }
+            ClearArrows(double.IsFinite(previous) ? previous : 0);
             active.Clear();
             Array.Clear(occupied, 0, occupied.Length);
-            arrows.Clear();
-            presentation?.ClearImpacts();
         }
     }
 }

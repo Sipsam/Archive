@@ -18,4 +18,14 @@ public sealed class OwnerNetworkTransform : NetworkTransform
     {
         return false;
     }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    internal int CorridorLastPositionTick { get; private set; }
+
+    protected override void OnNetworkTransformStateUpdated(ref NetworkTransformState before, ref NetworkTransformState after)
+    {
+        base.OnNetworkTransformStateUpdated(ref before, ref after);
+        if (after.HasPositionChange) CorridorLastPositionTick = after.GetNetworkTick();
+    }
+#endif
 }

@@ -19,6 +19,13 @@ namespace TwinEdge.Gameplay
         readonly Stack<Transform> sparks = new();
         readonly List<(Transform View, double End)> impacts = new();
         readonly bool audio;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal int AudioRequests { get; private set; }
+        internal int AudioAccepted { get; private set; }
+        internal int TileViewsCreated { get; private set; }
+        internal int ArrowViewsCreated { get; private set; }
+        internal int ImpactViewsCreated { get; private set; }
+#endif
         readonly Func<float> effectIntensity;
         readonly MaterialPropertyBlock properties = new();
         readonly Mesh box, ring, shadow, plume, spike, grille, rock, arrow;
@@ -61,6 +68,9 @@ namespace TwinEdge.Gameplay
         internal CorridorTrapView Rent(CorridorTrapKind kind)
         {
             var pool = views[(int)kind];
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (pool.Count == 0) TileViewsCreated++;
+#endif
             var view = pool.Count == 0 ? new CorridorTrapView(this, kind, root) : pool.Pop();
             view.Root.gameObject.SetActive(true);
             return view;
@@ -76,6 +86,9 @@ namespace TwinEdge.Gameplay
         {
             if (arrows.Count == 0)
             {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                ArrowViewsCreated++;
+#endif
                 var holder = Node("Arrow in flight", root);
                 var model = Piece("Team arrow", holder, arrow, iron);
                 Vector3 axis = arrow.bounds.size;
@@ -102,12 +115,21 @@ namespace TwinEdge.Gameplay
 
         internal void Play(AudioCueId cue, Vector3 point)
         {
-            if (audio) AudioService.Play(cue, point);
+            if (!audio) return;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            AudioRequests++;
+            if (AudioService.Play(cue, point)) AudioAccepted++;
+#else
+            AudioService.Play(cue, point);
+#endif
         }
 
         internal void Impact(Vector3 position, double now)
         {
             if (effectIntensity() <= 0) return;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (sparks.Count == 0) ImpactViewsCreated++;
+#endif
             Transform spark = sparks.Count > 0 ? sparks.Pop() : Glow("Arrow impact", root, "ring");
             spark.position = position;
             spark.localScale = Vector3.one * .18f;

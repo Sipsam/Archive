@@ -104,7 +104,7 @@ CC0 범위 확인은 기존 audio notice의 출처·클립과 감사의 [KayKit 
 
 ## 런타임 책임과 발동 스케줄
 
-V3-TRAP-03은 아래 개별 작동을 제공한다. 일정과 생산 경로는 V3-TRAP-04 이후의 설계다.
+V3-TRAP-03의 일곱 개별 작동은 [V3-TRAP-04 서버 일정](#v3-trap-04-server-scheduling-and-synchronization)에서 재사용된다. 생산 경로 전환은 V3-TRAP-07 범위다.
 
 | 책임 | 후속 구조 후보 |
 | --- | --- |
@@ -154,7 +154,7 @@ V3-TRAP-03은 아래 개별 작동을 제공한다. 일정과 생산 경로는 V
 | 충격 | seed에서 8방향을 고르고 축당 5m를 0.5초 동안 기존 owner 이동 RPC와 최대 1/120초 CharacterController 하위 단계에 전달한다. 직선 최대 5m, 대각선 최대 7.071m이며 측면 충돌에서 수평 성분을 끊는다. 이동 중 일반 조작을 제한하고 종료 때 남은 수평 힘을 넘기지 않는다. 동일 발동·슬롯·생명의 접촉 재요청 간격은 0.35초다. 캐리·PvP 모션·특수 이동 중에는 기존 제어가 우선하며 진행 중 충격도 중첩하지 않는다. |
 | 칼날 | 타일 중심에 Y=58.45–58.69의 폭 0.24m 상자 두 개를 배치한다. 철 날과 공격 볼륨은 가장 먼 모서리까지의 반경 2.3m, 초당 180° 및 seed 방향을 공유한다. 서버는 이전 각도와 현재 각도 사이의 캡슐 분리 거리와 칼날 끝 이동 상한을 비교한다. 마지막 분할의 보수적 허용 범위는 4mm다. |
 
-`Detected`는 일반 접촉, 추락 복구 또는 충격을 발동 식별자, 슬롯, 생명, 시각, 위치 및 해당되는 투사체 ID와 함께 전달한다. `ProjectileChanged`는 발사와 종료의 원점·방향·시각·판정 위치·소멸 사유를 전달한다. V3-TRAP-04가 서버 tick 및 경기 수명, 발동 스냅샷, 승인 화살 종점과 바닥 복원 전송을 연결한다. V3-TRAP-05가 일반 피해 gate와 쓰리 아웃·보석·체크포인트를 연결한다.
+`Detected`는 일반 접촉, 추락 복구 또는 충격을 발동 식별자, 슬롯, 생명, 시각, 위치 및 해당되는 투사체 ID와 함께 전달한다. `ProjectileChanged`는 발사와 종료의 원점·방향·시각·판정 위치·소멸 사유를 전달한다. V3-TRAP-04는 두 이벤트를 서버 tick, 회랑 수명 및 상태 복제에 연결한다. 일반 피해 gate와 쓰리 아웃·보석·체크포인트 연결은 V3-TRAP-05 범위다.
 
 [TrapMechanicAssets](../../Assets/Game/Level/Data/TrapCorridorV3/TrapMechanicAssets.asset)는 팀 모델의 메시를 선택한다. 저장 타일은 붕괴에 재사용한다. [CorridorTrapPresentation](../../Assets/Game/Gameplay/Runtime/CorridorTrapPresentation.cs)은 직접 작성한 발사구·균열·링·화염·쌍날을 팀 돌·철·방사 재질과 조합한다. 필수 전조, 활성 붉은 테두리와 공격 형상은 연출 강도 0%에서 유지한다. 시각 슬롯·화살·충돌 표현은 풀로 재사용하고 [공간음](AudioArchitecture.md#이벤트-소유권)은 같은 시각 경계를 한 번만 소비한다. 원본 프리팹의 Collider, Animator 및 ParticleSystem은 복제하지 않는다.
 
@@ -211,3 +211,17 @@ CourseAudio의 지속음 9개는 음악·bed 전환 쌍 4개와 water/rain/lava/
 ## 조사 재현과 산출물
 
 저장 YAML Transform, BoxCollider, 생성 MeshCollider의 로컬 AABB와 GUID를 Python으로 읽었다. `python Docs/Development/TrapCorridorRenewal/V1/Planning/spatial-audit.py` 결과와 원본 보존 SHA-256, 출처·검증 기록은 선택적 로컬 증거이며 해당 디렉터리는 Git에서 무시한다. 저장 Collider 분석은 정점별 삼각형 충돌·런타임 배치·렌더·물리 플레이 검증과 별개의 L0 근거다. 승인 치수와 경로 선택을 재현하는 데 필요한 월드 수치는 공유 문서 위 표에 있다. V3-TRAP-01은 L0 수치·링크·소스/산출물 보존 검증으로 마무리한다.
+
+## V3-TRAP-04 server scheduling and synchronization
+
+[CorridorTrapController](../../Assets/Game/Gameplay/Runtime/CorridorTrapController.cs) belongs to the current `GameStateManager.MatchIdentity`. It samples approved peer capsules and advances the existing mechanics on the NGO server tick at 30 Hz. Each match has a seed. Epoch and stable tile ID derive the independent streams. Schedule hashes are reproducible with the same seed, clock sequence, support and safety inputs.
+
+- [CorridorTrapScheduler](../../Assets/Game/Gameplay/Runtime/CorridorTrapScheduler.cs) admits tiles when their approved rest and independent due times have elapsed. It forecasts warning-or-active occupancy at the next warning start, then corrects the budget using time-weighted occupancy error. The zone targets are 20/25/35/40%. The budget ramps up over 2.5 seconds. It chooses a kind once per admission using the approved weights, including the 15% arrow weight on the 40 real wall tiles.
+- [CorridorTrapSafety](../../Assets/Game/Gameplay/Runtime/CorridorTrapSafety.cs) searches each capsule's 3x3 neighborhood on the saved floor. It uses tile centers and alternate points from saved walkable areas, capsule sweeps, support and predicted arrival at the server's approved walk or sprint speed. It favors admissions that leave a reachable supported tile safe for 2.5 seconds after arrival. Density and long waits can take priority. The search samples walkable paths and reports failures with their duration. Jump paths and routes beyond the sampled points are outside this search.
+- [Corridor wire state](../../Assets/Game/Gameplay/Runtime/CorridorTrapController.Network.cs) batches changes in reliable ordered NGO named messages. Each schedule is 19 bytes for tile ID, kind, activation revision, warning server time and presentation seed. Both peers derive active start and end from the approved definitions. The server sends schedules 0.5 seconds ahead of the warning boundary. This lead covers transmission before the approved warning begins. The client estimates the current time from NGO local time minus its input buffer, allows up to 350 ms of correction over NGO's buffered server estimate, and clamps the display clock forward. It skips finished warnings and expired schedules.
+- The previously implemented projectile sweep approves the endpoint. The wire state carries origin, direction, shot time, expiry and approved termination position and reason. Flight remains independent of the launcher phase. Collapse support and renderer changes are tied to server support edges and their activation token. An outstanding hole survives cancellation until the server can safely restore the floor.
+- [Corridor lifecycle](../../Assets/Game/Gameplay/Runtime/CorridorTrapLifecycle.cs) begins with the approved first gem pickup and the actual Return-direction Castle basement door crossing. Both approved slots need entry, endpoint and merge progress to pause. Hall reentry takes precedence over a same-tick pause and opens a new epoch after a pause. Both existing Return bridge checkpoint approvals take precedence over reentry and permanently stop the corridor. Disconnect cancels a partial route. The future sewer submits its server boundaries through the isolated interface.
+- The rejoin snapshot includes the current match/epoch, batch, lifecycle, completed route and bridge bits, server time, live schedules, open supports and flying arrows. At a sequence gap the client requests a new snapshot. Local movement around the corridor waits until support is initialized. Same-room rematch uses the existing scene reconstruction to create fresh state.
+- Production commissioning requires an assigned palette and open commissioning seals. The saved scene keeps the seals closed and the normal Castle Return as its playable route. The Development fixture opts in separately. V3-TRAP-05 can consume `Detected` with the activation identity, slot and life, and supply `SafetySpeedScale`. Injury, stamina, gem drop and production fall recovery remain V3-TRAP-05 work.
+
+[Focused validation and limits](../Playtest/ValidationSummary.md#v3-trap-04)

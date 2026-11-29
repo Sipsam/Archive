@@ -26,6 +26,8 @@ public sealed class Checkpoint : MonoBehaviour
         progressAllowsCheckpoint = progressGate;
     }
 
+    internal event System.Action<PlayerMovement> FoundationApproved;
+
     internal Pose PoseForSlot(int slot) => slotPoses[slot];
     private TwinEdge.Gameplay.CooperativePole summitPole;
     private string summitId;
@@ -107,6 +109,7 @@ public sealed class Checkpoint : MonoBehaviour
             {
                 Pose pose = slotPoses[slot];
                 manager.SetCheckpoint(player, pose.position, pose.rotation, gameObject.name);
+                FoundationApproved?.Invoke(player);
             }
             return;
         }

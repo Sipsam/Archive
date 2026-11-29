@@ -203,7 +203,15 @@ namespace TwinEdge.Audio
             }
 
             int slot = free >= 0 ? free : replace;
-            if (slot < 0 || count >= cue.simultaneous) return false;
+            if (slot < 0 || count >= cue.simultaneous)
+            {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                if (trace && (uint)((int)id - (int)AudioCueId.CorridorSpikeWarning) < 14)
+                    Debug.LogFormat(LogType.Log, LogOption.NoStacktrace, null,
+                        "TRAP04 CUE_REJECT cue={0} saturated={1} cueLimit={2}", id, slot < 0, count >= cue.simultaneous);
+#endif
+                return false;
+            }
             ref Voice selected = ref voices[slot];
             AudioSource source = selected.Source;
             source.Stop();

@@ -1,19 +1,21 @@
 # Current task
 
-**V3-TRAP-03** · Seven trap mechanics and presentation
+**V3-TRAP-04** · Server scheduling and state synchronization
 
-**Checkpoint** `READY_TO_COMMIT` · **Base** `64bea85fed7314007b7f2995bb4d2d204cc0c50d`
+**Checkpoint** `READY_TO_COMMIT` · **Base** `b22a48b2e23986aeb9048bf76a6cf8801233dfca`
 
-Complex · Gameplay, Physics, Rendering, Audio and Network · Lightweight Task-Centric Orchestration V2. HEAD, origin/main and live main matched at intake. The level design PDF was already untracked. TRAP-02 is closed, including 25 published views. Its layout and publication receipts remain under the optional ignored Layout evidence directory.
+Complex · Gameplay, Network, Physics and Performance · Lightweight Task-Centric Orchestration V2. Local HEAD, origin/main and live main matched at intake and remote verification. The level-design PDF was already untracked. The preceding TRAP-03 push and publication are reconciled in ROADMAP.
 
-| Subtask | State | Worker, dependency and next action |
+| Subtask | State | Worker, dependency and result |
 | --- | --- | --- |
-| TRAP03-A | `COMPLETED` | Explore. Reuse the saved 200 floor references and 40 ±X anchors. Review the team model parts and preserve authored geometry. |
-| TRAP03-B–G | `COMPLETED` | Shared clock, activation identity, seven mechanics, owner shock RPC, visual pools and 14 audio cues are implemented. Saved scene, original assets and live route are intact. |
-| TRAP03-H | `COMPLETED` | Saved mechanics and visual alignment passed in `saved-20261129-055715226`. D3D11 `relay-20261129-061202798` passed actual inputs, authority, support restoration, camera/SFX and preservation of saved settings. Normal Player excludes the fixture. Existing contest and castleKeypad passed. Prior NGO clock correction, synchronous image readback and visual diagnosis runs remain separate. |
-| TRAP03-I | `IN_PROGRESS` | Review exact staged code, palette, cues, tests and shared docs. Verify the live remote, commit and push on main, then publish the map and clearly labeled development views from clean pushed source. Record full hash and publication in the ignored receipt. |
+| TRAP04-A | `COMPLETED` | Verified saved 200-tile layout, 40 exterior arrow anchors and existing TRAP-03 server mechanics, published receipt and preserved paths. |
+| TRAP04-B–D | `COMPLETED` | Scheduler, density and capsule checks passed `seed-final-20261129-140403552` with 20 × 1,800 s, seed replay and 29.9985% overall. |
+| TRAP04-E–F | `COMPLETED` | A/C/D passed late-join replication, approved support and projectile edges, actual door/bridge approvals, epoch changes and same-room reset. Sewer API used isolated inputs. |
+| TRAP04-G–H | `COMPLETED` | Final Development build `V3Development-TRAP04-20261129-140005864`. Relay runs `acceptance-A-20261129-140742533`, `acceptance-C-20261129-140854410` and `acceptance-D-20261129-141019927`. Saved mechanics, castleKeypad, contest and normal Player exclusion passed. Measured timing and instrumentation limits are in Validation Summary. |
+| TRAP04-I | `IN_PROGRESS` | Review the exact staged code, tools and shared docs, commit, push and verify full local/remote hash. Keep Development images local for this staged scheduling task. Record the actual hash and publication outcome in the ignored receipt. |
 
-Evidence goes to unique ignored runs under `Docs/Development/TrapCorridorRenewal/V1/Mechanics/`. Existing Castle Return, scene seals, team assets, prior evidence and published artifacts are outside the write scope.
+Evidence belongs to ignored `Docs/Development/TrapCorridorRenewal/V1/Scheduling/`. Both manifests matched all 426 preserved paths, including 423 PNGs. The existing Castle Return and commissioning seals remain intact. Full world, full match and full E2E remain deferred. The next gameplay task requires user direction.
+
 ## State and handoff
 
 Use `PLANNED` for queued work, `IN_PROGRESS` for implementation, `VALIDATING` for scoped checks, `BLOCKED` for a prerequisite or unresolved failure, and `AWAITING_APPROVAL` for an explicit user gate. Once required checks and review pass, use `READY_TO_COMMIT`. Use `COMPLETED` after verifying commit and push, and `DEFERRED` for intentionally postponed work.

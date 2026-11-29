@@ -67,6 +67,9 @@ public sealed class PlayerMovement : NetworkBehaviour
             return;
         }
 
+        if (IsSpawned && TwinEdge.Gameplay.V3GameplayBootstrap.Current?.Corridor?.BlocksLocalMotion(transform.position) == true)
+            return;
+
         bool riverSeat = IsSpawned && TwinEdge.Gameplay.RiverGameplay.Current?.ApplyOwnerSeat(this) == true;
         if (riverSeat)
         {

@@ -31,6 +31,10 @@ namespace TwinEdge.Gameplay
         double finishEnteredAt;
         bool ready;
         bool networkReload;
+        [SerializeField] CorridorTrapAssets commissionedCorridorAssets;
+        TrapCorridorLayoutV3 corridorLayout;
+        internal CorridorTrapController Corridor { get; private set; }
+
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         bool debug;
 #endif
@@ -70,6 +74,7 @@ namespace TwinEdge.Gameplay
         void OnDisable()
         {
             SceneManager.sceneLoaded -= DisableLevelPreview;
+            DisposeCorridor();
             AudioService.StopSession(keepMenuMusic: false);
             if (Current == this) Current = null;
             if (Presentation)
@@ -89,6 +94,9 @@ namespace TwinEdge.Gameplay
             state.GetComponent<RiverGameplay>().Bind(scene);
             state.GetComponent<CastleGameplay>().Bind(scene);
             state.GetComponent<UndergroundGameplay>().Bind(scene);
+            corridorLayout = scene.GetRootGameObjects().Select(root => root.GetComponent<TrapCorridorLayoutV3>())
+                .FirstOrDefault(layout => layout);
+
         }
 
         IEnumerator Start()
@@ -189,8 +197,39 @@ namespace TwinEdge.Gameplay
             }
         }
 
+        void DisposeCorridor()
+        {
+            Corridor?.Dispose();
+            Corridor = null;
+        }
+
+        void RenderCorridor()
+        {
+            if (!ready || !state.IsSpawned || !manager.IsListening)
+            {
+                if (Corridor != null) DisposeCorridor();
+                return;
+            }
+            if (Corridor == null && corridorLayout)
+            {
+                var palette = commissionedCorridorAssets;
+                bool enabled = palette && corridorLayout.commissioningSeals.All(seal => !seal.enabled);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-v3CorridorScheduling") >= 0)
+                {
+                    palette = Resources.FindObjectsOfTypeAll<CorridorTrapAssets>().Single();
+                    enabled = true;
+                }
+#endif
+                if (enabled) Corridor = new CorridorTrapController(manager, state, corridorLayout, palette);
+                else corridorLayout = null;
+            }
+            Corridor?.Render();
+        }
+
         void LateUpdate()
         {
+            RenderCorridor();
             if (!ready || !manager.IsServer || !state.IsSpawned) return;
             var gem = GemOwnership.Current;
             gem?.TickDroppedServer();

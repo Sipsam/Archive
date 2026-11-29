@@ -1,0 +1,406 @@
+using System;
+using System.Collections.Generic;
+using TwinEdge.Levels;
+using Unity.Netcode;
+using Unity.Profiling;
+using UnityEngine;
+
+namespace TwinEdge.Gameplay
+{
+    /// <summary>One server clock and one replica per match, driven by the bootstrap.</summary>
+    internal sealed partial class CorridorTrapController : IDisposable
+    {
+        const double MaxVisualClockCorrection = .35;
+
+        static readonly ProfilerMarker SchedulerCpu = new("TwinEdge.Corridor.Schedule");
+        static readonly ProfilerMarker SafetyCpu = new("TwinEdge.Corridor.Safety");
+        static readonly ProfilerMarker MechanicsCpu = new("TwinEdge.Corridor.Mechanics");
+
+        readonly TrapCorridorLayoutV3 layout;
+        readonly CorridorTrapPresentation presentation;
+        readonly NetworkManager network;
+        readonly GameStateManager game;
+        readonly NetworkSpawnCoordinator spawns;
+        readonly CorridorTrapLifecycle lifecycle = new();
+        readonly List<CorridorTrapTarget> targets = new(2);
+        readonly CorridorTrapSafety[] safety;
+        readonly PeerSample[] samples = new PeerSample[2];
+        readonly CorridorTrapActivation[] open;
+        readonly CorridorTrapActivation[] replicaSchedule;
+        readonly bool[] seen = new bool[2];
+        readonly Func<int, bool> supportCheck;
+        readonly Func<int, double, int> safetyCost;
+        readonly Func<CorridorTrapActivation, bool> admit;
+        readonly uint seed;
+        readonly bool authority;
+        CorridorTrapMechanics mechanics;
+        CorridorTrapScheduler scheduler;
+        double visualTime = double.NegativeInfinity;
+        double lastServerTick = double.NegativeInfinity;
+        double nextSafety;
+        bool initialized;
+        byte completed, bridge, routeProgress;
+        uint epoch;
+        double nextRequest;
+
+        struct PeerSample
+        {
+            internal GameplayCharacter Character;
+            internal ulong Client;
+            internal int Life;
+            internal Vector3 Feet, Center;
+            internal double FailedSince;
+            internal bool HadCandidate, DensityFailure;
+        }
+
+        internal CorridorLifecycle State { get; private set; }
+        internal uint Epoch => epoch;
+        internal byte Completed => completed;
+        internal byte Bridge => bridge;
+        internal bool Ready => authority || initialized;
+        internal TrapCorridorLayoutV3 Layout => layout;
+
+        internal CorridorSupportState SupportAt(int tileId, double now)
+        {
+            int index = tileId - 1;
+            var a = authority ? scheduler?.ActivationAt(index) ?? default : replicaSchedule[index];
+            bool removed = authority ? open[index].Revision != 0 : replicaSupport[index].Removed;
+            if (removed)
+            {
+                uint supportEpoch = authority ? open[index].Epoch : replicaSupport[index].Epoch;
+                return State == CorridorLifecycle.Running && supportEpoch == epoch && a.Revision != 0 && now < a.ActiveEnd
+                    ? CorridorSupportState.Removed : CorridorSupportState.RestorePending;
+            }
+            return a.Kind == CorridorTrapKind.Collapse && a.Revision != 0 && a.PhaseAt(now) == CorridorTrapPhase.Warning
+                ? CorridorSupportState.Warning : CorridorSupportState.Supported;
+        }
+        internal event Action<CorridorTrapEvent> Detected;
+        internal Func<GameplayCharacter, float> SafetySpeedScale { get; set; }
+
+        internal CorridorTrapController(NetworkManager network, GameStateManager game,
+            TrapCorridorLayoutV3 layout, CorridorTrapAssets assets, uint? fixedSeed = null)
+        {
+            this.network = network;
+            this.game = game;
+            this.layout = layout;
+            authority = network.IsServer;
+            spawns = network.GetComponent<NetworkSpawnCoordinator>();
+            seed = fixedSeed ?? unchecked((uint)Guid.NewGuid().GetHashCode());
+            open = new CorridorTrapActivation[layout.tiles.Length];
+            replicaSchedule = new CorridorTrapActivation[layout.tiles.Length];
+            safety = new[] { new CorridorTrapSafety(layout), new CorridorTrapSafety(layout) };
+            supportCheck = HasSupport;
+            safetyCost = SafetyCost;
+            admit = Admit;
+            presentation = new CorridorTrapPresentation(layout.transform, assets);
+            mechanics = new CorridorTrapMechanics(layout, authority, game.MatchIdentity, 0, presentation, !authority);
+            if (authority)
+            {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                mechanics.TraceAuthority = true;
+#endif
+                mechanics.Detected += OnDetection;
+                mechanics.ProjectileChanged += OnProjectile;
+                mechanics.SupportChanged += OnSupport;
+                network.NetworkTickSystem.Tick += TickServer;
+            }
+            RegisterMessages();
+        }
+
+        bool HasSupport(int index) => layout.tiles[index].floorSupport.enabled;
+
+        internal bool BlocksLocalMotion(Vector3 feet)
+        {
+            if (Ready) return false;
+            var volume = layout.interior;
+            volume.Encapsulate(layout.pit);
+            volume.Expand(4);
+            return volume.Contains(feet);
+        }
+
+        internal void Render()
+        {
+            if (authority) return;
+            double estimate = network.ServerTime.Time;
+            AdvanceVisualClock(estimate);
+            if (!initialized)
+            {
+                if (network.IsConnectedClient && Time.unscaledTimeAsDouble >= nextRequest)
+                {
+                    SendRequest();
+                    nextRequest = Time.unscaledTimeAsDouble + 1;
+                }
+                return;
+            }
+            mechanics.Tick(visualTime, Array.Empty<CorridorTrapTarget>());
+            if (State != CorridorLifecycle.Inactive) ObservePressure(visualTime);
+        }
+
+        void AdvanceVisualClock(double bufferedServerEstimate)
+        {
+            // NGO's local clock includes half-RTT and a buffer for future input delivery.
+            // Remove the input buffer to estimate the current server clock for presentation.
+            double currentEstimate = network.LocalTime.Time - network.NetworkTimeSystem.LocalBufferSec;
+            double correction = Math.Clamp(currentEstimate - bufferedServerEstimate, 0, MaxVisualClockCorrection);
+            visualTime = Math.Max(visualTime, bufferedServerEstimate + correction);
+        }
+
+        void TickServer()
+        {
+            if (!game || !game.IsSpawned || !layout) return;
+            double now = game.MatchServerTime;
+            if (now <= lastServerTick) return;
+            lastServerTick = now;
+            SamplePeers(now);
+            lifecycle.Resolve();
+            if (State != lifecycle.State || epoch != lifecycle.Epoch) ApplyLifecycle(now);
+
+            using (MechanicsCpu.Auto()) mechanics.Tick(now, targets);
+            if (State == CorridorLifecycle.Running)
+            {
+                bool assess = now >= nextSafety;
+                if (assess) nextSafety = now + .20;
+                for (int i = 0; i < targets.Count; i++)
+                {
+                    var target = targets[i];
+                    ref var sample = ref samples[target.Slot];
+                    if (assess)
+                    {
+                        using var measure = SafetyCpu.Auto();
+                        bool sprint = sample.Character.SprintAllowed;
+                        float speed = sample.Character.GetComponent<PlayerMovement>().GroundMoveSpeed(sprint);
+                        safety[target.Slot].Sample(target, sample.Feet, speed,
+                            SafetySpeedScale?.Invoke(sample.Character) ?? 1);
+                    }
+                    sample.HadCandidate = safety[target.Slot].Evaluate(scheduler, now) != 0;
+                }
+                using (SchedulerCpu.Auto()) scheduler.Tick(now, supportCheck, safetyCost, admit);
+                if (assess) ObserveSafety(now);
+            }
+
+            bool progress = completed != lifecycle.Completed || bridge != lifecycle.Bridge ||
+                routeProgress != lifecycle.RouteProgress;
+            completed = lifecycle.Completed;
+            bridge = lifecycle.Bridge;
+            routeProgress = lifecycle.RouteProgress;
+            PublishChanges(progress);
+            if (State != CorridorLifecycle.Inactive) ObservePressure(now);
+        }
+
+        void SamplePeers(double now)
+        {
+            targets.Clear();
+            Array.Clear(seen, 0, seen.Length);
+            var castle = CastleGameplay.Current;
+            foreach (var peer in network.ConnectedClientsList)
+            {
+                if (!peer.PlayerObject || !spawns.TryGetSlot(peer.ClientId, out int slot) || (uint)slot >= 2 ||
+                    !peer.PlayerObject.TryGetComponent(out GameplayCharacter character) ||
+                    !character.TryGetComponent(out CharacterController capsule)) continue;
+                ref var sample = ref samples[slot];
+                Vector3 feet = character.transform.position;
+                Vector3 center = capsule.transform.TransformPoint(capsule.center);
+                int life = character.RespawnCount.Value;
+                bool continuous = sample.Character == character && sample.Client == peer.ClientId && sample.Life == life &&
+                    (feet - sample.Feet).sqrMagnitude < 25;
+                if (!continuous) lifecycle.Cancel(slot);
+                else if (game.CanPlay)
+                {
+                    if (castle && castle.ApprovesCorridorDoorCrossing(sample.Feet, feet))
+                        lifecycle.FirstDoorCrossing();
+                    if (lifecycle.State is CorridorLifecycle.Running or CorridorLifecycle.Paused &&
+                        game.Phase == FoundationPhase.Return)
+                        TrackHall(slot, sample.Feet, feet);
+                }
+                var target = new CorridorTrapTarget(slot, life, capsule, continuous ? sample.Center : center);
+                sample.Character = character;
+                sample.Client = peer.ClientId;
+                sample.Life = life;
+                sample.Feet = feet;
+                sample.Center = center;
+                seen[slot] = true;
+                targets.Add(target);
+                ObserveServerSample(now, slot, feet);
+            }
+            for (int slot = 0; slot < seen.Length; slot++)
+            {
+                if (seen[slot]) continue;
+                lifecycle.Cancel(slot);
+                samples[slot] = default;
+            }
+        }
+
+        void TrackHall(int slot, Vector3 before, Vector3 after)
+        {
+            if (Crosses(layout.entryBoundary, before, after, 3)) lifecycle.Enter(slot, CorridorRoute.Hall);
+            else if (Crosses(layout.entryBoundary, after, before, 3)) lifecycle.Cancel(slot);
+            if (Crosses(layout.exitBoundary, before, after, 3)) lifecycle.End(slot, CorridorRoute.Hall);
+            else if (Crosses(layout.exitBoundary, after, before, 3)) lifecycle.ReenterFromExit(slot);
+
+            // The hall and sewer approach the common gallery from different directions.
+            if (Crosses(layout.merge, before, after, 3, 1)) lifecycle.Merge(slot);
+        }
+
+        internal static bool Crosses(Transform gate, Vector3 before, Vector3 after, float halfWidth, float depth = 0)
+        {
+            Vector3 a = gate.InverseTransformPoint(before);
+            Vector3 b = gate.InverseTransformPoint(after);
+            a.z -= depth;
+            b.z -= depth;
+            if (a.z >= 0 || b.z < 0) return false;
+            var at = Vector3.Lerp(a, b, -a.z / (b.z - a.z));
+            return Mathf.Abs(at.x) < halfWidth && at.y is > -.35f and < 3f;
+        }
+
+        // V3-TRAP-06 submits the future sewer's server-approved boundaries here.
+        internal void SewerBoundary(GameplayCharacter character, CorridorRouteBoundary boundary)
+        {
+            if (!TryParticipant(character, out int slot) || game.Phase != FoundationPhase.Return ||
+                lifecycle.State is CorridorLifecycle.Stopped or CorridorLifecycle.Inactive) return;
+            switch (boundary)
+            {
+                case CorridorRouteBoundary.Enter: lifecycle.Enter(slot, CorridorRoute.Sewer); break;
+                case CorridorRouteBoundary.Endpoint: lifecycle.End(slot, CorridorRoute.Sewer); break;
+                case CorridorRouteBoundary.Merge: lifecycle.Merge(slot); break;
+                case CorridorRouteBoundary.Cancel: lifecycle.Cancel(slot); break;
+            }
+        }
+
+        internal void ApproveBridge(PlayerMovement player)
+        {
+            if (player && TryParticipant(player.GetComponent<GameplayCharacter>(), out int slot))
+                lifecycle.ApproveBridge(slot);
+        }
+
+        bool TryParticipant(GameplayCharacter character, out int slot)
+        {
+            slot = -1;
+            return authority && character && character.IsSpawned &&
+                network.ConnectedClients.TryGetValue(character.OwnerClientId, out var peer) &&
+                peer.PlayerObject == character.NetworkObject && spawns.TryGetSlot(character.OwnerClientId, out slot) &&
+                (uint)slot < 2;
+        }
+
+        void ApplyLifecycle(double now)
+        {
+            if (scheduler != null) ObserveEpoch(scheduler);
+            State = lifecycle.State;
+            epoch = lifecycle.Epoch;
+            if (State == CorridorLifecycle.Running)
+            {
+                mechanics.BeginEpoch(epoch);
+                scheduler = new CorridorTrapScheduler(layout.tiles, game.MatchIdentity, epoch, seed, now);
+                nextSafety = now;
+            }
+            else
+            {
+                mechanics.StopAttacks(now);
+                scheduler = null;
+            }
+            lifecycleChanged = true;
+        }
+
+        int SafetyCost(int index, double when)
+        {
+            int cost = 0;
+            for (int i = 0; i < seen.Length; i++)
+                if (seen[i] && samples[i].HadCandidate &&
+                    safety[i].Evaluate(scheduler, lastServerTick, index, when) == 0)
+                    cost++;
+            return cost;
+        }
+
+        bool Admit(CorridorTrapActivation activation)
+        {
+            if (!mechanics.TryActivate(activation)) return false;
+            for (int i = 0; i < seen.Length; i++)
+            {
+                if (!seen[i] || !samples[i].HadCandidate || safety[i].Evaluate(scheduler, lastServerTick) != 0)
+                    continue;
+                samples[i].DensityFailure = true;
+                samples[i].HadCandidate = false;
+            }
+            changes.Add(activation);
+            ObserveAdmission(activation, lastServerTick);
+            return true;
+        }
+
+        void OnDetection(CorridorTrapEvent contact)
+        {
+            if (State != CorridorLifecycle.Running || contact.Activation.Match != game.MatchIdentity ||
+                contact.Activation.Epoch != epoch || (uint)contact.Slot >= 2) return;
+            ref var sample = ref samples[contact.Slot];
+            if (!sample.Character || sample.Life != contact.Life || !TryParticipant(sample.Character, out int slot) ||
+                slot != contact.Slot || sample.Client != sample.Character.OwnerClientId) return;
+            if (contact.EventKind == CorridorTrapEventKind.Shock)
+                ObserveShock(sample.Character.TryApplyCorridorShockServer(contact));
+            Detected?.Invoke(contact);
+        }
+
+        void OnSupport(CorridorTrapActivation activation, bool removed)
+        {
+            open[activation.TileId - 1] = removed ? activation : default;
+            supportChanges.Add(new SupportEdge((ushort)activation.TileId, activation.Epoch, activation.Revision, removed));
+            ObserveSupport(activation.TileId, removed);
+        }
+
+        void OnProjectile(CorridorProjectile edge)
+        {
+            if (edge.EndReason == CorridorProjectileEnd.Flying) flying.Add(edge.Id, edge);
+            else flying.Remove(edge.Id);
+            projectileChanges.Add(edge);
+            ObserveProjectile(edge);
+        }
+
+        void ObserveSafety(double now)
+        {
+            for (int i = 0; i < seen.Length; i++)
+            {
+                ref var sample = ref samples[i];
+                if (!seen[i] || !safety[i].Applicable)
+                {
+                    sample.FailedSince = 0;
+                    sample.DensityFailure = false;
+                    continue;
+                }
+                int candidate = safety[i].Evaluate(scheduler, now);
+                var failure = safety[i].Failure;
+                if (candidate == 0)
+                {
+                    if (sample.DensityFailure) failure |= CorridorSafetyFailure.Density;
+                    if (sample.FailedSince == 0) sample.FailedSince = now;
+                }
+                else
+                {
+                    sample.FailedSince = 0;
+                    sample.DensityFailure = false;
+                }
+                ObserveSafetyResult(i, candidate, failure, sample.FailedSince == 0 ? 0 : now - sample.FailedSince);
+            }
+        }
+
+        public void Dispose()
+        {
+            if (authority && network.NetworkTickSystem != null) network.NetworkTickSystem.Tick -= TickServer;
+            UnregisterMessages();
+            mechanics.Dispose();
+            if (!authority && layout)
+                for (int i = 0; i < open.Length; i++)
+                    if (replicaSupport[i].Removed) SetSupport(i, true);
+            presentation.Dispose();
+        }
+
+        partial void ObserveAdmission(CorridorTrapActivation activation, double selected);
+        partial void ObserveEpoch(CorridorTrapScheduler ended);
+        partial void ObserveSafetyResult(int slot, int candidate, CorridorSafetyFailure failure, double duration);
+        partial void ObserveServerSample(double now, int slot, Vector3 feet);
+        partial void ObserveShock(bool approved);
+        partial void ObserveSupport(int tile, bool removed);
+        partial void ObservePressure(double now);
+        partial void ObserveProjectile(CorridorProjectile projectile);
+    }
+
+    internal enum CorridorSupportState { Supported, Warning, Removed, RestorePending }
+
+    internal enum CorridorRouteBoundary { Enter, Endpoint, Merge, Cancel }
+}

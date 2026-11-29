@@ -65,3 +65,7 @@ Client가 떠나면 Host의 대기실에 상대 재입장 안내가 표시되고
 - 같은 Relay 연결, 방 코드, 슬롯 및 승인 닉네임을 유지한다. 재구성 중 연결은 재시도 안내로 응답한다. 재구성에 실패하면 기존 방 종료 경로를 사용한다. 재구성 완료 후에는 같은 코드로 새 경기 상태에 참가하며 진행 중 재접속은 기존 구간별 복구 계약을 따른다.
 - V3에서는 라이브 NGO 세션의 오브젝트 ID 재사용을 끈다. 새 GameState 오브젝트 ID가 경기 식별자다. 참가자, 경기·기믹 오브젝트를 교체하므로 이전 Ready, Start, 이동, 보석, 전환 및 상호작용 메시지는 폐기된 대상으로 향한다. 동의 요청은 자신의 경기 식별자도 명시한다.
 - Client Ready, Host Start 및 Runtime Ready를 다시 충족해야 한다. 망토는 새 경기 시작 시 기존 규칙으로 다시 배정하며 같은 경기에서 재참가하면 슬롯의 색을 복원한다. Host가 방을 닫으면 기존 새 방 안내를 사용한다.
+
+## V3 trap corridor state
+
+The corridor runs on NGO 30 Hz and the existing 0.02 s Fixed Timestep and `OwnerNetworkTransform` movement. Server-scheduled warnings, approved supports and projectile endpoints arrive in ordered revisioned batches. Rejoin has a distinct snapshot before movement around the corridor. The current rematch scene rebuild also retires the corridor controller. [Corridor lifecycle and wire contract](TrapCorridorArchitecture.md#v3-trap-04-server-scheduling-and-synchronization)

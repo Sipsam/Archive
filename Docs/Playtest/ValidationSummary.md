@@ -721,3 +721,44 @@ Unity 6000.3.27f1, Windows D3D11, 동일 PC의 두 실제 Relay 피어. 작업 �
 - **표현과 음향.** D3D11 에디터에서 1800×1200의 전조·활성 15장과 실제 Relay 카메라의 1280×720 표본을 확인했다. 1인칭의 0% 연출 설정에서 필수 전조와 공격 표현, 붉은 가장자리 및 실제 개구부를 확인했다. 두 피어의 로그에 새 Gameplay SFX 큐 14종의 공간 재생이 기록됐다. 사람 청취 평가는 범위 밖이다.
 - **풀 관측.** 대표 일곱 함정 동시 활성 샘플은 표현 루트 포함 GameObject 173개, Renderer 115개, Collider 5개, 화살 2개를 사용했다. 8회 반복 뒤 상한은 각각 216개, 147개, 5개, 공유 Mesh 7개와 Material 3개였다. 비활성 상태에는 활성 표시·Collider·화살이 0개였다. 배치 에디터의 렌더 없는 `Tick` 512회 평균은 활성 일곱 함정과 캡슐 한 개에서 34.44µs, 비활성 0.25µs였다. 두 표본의 관리 할당은 0B였다. 전체 경기의 프레임 시간과 GPU 계측은 남아 있다.
 - **진단과 한계.** 첫 저장 시험은 인접 기둥에 막혀 열린 경계로 옮겼다. 첫 Relay 시험의 NGO 보정에서 Client 시각이 잠시 역행해 replica 표시 시각을 단조 증가하도록 보정했다. 동기식 이미지 저장이 화살 검사 틱을 지연시켜 실제 owner 렌즈 촬영을 별도 단계로 옮겼다. 시각 검토에서 가려진 렌즈 위치와 팀 화살의 실제 비행축을 바로잡았다. 실패 로그는 별도 실행 폴더에 보존했다. 생산 스냅샷, 밀도 제어, 승인 화살 종료의 전송, 쓰리 아웃의 피해·보석·체크포인트 연결은 후속 작업이다. 전체 월드, 전체 경기와 전체 E2E Relay는 최종 통합에 남긴다.
+
+
+## V3-TRAP-04
+
+Base `b22a48b2e23986aeb9048bf76a6cf8801233dfca`. Optional local evidence is under `Docs/Development/TrapCorridorRenewal/V1/Scheduling/`. The checkout preserved the pre-existing untracked design PDF. Intake verified 388 previously listed artifacts (385 PNGs) and the 38 separate official TRAP-03 images. [Reproduction](PlaytestGuide.md#v3-trap-04)
+
+The 30 Hz accelerated run `seed-final-20261129-140403552` covered 20 independent seeds for 1,800 s each and replayed seed 1. The same inputs yielded the same hash. The first 3 s were excluded from the steady window. The saved layout had 200 tiles and 40 eligible exterior-wall anchors. All 1,118,351 admissions honored the basic rest. Steady density was 19.9999/25.0000/35.0000/39.9939% by zone and 29.9985% overall (target tolerance 3 and 2 percentage points respectively). Ramp density was 9.7733/12.2044/17.0367/19.3222%. Total risk P50/P95/P99/max was 60/61/62/65. Each tile received 3,712 to 7,526 activations across all seeds. The longest within-tile interval was 13.033 s. Extra hold averaged 1.678 s and peaked at 7.866 s. The instrumented headless scheduler averaged 3.841 us/tick and the measured loop allocated zero managed bytes in that run.
+
+| Kind | Ordinary tiles (892,705) | Wall tiles (225,646) |
+| --- | ---: | ---: |
+| Spike | 188,377 (21.1018%) | 40,289 (17.8550%) |
+| Flame | 168,585 (18.8847%) | 36,552 (16.1988%) |
+| Arrow | 0 | 33,970 (15.0546%) |
+| Falling | 117,328 (13.1430%) | 25,151 (11.1462%) |
+| Collapse | 93,153 (10.4349%) | 19,598 (8.6853%) |
+| Shock | 130,284 (14.5943%) | 28,021 (12.4181%) |
+| Blade | 194,978 (21.8413%) | 42,065 (18.6420%) |
+
+Weight confidence checks used per-admission expected weight for the actual zone and wall eligibility. All categories were within the larger of 0.10 percentage point or five approximate binomial standard errors. The expected weights follow the admitted mix of rows, since the duration and density budget affect admission counts. Seed acceleration did not drive human capsules or physics, so the saved capsule checks and live evidence below cover those inputs.
+
+The saved-scene regression `mechanics-regression-20261129-140447816` passed the prior seven mechanics, timing, presentation, support and reuse checks. The focused `castleKeypad-20261129-135406273` and `contest-20261129-135709255` Relay checks passed against a preceding Development build. Corridor activation was disabled in those regression cases. Their input paths were unaffected by the subsequent clock and fixture fixes.
+
+The final Development build `V3Development-TRAP04-20261129-140005864` passed two Windows D3D11 Players on secure Unity Relay at NGO 30 Hz. A used 0/0/0. C used 100 ms/30 ms/1% and D used 150 ms/50 ms/3% per peer. Both peers confirmed the applied settings and restored zero impairment. Room codes were redacted. The runs staged altar, bridge delivery and approach stations in isolation, used the real gem pickup, walked through the existing basement threshold with input, and obtained both existing Return bridge checkpoint approvals using owner movement. The new hall remained sealed from Castle Return.
+
+| Profile / evidence | Accepted schedules matching host | Rejoin payload and content | Batch application P50/P95/P99, ms | First Client warning to server Active P50/min, ms | Client Active skew P50/P95, ms |
+| --- | ---: | --- | --- | --- | --- |
+| A `acceptance-A-20261129-140742533` | 523 | 1,925 B, 76 schedules, 9 open supports, 5 arrows | 94/146/335 | 735/72 | -7/45 |
+| C `acceptance-C-20261129-140854410` | 554 | 2,011 B, 75 schedules, 6 open supports, 7 arrows | 206/530/666 | 732/321 | -24/104 |
+| D `acceptance-D-20261129-141019927` | 587 | 1,871 B, 73 schedules, 3 open supports, 6 arrows | 286/873/1,280 | 681/-75 | 8/320 |
+
+Application and first presentation boundary use a shared-PC monotonic wall clock. The 37-byte inactive snapshot and the active rejoin payload are named-message sizes. Actual transport fragmentation per snapshot is `NOT_MEASURED`. Both peers agreed on all sampled schedule fields, and each run matched one approved player arrow endpoint along with world and cleanup endpoints. Approved support transitions matched 95/95, 74/74 and 79/79. D support apply P50 was 297 ms, with P95 787 ms including rejoin. Flight offsets are approximate sample comparisons, with median 0.58/1.47/0.52 m over 5/4/8 paired A/C/D samples. Outside staged warps, nearest-time remote owner position median error was at most 0.005 m across the three profiles. Per-update age also contains idle time and does not estimate moving-only latency.
+
+The server transmitted 318/985/1,023 named batches and the active clients applied 312/319/343. The first Client transport generation averaged TX/RX 2,977/8,663 B/s in A, 2,896/8,380 in C and 2,628/8,229 in D, with median RTT 182/387/501 ms. These counters include ordinary match traffic. Host transmit during the long, transport-detected disconnect reached sustained 26,167 B/s in C and 17,683 B/s in D, averaging across the sampled spans with 3,310 and 2,043 reliable resends. Schedule lead remained 0.5 s. C discarded three schedules already expired on receipt. A and D each showed three delta activations with no observed warning. Of 436 D warning/attack pairs, 89 showed under 500 ms and six first appeared after server activation. Frame jumps, reliable backlog and clock estimation vary within a profile. Logical convergence passed while effective warning time varied.
+
+The two slots' 2.5-second candidate samples succeeded/failed at 36/1 and 34/2 in A, 27/9 and 27/9 in C, and 28/10 and 21/14 in D. Observed failure duration reached 1.8 s in C/D. Logs record scheduled-warning, route and support exclusions. Density policy offers best effort. Server risk peaked at 63 during live sampling. Host restore-pending samples peaked at zero, while the replicas sampled three to four pending approvals. Actual occupied restoration was covered by the saved mechanics check, and the focused peers covered real support edges.
+
+In A, the Host scheduler/safety/mechanics CPU median per nonzero frame was 0.159/0.019/1.145 ms. Host frame/GPU medians were 17.04/11.98 ms and median GC allocation was 5,242 B in nonzero frames. These instrumented figures include the Development fixture, trace, screenshot and reconstruction overhead. Pool high-water and cue decisions are in each metrics file. For example, A created at most 95 pooled tile views on Host and 90 on Client. Host accepted 44 of 1,026 corridor cue requests and Client accepted 75 of 651. No A pool saturation rejection was logged with the existing trace. Production GPU budget and exhaustive long-duration audio performance are `NOT_MEASURED`.
+
+The matrix verified scheduled remote-owner shock, independent owner input, mixed first/third person cameras, empty-room scheduling, reentry epoch after pause, manual client rejoin, two real bridge approvals, permanent stop, no restart on post-stop entry, fresh same-room match and rejection of the prior match packet. The future sewer boundary calls were tested in isolation. A complete played-through hall route and the future playable sewer were outside this focused test, and no full match, world integration or full E2E Relay was executed.
+
+The normal release build and D3D11 flag exclusion passed in `normal-build-20261129-140509365` and `normal-exclusion-20261129-140838993`. Saved scenes, prefabs, seals, level assets and project settings have no tracked changes. The existing Castle Return remains the live route. Development scheduling captures are held as local evidence. No official set was added for this staged scheduling task. The final preservation pass `preservation-20261129-140314325943` matched all 426 intake paths, including 423 PNGs. Injury, stamina, gem drop and production fall recovery remain V3-TRAP-05 work.

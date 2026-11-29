@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory)][string]$Build,
     [Parameter(Mandatory)][string]$Run,
-    [ValidateSet('rematch','networkResult','networkCombat','networkClose','networkCloseResult','networkCloseRematch','networkCloseUnreachable','networkCloseClientLoss','presentation','settings','transition','transitionRecovery','foundation','foundationImpaired','cameraControls','corridorMechanics','poleRecovery','bridge','bridgeContact','bridgeDisconnect','bridgeGuard','river','riverRecovery','castleUnderground','castleReconnect','castleKeypad','cavernHazards','cavernReconnect','contest','contestRegions','contestLifecycle','return','returnInput','returnReconnect','mountain','mountainExchange','mountainFromSpawn','mountainEntry','full','canyon','approach','summit','castle','castleWalk','riverLink','middle','finish')]
+    [ValidateSet('rematch','networkResult','networkCombat','networkClose','networkCloseResult','networkCloseRematch','networkCloseUnreachable','networkCloseClientLoss','presentation','settings','transition','transitionRecovery','foundation','foundationImpaired','cameraControls','corridorMechanics','corridorScheduling','poleRecovery','bridge','bridgeContact','bridgeDisconnect','bridgeGuard','river','riverRecovery','castleUnderground','castleReconnect','castleKeypad','cavernHazards','cavernReconnect','contest','contestRegions','contestLifecycle','return','returnInput','returnReconnect','mountain','mountainExchange','mountainFromSpawn','mountainEntry','full','canyon','approach','summit','castle','castleWalk','riverLink','middle','finish')]
     [string]$Case = 'foundation',
     [string]$PolePlan = 'Docs/Development/Gameplay/V1/MountainPole/ContinuousPlan.json',
     [string]$ReturnPlan = 'Docs/Development/Gameplay/V1/MountainReturn/Route.json',
@@ -86,6 +86,7 @@ try {
         }
         '^foundationImpaired$' { $extra = @('-v3ImpairedRelay') }
         '^cameraControls$' { $extra = @('-v3CameraControls'); $captureFlag = '-v3ControlScreenshots' }
+        '^corridorScheduling$' { $extra = @('-v3CorridorScheduling'); $captureFlag = '-v3CorridorScreenshots'; $timeout = 330 }
         '^corridorMechanics$' { $extra = @('-v3CorridorMechanics'); $captureFlag = '-v3CorridorScreenshots' }
         '^poleRecovery$' { $mode = 'poleSmoke'; $evidence = 'poleEvidence' }
         '^bridge' {
@@ -222,17 +223,20 @@ try {
     Write-Output "$Case PASS ($output)"
 }
 finally {
-    $players | Where-Object { !$_.HasExited } | Stop-Process
+    foreach ($playerProcess in $players) {
+        if (!$playerProcess.HasExited) { Stop-Process -InputObject $playerProcess -ErrorAction SilentlyContinue }
+        if (!$playerProcess.WaitForExit(5000)) { throw "Player process did not close before evidence cleanup." }
+    }
     if (($Case -in 'settings','castleKeypad' -or $BridgeTrace -or $BridgeHazardRoute -or $BridgeCarryRepeats -gt 1 -or $NetworkProfile) -and $createdOutput) {
         foreach ($name in 'room.txt', 'room.tmp') {
             $codeFile = Join-Path $output $name
             if (Test-Path -LiteralPath $codeFile) { Remove-Item -LiteralPath $codeFile }
         }
     }
-    if (($Case -in 'rematch','corridorMechanics' -or $NetworkProfile) -and $createdOutput) {
+    if (($Case -in 'rematch','corridorMechanics','corridorScheduling' -or $NetworkProfile) -and $createdOutput) {
         foreach ($name in 'join-code.txt', 'join-code.tmp', 'replacement-code.txt', 'replacement-code.tmp') {
             $codeFile = Join-Path $output $name
-            if ($Case -eq 'corridorMechanics' -and (Test-Path -LiteralPath $codeFile)) {
+            if ($Case -in 'corridorMechanics','corridorScheduling' -and (Test-Path -LiteralPath $codeFile)) {
                 $code = (Get-Content -Raw -LiteralPath $codeFile).Trim()
                 if ($code) {
                     foreach ($log in Get-ChildItem -LiteralPath $output -File -Filter '*.log') {

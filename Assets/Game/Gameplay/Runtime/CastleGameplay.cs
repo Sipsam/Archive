@@ -252,6 +252,16 @@ namespace TwinEdge.Gameplay
             if (Returning && game.CanPlay) TickTrapDamage();
         }
 
+        internal bool ApprovesCorridorDoorCrossing(Vector3 before, Vector3 after)
+        {
+            if (!ready || !IsServer || !Returning || !PartitionsOpen || !game.FirstGemPickupApproved ||
+                game.Phase != FoundationPhase.Return || game.TransitionBlocksInput) return false;
+            Vector3 threshold = config.origin + config.undergroundDoor;
+            if (before.z <= threshold.z || after.z > threshold.z) return false;
+            Vector3 at = Vector3.Lerp(before, after, (before.z - threshold.z) / (before.z - after.z));
+            return Mathf.Abs(at.x - threshold.x) < 3.5f && at.y - threshold.y is >= -.3f and < 4f;
+        }
+
         void TrackCrossing(int slot, Vector3 position)
         {
             if (PartitionsOpen) return;
