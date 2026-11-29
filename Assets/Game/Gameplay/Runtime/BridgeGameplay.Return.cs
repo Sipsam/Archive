@@ -87,6 +87,7 @@ namespace TwinEdge.Gameplay
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         bool[] replayHazards;
+        internal Pose? DeveloperReturnApproach(int slot) => returnApproach ? returnApproach.PoseForSlot(slot) : null;
 
         internal bool IsWarningForTest(int index) => warning.Contains(index);
         internal int CollapseCountForTest => collapsed.Count;

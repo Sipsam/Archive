@@ -140,6 +140,23 @@ namespace TwinEdge.Gameplay
             return true;
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal Pose DeveloperPose(bool altar, int slot) => altar ? AltarPose(slot) : EntryPose(slot);
+
+        internal bool StageDeveloperSeal(bool unlock)
+        {
+            if (!IsBound || !V3DeveloperSession.CanModify(game) ||
+                game.Phase is not (FoundationPhase.Outbound or FoundationPhase.SealPending)) return false;
+            CastleGameplay.Current.PrepareSewerRecordsForTest();
+            step.Value = SwitchOrder.Length;
+            if (!unlock) return true;
+            if (game.Phase == FoundationPhase.Outbound && !game.AdvanceFoundation(FoundationPhase.SealPending)) return false;
+            seal.Value = UndergroundSeal.Unsealed;
+            gem.UnlockServer(V3GameplayBootstrap.SafeGround(Altar) + Vector3.up * .65f);
+            return true;
+        }
+#endif
+
         Pose EntryPose(int lane) => new(Entry + new Vector3(lane == 0 ? -2 : 2, .15f, 0), Quaternion.Euler(0, 180, 0));
         Pose AltarPose(int lane) => new(Altar + new Vector3(lane == 0 ? -4 : 4, .15f, -2), Quaternion.identity);
         Pose LandingPose(int lane, int index) => index == Stages ? AltarPose(lane) :

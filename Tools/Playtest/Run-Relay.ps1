@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory)][string]$Build,
     [Parameter(Mandatory)][string]$Run,
-    [ValidateSet('rematch','networkResult','networkCombat','networkClose','networkCloseResult','networkCloseRematch','networkCloseUnreachable','networkCloseClientLoss','presentation','settings','transition','transitionRecovery','foundation','foundationImpaired','cameraControls','corridorMechanics','corridorScheduling','corridorDamage','corridorSewer','poleRecovery','bridge','bridgeContact','bridgeDisconnect','bridgeGuard','river','riverRecovery','castleUnderground','castleReconnect','castleKeypad','cavernHazards','cavernReconnect','contest','contestRegions','contestLifecycle','return','returnInput','returnReconnect','mountain','mountainExchange','mountainFromSpawn','mountainEntry','full','canyon','approach','summit','castle','castleWalk','riverLink','middle','finish')]
+    [ValidateSet('rematch','networkResult','networkCombat','networkClose','networkCloseResult','networkCloseRematch','networkCloseUnreachable','networkCloseClientLoss','presentation','settings','transition','transitionRecovery','foundation','foundationImpaired','cameraControls','developerTools','corridorMechanics','corridorScheduling','corridorDamage','corridorSewer','poleRecovery','bridge','bridgeContact','bridgeDisconnect','bridgeGuard','river','riverRecovery','castleUnderground','castleReconnect','castleKeypad','cavernHazards','cavernReconnect','contest','contestRegions','contestLifecycle','return','returnInput','returnReconnect','mountain','mountainExchange','mountainFromSpawn','mountainEntry','full','canyon','approach','summit','castle','castleWalk','riverLink','middle','finish')]
     [string]$Case = 'foundation',
     [string]$PolePlan = 'Docs/Development/Gameplay/V1/MountainPole/ContinuousPlan.json',
     [string]$ReturnPlan = 'Docs/Development/Gameplay/V1/MountainReturn/Route.json',
@@ -88,6 +88,7 @@ try {
             $marker = 'cavern-pass'
         }
         '^foundationImpaired$' { $extra = @('-v3ImpairedRelay') }
+        '^developerTools$' { $extra = @('-v3DeveloperSession', '-v3DeveloperSmoke'); $captureFlag = '-v3DeveloperScreenshots'; $timeout = 600 }
         '^cameraControls$' { $extra = @('-v3CameraControls'); $captureFlag = '-v3ControlScreenshots' }
         '^corridorScheduling$' { $extra = @('-v3CorridorScheduling'); $captureFlag = '-v3CorridorScreenshots'; $timeout = 330 }
         '^corridorSewer$' { $extra = @('-v3CorridorSewer'); $captureFlag = '-v3CorridorScreenshots'; $timeout = 330 }
@@ -189,7 +190,7 @@ try {
         }
         if ($NetworkProfile) { $arguments += @('-relayNetworkProbe', $output, $role, $NetworkProfile) }
         $quoted = $arguments | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }
-        $windowStyle = if ($NetworkProfile -and !$Headless) { 'Normal' } else { 'Hidden' }
+        $windowStyle = if (($NetworkProfile -or $Case -eq 'developerTools') -and !$Headless) { 'Normal' } else { 'Hidden' }
         $players += Start-Process -FilePath $exe -ArgumentList $quoted -PassThru -WindowStyle $windowStyle
     }
     $deadline = [DateTime]::UtcNow.AddSeconds($timeout)
@@ -198,7 +199,7 @@ try {
     while ([DateTime]::UtcNow -lt $deadline) {
         $active = @($players | Where-Object { !$_.HasExited })
         $failed = @($players | Where-Object { $_.HasExited -and $_.ExitCode -ne 0 })
-        if ($NetworkProfile -and !$Headless -and !$windowRecorded -and $active.Count -eq 2) {
+        if (($NetworkProfile -or $Case -eq 'developerTools') -and !$Headless -and !$windowRecorded -and $active.Count -eq 2) {
             $players | ForEach-Object { $_.Refresh() }
             if ($players[0].MainWindowHandle -ne 0 -and $players[1].MainWindowHandle -ne 0) {
                 "host=$($players[0].MainWindowHandle) client=$($players[1].MainWindowHandle)" |

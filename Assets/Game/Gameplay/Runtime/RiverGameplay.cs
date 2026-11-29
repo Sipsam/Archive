@@ -649,6 +649,35 @@ namespace TwinEdge.Gameplay
             }
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal void DetachDeveloperRider(ulong id)
+        {
+            if (!V3DeveloperSession.CanModify(game) || !TrySeat(id, out int index, out _, out var state)) return;
+            // Release either seat of a shared raft at its dock, without a delayed group respawn.
+            if (index == 0)
+            {
+                ulong partner = state.Left == id ? state.Right : state.Left;
+                if (TryPlayer(partner, out var player))
+                {
+                    Pose dock = Landing(false, state.Right == partner ? 1 : 0);
+                    LeaveSeatRpc(index, state.Voyage, dock.position, dock.rotation,
+                        RpcTarget.Single(partner, RpcTargetUse.Temp));
+                }
+            }
+            ResetHull(index, index == 0 && Outbound || index != 0 && RaceActive ?
+                RiverRaftStatus.Docked : RiverRaftStatus.Hidden);
+        }
+
+        internal bool ResetDeveloperRiver()
+        {
+            if (!V3DeveloperSession.CanModify(game)) return false;
+            foreach (var peer in NetworkManager.ConnectedClientsList)
+                if (TrySeat(peer.ClientId, out _, out _, out _)) return false;
+            ResetServer();
+            return true;
+        }
+#endif
+
         void Disconnect(ulong id)
         {
             seenPlayers.Remove(id);

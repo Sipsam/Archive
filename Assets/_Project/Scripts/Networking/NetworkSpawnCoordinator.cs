@@ -115,6 +115,11 @@ public sealed class NetworkSpawnCoordinator : MonoBehaviour
         }
 
         networkManager.NetworkConfig.ConnectionApproval = true;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (networkManager.NetworkConfig.PlayerPrefab &&
+            networkManager.NetworkConfig.PlayerPrefab.GetComponent<TwinEdge.Gameplay.GameplayCharacter>())
+            TwinEdge.Gameplay.V3DeveloperSession.Configure(networkManager.NetworkConfig);
+#endif
         sessions = networkManager.GetComponent<MultiplayerSessionManager>();
         networkManager.ConnectionApprovalCallback = ApproveConnection;
         networkManager.OnClientConnectedCallback += PlaceConnectedPlayer;
@@ -159,7 +164,15 @@ public sealed class NetworkSpawnCoordinator : MonoBehaviour
         bool isV3 = networkManager.NetworkConfig.PlayerPrefab.GetComponent<TwinEdge.Gameplay.GameplayCharacter>() != null;
         if (isV3)
         {
-            if (!TwinEdge.Gameplay.PlayerNickname.TryDecode(request.Payload, out string nickname))
+            byte[] payload = request.Payload;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (!TwinEdge.Gameplay.V3DeveloperSession.TryReadNickname(ref payload))
+            {
+                response.Reason = "Use the same Twin Edge developer build.";
+                return;
+            }
+#endif
+            if (!TwinEdge.Gameplay.PlayerNickname.TryDecode(payload, out string nickname))
             {
                 response.Reason = InvalidNicknameReason;
                 return;

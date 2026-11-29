@@ -95,7 +95,7 @@ namespace TwinEdge.Presentation.Editor
             var scaler = root.GetComponent<CanvasScaler>();
             Require(scaler.uiScaleMode == CanvasScaler.ScaleMode.ScaleWithScreenSize &&
                 scaler.referenceResolution == new Vector2(1920, 1080), "reference canvas scaler");
-            Require(!PresentationRoot.BlocksGameplay && !V3GameplayBootstrap.PointerOverMenu(new Vector2(24, Screen.height - 24)),
+            Require(!PresentationRoot.BlocksGameplay,
                 "idle overlay has no offline legacy room menu");
             var phase = bootstrap.state.Phase;
             var status = bootstrap.sessions.CurrentStatus;
@@ -130,8 +130,7 @@ namespace TwinEdge.Presentation.Editor
                 "enabled Input System point and click actions");
             Require(UnityEngine.Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None).Length == listeners,
                 "audio listeners preserved");
-            Require(!fixture.AcceptsInput && Cursor.lockState == CursorLockMode.None && Cursor.visible &&
-                !V3GameplayBootstrap.PointerOverMenu(new Vector2(24, Screen.height - 24)), "interactive screen owns input");
+            Require(!fixture.AcceptsInput && Cursor.lockState == CursorLockMode.None && Cursor.visible, "interactive screen owns input");
 
             var settings = InputSystem.settings;
             var editorInput = settings.editorInputBehaviorInPlayMode;
@@ -212,8 +211,7 @@ namespace TwinEdge.Presentation.Editor
                 Require(!fixture.AcceptsInput, "closing frame blocks click-through");
                 frame = Time.frameCount;
                 while (Time.frameCount == frame) yield return null;
-                Require(fixture.AcceptsInput && Cursor.lockState == CursorLockMode.None &&
-                    !V3GameplayBootstrap.PointerOverMenu(new Vector2(24, Screen.height - 24)), "gameplay input restored");
+                Require(fixture.AcceptsInput && Cursor.lockState == CursorLockMode.None, "gameplay input restored");
                 Require(!bootstrap.manager.IsListening && !bootstrap.sessions.HasSession &&
                     bootstrap.state.Phase == phase && bootstrap.sessions.CurrentStatus == status,
                     "showcase left multiplayer and game phase unchanged");

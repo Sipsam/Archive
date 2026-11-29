@@ -277,6 +277,11 @@ public sealed class ThirdPersonCamera : MonoBehaviour
         shakeStart = float.NegativeInfinity;
     }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    internal string DeveloperPerspective => !v3Target ? "Standby" : blend >= .99f ? "1P" :
+        blend <= .01f ? "3P" : "Blend";
+#endif
+
     private void HandleCursor()
     {
         Keyboard keyboard = Keyboard.current;
@@ -291,7 +296,6 @@ public sealed class ThirdPersonCamera : MonoBehaviour
         }
         else if (mouse != null && mouse.leftButton.wasPressedThisFrame &&
                  !NetworkDebugUI.IsPointerOverMenu(mouse.position.ReadValue()) &&
-                 !TwinEdge.Gameplay.V3GameplayBootstrap.PointerOverMenu(mouse.position.ReadValue()) &&
                  !DoorPuzzleUI.IsPointerOverPanel(mouse.position.ReadValue()))
         {
             Cursor.lockState = CursorLockMode.Locked;

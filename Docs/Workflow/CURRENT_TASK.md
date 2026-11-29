@@ -1,14 +1,18 @@
 # Current task
 
-**V3-PLAYTEST-04** · Fourth human playtest distribution
+**V3-DEVTOOLS-01** · Integrated developer tools and performance overlay
 
-**Checkpoint** `READY_TO_COMMIT` · **Build base** `16000ed560e0ec5da21f507f8f828771075acb79`
+**Checkpoint** `READY_TO_COMMIT` · **Base** `dbda71a504aac09ab938884200b792f41e2525f8`
 
-Standard · Workflow, Build and Validation. HEAD, origin/main and live main match the approved base. The diff from gameplay source `194d6332fdf7782a9d9636f80a50f87b9616c42e` contains only workflow and validation documentation. The pre-existing untracked design PDF and ignored team transfer packages are retained.
+Complex · Gameplay, UI, Network, Performance and Workflow. The isolated D3D11 Developer Tools Relay run passed on both peers, and the separate ordinary Windows Player build and assembly review passed. [Validation Summary](../Playtest/ValidationSummary.md#v3-devtools-01) records the four overhead samples, both build identities, coverage and limits.
 
-The existing Library produced the ordinary Windows x64 Player. Same-PC D3D11 UI and Relay smoke, developer entry point checks and ZIP member, CRC and file hash checks passed. The package is for the team-internal fourth human playtest. [Validation Summary](../Playtest/ValidationSummary.md#v3-playtest-04--4차-사람-플레이테스트-준비) records the archive identity, smoke and verification limits. [Fourth Human Playtest](../Playtest/FourthHumanPlaytest.md) holds tester instructions and feedback.
+| Scope | Worker | State |
+| --- | --- | --- |
+| Session boundary, input, server operations | Explore → Implement → Review | COMPLETED |
+| On-demand measurement, recording and debug views | Implement → Validate | COMPLETED |
+| Scoped D3D11 builds, Relay and ordinary edition audit | Diagnose → Validate | COMPLETED |
 
-Finalize the four playtest and workflow documents, verify and push the documentation commit, and compare it with live main. The build source stays at the hash above. The ignored `Builds/` retains the verified Player and ZIP. Temporary evidence used ignored `Docs/Development/FourthHumanPlaytest/V1/` and is retired after recording results. Official capture is skipped. Actual second, third and fourth human feedback, full integration and release remain deferred.
+The ignored evidence root is `Docs/Development/DeveloperTools/V1/`. Retain the ignored `Builds/V3Developer-20261130-dbda71a/` for continuous developer testing. Playtest 04 and its ZIP passed preservation checks. The pre-existing untracked design PDF is preserved. Finalize by verifying live main, committing the reviewed source and docs, pushing and verifying the full hash. Record representative development UI capture independently. Whole-world and full E2E are deferred. V3-PERF-CLIENT-01 remains planned for explicit start.
 
 ## State and handoff
 

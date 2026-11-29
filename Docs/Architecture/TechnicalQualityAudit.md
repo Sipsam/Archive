@@ -201,3 +201,7 @@ V3-PERF-01에서 설치된 URP 17.3.0과 Global Settings를 대조했다. `PC_Re
 | 신규 활성 회랑 | 1284 | 16.777 / 28.283 / 35.793 | 14.754 / 25.425 / 30.038 |
 
 Render Thread는 유효한 표본이 없었다. GC 계측은 운전자와 계측의 비용을 포함했다. 구간 시간의 화면 캡처는 별도 실행으로 분리했다. [세부 검증과 한계](../Playtest/ValidationSummary.md#v3-trap-07--집중-통합-검증)
+
+## V3-DEVTOOLS-01
+
+개발 세션의 실시간 진단과 구간 재현 경로를 [개발자 도구](DeveloperTools.md)에 정리했다. Main Thread 표본에는 프레임 제한 대기가 포함된다. Client 성능 병목의 원인 분석과 최적화는 V3-PERF-CLIENT-01 범위다.

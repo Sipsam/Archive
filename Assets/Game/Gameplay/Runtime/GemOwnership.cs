@@ -146,6 +146,21 @@ namespace TwinEdge.Gameplay
             }
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal bool GiveDeveloperGem(GameplayCharacter character)
+        {
+            if (!V3DeveloperSession.CanModify(game) || !bound || game.Phase != FoundationPhase.Return ||
+                State == GemState.Carried || !character || !character.CanContestFinish) return false;
+            lastCarrierFeet = character.transform.position;
+            lastSafeDrop = TryDropPoint(lastCarrierFeet, out var safe) ? safe : null;
+            owner.Value = character.OwnerClientId;
+            status.Value = GemState.Carried;
+            pickedUpAt = game.MatchServerTime;
+            revision.Value++;
+            return true;
+        }
+#endif
+
         internal bool TryDropServer(ulong carrier, Vector3 feet)
         {
             if (!IsSpawned || !IsServer || game.TransitionBlocksInput || State != GemState.Carried || Owner != carrier ||

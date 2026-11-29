@@ -183,6 +183,14 @@ namespace TwinEdge.Gameplay.Editor
                     !File.Exists(Path.Combine(stage, "V3Gameplay_Data", "globalgamemanagers")))
                     throw new IOException("V3 build did not produce a complete Windows player.");
 
+                if (options.HasFlag(BuildOptions.Development))
+                {
+                    string source = Environment.GetEnvironmentVariable("TWIN_EDGE_V3_BUILD_SOURCE");
+                    if (string.IsNullOrWhiteSpace(source)) source = "N/A";
+                    if (source.Contains('\r') || source.Contains('\n'))
+                        throw new ArgumentException("TWIN_EDGE_V3_BUILD_SOURCE must be a single line.");
+                    File.WriteAllText(Path.Combine(stage, "DeveloperBuildSource.txt"), "source=" + source + "\n");
+                }
                 File.Copy("Assets/Game/UI/Fonts/OFL.txt", Path.Combine(stage, "NotoSansKR-OFL.txt"));
                 File.Copy("Assets/Game/Audio/AudioCredits.txt", Path.Combine(stage, "AudioCredits.txt"));
                 File.Copy("Assets/Game/Audio/CC0-1.0.txt", Path.Combine(stage, "Audio-CC0-1.0.txt"));

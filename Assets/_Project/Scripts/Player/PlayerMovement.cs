@@ -42,6 +42,10 @@ public sealed class PlayerMovement : NetworkBehaviour
     internal uint OwnerPlacementRevision { get; private set; }
     public Pose InitialSpawnPose => initialSpawnPose;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    internal float DeveloperJumpHeight => jumpHeight;
+    internal ThirdPersonCamera DeveloperCamera => ownerCamera;
+#endif
     internal float GroundMoveSpeed(bool sprint) => moveSpeed * (sprint ? SprintMultiplier : 1f);
 
     internal float GroundSpeedScale => BaseGroundSpeedScale *

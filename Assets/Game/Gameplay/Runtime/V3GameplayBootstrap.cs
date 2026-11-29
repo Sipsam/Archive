@@ -38,9 +38,6 @@ namespace TwinEdge.Gameplay
         internal CorridorTrapController Corridor { get; private set; }
         internal SewerLayoutV3 ActiveSewer { get; private set; }
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        bool debug;
-#endif
         public bool WorldReady => ready;
         public bool WorldFailed { get; private set; }
         public static V3GameplayBootstrap Current { get; private set; }
@@ -70,6 +67,10 @@ namespace TwinEdge.Gameplay
             Presentation = PresentationRoot.Create(gameObject.scene);
             SessionUI = Presentation.gameObject.AddComponent<SessionPresentation>();
             SessionUI.Initialize(this, presentationFont, presentationEmblem);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            Presentation.gameObject.AddComponent<V3DeveloperTools>().Initialize(this,
+                new UiKit(presentationFont, presentationEmblem));
+#endif
             SceneManager.sceneLoaded += DisableLevelPreview;
             var scene = SceneManager.GetSceneByName(levelScene);
             if (scene.IsValid() && scene.isLoaded) DisableLevelPreview(scene, LoadSceneMode.Additive);
@@ -338,50 +339,6 @@ namespace TwinEdge.Gameplay
             var checkpoint = obj.AddComponent<Checkpoint>(); checkpoint.Configure(respawns, phase);
             if (label == "Big summit" && cooperativePole != null && cooperativePole.mountain != null)
                 checkpoint.RequireSummitLanding(cooperativePole, cooperativePole.mountain.destination.id);
-        }
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        void Update()
-        {
-            var keyboard = UnityEngine.InputSystem.Keyboard.current;
-            if (keyboard != null && keyboard.f3Key.wasPressedThisFrame) debug = !debug;
-        }
-        void OnGUI()
-        {
-            if (debug) DrawDiagnostics(manager.LocalClient?.PlayerObject);
-        }
-
-        Rect DiagnosticsArea => new(Mathf.Max(410, Screen.width - 380), 12, 368, Screen.height - 24);
-
-        void DrawDiagnostics(NetworkObject player)
-        {
-            GUILayout.BeginArea(DiagnosticsArea);
-            GUILayout.BeginVertical(GUI.skin.box);
-            GUILayout.Label("DEVELOPMENT / F3");
-            if (manager.IsServer && state.IsGameReady && GUILayout.Button("DEV: Return (server phase transition)"))
-                state.RequestDevelopmentReturn();
-            if (player != null)
-            {
-                var movement = player.GetComponent<PlayerMovement>();
-                GUILayout.Label($"Position {player.transform.position:F2} | Grounded {movement.IsGrounded}");
-                var river = RiverGameplay.Current?.DebugHud(movement);
-                if (river != null) GUILayout.Label(river);
-                cooperativePole?.DrawDiagnostics();
-                CastleGameplay.Current?.DrawDiagnostics(player);
-                UndergroundGameplay.Current?.DrawDiagnostics(player);
-            }
-            GUILayout.EndVertical();
-            GUILayout.EndArea();
-        }
-#endif
-
-        public static bool PointerOverMenu(Vector2 point)
-        {
-            if (Current == null || PresentationRoot.BlocksGameplay) return false;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            var guiPoint = new Vector2(point.x, Screen.height - point.y);
-            if (Current.debug && Current.DiagnosticsArea.Contains(guiPoint)) return true;
-#endif
-            return false;
         }
     }
 }

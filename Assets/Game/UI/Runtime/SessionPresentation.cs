@@ -83,6 +83,11 @@ namespace TwinEdge.Presentation
             UpdateWorldCamera();
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal bool AllowsDeveloperMenu => visible == ScreenView.Match &&
+            !escapePage.activeSelf && !settingsPage.activeSelf;
+#endif
+
         void Update()
         {
             ObserveDisconnect();

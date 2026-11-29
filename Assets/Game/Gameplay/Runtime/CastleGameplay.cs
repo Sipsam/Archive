@@ -172,6 +172,24 @@ namespace TwinEdge.Gameplay
             return true;
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal bool DeveloperUnlockPuzzle()
+        {
+            if (!ready || !V3DeveloperSession.CanModify(game) || game.Phase != FoundationPhase.Outbound) return false;
+            stage.Value = Stages;
+            accepted.Value = Both;
+            for (int i = 0; i < Stages; i++) solvedGlyphs.Value |= CodeForStage(i) << (i * 6);
+            return true;
+        }
+
+        internal Pose DeveloperDoor(int slot) => ReturnPose(slot);
+
+        internal Pose DeveloperRoom(int room)
+        {
+            var space = config.rooms[room].plan.center;
+            return new Pose(World(space.x, 0, space.y), Quaternion.identity);
+        }
+#endif
         Pose DockPose(int slot) => dockPoses[slot];
 
         Pose ReturnPose(int slot) => new(World(slot == 0 ? 2.3f : -2.3f, .15f, config.undergroundDoor.z + 4),

@@ -128,6 +128,9 @@ namespace TwinEdge.Gameplay
             if (!TryParticipant(character, out int slot) || slot != contact.Slot || sample.Life != contact.Life ||
                 character.NetworkObjectId != contact.PlayerObject || !character.IsCurrentLifeServer(contact.Life) ||
                 RecoveryPending(slot, character)) return "life";
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (!fall && character.DeveloperDamageImmune) return "developer immunity";
+#endif
             if (contact.EventKind == CorridorTrapEventKind.Shock)
             {
                 bool applied = character.TryApplyCorridorShockServer(contact);

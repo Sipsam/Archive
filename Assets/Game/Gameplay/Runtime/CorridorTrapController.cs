@@ -205,7 +205,7 @@ namespace TwinEdge.Gameplay
                 using (SchedulerCpu.Auto())
                 {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-                    if (!DamageFixture && !SewerPathTestHoldsAdmissions)
+                    if (!DamageFixture && !SewerPathTestHoldsAdmissions && !developerHoldAdmissions)
 #endif
                         scheduler.Tick(now, supportCheck, safetyCost, admit);
                 }

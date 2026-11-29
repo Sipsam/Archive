@@ -118,6 +118,9 @@ namespace TwinEdge.Gameplay
 
         public override void OnNetworkDespawn()
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            ClearDeveloperPlayerRules();
+#endif
             UnbindAudio();
             UnbindEffects();
             capeColor.OnValueChanged -= ApplyCapeColor;
@@ -259,6 +262,9 @@ namespace TwinEdge.Gameplay
 
         bool SpendStamina(float cost)
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (DeveloperUnlimitedStamina && V3DeveloperSession.CanModify(contestGame)) return true;
+#endif
             if (stamina.Value <= 0) return false;
             stamina.Value = Mathf.Max(0, stamina.Value - cost);
             spentAt = Now;
@@ -397,6 +403,9 @@ namespace TwinEdge.Gameplay
         {
             var victim = FindTarget(hitRange);
             if (victim == null) return;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (victim.DeveloperDamageImmune) return;
+#endif
             victim.InterruptForContest();
             GemOwnership.Current?.TryDropServer(victim.OwnerClientId, victim.transform.position);
             Vector3 away = Vector3.ProjectOnPlane(victim.transform.position - transform.position, Vector3.up).normalized;
@@ -627,6 +636,27 @@ namespace TwinEdge.Gameplay
         }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal bool DeveloperUnlimitedStamina { get; private set; }
+        internal bool DeveloperInvulnerable { get; private set; }
+        internal bool DeveloperDamageImmune => DeveloperInvulnerable && V3DeveloperSession.CanModify(contestGame);
+
+        internal void SetDeveloperPlayerRules(bool? unlimited = null, bool? invulnerable = null, bool restore = false)
+        {
+            if (!V3DeveloperSession.CanModify(contestGame)) return;
+            if (unlimited.HasValue) DeveloperUnlimitedStamina = unlimited.Value;
+            if (invulnerable.HasValue) DeveloperInvulnerable = invulnerable.Value;
+            if (restore || DeveloperUnlimitedStamina)
+            {
+                stamina.Value = maximumStamina;
+                recoverAt = spentAt = 0;
+            }
+        }
+
+        internal void ClearDeveloperPlayerRules()
+        {
+            DeveloperUnlimitedStamina = DeveloperInvulnerable = false;
+        }
+
         internal string StaminaTuningForTest => $"cap={maximumStamina} jump={jumpCost} sprint={sprintPerSecond}";
         internal void RequestHitForLifeForTest(int life) => HitRpc(life, contestGame.ActionRevision);
         internal ulong HeldForTest => held.Value;

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using TwinEdge.Gameplay;
 using TwinEdge.Presentation;
@@ -285,6 +285,18 @@ namespace TwinEdge.Audio
         void OnDisable() => course?.StopSession(false);
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal static int DeveloperPlayingSources
+        {
+            get
+            {
+                int count = 0;
+                if (current && current.sources != null)
+                    foreach (var source in current.sources)
+                        if (source && source.isPlaying) count++;
+                return count;
+            }
+        }
+
         internal AudioSource[] PooledSources => Array.ConvertAll(voices, voice => voice.Source);
         internal void SuspendCourseAudio()
         {

@@ -40,6 +40,7 @@ public sealed partial class V3GameplaySmoke : MonoBehaviour
         if (RematchTest || V3GameplayBootstrap.SewerFixture ||
             Environment.GetCommandLineArgs().Contains("-v3CorridorScheduling")) DontDestroyOnLoad(gameObject);
 #endif
+        if (Environment.GetCommandLineArgs().Contains("-v3DeveloperSmoke")) DontDestroyOnLoad(gameObject);
         Application.runInBackground = true; Application.targetFrameRate = 60;
         // This opt-in process owns a runtime settings clone; hidden-window focus must not discard injected keys.
         InputSystem.settings = Instantiate(InputSystem.settings);
@@ -113,6 +114,11 @@ public sealed partial class V3GameplaySmoke : MonoBehaviour
             yield break;
         }
 #endif
+        if (Environment.GetCommandLineArgs().Contains("-v3DeveloperSmoke"))
+        {
+            yield return RunDeveloperTools(game, remote);
+            yield break;
+        }
         if (Environment.GetCommandLineArgs().Contains("-v3CameraControls"))
         {
             yield return RunCameraControls(remote);

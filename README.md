@@ -70,3 +70,7 @@ cd Team_DES
 - [멀티플레이](Docs/Architecture/Multiplayer.md)
 - [플레이테스트 가이드](Docs/Playtest/PlaytestGuide.md)
 - [검증 요약](Docs/Playtest/ValidationSummary.md)
+
+## V3 개발자 도구
+
+Windows D3D11 Development Player를 `-v3DeveloperSession`으로 실행하면 개발 전용 Relay 세션을 만들 수 있습니다. 경기 중 F3은 개발자 메뉴, F4는 읽기 전용 성능 오버레이입니다. 일반 Playtest Player는 기존 배포 경로를 사용합니다. [개발자 도구 사용법](Docs/Architecture/DeveloperTools.md)

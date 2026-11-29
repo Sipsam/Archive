@@ -62,6 +62,8 @@ namespace TwinEdge.Gameplay
         public CorridorTrapActivation ActivationAt(int index) => schedules[index].Activation;
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal double DeveloperDensityScale { get; set; } = 1;
+
         internal void RecordFixtureActivation(CorridorTrapActivation activation) =>
             schedules[activation.TileId - 1].Activation = activation;
 #endif
@@ -85,9 +87,13 @@ namespace TwinEdge.Gameplay
             }
             for (int zone = 0; zone < Targets.Length; zone++)
             {
-                feedback[zone] = Math.Clamp(feedback[zone] + Targets[zone] * seconds, -3, 3);
+                double target = Targets[zone];
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                target *= DeveloperDensityScale;
+#endif
+                feedback[zone] = Math.Clamp(feedback[zone] + target * seconds, -3, 3);
                 double ramp = Math.Clamp((now - start + .25) / RampSeconds, 0, 1);
-                int quota = (int)Math.Round(ramp * Targets[zone] + feedback[zone], MidpointRounding.AwayFromZero);
+                int quota = (int)Math.Round(ramp * target + feedback[zone], MidpointRounding.AwayFromZero);
                 while (forecast[zone] < quota)
                 {
                     int selected = -1;

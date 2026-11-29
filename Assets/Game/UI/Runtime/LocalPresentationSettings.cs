@@ -23,8 +23,8 @@ namespace TwinEdge.Presentation
         static int firstMouse, thirdMouse, firstFov, thirdFov, shake, effectPercent;
         static bool prefersFirstPerson;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        static readonly bool corridorFixture =
-            System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-v3CorridorMechanics") >= 0;
+        static readonly bool localInputFixture = System.Array.Exists(System.Environment.GetCommandLineArgs(),
+            argument => argument is "-v3CorridorMechanics" or "-v3DeveloperSmoke");
 #endif
         internal static Vector2Int LastWindowSize { get; set; }
 
@@ -135,7 +135,7 @@ namespace TwinEdge.Presentation
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             // The two local fixture peers share Windows PlayerPrefs.
-            if (corridorFixture && key is (PerspectiveKey or EffectKey)) return;
+            if (localInputFixture && key is (PerspectiveKey or EffectKey)) return;
 #endif
             PlayerPrefs.SetInt(key, value);
             PlayerPrefs.Save();

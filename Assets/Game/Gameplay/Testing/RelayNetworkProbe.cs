@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using Unity.Networking.Transport;
@@ -64,9 +63,7 @@ namespace TwinEdge.Gameplay
             frames = new StreamWriter(Path.Combine(folder, role + "-network-frames.csv"));
             events = new StreamWriter(Path.Combine(folder, role + "-network-events.txt")) { AutoFlush = true };
             samples.WriteLine("time,segment,generation,objects,connected,rttMs,rawRttMs,utpSmoothedMs,txBytes,rxBytes,txPackets,rxPackets,reliableSent,reliableReceived,reliableDropped,reliableResent,delayMs,jitterMs,sendLossPercent,receiveLossPercent,probeMs");
-            var parse = typeof(UnityTransport).GetMethod("ParseClientId", BindingFlags.Static | BindingFlags.NonPublic,
-                null, new[] { typeof(ulong) }, null);
-            parseConnection = parse?.CreateDelegate(typeof(Func<ulong, NetworkConnection>)) as Func<ulong, NetworkConnection>;
+            parseConnection = V3DeveloperLink.ParseConnection();
 
             foreach (string type in MessageTypes)
             {
@@ -132,13 +129,7 @@ namespace TwinEdge.Gameplay
                 throw new InvalidOperationException("Development UTP simulator layer is missing.");
 
             var parameters = original;
-            (parameters.SendDelayMS, parameters.SendJitterMS, parameters.SendPacketLossPercent) = profile switch
-            {
-                'B' => (50u, 10u, 0f),
-                'C' => (100u, 30u, 1f),
-                'D' => (150u, 50u, 3f),
-                _ => (0u, 0u, 0f)
-            };
+            (parameters.SendDelayMS, parameters.SendJitterMS, parameters.SendPacketLossPercent) = V3DeveloperLink.Profile(profile);
             if (profile != 'A') driver.ModifyNetworkSimulatorParameters(parameters);
             VerifySettings(driver, parameters, "applied " + profile);
             configured = true;
