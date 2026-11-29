@@ -2,7 +2,7 @@
 
 ## Install and connect
 
-For the second human playtest, use the prepared build and [two-player checklist](SecondHumanPlaytest.md).
+Use the verified distribution selected for the current human playtest. The [second human playtest checklist](SecondHumanPlaytest.md) describes that historical session.
 
 Each tester needs a Windows PC, keyboard, mouse and an internet connection. Use the same build on both PCs. On a linked Team_DES Unity project, open Unity **6000.3.27f1** and select **Tools > Twin Edge > Gameplay > Build V3 Windows Playtest Player**. Package the `Builds/V3Playtest/` runtime files together and leave the `*_DoNotShip` debug folder on the build machine. Extract the package to a writable folder and launch `V3Gameplay.exe`. The player starts in V3 and connects to the configured Unity Authentication and Relay project.
 
@@ -86,9 +86,13 @@ For visible changes to terrain, environments, materials, characters, props, UI, 
 
 Run `./Tools/Level/Update-MapScreenshots.ps1` with Unity closed. The script checks live remote main and worktree cleanliness before starting Unity with D3D11. If Unity is already open, perform those Git checks yourself, confirm D3D11, exit Play mode and use **Tools > Twin Edge > Capture Latest Map Screenshots**. The Editor menu checks committed inputs and saved scenes. Use explicit post-push execution. Legacy `-AfterCommit` calls return without capture and `-InstallHook` is retired.
 
-The existing tool stages and validates a full set before replacing managed images in ignored `Screenshots/`. Expect 1800×1200 Top and Perspective views for World, Mountain, Bridge, Canyon, River, Castle and Underground with the suffix `_v3_<seven-character-commit>.png`. Retain the capture camera and warm-up settings, inspect the set for blank frames, missing materials and rendering artifacts, and record the full hash and capture environment. For a UI or other visible change outside the saved map camera views, also capture the affected scene or screen from the same pushed checkout using the relevant game or editor view and record its provenance alongside the map set. Use commit-qualified filenames for those views. Keep pre-commit review and Before/After images in ignored development evidence and label their actual source and settings.
+The existing tool stages and validates a full set before replacing managed images in ignored `Screenshots/`. Expect 1800×1200 Top and Perspective views for World, Mountain, Bridge, Canyon, River, Castle and Underground with the suffix `_v3_<seven-character-commit>.png`. Retain the capture camera and warm-up settings, inspect the set for blank frames, missing materials and rendering artifacts, and record the full hash and capture environment. For a UI or other visible change outside the saved map camera views, also capture the affected scene or screen from the same pushed checkout using the relevant game or editor view and record its provenance alongside the map set. Use commit-qualified filenames for those views. Keep pre-commit review and Before/After images in ignored development evidence while reviewing them and label their source and settings. Once the new official set is verified, keep the latest relevant map and runtime views. Remove superseded images and temporary capture checkouts unless an explicit retention requirement applies. Record the verified source and what was published in the shared results.
 
 If capture is blocked by unrelated edits, use a clean worktree at the verified commit. If publication failed and remote main has since moved, verify that the original commit is still in actual remote main's history and use the Editor capture command in a clean checkout of that commit. Verify the recovered set before publishing it and preserve any newer official set. Leave a failure pending against the original hash and inspect any tracked changes caused by Unity. The capture step needs neither a new source commit nor a full gameplay or Relay run.
+
+### Local artifact retention
+
+Keep the current playtest Player and ZIP until a verified replacement is available. Keep only the latest verified distribution by default. Record scoped outcomes and source or build identity in [Validation Summary](ValidationSummary.md) before removing obsolete logs, Development Players, checksums and temporary worktrees or clones. Keep explicit retention exceptions and the active Unity Library. Publication still follows push verification and a visual review of the new set.
 
 ## Scoped validation
 
@@ -106,6 +110,7 @@ Use the levels relevant to the change. Select direct regressions and record unus
 | Change | Select checks |
 | --- | --- |
 | Documentation or development workflow | L0 links, actual tool interfaces, policy and diff. Skip Unity and Relay. |
+| Local workspace cleanup | Check the inventory, Git tracking, retained source and current cache. Use a minimal Unity project open and compile check when verifying the retained workspace. |
 | Shader or material | Shader compilation, references, shared shader impact, D3D11 render and proportionate performance checks. Skip route physics and Relay when terrain, Collider and network behavior are unchanged. |
 | Terrain or Collider | Compare render and collision geometry, landing supports and affected route plans or physics. Use isolated Relay only for directly impacted multiplayer behavior. |
 | Gameplay or interaction | Compile and run applicable feature tests or isolated gameplay, plus directly affected regressions. Select Host/Client checks for network effects. |
@@ -287,7 +292,7 @@ The full replay starts at normal spawn and uses production inputs, character con
 
 Fortress 검토 도구가 참조하는 `Assets/Game/Level/Testing/MountainTraversalTest.unity`는 단독으로 열어 Play한다. **Tools > Twin Edge > V3 Traversal > Open Test Scene**으로 열 수 있다. WASD/Space는 이동·점프, 우클릭/Esc는 포인터 캡처·해제, Q는 시점 전환, Tab/Enter는 실험 목표 선택·시도, R/Shift+R은 최근 안전 봉우리/Start 복귀, F5는 결과 저장이다.
 
-고정 BaselineConfig와 Sparse/Balanced/Dense 메시를 사용하는 단독 콜라이더 실험이다. 발판 표본, 테스트 포물선과 두 캡슐이 설 수 있는 지점을 실제 MeshCollider에서 조사한다. V3 지형·설정 변경과 별도로 이전 실험의 재현성을 유지한다. 현재 막대·탄성 발사와 Relay 수용 검증에는 위의 V3 회귀를 사용한다. 배치 스모크는 `TwinEdge.Levels.Testing.Editor.TraversalSmoke.Run`을 호출한다. 이 메서드가 직접 에디터를 종료하므로 `-quit`을 생략한다. 결과는 `Docs/Development/Level/V3/TraversalTests/`에 있다.
+고정 BaselineConfig와 Sparse/Balanced/Dense 메시를 사용하는 단독 콜라이더 실험이다. 발판 표본, 테스트 포물선과 두 캡슐이 설 수 있는 지점을 실제 MeshCollider에서 조사한다. V3 지형·설정 변경과 별도로 이전 실험의 재현성을 유지한다. 현재 막대·탄성 발사와 Relay 수용 검증에는 위의 V3 회귀를 사용한다. 배치 스모크는 `TwinEdge.Levels.Testing.Editor.TraversalSmoke.Run`을 호출한다. 이 메서드가 직접 에디터를 종료하므로 `-quit`을 생략한다. 검사 출력 경로는 `Docs/Development/Level/V3/TraversalTests/`다.
 
 [검증 요약](ValidationSummary.md) · [게임플레이 시스템](../Architecture/GameplaySystems.md)
 
@@ -340,7 +345,7 @@ Build a separate Development Windows Player with `TWIN_EDGE_V3_BUILD=Builds/V3Pr
 
 ## V3-PRES-09 animation and VFX
 
-Build with Unity 6000.3.27f1 using a unique direct child such as `TWIN_EDGE_V3_BUILD=Builds/V3Presentation09Review-<build-id>`. Run the scoped Windows cases with D3D11 and unique evidence IDs. Preserve the normal Player, second playtest ZIP and earlier receipts.
+Build with Unity 6000.3.27f1 using a unique direct child such as `TWIN_EDGE_V3_BUILD=Builds/V3Presentation09Review-<build-id>`. Run the scoped Windows cases with D3D11 and unique evidence IDs. Keep the current verified distribution available while the scoped checks run.
 
 - Run `TwinEdge.Gameplay.Editor.GameplayFoundationSetup.Validate` in the Editor to check the saved controller, clip paths, AirPose and disabled root motion. Set `TWIN_EDGE_V3_FOUNDATION_EVIDENCE` to the unique run directory before opening Unity to isolate the generated validation record.
 
@@ -351,7 +356,7 @@ Build with Unity 6000.3.27f1 using a unique direct child such as `TWIN_EDGE_V3_B
 - Use `cameraControls`, `poleRecovery` and `mountainExchange` for supported motion, jumps, arm alignment and the first supported role exchange on the saved plan. Use `bridge` for live installation and Return collapses, including the PRES-08 late landing regression. Use `river` or `riverRecovery` for shared and solo oars, water contact and damage. Use `castleWalk` for the castle devices, `transition` for the cavern seal, and `contest`, `returnInput`, `presentation`, `settings` and `rematch` for approval, cancellation and restore checks.
 - `-PolishTrace` records motion transitions, per-hand world-distance to each grip before and after IK, and emitted and live particles. The before sample is the current controller pose before IK. The movement captures use a visible floor at the controls fixture. The settings case additionally checks 0/50/100%, active cleanup, the 160-particle cap and peer independence.
 - Compare matching camera and replay phases when collecting frame timings, batches, allocations and active particles. Record the tested build hashes, graphics API, limitations and any metric unavailable on the capture machine.
-- Use the official map procedure on clean pushed source. Inspect warmed D3D11 images and retain prior commit-qualified sets. Use the same source for fixed render targets from scoped gameplay and record the source and build hashes. Use pose and event logs or short recordings alongside stills for motion evidence. Leave full-world, full-match, E2E and the second human playtest deferred.
+- Use the official map procedure on clean pushed source. Inspect warmed D3D11 images and retain the latest relevant commit-qualified set. Use the same source for fixed render targets from scoped gameplay and record the source and build hashes. Use pose and event logs or short recordings alongside stills for motion evidence. Leave full-world, full-match, E2E and the second human playtest deferred.
 
 ## V3-PRES-FOLLOWUP pole and transition evidence
 
@@ -396,7 +401,7 @@ For lifetime checks, take snapshots after equivalent settling intervals before a
 
 테스터에게 [3차 플레이테스트 안내와 체크리스트](ThirdHumanPlaytest.md)가 포함된 같은 ZIP을 전달한다. 2차 테스트는 `2079709`의 별도 패키지를 사용한다. 각 회차의 소스와 패키지 식별자는 [검증 요약](ValidationSummary.md#v3-playtest-03--3차-사람-플레이테스트-준비)에 기록한다.
 
-1. 실제 원격 `main`과 소스 커밋을 대조한다. 이전 Player, ZIP 및 공식 캡처 매니페스트를 보존한다. Unity 6000.3.27f1의 `BuildPlaytestPlayer`를 `TWIN_EDGE_V3_BUILD=Builds/V3Playtest-03-YYYYMMDD-COMMIT`으로 실행한다. 패킹 로그에서 두 승인 씬과 산악 메시·재질을 확인한다.
+1. 실제 원격 `main`과 소스 커밋을 대조한다. 교체 배포본 검증이 끝날 때까지 현재 배포본과 이번 검사에 필요한 자료를 유지한다. Unity 6000.3.27f1의 `BuildPlaytestPlayer`를 `TWIN_EDGE_V3_BUILD=Builds/V3Playtest-03-YYYYMMDD-COMMIT`으로 실행한다. 패킹 로그에서 두 승인 씬과 산악 메시·재질을 확인한다.
 2. 같은 일반 Player를 두 인스턴스로 실행한다. `-force-d3d11 -screen-fullscreen 0 -screen-width 1280 -screen-height 720` 및 서로 다른 `-logFile`을 사용한다. 실제 UI로 한글 메뉴와 닉네임 저장, Relay 생성·참여, 두 캐릭터와 준비, 시작과 카운트다운, 왕로 스폰·HUD·지도·이동·스태미나, 오디오, 설정·Esc 및 퇴장을 확인한다. 가능한 경우 참가자 수동 재입장을 확인한다. F3 입력과 Player 어셈블리의 개발 전용 코드 제외도 확인한다.
 3. 실행 파일, 런타임 폴더, 빌더가 동봉한 폰트 라이선스와 오디오 출처·CC0 전문, 3차 안내 및 2차 피드백 참고 항목을 ZIP 루트에 넣는다. `*_DoNotShip`, 로그와 내부 자료는 제외한다. ZIP 멤버를 원본과 SHA-256으로 대조하고 파일 수, 바이트 수 및 ZIP SHA-256을 기록한다.
 4. 일반 Player 스모크와 별도 PC 두 사람의 테스트를 독립적으로 기록한다. 전체 경기, 전체 월드 및 전체 E2E Relay는 최종 통합 범위다. 로컬 증거는 선택적으로 `Docs/Development/ThirdHumanPlaytest/V1/`에 보관한다.
@@ -414,7 +419,7 @@ Run `Run-Relay.ps1 -Case settings -Screenshots -AudioTrace` for both menu contex
 
 Build a fresh Development D3D11 Player and a separate normal Windows Player. Save source and build hashes under the ignored CameraSystem evidence directory. For the local settings fixture, seed the legacy sensitivity key before process startup and remove the new profile keys in the isolated test preferences. Preserve local settings around the run. Exercise `-presentationLocalSettings` and `-presentationRestoreSettings` sequentially. Confirm that a saved new value takes precedence if the legacy value changes between runs.
 
-Use `Run-Relay.ps1 -Case settings -Screenshots -AudioTrace` for V, map and Escape ownership, both perspective settings, mixed local preferences and re-entry. Review the 720p, 900p, 1080p and fixed 1440p captures for both camera views and the three settings tabs. Check the rendered body with the owner looking forward, down and during mechanic poses. Cover camera-relative movement with `cameraControls`, pole landing and exchange with `mountainExchange`, and Return launch input with `returnInput`. Select the affected `bridgeGuard`, `riverRecovery`, `contest`, `castleKeypad` and `rematch` cases for the shared gameplay and lifecycle paths. Add `-FirstPerson host`, `client` or `both` to seed a perspective in a Development fixture. Use `-FirstPerson client` for the PvP victim check while preserving the Host's raised third-person carry assertion. Add `-PoleGripFrames` for the isolated airborne owner view. Use separate run IDs and keep the old captures and playtest packages.
+Use `Run-Relay.ps1 -Case settings -Screenshots -AudioTrace` for V, map and Escape ownership, both perspective settings, mixed local preferences and re-entry. Review the 720p, 900p, 1080p and fixed 1440p captures for both camera views and the three settings tabs. Check the rendered body with the owner looking forward, down and during mechanic poses. Cover camera-relative movement with `cameraControls`, pole landing and exchange with `mountainExchange`, and Return launch input with `returnInput`. Select the affected `bridgeGuard`, `riverRecovery`, `contest`, `castleKeypad` and `rematch` cases for the shared gameplay and lifecycle paths. Add `-FirstPerson host`, `client` or `both` to seed a perspective in a Development fixture. Use `-FirstPerson client` for the PvP victim check while preserving the Host's raised third-person carry assertion. Add `-PoleGripFrames` for the isolated airborne owner view. Use separate run IDs and apply the local retention policy after recording the results.
 
 Use actual keyboard and mouse input in the normal Windows Player to confirm V, settings, UI ownership and Development exclusion. Compare representative CPU and GPU samples at matching player locations and note view-dependent draw differences. Record the verified push and post-push warmed map and runtime publication independently. Full-world, full-match and full E2E runs belong to final integration.
 
@@ -425,7 +430,7 @@ Unity 6000.3.27f1에서 `-batchmode -nographics -quit -executeMethod TwinEdge.Le
 
 작업 중 D3D11에서는 `-force-d3d11`과 `TwinEdge.Levels.Editor.TrapCorridorReviewV3.ReviewWithGraphics`를 사용한다. 1인칭 눈과 5m 3인칭 궤도는 에디터 카메라 참조 시점이다. 실제 V 입력, 리그 수명과 시점 전환의 Player 계약을 V3-CAMERA-01에서 확인했다. 에디터 `Camera.Render`의 CPU와 GC 표본은 Player 전체 프레임과 별도로 기록한다.
 
-푸시 확인 뒤 [공식 지도 캡처](#official-screenshots)는 깨끗한 별도 체크아웃에서 실행한다. 같은 커밋으로 1800×1200의 워밍업된 D3D11 배치 에디터를 시작해 `TwinEdge.Levels.Editor.TrapCorridorScreenshotsV3.CapturePublished`를 실행한다. 결과는 `Screenshots/Development/TrapCorridor/<short-commit>/`에 `development_trap_corridor_*`로 저장된다. 검증된 파일을 보관 위치에 추가하며 다른 커밋의 파일과 이전 플레이테스트 배포본을 보존한다. 전체 세계, 경기, E2E Relay는 최종 통합에서 다룬다.
+푸시 확인 뒤 [공식 지도 캡처](#official-screenshots)는 깨끗한 별도 체크아웃에서 실행한다. 같은 커밋으로 1800×1200의 워밍업된 D3D11 배치 에디터를 시작해 `TwinEdge.Levels.Editor.TrapCorridorScreenshotsV3.CapturePublished`를 실행한다. 결과는 `Screenshots/Development/TrapCorridor/<short-commit>/`에 `development_trap_corridor_*`로 저장된다. 검증된 최신 공식 지도를 게시하고 공유 결과에 출처를 기록한 뒤 대체된 캡처를 정리한다. 전체 세계, 경기, E2E Relay는 최종 통합에서 다룬다.
 
 ## V3-TRAP-03
 
@@ -433,7 +438,7 @@ Unity 6000.3.27f1에서 `-batchmode -nographics -quit -executeMethod TwinEdge.Le
 
 PowerShell에서 `$env:TWIN_EDGE_V3_BUILD = 'Builds/V3Development-TRAP03-<run>'`을 지정해 `TwinEdge.Levels.Editor.TrapCorridorMechanicsReview.BuildFocusedPeer`를 실행한다. 같은 빌드의 `Tools/Playtest/Run-Relay.ps1 -Case corridorMechanics -FirstPerson client -Screenshots -AudioTrace -EvidenceRoot Docs/Development/TrapCorridorRenewal/V1/Mechanics`에 `-Build`와 고유 `-Run`을 전달한다. 실제 입장 후 V3 입력으로 점프하고 서버가 원격 캡슐과 화살을 검증하며 승인 충격을 원격 owner에게 전달한다. 시점과 연출 강도는 이 개발 시험에서만 로컬 메모리로 변경한다. 시험 폴더로 발동 시각과 바닥 복원 사건을 전달한다. 생산 스냅샷 검증은 V3-TRAP-04에서 진행한다.
 
-D3D11 작업 검토는 Unity `-batchmode -force-d3d11 -quit -executeMethod TwinEdge.Levels.Editor.TrapCorridorMechanicsScreenshots.CaptureReview`를 사용한다. 푸시 뒤 실제 main과 동일한 깨끗한 체크아웃에서 [공식 지도 캡처](#official-screenshots)를 실행하고, 같은 그래픽 모드에서 `TrapCorridorMechanicsScreenshots.CapturePublished`로 개발 검증용 1800×1200 세트를 만든다. 1인칭과 3인칭은 해당 소스 Development Player에서 고정 렌더 타깃으로 캡처한다. 기존 파일을 보존하고 공식 개발 검증 이미지에 commit과 출처를 표기한다.
+D3D11 작업 검토는 Unity `-batchmode -force-d3d11 -quit -executeMethod TwinEdge.Levels.Editor.TrapCorridorMechanicsScreenshots.CaptureReview`를 사용한다. 푸시 뒤 실제 main과 동일한 깨끗한 체크아웃에서 [공식 지도 캡처](#official-screenshots)를 실행하고, 같은 그래픽 모드에서 `TrapCorridorMechanicsScreenshots.CapturePublished`로 개발 검증용 1800×1200 세트를 만든다. 1인칭과 3인칭은 해당 소스 Development Player에서 고정 렌더 타깃으로 캡처한다. 공식 개발 검증 이미지에 commit과 출처를 표기하고 최신 세트를 확인한 뒤 대체된 이미지를 정리한다.
 
 ## V3-TRAP-04
 
@@ -445,14 +450,14 @@ D3D11 작업 검토는 Unity `-batchmode -force-d3d11 -quit -executeMethod TwinE
 
 - Run `TwinEdge.Levels.Editor.TrapCorridorMechanicsReview.ValidateDamage` in Unity 6000.3.27f1 batch mode. It checks absolute strike deadlines independently of the saved-scene attack, support and capsule checks.
 - Build a uniquely named Windows Development Player via `BuildFocusedPeer` in [V3-TRAP-03](#v3-trap-03). Run `Tools/Playtest/Run-Relay.ps1 -Case corridorDamage -Build <exe> -Run <id> -EvidenceRoot Docs/Development/TrapCorridorRenewal/V1/Damage -NetworkProfile A -FirstPerson client`. Repeat for C (100 ms / 30 ms / 1%) and D (150 ms / 50 ms / 3%) with different run IDs. C and D apply impairment to both peers' transmit paths.
-- The case stages initial stations and deterministic activations in the sealed hall. Physical contact, approval, ordinary input, gem acquisition, owner placement and support changes run through the gameplay paths. Compare `TRAP05 DAMAGE` with per-peer warning and owner events, support changes and simulator readback. Preserve failed runs. Follow the affected normal-mode regression paths separately.
+- The case stages initial stations and deterministic activations in the sealed hall. Physical contact, approval, ordinary input, gem acquisition, owner placement and support changes run through the gameplay paths. Compare `TRAP05 DAMAGE` with per-peer warning and owner events, support changes and simulator readback. Keep failures available while diagnosing them, then record the result and apply the local retention policy. Follow the affected normal-mode regression paths separately.
 - Profile A also runs the saved entrance boundary, overlapping floor attacks, same-match rejoin, server pool boundaries and input-driven competition cases. For regressions, use `corridorScheduling` for lifecycle, `contest` for ordinary PvP and stamina, `castleUnderground` for the current Castle Return two-hit rule and sewer, `cavernHazards` for underground hazards, and `rematch` for the existing result and restart flow.
 
 ## V3-TRAP-06
 
 - In Unity 6000.3.27f1 run `-batchmode -nographics -quit -executeMethod TwinEdge.Levels.Editor.SewerReviewV3.ValidateSaved`. The check uses the saved V3NetworkPlayer capsule and temporarily operates the saved gate objects. Run `SewerGeneratorV3.GenerateAndSave` on isolated source to check regeneration and repeat the capsule validation there.
 - Build a unique direct child of Builds with the existing `TrapCorridorMechanicsReview.BuildFocusedPeer` method. Use `Tools/Playtest/Run-Relay.ps1 -Case corridorSewer -NetworkProfile A -FirstPerson client -AudioTrace -Screenshots` with the executable, a unique run ID and ignored `Docs/Development/TrapCorridorRenewal/V1/Sewer/` evidence root. This case stages completed outbound glyph records and an available altar. It uses the normal first pickup, Castle door crossing, E input, gate approval and owner route movement. After verifying the first epoch and the two-sewer pause, the fixture holds new automatic trap admissions for the real mixed crossings, rejoin and bridge approvals. Measure active hazard evasion separately.
-- Use `SewerReviewV3.CaptureReview` under D3D11 for worktree review. After push, use the official map procedure and `SewerReviewV3.CapturePublished` on the same verified clean source. Supplement the geometry capture with actual owner views from the matching Development Player. Record commit, hardware, coverage and hashes. Keep both the development label and existing official sets.
+- Use `SewerReviewV3.CaptureReview` under D3D11 for worktree review. After push, use the official map procedure and `SewerReviewV3.CapturePublished` on the same verified clean source. Supplement the geometry capture with actual owner views from the matching Development Player. Record commit, hardware, coverage and hashes. Keep the development label and retain the latest relevant sets.
 
 ## V3-TRAP-07
 

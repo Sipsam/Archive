@@ -1,5 +1,13 @@
 # V3 검증 요약
 
+V3-WORKSPACE-CLEANUP에서 이전 로컬 빌드, 배포 ZIP, 공식 이미지, 게시 영수증 및 원시 검증 자료를 정리했다. 아래의 이전 로컬 경로와 파일명은 당시 검증의 출처를 나타낸다. 공유 결과와 테스트 범위는 해당 시점의 기록이다.
+
+## V3-WORKSPACE-CLEANUP
+
+검증 기준 소스는 `194d6332fdf7782a9d9636f80a50f87b9616c42e`다. 메인 프로젝트의 기존 Library를 사용한 Windows Unity 6000.3.27f1 D3D11 배치 에디터에서 스크립트 컴파일을 통과했다. `TwinEdge.Levels.Editor.TrapCorridorReviewV3.ValidateSaved`와 `TwinEdge.Levels.Editor.SewerReviewV3.ValidateSaved`는 모두 종료 코드 0과 PASS를 기록했다. 두 명령은 저장 레이아웃과 CharacterController를 사용하는 국소 검사다.
+
+V3-PLAYTEST-04 Player와 공식 캡처는 제작하지 않았다. 사람 플레이테스트, 전체 월드, 전체 경기와 전체 E2E Relay 검증은 기존 보류 상태다.
+
 ## V3-PRES-02 · 메뉴와 온라인 대기실
 
 검증 기준은 `fe1db9774fc41ebd85a4db1627aa91dd19bbba11`의 작업 트리다. 선택적 로컬 증거는 무시되는 `Docs/Development/Presentation/V2/`에 둔다.
@@ -855,7 +863,7 @@ Windows Unity 6000.3.27f1 and candidate source based on `40bc41ffb2d41b0a134de39
 
 ## V3-TRAP-FOLLOWUP
 
-기준 `84b3c0f1f7571264074ff1ec149ed2b63672e9b7`. 선택 로컬 증거는 무시 경로인 `Docs/Development/TrapCorridorRenewal/V2/Boundary/`에 있다. [경계 저작](../Architecture/TrapCorridorArchitecture.md#v3-trap-followup-동쪽-공터-경계) · [집중 재현](PlaytestGuide.md#castle-return-boundary)
+기준 `84b3c0f1f7571264074ff1ec149ed2b63672e9b7`. 실제 원격 게시 커밋 `194d6332fdf7782a9d9636f80a50f87b9616c42e`에서 Unity 6000.3.27f1 Windows D3D11 공식 지도 14장과 동쪽 공터 1장을 게시했다. 정리 전에 원격 커밋, 게시 영수증과 이미지 해시 15개를 대조했다. 당시 로컬 증거 경로는 `Docs/Development/TrapCorridorRenewal/V2/Boundary/`였다. [경계 저작](../Architecture/TrapCorridorArchitecture.md#v3-trap-followup-동쪽-공터-경계) · [집중 재현](PlaytestGuide.md#castle-return-boundary)
 
 - 수정 전 `baseline.log`에서 두 생산 씬의 참조를 확인하고 Return 소켓에 개방 상태를 적용했다. 프리팹의 높이 2m, 반경 0.45m, 스킨과 단차 설정을 적용한 실제 CharacterController가 X=113, Z=2363의 갤러리 축에서 남쪽으로 걸어 Z=2355.93, 북쪽으로 달려 Z=2379.97까지 기단 위로 이탈했다. X=127에서는 남쪽으로 Z=2186.43까지 176m 이상 지면을 따라 이동했다.
 - 수정 후 `after.log`와 `final-capsule-audit.log`에서 동일 시도의 캡슐은 Z=2360.78~2365.22에 머물렀다. Keep 문설주와 갤러리 접합부, 양쪽 공터에서 통로로의 역방향 접근, 분기와 합류 사이 외측, 하단 지형·구덩이 및 정문 바깥의 지지와 충돌을 표본으로 검사했다. 공터 바닥은 기존 안뜰에서 접근할 수 있고 복로 측벽에서 멈춘다. 성채 남벽 X=77의 바깥쪽 접근은 막혔으며 X=50의 기존 정문은 통과했다.
