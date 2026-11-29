@@ -26,7 +26,7 @@ namespace TwinEdge.Gameplay
         GameObject menu, overlay;
         RectTransform body, overlayPanel;
         ScrollRect scroll;
-        Text output, overlayText, status, permission;
+        Text output, overlayText, graphCaption, status, permission;
         V3FrameGraph graph;
         UiButton[] tabs;
         readonly List<UiButton> hostButtons = new();
@@ -95,6 +95,8 @@ namespace TwinEdge.Gameplay
                     float height = Mathf.Max(490, Mathf.Ceil(overlayText.preferredHeight) + 108);
                     if (overlayPanel.sizeDelta.y != height)
                         overlayPanel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+                    if (graph.RefreshRange())
+                        graphCaption.text = $"최근 300프레임 · 0–{graph.MaximumMs:0} ms";
                     graph.SetVerticesDirty();
                 }
             }
@@ -151,12 +153,12 @@ namespace TwinEdge.Gameplay
                 panel.sizeDelta = new Vector2(880, 490);
                 overlayText.rectTransform.SetParent(panel, false);
                 UiKit.Stretch(overlayText.rectTransform, 16, 92, 16, 10);
-                var caption = ui.Text(panel, "최근 300프레임 · 0–50 ms", 15, Accent, TextAnchor.MiddleLeft);
-                caption.rectTransform.anchorMin = Vector2.zero;
-                caption.rectTransform.anchorMax = new Vector2(1, 0);
-                caption.rectTransform.offsetMin = new Vector2(16, 66);
-                caption.rectTransform.offsetMax = new Vector2(-16, 87);
-                graph = UiKit.Rect(panel, "300 frame history · 0–50 ms").gameObject.AddComponent<V3FrameGraph>();
+                graphCaption = ui.Text(panel, "최근 300프레임 · 0–50 ms", 15, Accent, TextAnchor.MiddleLeft);
+                graphCaption.rectTransform.anchorMin = Vector2.zero;
+                graphCaption.rectTransform.anchorMax = new Vector2(1, 0);
+                graphCaption.rectTransform.offsetMin = new Vector2(16, 66);
+                graphCaption.rectTransform.offsetMax = new Vector2(-16, 87);
+                graph = UiKit.Rect(panel, "300 frame history").gameObject.AddComponent<V3FrameGraph>();
                 graph.raycastTarget = false;
                 graph.color = Accent;
                 graph.Monitor = frames;
@@ -522,7 +524,10 @@ namespace TwinEdge.Gameplay
         void AppendPerformance(GameplayCharacter player)
         {
             frames.Append(text, player);
-            text.AppendLine($"RTT {V3FrameMonitor.Number(link.Rtt, true)} ms · TX/RX {V3FrameMonitor.Number(link.Tx)}/{V3FrameMonitor.Number(link.Rx)} B/s · NetworkObject {game.manager.SpawnManager?.SpawnedObjects.Count.ToString() ?? "N/A"}");
+            V3FrameMonitor.AppendNumber(text.Append("RTT "), link.Rtt, true);
+            V3FrameMonitor.AppendNumber(text.Append(" ms · TX/RX "), link.Tx);
+            V3FrameMonitor.AppendNumber(text.Append('/'), link.Rx);
+            text.Append(" B/s · NetworkObject ").AppendLine(game.manager.SpawnManager?.SpawnedObjects.Count.ToString() ?? "N/A");
             text.AppendLine($"위험 타일 {(risk < 0 ? "N/A" : risk.ToString())} · 화살 {game.Corridor?.DeveloperArrows.ToString() ?? "N/A"} · 활성 오디오(서비스) {TwinEdge.Audio.AudioService.DeveloperPlayingSources}");
         }
 
@@ -565,7 +570,20 @@ namespace TwinEdge.Gameplay
 
     internal sealed class V3FrameGraph : MaskableGraphic
     {
+        const float RangeStepMs = 50;
         internal V3FrameMonitor Monitor { get; set; }
+        internal float MaximumMs { get; private set; } = RangeStepMs;
+
+        internal bool RefreshRange()
+        {
+            float peak = RangeStepMs;
+            for (int i = 0; i < Monitor.Count; i++)
+                peak = Mathf.Max(peak, Monitor.Historical(i));
+            float next = Mathf.Ceil(peak / RangeStepMs) * RangeStepMs;
+            if (MaximumMs == next) return false;
+            MaximumMs = next;
+            return true;
+        }
 
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
@@ -577,7 +595,7 @@ namespace TwinEdge.Gameplay
             {
                 float left = rect.xMax - (count - i) * width;
                 float bottom = rect.yMin;
-                float top = bottom + Mathf.Clamp01(Monitor.Historical(i) / 50f) * rect.height;
+                float top = bottom + Mathf.Clamp01(Monitor.Historical(i) / MaximumMs) * rect.height;
                 int start = mesh.currentVertCount;
                 mesh.AddVert(new Vector2(left, bottom), color, Vector2.zero);
                 mesh.AddVert(new Vector2(left, top), color, Vector2.zero);

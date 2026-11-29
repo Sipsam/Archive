@@ -1,18 +1,21 @@
-# Current task
+# V3 client frame-time investigation
 
-**V3-DEVTOOLS-01** · Integrated developer tools and performance overlay
+**V3-PERF-CLIENT-01** · **Checkpoint** `READY_TO_COMMIT` · **Base** `c0001b519a9f9b980fd00b189185d93d43831f9e`
 
-**Checkpoint** `READY_TO_COMMIT` · **Base** `dbda71a504aac09ab938884200b792f41e2525f8`
-
-Complex · Gameplay, UI, Network, Performance and Workflow. The isolated D3D11 Developer Tools Relay run passed on both peers, and the separate ordinary Windows Player build and assembly review passed. [Validation Summary](../Playtest/ValidationSummary.md#v3-devtools-01) records the four overhead samples, both build identities, coverage and limits.
+Complex · Performance, Rendering, Network, Gameplay, UI. The same session ran Explore, Diagnose, Implement, Validate, Review and Finalize. The pre-existing untracked design PDF is outside scope.
 
 | Scope | Worker | State |
 | --- | --- | --- |
-| Session boundary, input, server operations | Explore → Implement → Review | COMPLETED |
-| On-demand measurement, recording and debug views | Implement → Validate | COMPLETED |
-| Scoped D3D11 builds, Relay and ordinary edition audit | Diagnose → Validate | COMPLETED |
+| PERFCLIENT-A · Source and runtime configuration | Explore → Diagnose | COMPLETED |
+| PERFCLIENT-B · GPU competition, focus and role matrix | Diagnose → Validate | COMPLETED |
+| PERFCLIENT-C/D · Rendering, CPU, network and pacing attribution | Diagnose | COMPLETED |
+| PERFCLIENT-E/F · Development overlay and scoped verification | Implement → Validate | COMPLETED |
+| PERFCLIENT-G · Edition scope and Playtest 04 integrity | Validate → Review | COMPLETED |
+| PERFCLIENT-H · Commit, push and F4 publication | Finalize | IN_PROGRESS |
 
-The ignored evidence root is `Docs/Development/DeveloperTools/V1/`. Retain the ignored `Builds/V3Developer-20261130-dbda71a/` for continuous developer testing. Playtest 04 and its ZIP passed preservation checks. The pre-existing untracked design PDF is preserved. The initial feature is pushed at `b6bd455bf1922629038fa6f92d0c1d43d0ba1832`. Post-push review found F3/F4 layout and manual trap rest issues. The fixed candidate passed the complete scoped two-peer case in `devtools-09` and the local visual review. Commit the correction, verify live main and capture the two current development views before replacing the retained Player. Whole-world and full E2E are deferred. V3-PERF-CLIENT-01 remains planned for explicit start.
+[Validation Summary](../Playtest/ValidationSummary.md#v3-perf-client-01) records the three controlled D3D11 Relay repetitions, reverse launch order, visibility and rendering isolation, resolution costs, and matched overlay comparison. GPU scheduling and Present wait reproduced the same-PC asymmetry in either peer. The Development-only F4 update expands the graph range and reduces temporary metric strings. The focused Development Relay run passed in `overlay-review`. The normal Playtest 04 and its approved ZIP passed full contents verification. Separate-PC and full integration evidence remain pending.
+
+Ignored working evidence is in `Docs/Development/ClientFrameTime/V1/`. The diagnostic fixture was removed from Unity source. The next actions are verifying live main, committing the reviewed scope, verifying push, then building and checking the retained Developer Player from the resulting source commit. Publish only the affected official F4 view, then retire disposable evidence and the replaced local Developer Player. The finalization receipt records the pushed hash and screenshot and build identities. Whole-world, full-match and full E2E Relay remain deferred.
 
 ## State and handoff
 

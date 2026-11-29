@@ -110,6 +110,20 @@ namespace TwinEdge.Gameplay
         internal static string Number(double value, bool positive = false) =>
             !double.IsFinite(value) || positive && value <= 0 ? "N/A" : value.ToString("0.##", CultureInfo.InvariantCulture);
 
+        internal static void AppendNumber(StringBuilder text, double value, bool positive = false, string format = "0.##")
+        {
+            if (!double.IsFinite(value) || positive && value <= 0)
+            {
+                text.Append("N/A");
+                return;
+            }
+            Span<char> buffer = stackalloc char[48];
+            if (value.TryFormat(buffer, out int length, format, CultureInfo.InvariantCulture))
+                text.Append(buffer[..length]);
+            else
+                text.Append(value.ToString(format, CultureInfo.InvariantCulture));
+        }
+
         internal void Append(StringBuilder text, GameplayCharacter player)
         {
             float seconds = 0, total = 0;
@@ -127,19 +141,45 @@ namespace TwinEdge.Gameplay
             float slowTotal = 0;
             int slowCount = Mathf.CeilToInt(count * .01f);
             for (int i = count - slowCount; i < count; i++) slowTotal += sorted[i];
-            text.AppendLine($"FPS {Number(1000 / frameMs)} · 최근 1초 {Number(recent * 1000 / seconds)} · 1% Low {Number(slowCount * 1000 / slowTotal)}");
-            text.AppendLine($"프레임 {Number(frameMs, true)} ms · 평균 {Number(total / count)} ms · P50/P95/P99 {Number(Percentile(.5))}/{Number(Percentile(.95))}/{Number(Percentile(.99))} ms");
-            text.AppendLine($"Main (대기 포함) {Number(Read(0, true) * 1e-6)} ms · Render Thread {Number(Read(1, true) * 1e-6)} ms · GPU {Number(gpu, true)} ms");
-            text.Append($"GC {Number(Read(2))} B/frame · 수집 세대별");
-            for (int i = 0; i < gcStarts.Length; i++) text.Append($" {i}={GC.CollectionCount(i) - gcStarts[i]}");
+            AppendNumber(text.Append("FPS "), 1000 / frameMs);
+            AppendNumber(text.Append(" · 최근 1초 "), recent * 1000 / seconds);
+            AppendNumber(text.Append(" · 1% Low "), slowCount * 1000 / slowTotal);
             text.AppendLine();
-            text.AppendLine($"Unity 메모리 사용/예약 {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576d:F0}/{UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576d:F0} MiB");
+            AppendNumber(text.Append("프레임 "), frameMs, true);
+            AppendNumber(text.Append(" ms · 평균 "), total / count);
+            AppendNumber(text.Append(" ms · P50/P95/P99 "), Percentile(.5));
+            AppendNumber(text.Append('/'), Percentile(.95));
+            AppendNumber(text.Append('/'), Percentile(.99));
+            text.AppendLine(" ms");
+            AppendNumber(text.Append("Main (대기 포함) "), Read(0, true) * 1e-6);
+            AppendNumber(text.Append(" ms · Render Thread "), Read(1, true) * 1e-6);
+            AppendNumber(text.Append(" ms · GPU "), gpu, true);
+            text.AppendLine(" ms");
+            AppendNumber(text.Append("GC "), Read(2));
+            text.Append(" B/frame · 수집 세대별");
+            for (int i = 0; i < gcStarts.Length; i++)
+                text.Append(' ').Append(i).Append('=').Append(GC.CollectionCount(i) - gcStarts[i]);
+            text.AppendLine();
+            AppendNumber(text.Append("Unity 메모리 사용/예약 "),
+                UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576d, format: "0");
+            AppendNumber(text.Append('/'),
+                UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1048576d, format: "0");
+            text.AppendLine(" MiB");
             SampleProcessMemory();
-            text.AppendLine($"프로세스 작업 집합 {Number(workingSetMb, true)} MiB");
-            text.AppendLine($"Draw {Number(Read(3))} · Batch {Number(Read(4))} · SetPass {Number(Read(5))} · Tri {Number(Read(6))}");
-            text.AppendLine($"UI Layout {Number(Read(7, true) * 1e-6)} ms · Canvas.BuildBatch {Number(Read(8, true) * 1e-6)} ms");
+            AppendNumber(text.Append("프로세스 작업 집합 "), workingSetMb, true);
+            text.AppendLine(" MiB");
+            AppendNumber(text.Append("Draw "), Read(3));
+            AppendNumber(text.Append(" · Batch "), Read(4));
+            AppendNumber(text.Append(" · SetPass "), Read(5));
+            AppendNumber(text.Append(" · Tri "), Read(6));
+            text.AppendLine();
+            AppendNumber(text.Append("UI Layout "), Read(7, true) * 1e-6);
+            AppendNumber(text.Append(" ms · Canvas.BuildBatch "), Read(8, true) * 1e-6);
+            text.AppendLine(" ms");
             var urp = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
-            text.AppendLine($"{Screen.width}×{Screen.height} · Render Scale {Number(urp ? urp.renderScale : double.NaN)} · {SystemInfo.graphicsDeviceType}");
+            AppendNumber(text.Append(Screen.width).Append('×').Append(Screen.height).Append(" · Render Scale "),
+                urp ? urp.renderScale : double.NaN);
+            text.Append(" · ").AppendLine(SystemInfo.graphicsDeviceType.ToString());
             text.AppendLine($"FPS 제한 {Application.targetFrameRate} · VSync {QualitySettings.vSyncCount} · Focus {Application.isFocused} · Background {Application.runInBackground}");
             text.AppendLine($"시점 {Perspective(player)} · 연출 {TwinEdge.Presentation.LocalPresentationSettings.EffectPercent}%");
         }

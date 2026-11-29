@@ -2,6 +2,73 @@
 
 V3-WORKSPACE-CLEANUP에서 이전 로컬 빌드, 배포 ZIP, 공식 이미지, 게시 영수증 및 원시 검증 자료를 정리했다. 아래의 이전 로컬 경로와 파일명은 당시 검증의 출처를 나타낸다. 공유 결과와 테스트 범위는 해당 시점의 기록이다.
 
+## V3-PERF-CLIENT-01
+
+**REPRODUCED · ATTRIBUTED · ENVIRONMENT_LIMITATION.** 같은 PC의 두 Player가 렌더링하면 Windows 전경에 따른 3D 엔진 배분과 그래픽 대기가 심한 비대칭을 만들었다. Client가 전경을 가져오면 느린 쪽은 Host로 바뀌었다. 별도 PC의 사용자 신고는 이 결과와 조건을 맞춰 재확인할 수 있다. [조사 방법](PlaytestGuide.md#v3-perf-client-01) · [기술 분석](../Architecture/TechnicalQualityAudit.md#v3-perf-client-01)
+
+### 출처와 조건
+
+- 기준 `c0001b519a9f9b980fd00b189185d93d43831f9e`. 착수 시 HEAD, origin/main 및 실제 원격 main 일치. 보관 Developer Player의 `dbda71a` 폴더명은 선행 작업 기준을 가리킨다. `DeveloperBuildSource.txt`는 `c0001b5`를 기록하며 EXE와 어셈블리 해시는 DEVTOOLS-01 최종 빌드 및 공식 실행 영수증과 일치한다. 해당 수정의 C# 파일 세 개는 Player PDB 문서 체크섬과 현재 소스가 일치했다.
+- 일반 Playtest 04의 EXE 및 어셈블리는 아래 `16000ed` 영수증과 일치하며 ZIP SHA-256은 `928bbf93d94cf9e6f296b8619b721a22d4a122d8c85f5793120a9d407288c83e`다. 일반 어셈블리 IL에서 FPS 제한·VSync·background 설정 호출이 발견되지 않았다. 배포 당시 PC 품질과 ProjectSettings의 VSync 0 및 background 활성 설정을 확인했다. 일반 Player에 적용되는 OS·드라이버 실효 FPS 상한은 `NOT_MEASURED`다.
+- 진단 Player `c0001b5+perf-client-matrix-v3`, Unity 6000.3.27f1 Development, 게임 어셈블리 SHA-256 `66a6f58f54fbf3621fd33599f3bc8f31770e82e849c4dd3c737547198f1acc9e`, EXE `93043e47abfce89ae9d048dbf34108e101edb367150e6203e0bcee27cd5a623d`. Windows 11 26300, Ryzen 7 4700U, 8 논리 CPU, AMD Radeon Graphics 드라이버 31.0.21924.61, 주 디스플레이 1920×1080. 전원 구성표는 고성능이었다. Windows GPU 스케줄링 유효 상태 및 드라이버의 배경 FPS 정책은 `NOT_MEASURED`다. 시스템 설정 변경은 없었다.
+- 양쪽 secure Relay, 왕로 산기슭 정지, 동일 3인칭 카메라 위치 약 `(-49.79, 77.21, -369.56)`, 수직 FOV 60°, PC/PC_RPAsset, Render Scale 1.0, 1600×900 Windowed, D3D11, 두 피어 60fps 제한, VSync 0, 연출 100%, background true. 자동 실행용 driver가 60fps를 설정한다. Win32 전경은 각 활성 피어에서 표본의 100%, 나머지 피어에서 0%였다. 배경 Player에서도 `Application.isFocused`가 true로 남는 것을 확인했다. 실행 순서와 창 위치를 바꾼 `r2-retry`, `r3`, `r4`에서 각 조건 8초 예열 뒤 피어별 30.95~31.05초를 기록했다. 프레임 간격과 GPU 타임스탬프를 수집했고 캡처·Deep Profile을 제외했다.
+
+### 프레임 및 GPU
+
+각 표의 수치는 3회 구간별 통계의 중앙값이다. 1% Low는 가장 느린 1% 프레임 평균의 역수다. 시간은 ms, 초과율은 33.33/50/100ms 순서의 %다. 약식 `격리` 조건에서는 동반 피어의 Camera와 Canvas 제출을 억제하고 Relay·권한·시뮬레이션을 유지했다.
+
+| 조건 / 피어 | FPS / 1% Low | 평균 | P50 / P95 / P99 | 최대 | 초과율 | GPU |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Host 전경 / Host | 53.13 / 32.63 | 18.82 | 17.74 / 25.92 / 28.88 | 34.08 | 0.12 / 0 / 0 | 16.76 |
+| Host 전경 / Client | 8.17 / 5.35 | 122.36 | 120.94 / 170.39 / 184.53 | 190.50 | 100 / 99.21 / 82.42 | 97.17 |
+| Client 전경 / Host | 8.08 / 5.28 | 123.71 | 122.60 / 165.37 / 185.67 | 193.79 | 100 / 99.60 / 80.88 | 97.51 |
+| Client 전경 / Client | 51.07 / 31.61 | 19.58 | 18.71 / 26.23 / 29.30 | 38.32 | 0.13 / 0 / 0 | 17.28 |
+| 양쪽 배경 / Host | 28.29 / 15.57 | 35.35 | 33.71 / 49.68 / 57.19 | 72.97 | 52.83 / 4.11 / 0 | 29.15 |
+| 양쪽 배경 / Client | 28.60 / 16.02 | 34.97 | 33.52 / 49.38 / 60.43 | 66.99 | 51.54 / 4.78 / 0 | 28.12 |
+| Host 전경·월드 / Host | 53.64 / 40.39 | 18.64 | 18.60 / 21.59 / 23.83 | 29.15 | 0 / 0 / 0 | 17.69 |
+| Host 전경·월드 / Client 격리 | 57.67 / 26.06 | 17.34 | 16.86 / 20.52 / 34.09 | 49.14 | 1.06 / 0 / 0 | 1.58 |
+| Client 전경·월드 / Host 격리 | 57.25 / 25.92 | 17.47 | 17.06 / 22.48 / 33.72 | 58.65 | 1.12 / 0.06 / 0 | 2.04 |
+| Client 전경·월드 / Client | 55.90 / 41.29 | 17.89 | 17.65 / 20.77 / 22.68 | 31.16 | 0 / 0 / 0 | 16.99 |
+
+- **GPU/CPU와 프레임 대기.** Host 전경에서 Client의 Main Thread 경과 121.28ms, FrameTiming main 9.84ms, render 3.97ms, present wait 113.41ms였다. `Gfx.WaitForPresentOnGfxThread` 92.10ms, `Gfx.WaitForGfxCommandsFromMainThread` 4.07ms, `WaitForTargetFPS` 0.03ms였다. Client 전경에서 Host의 같은 Present 마커는 87.03ms, FPS 대기는 0.04ms였다. 느린 피어의 낮은 FPS와 반대로 FPS 제한 대기는 거의 없었다. Client의 단독 월드 렌더 조건에서 Main Thread 17.83ms, render 4.02ms, Present 마커 7.58ms, FPS 대기 1.42ms였다. 각 값의 계측 범위는 겹칠 수 있다. 별도 VSync 대기와 일반 모드 Render Thread 경과 프로파일러 마커는 `NOT_MEASURED`다.
+- **GPU 엔진과 메모리.** 약 5초 Windows 프로세스별 3D 엔진 표본에서 Host 전경 시 Host 79~84%, Client 12~13%, Client 전경 시 Host 12~13%, Client 79~82%였다. 양쪽 배경은 각 42~46%, 격리 피어는 약 2%였다. Host 포커스 조건의 CPU는 논리 CPU 하나를 100%로 환산해 Host 239%, Client 88%였다. 같은 조건의 대표 Unity 사용/예약 메모리는 Host 164/326MiB, Client 165/322MiB, 관리 힙 12.8/11.5MiB였다. OS Working Set은 실행별 대표값 336~566MiB였다. 시스템 가용 RAM 감소와 페이지 인이 관측됐으며 이들의 독립 지연 기여는 `NOT_MEASURED`다.
+- **렌더링.** 정상 피어는 활성 `Main Camera` 하나, AudioListener 하나, 빈 URP 스택을 사용했다. `Menu World Camera`와 Additive `MountainPreviewCamera`는 렌더링하지 않았다. 같은 렌즈에서 약 3,967~3,981 Draw Calls, 3,821~3,834 Batches, 73 SetPass, 143만 triangles였다. 런타임 스냅샷 예시는 활성 Renderer 2,246개, shadow caster 설정 2,202개, 켜진 Light 22개, 활성 Canvas 2개, 생성된 로비·결과 portrait RT 0개다. URP CPU 프로파일러에서 Opaque와 SSAO를 확인했고 Main/Additional Shadow Caster pass 호출은 양측에서 0이었다. 격리 피어의 SRP 카메라 콜백과 활성 Canvas는 0, Opaque·SSAO·shadow pass 호출도 0, 잔여 draw는 약 2/frame이었다. 개별 GPU pass 비용, 실제 픽셀 단위 가시 Renderer·Light 기여, 활성 구역·1인칭·전체 지도 상태 비용은 이 정지 표본에서 `NOT_MEASURED`다.
+- **GC·물리·Relay.** Host 전경에서 Host/Client GC는 2,256/813 B/frame, Physics.Simulate는 0.29/1.37ms, Canvas.BuildBatch는 양쪽 약 0.02ms였다. `r4/host-focus` Client의 `GC.Collect`는 2호출, 합 12.52ms였다. Client 전경·격리 조건의 Client 물리는 0.26ms였다. 마커별 합과 최대 개별 GC pause는 별도 지표이며 후자는 `NOT_MEASURED`다. 왕로 구간의 활성 위험 타일과 화살은 0, NGO 오브젝트는 5개였다. Host 전경에서 Client의 계측 가능한 NGO DeserializeAndHandle 합은 0.033ms/frame, 종료 표본 RTT 266ms, UTP 송신/수신 1,025/7,358 B/s, Client 재전송 0이었다. Host의 같은 구간 신뢰 재전송 중앙값은 247회로, 느린 Client 수신과 양립한다. 원격 위치 스터터, 메시지별 실제 처리 지연, 상태 배치 고유 적용 시간, Animator와 UI.Layout 시간은 `NOT_MEASURED`다.
+- **가시 영역 통제.** 두 창의 실제 해상도를 896×504로 맞추고 서로 가리지 않게 배치했다. Host 전경이면 Host/Client 59.93/47.64FPS, Client 전경이면 42.17/59.95FPS였다. 같은 크기로 완전히 겹쳤을 때 두 순서에서 57.99/51.33FPS, 56.99/59.94FPS였다. 포커스 차이는 두 창이 온전히 노출돼도 관측됐다. 이 낮은 해상도에서 완전히 가려진 피어도 약 3,978~3,980 draw를 계속 제출했으며 8FPS 수준의 하락은 `NOT_REPRODUCED`다. 각 배치·전경 조합은 한 번 측정했다.
+
+### 해상도와 완화 후보
+
+Client 전경에서 동반 Host의 렌더링을 격리하고 같은 렌즈와 품질로 요청 크기별 31초를 측정했다. 내부 렌더 크기는 요청과 일치했다. 1920×1080 창의 일부는 주 디스플레이 밖이었다. Render Scale은 1.0이었다.
+
+| 실제 클라이언트 영역 | FPS / 1% Low | P95 / P99 ms | GPU ms |
+| --- | ---: | ---: | ---: |
+| 1280×720 | 59.94 / 52.24 | 17.32 / 17.69 | 10.47 |
+| 1600×900 | 57.53 / 26.38 | 20.28 / 23.63 | 15.93 |
+| 1920×1080 | 42.74 / 21.94 | 32.08 / 37.82 | 22.47 |
+
+**MITIGATED.** 동일 PC 진단에서는 창 전경을 확보하고 동반 렌더링을 분리하면 Client의 지연 꼬리가 줄었다. 이 하드웨어의 단일 월드 렌더링에서 720p는 60fps에 근접한 선택 후보다. 정상 플레이어 둘의 720p 성능·화질, 1440p, Render Scale 0.9/0.75 및 그림자·SSAO 후보는 `NOT_MEASURED`다. 일반 화질과 해상도 기본값은 그대로다.
+
+### 개발 오버레이
+
+1600×900 Host 전경에서 Client 렌더링을 격리하고 도구를 Host에서만 조작했다. 같은 렌즈와 8초 예열 뒤 모드별 약 31초를 측정했다. 기록 저장은 계측 구간 뒤에 완료했다. GPU와 FPS 차이는 모드당 한 구간의 변동을 포함한다.
+
+| 기준 도구 모드 | FPS | P95 / P99 ms | GPU ms | GC B/frame | Canvas.BuildBatch ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 꺼짐 | 57.86 | 20.33 / 23.74 | 15.86 | 2,236 | 0.016 |
+| F4 | 59.47 | 18.86 / 19.80 | 14.79 | 2,583 | 0.019 |
+| F3 개요 | 58.58 | 19.10 / 20.71 | 15.80 | 2,382 | 0.017 |
+| 기록 | 55.87 | 24.87 / 26.89 | 15.97 | 2,246 | 0.017 |
+
+후보 게임 어셈블리 SHA-256 `793979cf128c45a83442a64841ba35f972f0e97190009c5d8637cfe6dea8f15a`. 같은 조건에서 수치 문자열 변경을 비교하기 위해 그래프 세로 범위를 기준처럼 50ms로 유지했다. 후보의 꺼짐/F4는 각각 59.79/59.50FPS, P95 18.41/18.50ms, P99 19.61/19.73ms, GPU 14.48/15.01ms, GC 2,233/2,364 B/frame이었다. F4의 대응 꺼짐 대비 증분은 약 346→131 B/frame이었다. 후보와 기준의 F4 FPS는 59.50/59.47이었다.
+
+**FIXED · Development F4.** 같은 Player에서 512개 수치의 문자열 생성과 기존 텍스트 버퍼에 직접 쓰기를 번갈아 실행해 `GC Allocated In Frame`을 관측했다. 문자열 경로 17,755~21,059 B/frame, 버퍼 경로 908~6,986 B/frame이었다. 두 경로의 정상·비정상·큰 수 출력도 대조했다. Unity Mono의 스레드별 직접 할당 API는 이 실행에서 값이 증가하지 않아 레이아웃과 텍스트 개별 GC 바이트는 `NOT_MEASURED`로 남긴다. 실제 구현은 임시 수치 문자열을 줄이고 4Hz 갱신, 정렬 작업 배열, ring buffer와 CSV 형식을 유지했다. 그래프의 표시 범위는 50ms씩 자동으로 늘고 줄며 원시 표본은 그대로 기록한다.
+
+### 검증과 보존
+
+- `overlay-review` Windows D3D11 Development Player의 집중 secure Relay 검사 종료 0/0. 양쪽 F4의 50ms 초과 표본 확대, 텍스트 크기, F3/F4 입력 경계, 기존 V/M, 이동과 CSV 내보내기를 확인했다. 검증용 지연과 화면 캡처는 성능 표본 이후에 실행했다. 개발 전용 수정이다. 별도 일반 Player 성능 비교는 이번 변경의 검증 범위에 해당하지 않았다. 보관 중인 Playtest 04의 승인 ZIP SHA-256, 214개 ZIP 멤버의 CRC와 기존 Player 대비 SHA-256을 재검증했다.
+- 첫 포커스 예비 시험은 Win32 전경 전환 확인 단계에서 멈췄다. 두 번째 예비 시험에서 런타임의 카메라 재활성화를 발견해 격리 대신 양쪽 렌더 포커스 표본으로 분류했다. 초기 교차 실행에서는 계측기 정수 합산이 넘쳤고, 수정 후 교차 조건 전체를 다시 통과했다.
+- 격리 자료는 Git이 무시하는 `Docs/Development/ClientFrameTime/V1/`와 임시 `Builds/V3PerfClient-*/`를 사용했다. 최종 Developer Player는 실제 빌드 소스의 커밋을 폴더와 `DeveloperBuildSource.txt`로 확인한다. 공식 결과는 해당 커밋의 `Screenshots/Development/DeveloperTools/developer-f4-overlay_<source>.png`다. 이 작업에서 별도 PC, 정지 표본 외 생산 구역, 전체 월드, 전체 경기와 전체 E2E Relay를 실행하지 않았다.
+
 ## V3-DEVTOOLS-01
 
 기준 `dbda71a504aac09ab938884200b792f41e2525f8`. Unity 6000.3.27f1, Windows 11 26300, Direct3D 11, 같은 PC 실제 Relay 두 피어, 1600×900, 60fps 제한, VSync 0, 연출 100%. 최종 집중 실행 `devtools-09`는 0/0으로 종료했다. 게임 어셈블리 SHA-256 `741ba86cd8825a1c4200296bbfbc6fc71cacf55b8e0bcc1cf0b679cb9e31bc5d`. EXE SHA-256 `93043e47abfce89ae9d048dbf34108e101edb367150e6203e0bcee27cd5a623d`. [검증 절차](PlaytestGuide.md#v3-devtools-01) · [도구 권한과 지표](../Architecture/DeveloperTools.md)

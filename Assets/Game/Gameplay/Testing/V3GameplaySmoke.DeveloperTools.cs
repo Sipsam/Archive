@@ -30,7 +30,12 @@ public sealed partial class V3GameplaySmoke
         Check(overlay && overlay.gameObject.activeSelf && input.AcceptsInput, "F4 overlay leaves gameplay input active");
         yield return PresentationMetrics.Sample(evidence, ContestRole, "devtools-f4");
         yield return SyncContest("developer-overlay", 90);
+        // Exercise frames above the old graph ceiling after the timing sample.
+        System.Threading.Thread.Sleep(85);
+        yield return null;
         yield return new WaitForSecondsRealtime(.4f);
+        var frameGraph = overlay.GetComponentInChildren<V3FrameGraph>();
+        Check(frameGraph && frameGraph.MaximumMs >= 100, "F4 graph expands past 50 ms for a slow frame");
         var overlayLabel = overlay.GetComponentsInChildren<Text>().Single(t => t.text.Contains("RTT"));
         Check(overlayLabel.preferredHeight <= overlayLabel.rectTransform.rect.height,
             "F4 panel fits network and performance lines");

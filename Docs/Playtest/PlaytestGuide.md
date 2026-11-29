@@ -474,9 +474,17 @@ Run `TrapCorridorReviewV3.ValidateSaved` for the east yard wall and the saved po
 Unity 6000.3.27f1에서 BuildPlayer로 `Builds/V3Developer-<date>-<source>/`에 Development Player를, BuildPlaytestPlayer로 별도 검증 폴더에 일반 Player를 빌드합니다. 두 빌드의 어셈블리 해시와 검증 입력을 기록합니다. 기존 Playtest 04 Player와 ZIP을 보존합니다. Development Player는 명시적인 로컬 유지 예외입니다.
 
 ```powershell
-.\Tools\Playtest\Run-Relay.ps1 -Build Builds/V3Developer-20261130-dbda71a/V3Gameplay.exe -Case developerTools -Run <unique-id> -Width 1600 -PresentationMetrics -EvidenceRoot Docs/Development/DeveloperTools/V1
+.\Tools\Playtest\Run-Relay.ps1 -Build 'Builds/V3Developer-<date>-<source>/V3Gameplay.exe' -Case developerTools -Run <unique-id> -Width 1600 -PresentationMetrics -EvidenceRoot Docs/Development/DeveloperTools/V1
 ```
 
 대표 화면이 필요하면 `-Screenshots`를 추가해 별도 실행합니다. 같은 장면에서 도구 꺼짐, F4, F3, 기록의 표본과 리소스 수를 비교합니다. 방 정보는 무시 경로에서만 관리합니다. 일반 Player의 관리 코드 제외를 확인합니다. 강제 배치와 스케줄러 조작은 개발 시험 입력입니다. 전체 월드, 전체 경기와 전체 E2E Relay는 최종 통합 범위입니다.
 
 [개발자 도구의 권한과 지표](../Architecture/DeveloperTools.md)
+
+## V3-PERF-CLIENT-01
+
+Client 프레임 드랍 재현은 D3D11 secure Relay의 왕로 산기슭에서 시작한다. 양쪽 빌드·Graphics API·품질·해상도·FOV·카메라 위치와 방향·연출·FPS 제한을 대조한다. 두 Player를 화면에 일부라도 노출시키고 Host 전경, Client 전경, 다른 창 전경을 비교한다. 실제 Win32 전경을 기록하고 실행 순서와 창 위치를 교차한다. 정지 프리셋 결과와 사람 플레이 입력 결과를 구분한다.
+
+동반 피어의 렌더링을 격리할 때 연결과 시뮬레이션을 유지한다. Camera와 Canvas 억제 후 실제 SRP 카메라 콜백, 남은 UI 제출과 Draw Calls를 확인한다. 카메라가 다시 활성화되는 프레임이 없는지 검증한다. 각 조건에서 8초 예열 후 같은 시간대의 30초 이상을 기록하고, 핵심 조건은 세 번 반복한다. 성능 표본에 동기식 스크린샷과 Deep Profile을 섞지 않는다.
+
+FPS·P50/P95/P99·1% low·지연 프레임 비율과 함께 Unity FrameTiming의 유효 GPU 표본, Present/프레임 제한 마커와 실제 Windows 3D 엔진 사용률을 기록한다. 느린 피어가 역할을 따라가는지, 포커스를 따라가는지 먼저 확인한다. 개발 도구 비교는 동일 조건에서 꺼짐·F4·F3·기록을 별도로 측정한다. 일반 Player 비교는 생산 런타임이 변경될 때 별도 `BuildOptions.None` Player에서 수행한다. [측정 결과와 한계](ValidationSummary.md#v3-perf-client-01)
