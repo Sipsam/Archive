@@ -12,7 +12,7 @@ Complex · Gameplay, UI, Network, Performance and Workflow. The isolated D3D11 D
 | On-demand measurement, recording and debug views | Implement → Validate | COMPLETED |
 | Scoped D3D11 builds, Relay and ordinary edition audit | Diagnose → Validate | COMPLETED |
 
-The ignored evidence root is `Docs/Development/DeveloperTools/V1/`. Retain the ignored `Builds/V3Developer-20261130-dbda71a/` for continuous developer testing. Playtest 04 and its ZIP passed preservation checks. The pre-existing untracked design PDF is preserved. Finalize by verifying live main, committing the reviewed source and docs, pushing and verifying the full hash. Record representative development UI capture independently. Whole-world and full E2E are deferred. V3-PERF-CLIENT-01 remains planned for explicit start.
+The ignored evidence root is `Docs/Development/DeveloperTools/V1/`. Retain the ignored `Builds/V3Developer-20261130-dbda71a/` for continuous developer testing. Playtest 04 and its ZIP passed preservation checks. The pre-existing untracked design PDF is preserved. The initial feature is pushed at `b6bd455bf1922629038fa6f92d0c1d43d0ba1832`. Post-push review found F3/F4 layout and manual trap rest issues. The fixed candidate passed the complete scoped two-peer case in `devtools-09` and the local visual review. Commit the correction, verify live main and capture the two current development views before replacing the retained Player. Whole-world and full E2E are deferred. V3-PERF-CLIENT-01 remains planned for explicit start.
 
 ## State and handoff
 

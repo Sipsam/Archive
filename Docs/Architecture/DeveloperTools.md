@@ -8,7 +8,9 @@ Unity 6000.3.27f1 Windows x64 Development Player를 복사해 양쪽에서 같�
 .\Builds\V3Developer-20261130-dbda71a\V3Gameplay.exe -force-d3d11 -v3DeveloperSession
 ```
 
-기존 Relay 방 만들기, 참가, 준비, 시작을 사용합니다. 방이 시작되면 F3으로 메뉴를 열고 F3 또는 Esc로 닫습니다. F3은 기존 모달이나 지도와 입력을 공유하며 닫는 프레임의 월드 입력을 막습니다. F4는 커서나 플레이어 입력을 가져가지 않는 화면 오른쪽 성능 패널입니다. 그래프는 최대 300프레임을 표시하며 세로 범위는 0–50ms입니다.
+기존 Relay 방 만들기, 참가, 준비, 시작을 사용합니다. 방이 시작되면 F3으로 메뉴를 열고 F3 또는 Esc로 닫습니다. F3은 기존 모달이나 지도와 입력을 공유하며 닫는 프레임의 월드 입력을 막습니다. F4는 커서나 플레이어 입력을 가져가지 않는 화면 왼쪽 위의 성능 패널입니다. 그래프는 최대 300프레임을 표시하며 세로 범위는 0–50ms입니다.
+
+기존 V3 F3의 진입점은 `V3GameplayBootstrap`의 IMGUI였다. 현재 메뉴는 같은 Bootstrap에서 `PresentationRoot` 및 `UiKit`에 연결된다. 레거시 `NetworkDebugUI`는 V3 저장 씬에서 사용하지 않는다. NGO 2.13.3와 UTP 2.7.4에 맞춘 진단은 기존 RelayNetworkProbe의 연결 해석과 프로필을 공유한다.
 
 ## 권한과 시험 상태
 

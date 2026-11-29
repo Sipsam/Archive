@@ -24,7 +24,7 @@ namespace TwinEdge.Gameplay
         V3DeveloperLink link;
         V3DeveloperDebug debug;
         GameObject menu, overlay;
-        RectTransform body;
+        RectTransform body, overlayPanel;
         ScrollRect scroll;
         Text output, overlayText, status, permission;
         V3FrameGraph graph;
@@ -92,6 +92,9 @@ namespace TwinEdge.Gameplay
                     text.AppendLine("성능 · F4");
                     AppendPerformance(player);
                     SetText(overlayText, text.ToString());
+                    float height = Mathf.Max(490, Mathf.Ceil(overlayText.preferredHeight) + 108);
+                    if (overlayPanel.sizeDelta.y != height)
+                        overlayPanel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
                     graph.SetVerticesDirty();
                 }
             }
@@ -141,17 +144,23 @@ namespace TwinEdge.Gameplay
                 canvas.sortingOrder = 19;
                 overlay = layer.gameObject;
                 overlayText = ui.Text(layer, "", 19, Color.white, TextAnchor.UpperLeft);
-                var panel = UiKit.Surface(layer, "Monitor background", Background).rectTransform;
+                var panel = overlayPanel = UiKit.Surface(layer, "Monitor background", Background).rectTransform;
                 panel.SetAsFirstSibling();
-                panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(1, 1);
-                panel.anchoredPosition = new Vector2(-16, -16);
-                panel.sizeDelta = new Vector2(785, 410);
+                panel.anchorMin = panel.anchorMax = panel.pivot = new Vector2(0, 1);
+                panel.anchoredPosition = new Vector2(16, -16);
+                panel.sizeDelta = new Vector2(880, 490);
                 overlayText.rectTransform.SetParent(panel, false);
-                UiKit.Stretch(overlayText.rectTransform, 16, 80, 16, 10);
+                UiKit.Stretch(overlayText.rectTransform, 16, 92, 16, 10);
+                var caption = ui.Text(panel, "최근 300프레임 · 0–50 ms", 15, Accent, TextAnchor.MiddleLeft);
+                caption.rectTransform.anchorMin = Vector2.zero;
+                caption.rectTransform.anchorMax = new Vector2(1, 0);
+                caption.rectTransform.offsetMin = new Vector2(16, 66);
+                caption.rectTransform.offsetMax = new Vector2(-16, 87);
                 graph = UiKit.Rect(panel, "300 frame history · 0–50 ms").gameObject.AddComponent<V3FrameGraph>();
                 graph.raycastTarget = false;
                 graph.color = Accent;
                 graph.Monitor = frames;
+                graph.rectTransform.anchorMin = Vector2.zero;
                 graph.rectTransform.anchorMax = new Vector2(1, 0);
                 graph.rectTransform.offsetMin = new Vector2(16, 12);
                 graph.rectTransform.offsetMax = new Vector2(-16, 65);
@@ -169,8 +178,11 @@ namespace TwinEdge.Gameplay
             UiKit.Stretch(panel, 205, 100, 205, 88);
             UiKit.Stack(panel, 10, 20);
             var heading = Row(panel, 50);
-            Label(heading, "개발자 도구", 30, Accent);
-            ui.Button(heading, "닫기 · Esc / F3", CloseMenu, clickSound: false);
+            heading.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+            var title = Label(heading, "개발자 도구", 30, Accent);
+            title.GetComponent<LayoutElement>().flexibleWidth = 1;
+            var close = ui.Button(heading, "닫기 · Esc / F3", CloseMenu, clickSound: false);
+            close.GetComponent<LayoutElement>().preferredWidth = 238;
             permission = Label(panel, "", 20, Accent);
             var bar = Row(panel, 55);
             tabs = new UiButton[Tabs.Length];
@@ -202,6 +214,8 @@ namespace TwinEdge.Gameplay
         {
             var row = UiKit.Rect(parent, "행");
             UiKit.Measure(row, height);
+            // Horizontal groups otherwise report the children's flexible height to the panel.
+            row.GetComponent<LayoutElement>().flexibleHeight = 0;
             var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.spacing = 6;
             layout.childControlWidth = layout.childControlHeight = layout.childForceExpandWidth = true;

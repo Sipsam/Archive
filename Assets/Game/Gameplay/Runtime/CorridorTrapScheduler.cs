@@ -64,8 +64,14 @@ namespace TwinEdge.Gameplay
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         internal double DeveloperDensityScale { get; set; } = 1;
 
-        internal void RecordFixtureActivation(CorridorTrapActivation activation) =>
-            schedules[activation.TileId - 1].Activation = activation;
+        internal void RecordFixtureActivation(CorridorTrapActivation activation)
+        {
+            ref var slot = ref schedules[activation.TileId - 1];
+            slot.Activation = activation;
+            // A manual activation can be followed by an immediately resumed scheduler.
+            // Give it its full rest interval before considering the tile again.
+            slot.Due = Math.Max(slot.Due, activation.RestEnd);
+        }
 #endif
 
         public void Tick(double now, Func<int, bool> hasSupport,
