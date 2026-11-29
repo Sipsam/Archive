@@ -77,6 +77,7 @@ namespace TwinEdge.Audio
 
         internal static void Spatial(AudioSource source, AudioClip clip, Vector3 position, float volume, float delta)
         {
+            if (source.clip && source.clip != clip) volume = 0;
             if (volume > 0)
             {
                 source.transform.position = position;

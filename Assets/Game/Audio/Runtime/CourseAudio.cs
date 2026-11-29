@@ -19,6 +19,7 @@ namespace TwinEdge.Audio
         float candidateSince;
         MusicTheme theme;
         AmbientBed bed;
+        bool sewerInterior;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         bool chargeAudible;
         int tracedSpatialLoops;
@@ -30,8 +31,8 @@ namespace TwinEdge.Audio
             this.map = map;
             music = new LoopPlayback(parent, "Music", catalog.musicOutput, .72f);
             ambience = new LoopPlayback(parent, "Ambient Bed", catalog.ambienceOutput, .63f);
-            water = LoopPlayback.CreateSource(parent, "River Water", catalog.ambienceOutput, 28);
-            rain = LoopPlayback.CreateSource(parent, "River Rain", catalog.ambienceOutput, 45);
+            water = LoopPlayback.CreateSource(parent, "Course Water", catalog.ambienceOutput, 28);
+            rain = LoopPlayback.CreateSource(parent, "Course Rain or Drips", catalog.ambienceOutput, 45);
             lava = LoopPlayback.CreateSource(parent, "Cavern Lava", catalog.ambienceOutput, 48);
             flame = LoopPlayback.CreateSource(parent, "Cavern Flame", catalog.ambienceOutput, 15);
             charge = LoopPlayback.CreateSource(parent, "Launch Charge", catalog.effectsOutput);
@@ -54,7 +55,12 @@ namespace TwinEdge.Audio
             bool won = local && state.Won(local.GetComponent<GameplayCharacter>().LobbySlot);
             var nextTheme = ThemeFor(phase, zone, won);
             bool inCourse = local && phase < FoundationPhase.Finished;
-            var nextBed = inCourse ? BedFor(zone) : AmbientBed.None;
+            bool inSewer = inCourse && game.ActiveSewer && game.ActiveSewer.Contains(feet);
+            var nextBed = inSewer ? AmbientBed.CastleInterior : inCourse ? BedFor(zone) : AmbientBed.None;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (trace && inSewer != sewerInterior) Debug.Log($"AUDIO_SEWER {(inSewer ? "enter" : "exit")}");
+#endif
+            sewerInterior = inSewer;
             if (nextTheme != theme || nextBed != bed)
             {
                 theme = nextTheme;
@@ -69,7 +75,7 @@ namespace TwinEdge.Audio
             float dt = Time.unscaledDeltaTime;
             music.Tick(dt / 1.15f);
             ambience.Tick(dt / .85f);
-            UpdateSpatial(inCourse, feet, listener.transform.position, dt);
+            UpdateSpatial(inCourse, game.ActiveSewer, feet, listener.transform.position, dt);
             bool charging = inCourse && launch && launch.ChargeAudioActive;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (trace) TraceSpatialLoops();
@@ -117,11 +123,20 @@ namespace TwinEdge.Audio
             _ => AmbientBed.Mountain
         };
 
-        void UpdateSpatial(bool inCourse, Vector3 feet, Vector3 listener, float dt)
+        void UpdateSpatial(bool inCourse, TwinEdge.Levels.SewerLayoutV3 sewer, Vector3 feet, Vector3 listener, float dt)
         {
             Vector3 waterAt = default, rainAt = default, lavaAt = default, flameAt = default;
             bool hasWater = false, hasRain = false, hasLava = false, hasFlame = false;
-            if (inCourse && (zone is Zone.River or Zone.Canyon or Zone.CastleExterior) && RiverGameplay.Current is { } river)
+            if (sewerInterior)
+            {
+                float z = Mathf.Clamp(feet.z, sewer.channel.yMin, sewer.channel.yMax);
+                waterAt = new Vector3(sewer.channel.center.x, sewer.waterHeight, z);
+                float bay = Mathf.Clamp(Mathf.Round((sewer.channel.yMax - z) / 15f), 0, 6);
+                rainAt = new Vector3(sewer.channel.xMin - 1.25f, sewer.waterHeight + 1.7f,
+                    sewer.channel.yMax - bay * 15f);
+                hasWater = hasRain = true;
+            }
+            else if (inCourse && (zone is Zone.River or Zone.Canyon or Zone.CastleExterior) && RiverGameplay.Current is { } river)
             {
                 hasWater = river.TryAudioWater(listener, water.maxDistance, out waterAt);
                 hasRain = river.TryAudioRain(feet, out rainAt);
@@ -132,8 +147,9 @@ namespace TwinEdge.Audio
                 hasFlame = underground.TryAudioFlame(listener, flame.maxDistance, out flameAt);
             }
 
-            LoopPlayback.Spatial(water, catalog.water, waterAt, hasWater ? .42f : 0, dt);
-            LoopPlayback.Spatial(rain, catalog.rain, rainAt, hasRain ? .48f : 0, dt);
+            LoopPlayback.Spatial(water, catalog.water, waterAt, hasWater ? (sewerInterior ? .22f : .42f) : 0, dt);
+            LoopPlayback.Spatial(rain, sewerInterior ? catalog.sewerDrips : catalog.rain, rainAt,
+                hasRain ? (sewerInterior ? .32f : .48f) : 0, dt);
             LoopPlayback.Spatial(lava, catalog.lava, lavaAt, hasLava ? .38f : 0, dt);
             LoopPlayback.Spatial(flame, catalog.flame, flameAt, hasFlame ? .3f : 0, dt);
         }
@@ -160,6 +176,7 @@ namespace TwinEdge.Audio
                 music.Stop();
             }
             bed = AmbientBed.None;
+            sewerInterior = false;
             ambience.Stop();
             LoopPlayback.Clear(water);
             LoopPlayback.Clear(rain);

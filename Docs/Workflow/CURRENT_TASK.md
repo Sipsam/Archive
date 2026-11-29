@@ -1,19 +1,21 @@
 # Current task
 
-**V3-TRAP-05** · Three strikes and competition
+**V3-TRAP-06** · Sewer bypass renewal and wet movement
 
-**Checkpoint** `READY_TO_COMMIT` · **Base** `e538db3181500765e82d340aa3831acf57d8cb22`
+**Checkpoint** `READY_TO_COMMIT` · **Base** `40bc41ffb2d41b0a134de39950ac0af7e71a85d5`
 
-Complex · Gameplay, Physics and Network · Lightweight Task-Centric Orchestration V2. The new hall remains sealed from the live Castle Return. The prior TRAP-04 remote completion and the TRAP-02 publication receipt are reconciled in ROADMAP.
+Complex · Level, Gameplay, Rendering, Audio and Network · Lightweight Task-Centric Orchestration V2. Live Castle Return remains active through TRAP-06.
 
 | Subtask | State | Worker and result |
 | --- | --- | --- |
-| TRAP05-A–D | `COMPLETED` | Server caps and absolute strike times, three strikes, stamina, owner slow, and safety accepted through saved checks and live Relay. Saved check `saved-final-20261129-150214516` includes the diagonal and pier routes. |
-| TRAP05-E–H | `COMPLETED` | Force drop and revision, support recovery, owner return to saved entrance, PvP, rejoin and lifecycle verified by focused Relay. Prior failure logs are retained. |
-| TRAP05-I | `COMPLETED` | Same Development assembly accepted in `damage-acceptance-A-20261129-152255050`, `damage-acceptance-C-retry-20261129-152709680` and `damage-acceptance-D-20261129-152609785`. The normal D3D11 exclusion is `normal-final-20261129-151240925`. Baseline Castle Return, underground, contest, scheduling and rematch evidence is in Validation Summary. |
-| TRAP05-J | `IN_PROGRESS` | Review the exact index, commit, push and verify the full live main hash. Record the receipt in ignored evidence. Official publication is skipped for the isolated runtime change. |
+| TRAP06-A | `COMPLETED` | Explore confirmed the reserved anchors, sealed galleries, legacy puzzle owner, and live main. |
+| TRAP06-B/C | `COMPLETED` | Saved and regenerated capsules and final D3D11 review passed in `saved-retry-20261129-212136674`, `regenerated-saved-20261129-215824791` and `review-final-20261129-220138637`. |
+| TRAP06-D–G | `COMPLETED` | `sewer-acceptance-A-20261129-222939195` passed both actual paths, movement, glyphs, PvP, gem, cameras, mixed epoch, manual rejoin and both existing bridge approvals. Reused mixer and local audio traces passed. |
+| TRAP06-H | `COMPLETED` | Normal exclusion, same-room rematch and corrected Castle keypad passed. `castle-return-retry-20261129-223226318` passed actual legacy Return and both original routes with 0/0. |
+| TRAP06-I | `IN_PROGRESS` | Review the exact index, commit and verify remote main. Official maps and development views follow verification. |
 
-Evidence and build IDs are under ignored `Docs/Development/TrapCorridorRenewal/V1/Damage/` and `Builds/`. Preservation `preservation-20261129-150814789` matched 426 input paths, including 423 PNGs. The pre-existing design PDF remains untracked. [Validation and limits](../Playtest/ValidationSummary.md#v3-trap-05). Full world, full match and full E2E remain deferred. The next gameplay task requires user direction.
+Optional ignored evidence under `Docs/Development/TrapCorridorRenewal/V1/Sewer/`. Intake `intake-20261129-210645283` verified 426 hashes including 423 PNGs and the pre-existing untracked PDF. TRAP-05 receipt in `Damage/finalize-20261129-152921645/receipt.txt` matches live main.
+
 ## State and handoff
 
 Use `PLANNED` for queued work, `IN_PROGRESS` for implementation, `VALIDATING` for scoped checks, `BLOCKED` for a prerequisite or unresolved failure, and `AWAITING_APPROVAL` for an explicit user gate. Once required checks and review pass, use `READY_TO_COMMIT`. Use `COMPLETED` after verifying commit and push, and `DEFERRED` for intentionally postponed work.

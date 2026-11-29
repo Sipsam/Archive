@@ -39,11 +39,13 @@ public sealed class PlayerMovement : NetworkBehaviour
     private Pose initialSpawnPose;
 
     public bool IsGrounded { get; private set; }
+    internal uint OwnerPlacementRevision { get; private set; }
     public Pose InitialSpawnPose => initialSpawnPose;
 
     internal float GroundMoveSpeed(bool sprint) => moveSpeed * (sprint ? SprintMultiplier : 1f);
 
-    internal float GroundSpeedScale => BaseGroundSpeedScale * (contest?.CorridorSpeedScale ?? 1f);
+    internal float GroundSpeedScale => BaseGroundSpeedScale *
+        (contest == null ? 1f : contest.CorridorSpeedScale * contest.SewerSpeedScale);
 
     internal float BaseGroundSpeedScale => movementSpeedMultiplier.Value *
         (IsSpawned
@@ -337,6 +339,7 @@ public sealed class PlayerMovement : NetworkBehaviour
     internal void PlaceAtOwner(Vector3 position, Quaternion rotation)
     {
         if (!IsOwner) return;
+        OwnerPlacementRevision++;
         if (hasRiverSeat) ReleaseRiverSeat();
         GetComponent<TwinEdge.Gameplay.PoleMotor>()?.SuspendForRespawn();
         GetComponent<TwinEdge.Gameplay.MountainReturnLaunch>()?.ResetOwner();

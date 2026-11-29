@@ -370,6 +370,7 @@ namespace TwinEdge.Gameplay
             SetActive(chambers.gameObject, !IsSpawned || !PartitionsOpen);
             SetActive(returnLayout.gameObject, returning);
             SetActive(basementGate, !IsSpawned || !DoorOpen);
+            UpdateSewerGates();
             for (int lane = 0; lane < 2; lane++)
             {
                 SetActive(digits[lane], Stage == Stages);
@@ -425,13 +426,15 @@ namespace TwinEdge.Gameplay
 
         internal string PresentationHint(NetworkObject player)
         {
-            if (!IsSpawned || !Contains(player.transform.position)) return null;
+            if (!IsSpawned) return null;
+            bool nearRenewal = NearRenewalPanel(player.transform.position);
+            if (!nearRenewal && !Contains(player.transform.position)) return null;
             int slot = Slot(player.OwnerClientId);
             if (slot < 0) return null;
             var p = Progress(slot);
             if (Returning)
             {
-                if (NearSewer(player.transform.position)) return SewerOpen ? "하수도 문이 열렸습니다." :
+                if (nearRenewal || NearSewer(player.transform.position)) return SewerOpen ? "하수도 문이 열렸습니다." :
                     $"하수도 문양 입력 {p.SewerLength}/{answer.Length}";
                 return p.Injured ? "부상 · 이동이 느려지고 달릴 수 없습니다." : "성채 회랑을 통과하세요.";
             }

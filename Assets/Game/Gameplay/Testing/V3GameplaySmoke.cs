@@ -34,9 +34,11 @@ public sealed partial class V3GameplaySmoke : MonoBehaviour
     {
 #if DEVELOPMENT_BUILD
         bool networkResult = Environment.GetCommandLineArgs().Contains("-v3NetworkResult");
-        if (RematchTest || networkResult || Environment.GetCommandLineArgs().Contains("-v3CorridorScheduling")) DontDestroyOnLoad(gameObject);
+        if (RematchTest || networkResult || V3GameplayBootstrap.SewerFixture ||
+            Environment.GetCommandLineArgs().Contains("-v3CorridorScheduling")) DontDestroyOnLoad(gameObject);
 #else
-        if (RematchTest || Environment.GetCommandLineArgs().Contains("-v3CorridorScheduling")) DontDestroyOnLoad(gameObject);
+        if (RematchTest || V3GameplayBootstrap.SewerFixture ||
+            Environment.GetCommandLineArgs().Contains("-v3CorridorScheduling")) DontDestroyOnLoad(gameObject);
 #endif
         Application.runInBackground = true; Application.targetFrameRate = 60;
         // This opt-in process owns a runtime settings clone; hidden-window focus must not discard injected keys.
@@ -117,6 +119,15 @@ public sealed partial class V3GameplaySmoke : MonoBehaviour
             if (host) yield return Until(() => !game.IsGameReady, "Camera controls client left");
             var leave = sessions.LeaveRoomAsync();
             yield return Until(() => leave.IsCompleted && !manager.IsListening, "Camera controls session closed");
+            Application.Quit(failed ? 2 : 0);
+            yield break;
+        }
+        if (V3GameplayBootstrap.SewerFixture)
+        {
+            yield return RunCorridorSewer(game);
+            if (host) yield return Until(() => manager.ConnectedClientsList.Count == 1, "TRAP06 client left");
+            var leave = sessions.LeaveRoomAsync();
+            yield return Until(() => leave.IsCompleted && !manager.IsListening, "TRAP06 session closed");
             Application.Quit(failed ? 2 : 0);
             yield break;
         }

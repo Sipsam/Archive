@@ -10,7 +10,7 @@ namespace TwinEdge.Audio
     {
         public AudioMixerGroup musicOutput, ambienceOutput, effectsOutput;
         public AudioClip[] music, beds;
-        public AudioClip water, rain, lava, flame, charge;
+        public AudioClip water, rain, lava, flame, charge, sewerDrips;
 
         internal AudioClip Music(MusicTheme theme) => music[(int)theme];
         internal AudioClip Bed(AmbientBed bed) => beds[(int)bed];

@@ -235,3 +235,7 @@ Release: https://opengameart.org/content/6-short-water-splashes
 Original: https://opengameart.org/sites/default/files/ezwa-water_splash.7z / water_splash-05.flac
 Use: Oar stroke splash
 Edits: short edge fades, level matched, PCM16 export.
+
+SewerDrips.wav
+Original: Synthesized for Twin Edge V3, November 2026. No third-party source samples.
+Use: Sewer ambience. Mono resonant water droplets with offline short reflections and decaying echo.

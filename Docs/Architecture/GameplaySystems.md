@@ -69,3 +69,7 @@ V3의 `SessionPresentation`은 해당 프레임의 기믹 취소보다 먼저 Es
 장식 파편은 `GameplayEffects`가 씬당 하나의 지연 생성 Particle System, 공유 URP Particles/Unlit 재질, 전환에 쓰던 결정 메시 구조로 재생한다. 최대 160입자와 48m 시야 거리 제한을 두며 추가 실시간 조명을 쓰지 않는다. 월드 지지점 질의는 캐시된 버퍼를 사용한다. `LocalPresentationSettings.EffectPercent`가 신규 입자의 수와 크기를 조절한다. 활성 입자는 크기가 즉시 변하고 0%에서 제거된다. 재접속 시 모션·보석 이벤트 기준을 현재 복제값에서 시작한다. 세션 종료 시 입자를 비우고 씬과 함께 시스템을 해제한다.
 
 [집중 검증](../Playtest/PlaytestGuide.md#v3-pres-09-animation-and-vfx)
+
+## 격리 하수도 이동과 문양
+
+신규 하수도의 0.85 배율은 연속 건조로와 분리된 수로의 발 높이에서 판정한다. 서버가 승인한 물 상태는 기존 PlayerMovement의 독립 속도 요인이다. 기본 보행과 달리기 3.5m/s 및 8.4m/s에 적용하면 2.975m/s 및 7.14m/s다. 경계의 이탈 여유는 3.5cm이며 물 위 점프와 건조로 이동에서 해제된다. 기존 달리기, 점프, 스태미나, PvP 및 보석 물리는 공용 경로를 사용한다. 기존 상층 하수도와 격리 하수도 문양 발판은 CastleGameplay의 동일한 진행, 12개 정답, 승인 표시, Clear 및 공유 해금을 사용한다. [저장 레벨과 격리 경로](TrapCorridorArchitecture.md#v3-trap-06-격리-하수도)

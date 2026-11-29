@@ -305,14 +305,15 @@ namespace TwinEdge.Gameplay
             return true;
         }
 
-        bool TryPlayer(RpcParams rpc, out NetworkObject player, out int slot)
+        bool TryPlayer(RpcParams rpc, out NetworkObject player, out int slot, bool renewalStation = false)
         {
             slot = Slot(rpc.Receive.SenderClientId);
             player = null;
             if (!ready || !IsServer || !game.AcceptsGameplay || slot < 0 ||
                 !NetworkManager.ConnectedClients.TryGetValue(rpc.Receive.SenderClientId, out var peer)) return false;
             player = peer.PlayerObject;
-            return player != null && player.GetComponent<GameplayCharacter>()?.BlocksServerInteraction != true && Contains(player.transform.position);
+            return player != null && player.GetComponent<GameplayCharacter>()?.BlocksServerInteraction != true &&
+                (renewalStation ? NearRenewalPanel(player.transform.position) : Contains(player.transform.position));
         }
 
         static bool Near(NetworkObject player, CastleStation station)
@@ -333,7 +334,8 @@ namespace TwinEdge.Gameplay
         {
             if (!IsSpawned || !game.AcceptsGameplay || slot < 0 || station.Slot >= 0 && station.Slot != slot) return false;
             if (station.Kind is Action.SewerPad or Action.ClearSewer)
-                return Returning && !SewerOpen;
+                return Returning && !SewerOpen &&
+                    (!IsRenewalStation(station) || renewalPanel && renewalPanel.gameObject.activeSelf);
             if (Returning) return false;
             if (game.Phase != FoundationPhase.Outbound) return false;
             if (station.Kind == Action.Collect) return Stage == Stages;
@@ -371,19 +373,24 @@ namespace TwinEdge.Gameplay
             if (!after) return;
             foreach (var door in sewerDoors)
                 if (door) game.PlayLiveCue(AudioCueId.DoorOpen, door.transform.position);
+            if (SewerRouteOpen)
+                foreach (var gate in sewerRenewal.gates) game.PlayLiveCue(AudioCueId.DoorOpen, gate.transform.position);
         }
 
         void EmitPrivatePuzzleCue(NetworkObject player, bool acceptedInput, Vector3 position) =>
             game.EmitWorldCue(acceptedInput ? AudioCueId.PuzzleAccept : AudioCueId.PuzzleError,
                 position, player.OwnerClientId);
 
-        internal void UseRpc(int id, int expectedStage, int revision) => RequestStationUseRpc(id, expectedStage, revision, game.ActionRevision);
+        internal void UseRpc(int id, int expectedStage, int revision) =>
+            RequestStationUseRpc(id, expectedStage, revision, game.MatchIdentity, game.ActionRevision);
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-        void RequestStationUseRpc(int id, int expectedStage, int revision, uint action, RpcParams rpc = default)
+        void RequestStationUseRpc(int id, int expectedStage, int revision, ulong match, uint action, RpcParams rpc = default)
         {
-            if (!game.AcceptsAction(action) || id < 0 || id >= stations.Count || Stage != expectedStage || !TryPlayer(rpc, out var player, out int slot)) return;
+            if (match != game.MatchIdentity || !game.AcceptsAction(action) ||
+                id < 0 || id >= stations.Count || Stage != expectedStage) return;
             CastleStation station = stations[id];
+            if (!TryPlayer(rpc, out var player, out int slot, IsRenewalStation(station))) return;
             var p = progress[slot];
             if (p.Revision != revision || !CanUse(station, slot) || !Near(player, station)) return;
             if (station.Kind is Action.Pad or Action.SewerPad or Action.Signal or Action.ClearSignal or Action.ClearSewer &&

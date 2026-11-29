@@ -18,6 +18,8 @@ namespace TwinEdge.Gameplay
         public byte RouteProgress => (byte)(SlotProgress(0) | SlotProgress(1) << 3);
 
         int SlotProgress(int slot) => (int)route[slot] | (endpoint[slot] ? 4 : 0);
+        internal bool HasRoute(int slot, CorridorRoute path) => route[slot] == path;
+        internal bool ReachedEndpoint(int slot) => endpoint[slot];
 
         public bool FirstDoorCrossing()
         {

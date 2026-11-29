@@ -31,6 +31,8 @@ namespace TwinEdge.Gameplay
         NetworkList<double> activations, sewerPressTimes;
         readonly Transform[] sewerCaps = new Transform[Glyphs.Length];
         readonly Renderer[] sewerPlates = new Renderer[Glyphs.Length];
+        readonly Transform[] renewalCaps = new Transform[Glyphs.Length];
+        readonly Renderer[] renewalPlates = new Renderer[Glyphs.Length];
         MaterialPropertyBlock sewerPlateProperties;
         static readonly int SewerPlateColor = Shader.PropertyToID("_BaseColor");
         static readonly Color SewerAcceptedColor = new(.28f, 1f, .47f);
@@ -49,22 +51,27 @@ namespace TwinEdge.Gameplay
             float z = SewerEntry + 2.8f;
             for (int glyph = 0; glyph < Glyphs.Length; glyph++)
             {
-                var pad = Station(sewer, Action.SewerPad, -1, Stages, glyph,
-                    new Vector3(-24 + glyph * 3.5f, .3f, z), "E: sewer " + Glyphs[glyph]);
-                Block(pad.transform, "Sewer pad base", Vector3.down * .23f, new Vector3(1.98f, .14f, 1.98f), darkMaterial, false);
-                var cap = Group(pad.transform, "Sewer pad cap");
-                cap.localPosition = Vector3.up * .26f;
-                sewerCaps[glyph] = cap;
-                Block(cap, "Sewer plunger", Vector3.down * .35f, new Vector3(.95f, .25f, .95f), darkMaterial, false);
-                sewerPlates[glyph] = Block(cap, "Sewer press plate", Vector3.down * .22f,
-                    new Vector3(1.75f, .16f, 1.75f), accentMaterial, false).GetComponent<Renderer>();
-                Symbol(cap, glyph, 1.45f);
-                Label(pad.transform, Glyphs[glyph], Vector3.up * .8f, 0);
+                BuildSewerPad(sewer, glyph, new Vector3(-24 + glyph * 3.5f, .3f, z), sewerCaps, sewerPlates);
             }
             var clear = Station(sewer, Action.ClearSewer, -1, Stages, 0,
                 new Vector3(-12, .9f, z), "E: clear your sewer entry");
             Label(clear.transform, "CLEAR", Vector3.up * .72f, 0);
             Label(sewer, "SEWER", new Vector3(SewerX, 3f, SewerEntry + .6f), 0, .26f);
+        }
+
+        void BuildSewerPad(Transform parent, int glyph, Vector3 position, Transform[] caps, Renderer[] plates)
+        {
+            var pad = Station(parent, Action.SewerPad, -1, Stages, glyph, position, "E: sewer " + Glyphs[glyph]);
+            Block(pad.transform, "Sewer pad base", Vector3.down * .23f,
+                new Vector3(1.98f, .14f, 1.98f), darkMaterial, false);
+            var cap = Group(pad.transform, "Sewer pad cap");
+            cap.localPosition = Vector3.up * .26f;
+            caps[glyph] = cap;
+            Block(cap, "Sewer plunger", Vector3.down * .35f, new Vector3(.95f, .25f, .95f), darkMaterial, false);
+            plates[glyph] = Block(cap, "Sewer press plate", Vector3.down * .22f,
+                new Vector3(1.75f, .16f, 1.75f), accentMaterial, false).GetComponent<Renderer>();
+            Symbol(cap, glyph, 1.45f);
+            Label(pad.transform, Glyphs[glyph], Vector3.up * .8f, 0);
         }
 
         void DrawSewerPads()
@@ -77,6 +84,11 @@ namespace TwinEdge.Gameplay
                 sewerCaps[glyph].localPosition = Vector3.up * Mathf.Lerp(.26f, .02f, press);
                 sewerPlateProperties.SetColor(SewerPlateColor, Color.Lerp(accentMaterial.color, SewerAcceptedColor, press));
                 sewerPlates[glyph].SetPropertyBlock(sewerPlateProperties);
+                if (renewalPanel && renewalPanel.gameObject.activeSelf)
+                {
+                    renewalCaps[glyph].localPosition = sewerCaps[glyph].localPosition;
+                    renewalPlates[glyph].SetPropertyBlock(sewerPlateProperties);
+                }
             }
         }
 

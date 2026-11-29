@@ -88,3 +88,7 @@ Unity에서 **Tools > Twin Edge > Presentation > Bake Public Course Map** 또는
 대기실의 연결 인원, 승인 닉네임과 슬롯 상태는 표시값이 바뀔 때 문자열을 다시 만든다. 결과 닉네임은 승인값, 경기 시간은 서버 경과 시간의 정수 초를 기준으로 갱신한다.
 
 재경기에서는 NGO가 `V3Gameplay`를 Single로 다시 열고 `LevelBlockoutV3`를 Additive로 다시 연다. 저장된 레벨을 기반으로 기믹의 런타임 바인딩과 초기 스폰을 다시 구성한다. 세션 루트는 NGO의 DontDestroyOnLoad 수명을 사용하며, 새 부트스트랩이 기존 루트에 연결한다. 로컬 닉네임, Master 음량, 미니맵 표시 설정은 기존 PlayerPrefs를 통해 유지한다. [서버 동의 및 복구](Multiplayer.md#결과와-재경기)
+
+## V3 격리 하수도
+
+LevelBlockoutV3의 독립 Stone Sewer 루트는 기존 TrapCorridorLayoutV3 예약 앵커에 정렬된다. 재생성은 SewerGeneratorV3.GenerateAndSave를 사용한다. CastleGameplay의 기존 상층 하수도, 복로 체크포인트, 정상 다섯 함정 및 성채 소켓 마개는 현재 정상 경로에 그대로 있다. 저장 하수도에는 별도 닫힌 철제 문이 있다. [좌표·재질·구조](TrapCorridorArchitecture.md#v3-trap-06-격리-하수도)

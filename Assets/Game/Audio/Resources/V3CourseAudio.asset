@@ -38,3 +38,4 @@ MonoBehaviour:
   lava: {fileID: 8300000, guid: c472c73b2f565b23afdc2737d6f178dc, type: 3}
   flame: {fileID: 8300000, guid: c81a3bb14ddf5a148510f99e69c27d74, type: 3}
   charge: {fileID: 8300000, guid: 6613dfd6f57d52ce9ef6c01e4dfba41d, type: 3}
+  sewerDrips: {fileID: 8300000, guid: a1afdfa3d7fb4522a7b307e596c70078, type: 3}

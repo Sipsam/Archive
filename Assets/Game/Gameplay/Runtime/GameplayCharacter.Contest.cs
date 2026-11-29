@@ -101,6 +101,7 @@ namespace TwinEdge.Gameplay
             ownerJumpSequence = lastJumpSequence = 0;
             if (!IsServer) return;
             stamina.Value = maximumStamina;
+            sewerWetLife.Value = 0;
             corridorStrike.Value = default;
             holder.Value = held.Value = NoPlayer;
             resistance.Value = 0;

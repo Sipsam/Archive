@@ -17,6 +17,7 @@ namespace TwinEdge.Gameplay
         static readonly ProfilerMarker MechanicsCpu = new("TwinEdge.Corridor.Mechanics");
 
         readonly TrapCorridorLayoutV3 layout;
+        readonly SewerLayoutV3 sewer;
         readonly CorridorTrapPresentation presentation;
         readonly NetworkManager network;
         readonly GameStateManager game;
@@ -48,6 +49,7 @@ namespace TwinEdge.Gameplay
             internal GameplayCharacter Character;
             internal ulong Client;
             internal int Life;
+            internal uint Placement;
             internal Vector3 Feet, Center, PreviousFeet;
             internal double PreviousTime, Time;
             internal float SafetyScale;
@@ -80,11 +82,12 @@ namespace TwinEdge.Gameplay
         internal Func<GameplayCharacter, float> SafetySpeedScale { get; set; }
 
         internal CorridorTrapController(NetworkManager network, GameStateManager game,
-            TrapCorridorLayoutV3 layout, CorridorTrapAssets assets, uint? fixedSeed = null)
+            TrapCorridorLayoutV3 layout, CorridorTrapAssets assets, uint? fixedSeed = null, SewerLayoutV3 sewer = null)
         {
             this.network = network;
             this.game = game;
             this.layout = layout;
+            this.sewer = sewer;
             authority = network.IsServer;
             spawns = network.GetComponent<NetworkSpawnCoordinator>();
             seed = fixedSeed ?? unchecked((uint)Guid.NewGuid().GetHashCode());
@@ -193,7 +196,7 @@ namespace TwinEdge.Gameplay
                 using (SchedulerCpu.Auto())
                 {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-                    if (!DamageFixture)
+                    if (!DamageFixture && !SewerPathTestHoldsAdmissions)
 #endif
                         scheduler.Tick(now, supportCheck, safetyCost, admit);
                 }
@@ -214,6 +217,8 @@ namespace TwinEdge.Gameplay
             targets.Clear();
             Array.Clear(seen, 0, seen.Length);
             var castle = CastleGameplay.Current;
+            bool sewerOpen = sewer && castle && castle.SewerRouteOpen &&
+                game.Phase == FoundationPhase.Return && game.CanPlay;
             foreach (var peer in network.ConnectedClientsList)
             {
                 if (!peer.PlayerObject || !spawns.TryGetSlot(peer.ClientId, out int slot) || (uint)slot >= 2 ||
@@ -223,8 +228,16 @@ namespace TwinEdge.Gameplay
                 Vector3 feet = character.transform.position;
                 Vector3 center = capsule.transform.TransformPoint(capsule.center);
                 int life = character.RespawnCount.Value;
+                uint placement = 0;
+                if (sewer)
+                {
+                    placement = character.IsOwner ? character.GetComponent<PlayerMovement>().OwnerPlacementRevision :
+                        character.GetComponent<OwnerNetworkTransform>().ReceivedTeleportRevision;
+                    var capsuleFeet = capsule.transform.TransformPoint(capsule.center - Vector3.up * (capsule.height * .5f));
+                    character.SampleSewerWetServer(sewerOpen ? sewer : null, capsuleFeet);
+                }
                 bool continuous = sample.Character == character && sample.Client == peer.ClientId && sample.Life == life &&
-                    (feet - sample.Feet).sqrMagnitude < 25;
+                    sample.Placement == placement && (feet - sample.Feet).sqrMagnitude < 25;
                 if (!continuous) lifecycle.Cancel(slot);
                 else if (game.CanPlay)
                 {
@@ -232,13 +245,17 @@ namespace TwinEdge.Gameplay
                         lifecycle.FirstDoorCrossing();
                     if (lifecycle.State is CorridorLifecycle.Running or CorridorLifecycle.Paused &&
                         game.Phase == FoundationPhase.Return)
+                    {
+                        if (sewerOpen) TrackSewer(slot, sample.Feet, feet);
                         TrackHall(slot, sample.Feet, feet);
+                    }
                 }
                 var target = new CorridorTrapTarget(slot, life, capsule, continuous ? sample.Center : center,
                     character.NetworkObjectId, RecoveryPending(slot, character));
                 sample.Character = character;
                 sample.Client = peer.ClientId;
                 sample.Life = life;
+                sample.Placement = placement;
                 sample.PreviousFeet = continuous ? sample.Feet : feet;
                 sample.PreviousTime = continuous ? sample.Time : now;
                 sample.Time = now;
@@ -267,6 +284,23 @@ namespace TwinEdge.Gameplay
             if (Crosses(layout.merge, before, after, 3, 1)) lifecycle.Merge(slot);
         }
 
+        void TrackSewer(int slot, Vector3 before, Vector3 after)
+        {
+            const float halfWidth = 3.5f;
+            if (Crosses(sewer.entry, before, after, halfWidth)) lifecycle.Enter(slot, CorridorRoute.Sewer);
+            else if (Crosses(sewer.entry, after, before, halfWidth)) lifecycle.Cancel(slot);
+            if (Crosses(sewer.endpoint, before, after, halfWidth)) lifecycle.End(slot, CorridorRoute.Sewer);
+            else if (Crosses(sewer.endpoint, after, before, halfWidth)) lifecycle.Cancel(slot);
+            if (lifecycle.HasRoute(slot, CorridorRoute.Sewer) && !sewer.Contains(after) &&
+                (!lifecycle.ReachedEndpoint(slot) || !InSewerMergeApproach(after)))
+                lifecycle.Cancel(slot);
+        }
+
+        bool InSewerMergeApproach(Vector3 feet) => feet.x >= layout.merge.position.x - 2f &&
+            feet.x < sewer.interior.max.x && feet.z >= layout.merge.position.z - 3f &&
+            feet.z <= sewer.endpoint.position.z && feet.y >= sewer.interior.min.y &&
+            feet.y < sewer.interior.max.y;
+
         internal static bool Crosses(Transform gate, Vector3 before, Vector3 after, float halfWidth, float depth = 0)
         {
             Vector3 a = gate.InverseTransformPoint(before);
@@ -278,7 +312,8 @@ namespace TwinEdge.Gameplay
             return Mathf.Abs(at.x) < halfWidth && at.y is > -.35f and < 3f;
         }
 
-        // V3-TRAP-06 submits the future sewer's server-approved boundaries here.
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // Kept for the TRAP-04 isolated lifecycle fixture.
         internal void SewerBoundary(GameplayCharacter character, CorridorRouteBoundary boundary)
         {
             if (!TryParticipant(character, out int slot) || game.Phase != FoundationPhase.Return ||
@@ -291,6 +326,7 @@ namespace TwinEdge.Gameplay
                 case CorridorRouteBoundary.Cancel: lifecycle.Cancel(slot); break;
             }
         }
+#endif
 
         internal void ApproveBridge(PlayerMovement player)
         {

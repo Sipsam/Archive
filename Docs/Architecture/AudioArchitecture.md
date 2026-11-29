@@ -89,3 +89,7 @@
 V3-PERF-02의 Windows D3D11 Relay에서 메뉴와 결과에는 한 소스, 산악·성채·복로에는 두 소스, 강과 지하에는 환경 공간음을 포함해 세 소스의 재생을 관측했다. Unity Audio Profiler에서 DSP 및 Streaming CPU와 Decode 버퍼를 기록했다. 오디오 서비스의 포함 시간은 스크립트 마커를 사용했다. 전체 풀 용량은 피어당 25개이며 세션 정리 뒤에는 메뉴 음악 한 소스가 남았다. [구간별 수치와 계측 범위](../Playtest/ValidationSummary.md#오디오-cpu와-스트리밍)
 
 V3-TRAP-04 plays the 14 corridor cues from the server schedule boundaries and approved arrow launches. Each replica suppresses historical snapshot cues. The corridor uses the existing distance, repeat interval, priority and voice rules. Development diagnostics distinguish accepted and rejected requests and record voice exhaustion or cue limits when the existing trace is enabled. [Corridor presentation and synchronization](TrapCorridorArchitecture.md#v3-trap-04-server-scheduling-and-synchronization)
+
+## 격리 하수도 환경음
+
+로컬 피어의 하수도 내부 판정은 저장된 SewerLayoutV3를 사용한다. 기존 CastleRoom bed와 Ambience 출력의 공간음 두 슬롯을 하수도에서 재사용한다. 물 슬롯은 기존 RiverWater의 음량을 낮춰 수로 표면에 놓고, 비 슬롯은 프로젝트에서 합성한 SewerDrips로 전환한다. 드립 클립 자체에 실내 반향이 포함돼 있다. 클립 교체 시 이전 음은 페이드아웃한 뒤 정리한다. 이 구간의 로컬 위치는 공개 지도에 새 구역이나 마커를 추가하지 않는다. 기존 Master와 Ambience 설정을 사용한다. [오디오 고지](../../Assets/Game/Audio/AudioCredits.txt)

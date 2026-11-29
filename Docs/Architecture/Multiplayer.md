@@ -71,3 +71,9 @@ Client가 떠나면 Host의 대기실에 상대 재입장 안내가 표시되고
 The corridor runs on NGO 30 Hz and the existing 0.02 s Fixed Timestep and `OwnerNetworkTransform` movement. Server-scheduled warnings, approved supports and projectile endpoints arrive in ordered revisioned batches. Rejoin has a distinct snapshot before movement around the corridor. The current rematch scene rebuild also retires the corridor controller. [Corridor lifecycle and wire contract](TrapCorridorArchitecture.md#v3-trap-04-server-scheduling-and-synchronization)
 
 격리 신규 회랑에서는 서버가 PlayerObject의 피격 상태 및 절대 기한을 복제한다. 상대의 일정, 화살과 붕괴 지원은 기존 회랑 상태 메시지로 동기화한다. 회랑 피해는 서버 캡슐 표본과 현재 생명에서만 승인하며, 일반 이동은 기존 owner 권한을 사용한다. 수동 재입장은 회랑 복구 슬롯의 입구와 기존 일정·지원 상태를 사용한다. PlayerObject 교체 시 피해 기록은 초기화한다. [회랑 서버 및 복구 계약](TrapCorridorArchitecture.md#v3-trap-05-쓰리-아웃과-경쟁)
+
+## 격리 하수도 상태
+
+OwnerNetworkTransform을 사용하는 현재 슬롯의 복제 캡슐을 기존 회랑 서버 tick에서 샘플링한다. 물 상태는 0이면 건조, 양수이면 해당 생명 번호에 1을 더한 값이다. PlayerObject의 owner 읽기 전용 변수는 전이 시에만 갱신한다. Host는 서버 정본을 읽고 원격 owner는 복제된 현재 생명의 값을 사용한다. 물에 대한 로컬 예측은 사용하지 않는다. 경계 진행 중 위치 불연속, 생명 변경 및 슬롯 제거가 발생하면 미완료 경로를 취소한다. 실제 회랑 또는 하수도 종점과 공통 합류를 지난 두 슬롯의 완료가 기존 일시 정지 계약을 사용한다. [레벨과 경계](TrapCorridorArchitecture.md#v3-trap-06-격리-하수도)
+
+문양 판정은 CastleGameplay의 기존 단계·슬롯 진행 revision 및 거리 검사에 현재 경기 ID 검사를 더한다. 이전 경기 ID와 해당 슬롯의 이전 입력 revision은 거부된다. 비공개 정답과 힌트의 기존 공개 규칙을 유지한다.

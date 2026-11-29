@@ -115,3 +115,7 @@ V3-TRAP-02의 저장 레벨은 승인 치수를 성채 동쪽에 적용한다. �
 ## V3-TRAP-04 implementation reference
 
 The server admission, weighted selection, safety search, state replication and lifecycle use the approved tables above. The existing Castle Return remains the live route until the integration stage. [Server scheduling and synchronization](../Architecture/TrapCorridorArchitecture.md#v3-trap-04-server-scheduling-and-synchronization)
+
+## V3-TRAP-06 구현 참조
+
+격리 하수도의 실제 저장 위치, 건조로·수로·천장 치수, 두 문의 공통 해금 및 갤러리 접속은 [하수도 아키텍처](../Architecture/TrapCorridorArchitecture.md#v3-trap-06-격리-하수도)에 기록한다. 정상 복로 연결은 V3-TRAP-07에서 진행한다.

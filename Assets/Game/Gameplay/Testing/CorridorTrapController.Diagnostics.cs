@@ -11,6 +11,14 @@ namespace TwinEdge.Gameplay
         double nextPressure;
         long damageTicks, damageBytes;
 
+        internal bool SewerPathTestHoldsAdmissions { get; private set; }
+
+        internal void HoldAdmissionsForSewerPathTest()
+        {
+            if (V3GameplayBootstrap.SewerFixture && authority && State == CorridorLifecycle.Paused)
+                SewerPathTestHoldsAdmissions = true;
+        }
+
         partial void BeginDamageProbe()
         {
             if (!DamageFixture) return;
