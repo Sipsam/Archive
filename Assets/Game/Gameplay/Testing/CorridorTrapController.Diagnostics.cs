@@ -9,6 +9,56 @@ namespace TwinEdge.Gameplay
     internal sealed partial class CorridorTrapController
     {
         double nextPressure;
+        long damageTicks, damageBytes;
+
+        partial void BeginDamageProbe()
+        {
+            if (!DamageFixture) return;
+            damageBytes = System.GC.GetAllocatedBytesForCurrentThread();
+            damageTicks = Stopwatch.GetTimestamp();
+        }
+
+        partial void ObserveDamage(CorridorTrapEvent contact, string result)
+        {
+            if (!DamageFixture) return;
+            double cpuUs = (Stopwatch.GetTimestamp() - damageTicks) * (1e6 / Stopwatch.Frequency);
+            long allocated = System.GC.GetAllocatedBytesForCurrentThread() - damageBytes;
+            var character = samples[contact.Slot].Character;
+            var strike = character ? character.CorridorStrike : default;
+            var gem = GemOwnership.Current;
+            Trace($"TRAP05 DAMAGE match={contact.Activation.Match} epoch={contact.Activation.Epoch} sequence={contact.Sequence} tile={contact.Activation.TileId} activation={contact.Activation.Revision} kind={contact.Activation.Kind} projectile={contact.ProjectileId} slot={contact.Slot} contactLife={contact.Life} life={strike.Life} result={result} count={strike.Strikes} state={strike.Revision} stamina={character?.StaminaFraction:F3} slow={strike.SlowUntil:F6} reset={strike.ResetAt:F6} immunity={strike.ImmuneUntil:F6} gem={gem?.State} gemRevision={gem?.Revision} contact={contact.Time:F6} approval={lastServerTick:F6} wall={ProbeWallClock:F6} cpuUs={cpuUs:F2} gcBytes={allocated}");
+        }
+
+        partial void ObserveGemSupport(Vector3 point, Vector3 feet, string reason) =>
+            Trace($"TRAP05 GEM reason={reason} position={point:F4} feet={feet:F4} distance={Vector3.Distance(point, feet + Vector3.up * .65f):F4}");
+
+        partial void ObserveRecovery(int slot, int life, double startedAt) =>
+            Trace($"TRAP05 RECOVERY slot={slot} life={life} elapsed={lastServerTick - startedAt:F6}");
+
+        internal static bool DamageFixture { get; } = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-v3CorridorDamage") >= 0;
+        internal void StartDamageFixture()
+        {
+            if (DamageFixture && authority && game.AcceptsGameplay && game.Phase == FoundationPhase.Return)
+                lifecycle.FirstDoorCrossing();
+        }
+
+        internal CorridorTrapActivation ScheduleDamageFixture(CorridorTrapKind kind, int index, uint seed,
+            double extraLead = 0)
+        {
+            if (!DamageFixture || !authority || State != CorridorLifecycle.Running)
+                throw new System.InvalidOperationException("TRAP05 fixture has no authority");
+            var prior = scheduler.ActivationAt(index);
+            var activation = new CorridorTrapActivation(kind, layout.tiles[index], game.MatchIdentity, epoch,
+                prior.Revision + 1, lastServerTick + CorridorTrapScheduler.ScheduleLead + extraLead, seed);
+            if (!Admit(activation)) throw new System.InvalidOperationException($"TRAP05 fixture admission failed for tile {index + 1}");
+            scheduler.RecordFixtureActivation(activation);
+            return activation;
+        }
+
+        internal bool SampledFixturePosition(int slot, Vector3 feet) =>
+            seen[slot] && (samples[slot].Feet - feet).sqrMagnitude < .16f;
+
+        internal uint FixtureNextRevision(int index) => scheduler.ActivationAt(index).Revision + 1;
         int sampleProjectile;
 
         internal static double ProbeWallClock => Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
@@ -38,7 +88,7 @@ namespace TwinEdge.Gameplay
         partial void ObserveSafetyResult(int slot, int candidate, CorridorSafetyFailure failure, double duration)
         {
             SafetySamples++;
-            Trace($"TRAP04 SAFETY slot={slot} time={lastServerTick:F6} tile={candidate} reasons={(int)failure} duration={duration:F3}");
+            Trace($"TRAP04 SAFETY slot={slot} time={lastServerTick:F6} tile={candidate} reasons={(int)failure} duration={duration:F3} speed={samples[slot].SafetyScale:F3} scale={samples[slot].Character.CorridorSpeedScale:F2}");
         }
 
         partial void ObserveServerSample(double now, int slot, Vector3 feet)

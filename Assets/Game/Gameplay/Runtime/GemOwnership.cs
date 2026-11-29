@@ -38,6 +38,7 @@ namespace TwinEdge.Gameplay
             game.Transition.GemRevision == revision.Value && State == GemState.Carried;
         internal Material VisualMaterial => model ? model.GetComponentInChildren<Renderer>(true)?.sharedMaterial : null;
         internal Vector3 Position => position.Value;
+        internal uint Revision => revision.Value;
         internal bool CanAcquire => State is GemState.Available or GemState.Dropped or GemState.Relocated;
 
         void Awake()
@@ -152,8 +153,30 @@ namespace TwinEdge.Gameplay
             lastDroppedCarrier = carrier;
             droppedFrame = Time.frameCount;
             dropFallback = lastSafeDrop ?? RecoveryPoint(feet);
+            var corridor = V3GameplayBootstrap.Current?.Corridor;
+            if (corridor?.OwnsGemSupport(feet) == true)
+            {
+                Release(GemState.Dropped, corridor.ResolveGemDrop(feet));
+                return true;
+            }
             Release(GemState.Dropped, TryDropPoint(feet, out var safe) ? safe : dropFallback);
             return true;
+        }
+
+        internal void DropForCorridorServer(CorridorTrapController corridor, ulong carrier, Vector3 feet)
+        {
+            if (!IsSpawned || !IsServer || game.Phase != FoundationPhase.Return ||
+                State != GemState.Carried || Owner != carrier) return;
+            lastDroppedCarrier = ulong.MaxValue;
+            droppedFrame = Time.frameCount;
+            Release(GemState.Dropped, corridor.ResolveGemDrop(feet));
+        }
+
+        internal void RecoverCorridorDropServer(CorridorTrapController corridor)
+        {
+            if (!IsSpawned || !IsServer || State != GemState.Dropped || !corridor.OwnsGemSupport(Position) ||
+                corridor.IsSupportedGemPoint(Position)) return;
+            Release(GemState.Dropped, corridor.ResolveGemDrop(Position - Vector3.up * .65f));
         }
 
         bool TryDropPoint(Vector3 feet, out Vector3 point)
@@ -231,6 +254,7 @@ namespace TwinEdge.Gameplay
         internal void TickDroppedServer()
         {
             if (State != GemState.Dropped || NetworkManager.ServerTime.Time < nextGroundCheck) return;
+            if (V3GameplayBootstrap.Current?.Corridor?.OwnsGemSupport(Position) == true) return;
             nextGroundCheck = NetworkManager.ServerTime.Time + .25;
             if (!TryDropPoint(Position - Vector3.up * .65f, out Vector3 point) &&
                 !TryDropPoint(dropFallback - Vector3.up * .65f, out point))

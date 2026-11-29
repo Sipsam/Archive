@@ -43,7 +43,9 @@ public sealed class PlayerMovement : NetworkBehaviour
 
     internal float GroundMoveSpeed(bool sprint) => moveSpeed * (sprint ? SprintMultiplier : 1f);
 
-    internal float GroundSpeedScale => movementSpeedMultiplier.Value *
+    internal float GroundSpeedScale => BaseGroundSpeedScale * (contest?.CorridorSpeedScale ?? 1f);
+
+    internal float BaseGroundSpeedScale => movementSpeedMultiplier.Value *
         (IsSpawned
             ? (TwinEdge.Gameplay.CastleGameplay.Current?.SpeedScale(this) ?? 1f) *
               (TwinEdge.Gameplay.UndergroundGameplay.Current?.SpeedScale(this) ?? 1f)

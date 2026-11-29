@@ -147,6 +147,15 @@ namespace TwinEdge.Gameplay
             return 0;
         }
 
+#if UNITY_EDITOR
+        public float RouteDistanceForReview(int tileId, Vector3 waypoint)
+        {
+            for (int i = 0; i < count; i++)
+                if (indices[i] == tileId - 1 && points[i] == waypoint) return distance[i];
+            return float.PositiveInfinity;
+        }
+#endif
+
         bool PathFits(int node, double now, CorridorTrapScheduler scheduler, int proposed, double warningStart)
         {
             for (int local = 0; local < 9; local++)

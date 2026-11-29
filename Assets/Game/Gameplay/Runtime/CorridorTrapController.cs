@@ -48,7 +48,9 @@ namespace TwinEdge.Gameplay
             internal GameplayCharacter Character;
             internal ulong Client;
             internal int Life;
-            internal Vector3 Feet, Center;
+            internal Vector3 Feet, Center, PreviousFeet;
+            internal double PreviousTime, Time;
+            internal float SafetyScale;
             internal double FailedSince;
             internal bool HadCandidate, DensityFailure;
         }
@@ -96,6 +98,7 @@ namespace TwinEdge.Gameplay
             mechanics = new CorridorTrapMechanics(layout, authority, game.MatchIdentity, 0, presentation, !authority);
             if (authority)
             {
+                SafetySpeedScale = character => character.CorridorSpeedScale;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                 mechanics.TraceAuthority = true;
 #endif
@@ -154,8 +157,12 @@ namespace TwinEdge.Gameplay
             SamplePeers(now);
             lifecycle.Resolve();
             if (State != lifecycle.State || epoch != lifecycle.Epoch) ApplyLifecycle(now);
+            ConfirmCorridorRecoveries();
 
             using (MechanicsCpu.Auto()) mechanics.Tick(now, targets);
+            for (int slot = 0; slot < samples.Length; slot++)
+                if (seen[slot]) UpdateDamageRegion(slot, samples[slot].Feet, now);
+            if (supportChanges.Count != 0) GemOwnership.Current?.RecoverCorridorDropServer(this);
             if (State == CorridorLifecycle.Running)
             {
                 bool assess = now >= nextSafety;
@@ -164,17 +171,32 @@ namespace TwinEdge.Gameplay
                 {
                     var target = targets[i];
                     ref var sample = ref samples[target.Slot];
-                    if (assess)
+                    if (sample.Character.RespawnCount.Value != target.Life || RecoveryPending(target.Slot, sample.Character))
+                    {
+                        sample.HadCandidate = false;
+                        continue;
+                    }
+                    bool sprint = sample.Character.CorridorSprintAllowed;
+                    float scale = SafetySpeedScale?.Invoke(sample.Character) ?? 1;
+                    var movement = sample.Character.GetComponent<PlayerMovement>();
+                    float groundSpeed = sample.Character.CorridorWalkAllowed ?
+                        movement.GroundMoveSpeed(sprint) * movement.BaseGroundSpeedScale : 0;
+                    float speed = groundSpeed * scale;
+                    if (assess || sample.SafetyScale != speed)
                     {
                         using var measure = SafetyCpu.Auto();
-                        bool sprint = sample.Character.SprintAllowed;
-                        float speed = sample.Character.GetComponent<PlayerMovement>().GroundMoveSpeed(sprint);
-                        safety[target.Slot].Sample(target, sample.Feet, speed,
-                            SafetySpeedScale?.Invoke(sample.Character) ?? 1);
+                        sample.SafetyScale = speed;
+                        safety[target.Slot].Sample(target, sample.Feet, groundSpeed, scale);
                     }
                     sample.HadCandidate = safety[target.Slot].Evaluate(scheduler, now) != 0;
                 }
-                using (SchedulerCpu.Auto()) scheduler.Tick(now, supportCheck, safetyCost, admit);
+                using (SchedulerCpu.Auto())
+                {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                    if (!DamageFixture)
+#endif
+                        scheduler.Tick(now, supportCheck, safetyCost, admit);
+                }
                 if (assess) ObserveSafety(now);
             }
 
@@ -212,10 +234,14 @@ namespace TwinEdge.Gameplay
                         game.Phase == FoundationPhase.Return)
                         TrackHall(slot, sample.Feet, feet);
                 }
-                var target = new CorridorTrapTarget(slot, life, capsule, continuous ? sample.Center : center);
+                var target = new CorridorTrapTarget(slot, life, capsule, continuous ? sample.Center : center,
+                    character.NetworkObjectId, RecoveryPending(slot, character));
                 sample.Character = character;
                 sample.Client = peer.ClientId;
                 sample.Life = life;
+                sample.PreviousFeet = continuous ? sample.Feet : feet;
+                sample.PreviousTime = continuous ? sample.Time : now;
+                sample.Time = now;
                 sample.Feet = feet;
                 sample.Center = center;
                 seen[slot] = true;
@@ -269,7 +295,10 @@ namespace TwinEdge.Gameplay
         internal void ApproveBridge(PlayerMovement player)
         {
             if (player && TryParticipant(player.GetComponent<GameplayCharacter>(), out int slot))
+            {
                 lifecycle.ApproveBridge(slot);
+                resumeAtEntrance[slot] = false;
+            }
         }
 
         bool TryParticipant(GameplayCharacter character, out int slot)
@@ -327,13 +356,7 @@ namespace TwinEdge.Gameplay
 
         void OnDetection(CorridorTrapEvent contact)
         {
-            if (State != CorridorLifecycle.Running || contact.Activation.Match != game.MatchIdentity ||
-                contact.Activation.Epoch != epoch || (uint)contact.Slot >= 2) return;
-            ref var sample = ref samples[contact.Slot];
-            if (!sample.Character || sample.Life != contact.Life || !TryParticipant(sample.Character, out int slot) ||
-                slot != contact.Slot || sample.Client != sample.Character.OwnerClientId) return;
-            if (contact.EventKind == CorridorTrapEventKind.Shock)
-                ObserveShock(sample.Character.TryApplyCorridorShockServer(contact));
+            using (DamageCpu.Auto()) ProcessDetection(contact);
             Detected?.Invoke(contact);
         }
 
@@ -357,7 +380,8 @@ namespace TwinEdge.Gameplay
             for (int i = 0; i < seen.Length; i++)
             {
                 ref var sample = ref samples[i];
-                if (!seen[i] || !safety[i].Applicable)
+                if (!seen[i] || !safety[i].Applicable ||
+                    samples[i].Life != samples[i].Character.RespawnCount.Value || RecoveryPending(i, sample.Character))
                 {
                     sample.FailedSince = 0;
                     sample.DensityFailure = false;

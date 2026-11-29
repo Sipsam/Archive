@@ -76,11 +76,12 @@ namespace TwinEdge.Gameplay
             AddMarker("NetworkMessageManager.SendBatch");
             AddMarker("NetworkMessageManager.ReceiveBatchBatch");
             AddMarker("GC Allocated In Frame");
-            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-v3CorridorScheduling") >= 0)
+            if (CorridorTrapController.DamageFixture || Array.IndexOf(Environment.GetCommandLineArgs(), "-v3CorridorScheduling") >= 0)
             {
                 AddMarker("TwinEdge.Corridor.Schedule");
                 AddMarker("TwinEdge.Corridor.Safety");
                 AddMarker("TwinEdge.Corridor.Mechanics");
+                if (CorridorTrapController.DamageFixture) AddMarker("TwinEdge.Corridor.Damage");
             }
             frames.WriteLine("time,segment,frameMs,gpuMs," +
                 string.Join(",", markerNames.Select(name => name + ".count," + name + ".value")));

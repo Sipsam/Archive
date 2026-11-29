@@ -215,7 +215,8 @@ namespace TwinEdge.Gameplay
                 var palette = commissionedCorridorAssets;
                 bool enabled = palette && corridorLayout.commissioningSeals.All(seal => !seal.enabled);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-                if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-v3CorridorScheduling") >= 0)
+                if (CorridorTrapController.DamageFixture ||
+                    System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-v3CorridorScheduling") >= 0)
                 {
                     palette = Resources.FindObjectsOfTypeAll<CorridorTrapAssets>().Single();
                     enabled = true;

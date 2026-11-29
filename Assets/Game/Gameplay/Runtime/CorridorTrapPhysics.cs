@@ -6,15 +6,20 @@ namespace TwinEdge.Gameplay
     public readonly struct CorridorTrapTarget
     {
         public readonly int Slot, Life;
+        internal readonly ulong PlayerObject;
+        internal readonly bool RecoveryPending;
         public readonly Vector3 PreviousCenter, Center;
         public readonly float Radius, HalfAxis;
 
         // Positions must refer to the same life and consecutive clock samples. After a
         // respawn or teleport, pass the current center as the previous center as well.
-        public CorridorTrapTarget(int slot, int life, CharacterController controller, Vector3 previousCenter)
+        public CorridorTrapTarget(int slot, int life, CharacterController controller, Vector3 previousCenter,
+            ulong playerObject = 0, bool recoveryPending = false)
         {
             Slot = slot;
             Life = life;
+            PlayerObject = playerObject;
+            RecoveryPending = recoveryPending;
             Center = controller.transform.TransformPoint(controller.center);
             PreviousCenter = previousCenter;
             Vector3 scale = controller.transform.lossyScale;

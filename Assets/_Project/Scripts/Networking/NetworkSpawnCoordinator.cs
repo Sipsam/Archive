@@ -257,6 +257,12 @@ public sealed class NetworkSpawnCoordinator : MonoBehaviour
 
     private static Pose GetSpawnPose(Transform spawnPoint, int slot, out string label)
     {
+        if (TwinEdge.Gameplay.V3GameplayBootstrap.Current?.Corridor is { } corridor &&
+            corridor.TryResumeAtEntrance(slot, out Pose corridorPose))
+        {
+            label = TwinEdge.Gameplay.CorridorTrapController.EntranceCheckpoint;
+            return corridorPose;
+        }
         var underground = TwinEdge.Gameplay.UndergroundGameplay.Current;
         if (underground != null && underground.TryResume(slot, out Pose undergroundPose, out label)) return undergroundPose;
         var castle = TwinEdge.Gameplay.CastleGameplay.Current;

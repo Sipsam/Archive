@@ -94,6 +94,62 @@ namespace TwinEdge.Levels.Editor
             }
         }
 
+        public static void ValidateDamage()
+        {
+            CorridorDamageStateChecks.Run();
+            ValidateSaved();
+            TrapCorridorSchedulingReview.ValidateSafety();
+            DamageSafety(OpenLayout());
+        }
+
+        static void DamageSafety(TrapCorridorLayoutV3 layout)
+        {
+            var probe = Probe();
+            try
+            {
+                var search = new CorridorTrapSafety(layout);
+                var scheduler = new CorridorTrapScheduler(layout.tiles, 1, 1, 1, 0);
+                var sites = new[] { ClearTile(layout), layout.tiles.First(tile => tile.obstacle) };
+                foreach (var tile in sites)
+                {
+                    Place(probe, tile.worldCenter);
+                    var target = new CorridorTrapTarget(0, 1, probe, Center(probe));
+                    var diagonal = layout.tiles[TileId(tile.row + 1, tile.column + 1) - 1];
+                    foreach (float scale in new[] { 1f, .85f, .70f })
+                    {
+                        search.Sample(target, probe.transform.position, 3.5f, scale);
+                        float length = search.RouteDistanceForReview(diagonal.id, diagonal.worldCenter);
+                        float straight = Vector3.Distance(tile.worldCenter, diagonal.worldCenter);
+                        Require(float.IsFinite(length) && (tile.obstacle ? length > straight + .05f :
+                            Mathf.Abs(length - straight) < .05f), "TRAP05 capsule diagonal or pier detour");
+                        int failures = 0;
+                        int successes = 0;
+                        double firstSuccess = -1;
+                        CorridorSafetyFailure reasons = 0;
+                        for (int sample = 0; sample <= 30; sample++)
+                        {
+                            double warning = sample * .05;
+                            if (search.Evaluate(scheduler, 0, tile.id - 1, warning) == 0)
+                            {
+                                failures++;
+                                reasons |= search.Failure;
+                            }
+                            else
+                            {
+                                successes++;
+                                if (firstSuccess < 0) firstSuccess = warning;
+                            }
+                        }
+                        Require(successes > 0 && failures > 0, "TRAP05 safety timing window at actual ground speed");
+                        Debug.Log($"TRAP05 SAFETY tile={tile.id} pier={tile.obstacle != null} scale={scale:F2} " +
+                            $"pass={successes} fail={failures} firstLead={firstSuccess:F2} reasons={reasons} " +
+                            $"diagonalDistance={length:F4} walkSeconds={length / (3.5f * scale):F4}");
+                    }
+                }
+            }
+            finally { Object.DestroyImmediate(probe.gameObject); }
+        }
+
         static void Definitions(TrapCorridorLayoutV3 layout)
         {
             double[] warningStart = { .8, 1, .8, 1, 1, .9, .9 };

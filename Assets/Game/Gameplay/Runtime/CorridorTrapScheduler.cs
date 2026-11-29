@@ -60,6 +60,11 @@ namespace TwinEdge.Gameplay
         public static double Target(int zone) => Targets[zone];
         public CorridorTrapActivation ActivationAt(int index) => schedules[index].Activation;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal void RecordFixtureActivation(CorridorTrapActivation activation) =>
+            schedules[activation.TileId - 1].Activation = activation;
+#endif
+
         public void Tick(double now, Func<int, bool> hasSupport,
             Func<int, double, int> safetyCost, Func<CorridorTrapActivation, bool> admit)
         {

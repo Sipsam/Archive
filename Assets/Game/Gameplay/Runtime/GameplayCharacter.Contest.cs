@@ -29,6 +29,7 @@ namespace TwinEdge.Gameplay
         [SerializeField, Min(1)] int resistancePresses = 7;
 
         readonly NetworkVariable<float> stamina = new();
+        readonly NetworkVariable<CorridorStrikeState> corridorStrike = new();
         readonly NetworkVariable<ulong> holder = new(NoPlayer), held = new(NoPlayer);
         readonly NetworkVariable<int> resistance = new();
         readonly NetworkVariable<double> attackStartedAt = new(), hitReactAt = new();
@@ -43,6 +44,7 @@ namespace TwinEdge.Gameplay
         CharacterController carryCollisionPeer;
         readonly Queue<(double Time, Vector3 Feet)> recentLiftTargets = new();
         double recoverAt, spentAt, sprintIntentUntil, lastResistance, nextJumpAt, respawnUntil;
+        double corridorClock;
         float nextSprintSend, ownerJumpDeadline, ownerMotionClock, grabObstructedSince;
         float ownerShockRemaining;
         bool ownerJumpAccepted, ownerMotionStarted, strikePending;
@@ -58,6 +60,24 @@ namespace TwinEdge.Gameplay
         internal int OwnerLife => ownerLife;
         internal bool HasStamina => stamina.Value > 0;
         internal bool SprintAllowed => IsSpawned && sprintUntil.Value > Now && stamina.Value > 0;
+        internal bool CorridorWalkAllowed => holder.Value == NoPlayer && Now >= disabledUntil.Value && !SpecialMovement && !Attached;
+        internal bool CorridorSprintAllowed => SprintAllowed && CanSprintServer();
+        internal CorridorStrikeState CorridorStrike => corridorStrike.Value;
+        internal float CorridorSpeedScale
+        {
+            get
+            {
+                if (!IsSpawned || !contestGame) return 1f;
+                var strike = corridorStrike.Value;
+                var corridor = V3GameplayBootstrap.Current?.Corridor;
+                if (corridor == null || strike.Match != contestGame.MatchIdentity || strike.Epoch < corridor.Epoch ||
+                    strike.Life != (IsServer ? RespawnCount.Value : ownerLife)) return 1f;
+                if (IsServer) return strike.SpeedScale(Now);
+                // NGO can correct its replica clock backwards. Expired slows stay expired.
+                corridorClock = System.Math.Max(corridorClock, Now);
+                return strike.SpeedScale(corridorClock);
+            }
+        }
         internal Transform CarriedOpponent => IsSpawned && held.Value != NoPlayer ? Peer(held.Value)?.transform : null;
         internal bool IsHeldForCamera => IsSpawned && (holder.Value != NoPlayer || ownerMotion == ContestMotion.Held);
         internal bool BlocksContestImpulse => ownerMotion != ContestMotion.Free;
@@ -76,10 +96,12 @@ namespace TwinEdge.Gameplay
             contestController = GetComponent<CharacterController>();
             contestInput = GetComponent<GameplayInput>();
             ResetContestOwner(RespawnCount.Value);
+            corridorClock = 0;
             nextSprintSend = 0;
             ownerJumpSequence = lastJumpSequence = 0;
             if (!IsServer) return;
             stamina.Value = maximumStamina;
+            corridorStrike.Value = default;
             holder.Value = held.Value = NoPlayer;
             resistance.Value = 0;
             attackAt.Value = throwPoseUntil.Value = grabAt.Value = holdBegan.Value = disabledUntil.Value = sprintUntil.Value = 0;
@@ -236,6 +258,26 @@ namespace TwinEdge.Gameplay
             spentAt = Now;
             if (stamina.Value <= 0) recoverAt = Now + emptyRecoveryDelay;
             return true;
+        }
+
+        internal void SetCorridorStrikeServer(CorridorStrikeState strike)
+        {
+            if (!IsServer) return;
+            strike.Revision = corridorStrike.Value.Revision + 1;
+            corridorStrike.Value = strike;
+        }
+
+        internal void ApplyCorridorStrikeStaminaServer(int strikes)
+        {
+            if (!IsServer) return;
+            SpendStamina(strikes == 1 ? stamina.Value * .5f : maximumStamina * .30f);
+            if (stamina.Value <= 0)
+            {
+                sprintIntentUntil = 0;
+                sprintUntil.Value = 0;
+                if (held.Value != NoPlayer) EndCarryServer(Vector3.zero);
+            }
+            hitReactAt.Value = Now;
         }
 
         internal void ClearTransitionIntentServer()

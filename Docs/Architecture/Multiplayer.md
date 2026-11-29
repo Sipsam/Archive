@@ -20,7 +20,7 @@ V3의 NGO 연결 페이로드는 지난번 사용한 닉네임을 기본값으�
 | 다리·강 | 서버가 운반 승인·설치·붕괴·선체·위험 판정·순위·복구를 관리한다. 탑승자는 복제된 선체로부터 좌석 자세를 계산한다. 각 피어는 같은 서버 장애물 목록을 표시하고 선체 스냅샷의 피해 횟수와 서버 시각으로 피격 표시를 계산한다. |
 | 성채·지하 | 서버가 슬롯·거리·진행 단계·입력 revision과 발판 기한을 검증한다. 비공개 힌트와 번호는 해당 소유자에게만 전달한다. 공통 퍼즐 상태와 기한을 복제한다. 문 발판은 서버가 승인한 문양으로 상판을 내리고, 하수도 벽판은 양쪽 입력을 승인하고 단계를 넘긴 뒤에야 순서를 표시한다. 복로 하수도는 다음 문양을 검증해 승인한 버튼의 서버 시각과 슬롯별 진행을 복제한다. 지하 함정의 전조와 공격은 공유 시작 시각을 사용하며 피격은 서버가 판단한다. |
 | PvP·스태미나 | 서버는 입력 소유자, 생명 ID, 상태, 거리, 방향, 시야, 쿨다운과 잠금을 확인한다. 공격 요청과 0.18초 뒤 충돌 검사에 서버 시간을 사용한다. 준비와 피격 시각 및 잡기 관계를 복제해 양쪽 피어에서 자세를 표시한다. 승인 충격은 피해 소유자가 적용한다. 점프는 로컬 선행 입력과 서버 소비 검증을 사용하고, 달리기는 짧은 서버 임대로 유지한다. |
-| 보석·결승 | 서버가 보석 상태·소유자·revision과 승자·시간을 복제한다. 같은 revision의 동시 픽업은 첫 유효 요청만 수락한다. 드롭은 다음 서버 프레임부터 획득할 수 있다. 같은 프레임의 사망은 피격 드롭을 덮어쓴다. |
+| 보석·결승 | 서버가 보석 상태·소유자·revision과 승자·시간을 복제한다. 같은 revision의 동시 픽업은 첫 유효 요청만 수락한다. 드롭은 다음 서버 프레임부터 획득할 수 있다. 기존 지역에서는 같은 프레임의 사망이 피격 드롭을 덮어쓴다. 신규 회랑 사망은 서버에서 확정한 현장 드롭을 보존한다. |
 
 서버는 경기 시작 시 슬롯별 망토 색상 인덱스를 골라 복제한다. 망토 색상은 리스폰 후 유지되고 같은 방에 재접속하면 기존 슬롯에서 복원된다.
 
@@ -69,3 +69,5 @@ Client가 떠나면 Host의 대기실에 상대 재입장 안내가 표시되고
 ## V3 trap corridor state
 
 The corridor runs on NGO 30 Hz and the existing 0.02 s Fixed Timestep and `OwnerNetworkTransform` movement. Server-scheduled warnings, approved supports and projectile endpoints arrive in ordered revisioned batches. Rejoin has a distinct snapshot before movement around the corridor. The current rematch scene rebuild also retires the corridor controller. [Corridor lifecycle and wire contract](TrapCorridorArchitecture.md#v3-trap-04-server-scheduling-and-synchronization)
+
+격리 신규 회랑에서는 서버가 PlayerObject의 피격 상태 및 절대 기한을 복제한다. 상대의 일정, 화살과 붕괴 지원은 기존 회랑 상태 메시지로 동기화한다. 회랑 피해는 서버 캡슐 표본과 현재 생명에서만 승인하며, 일반 이동은 기존 owner 권한을 사용한다. 수동 재입장은 회랑 복구 슬롯의 입구와 기존 일정·지원 상태를 사용한다. PlayerObject 교체 시 피해 기록은 초기화한다. [회랑 서버 및 복구 계약](TrapCorridorArchitecture.md#v3-trap-05-쓰리-아웃과-경쟁)

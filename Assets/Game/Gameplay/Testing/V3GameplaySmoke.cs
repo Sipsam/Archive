@@ -120,6 +120,15 @@ public sealed partial class V3GameplaySmoke : MonoBehaviour
             Application.Quit(failed ? 2 : 0);
             yield break;
         }
+        if (CorridorTrapController.DamageFixture)
+        {
+            yield return RunCorridorDamage(game);
+            if (host) yield return Until(() => manager.ConnectedClientsList.Count == 1, "TRAP05 client left");
+            var leave = sessions.LeaveRoomAsync();
+            yield return Until(() => leave.IsCompleted && !manager.IsListening, "TRAP05 session closed");
+            Application.Quit(failed ? 2 : 0);
+            yield break;
+        }
         if (Environment.GetCommandLineArgs().Contains("-v3CorridorScheduling"))
         {
             yield return RunCorridorScheduling(game, remote);

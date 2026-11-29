@@ -90,13 +90,21 @@ public sealed class RespawnManager : NetworkBehaviour
         Debug.Log($"Checkpoint set for client {player.OwnerClientId}.", player);
     }
 
-    public void RespawnPlayer(PlayerMovement player, bool useAssignedCheckpoint = false)
+    public void RespawnPlayer(PlayerMovement player, bool useAssignedCheckpoint = false) =>
+        Respawn(player, useAssignedCheckpoint, false);
+
+    internal void RespawnCorridorServer(PlayerMovement player) => Respawn(player, true, true);
+
+    private void Respawn(PlayerMovement player, bool useAssignedCheckpoint, bool corridor)
     {
         if (!IsServer || player == null || !player.IsSpawned)
         {
             return;
         }
 
+        var character = player.GetComponent<TwinEdge.Gameplay.GameplayCharacter>();
+        if (!corridor && !useAssignedCheckpoint &&
+            TwinEdge.Gameplay.V3GameplayBootstrap.Current?.Corridor?.TryHandleRegionalDeath(character) == true) return;
         if (!useAssignedCheckpoint && TwinEdge.Gameplay.RiverGameplay.Current?.TryRecoverRiderServer(player) == true) return;
         if (!useAssignedCheckpoint && lastRespawnTimes.TryGetValue(player.OwnerClientId, out float lastTime) && Time.time - lastTime < 0.75f)
             return;
@@ -104,10 +112,10 @@ public sealed class RespawnManager : NetworkBehaviour
 
         lastBridgeFeet.TryGetValue(player.OwnerClientId, out Vector3 bridgeFeet);
         lastSupportedFeet.TryGetValue(player.OwnerClientId, out Vector3 supportedFeet);
-        TwinEdge.Gameplay.GemOwnership.Current?.BeforeRespawnServer(player,
-            lastBridgeFeet.ContainsKey(player.OwnerClientId) ? bridgeFeet : null,
-            lastSupportedFeet.ContainsKey(player.OwnerClientId) ? supportedFeet : null);
-        var character = player.GetComponent<TwinEdge.Gameplay.GameplayCharacter>();
+        if (!corridor)
+            TwinEdge.Gameplay.GemOwnership.Current?.BeforeRespawnServer(player,
+                lastBridgeFeet.ContainsKey(player.OwnerClientId) ? bridgeFeet : null,
+                lastSupportedFeet.ContainsKey(player.OwnerClientId) ? supportedFeet : null);
         character?.BeforeContestRespawnServer();
         bool regionalCheckpoint = !useAssignedCheckpoint &&
             (TwinEdge.Gameplay.UndergroundGameplay.Current?.AssignDeathCheckpoint(player) == true ||

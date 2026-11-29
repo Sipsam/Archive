@@ -179,7 +179,25 @@ public sealed partial class V3GameplaySmoke
         yield return ControlBarrier("schedule-after-stop");
         yield return new WaitForSeconds(1.25f);
         Check(controller.Announced == stopped, "TRAP04 no admissions after final stop");
-        if (host) ContestPlace(MarkerPoint("Mountain.V3.ReturnFinish"), Quaternion.identity);
+        if (host)
+        {
+            if (gem.CanAcquire)
+            {
+                // TRAP-05 can drop the carrier's gem during the live hall portion.
+                // Use the usual pickup before staging the finish station.
+                ContestPlace(gem.Position, Quaternion.identity);
+                yield return Until(() => player.IsGrounded, "TRAP04 staged next to dropped gem");
+                double deadline = Time.realtimeSinceStartupAsDouble + 5;
+                while (gem.CanAcquire && Time.realtimeSinceStartupAsDouble < deadline)
+                {
+                    gem.RequestAcquire();
+                    yield return new WaitForSeconds(.2f);
+                }
+            }
+            Check(gem.State == GemState.Carried && gem.Owner == manager.LocalClientId,
+                "TRAP04 actual gem ownership before finish");
+            ContestPlace(MarkerPoint("Mountain.V3.ReturnFinish"), Quaternion.identity);
+        }
         yield return Until(() => game.Phase == FoundationPhase.Finished, "TRAP04 fixture approved match finish", 20);
         game.SetRematchConsentRpc(oldMatch, true);
         yield return Until(() => Bootstrap.state && Bootstrap.state.IsSpawned && Bootstrap.state.MatchIdentity != oldMatch &&

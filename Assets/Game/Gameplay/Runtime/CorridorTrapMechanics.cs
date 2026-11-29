@@ -21,6 +21,8 @@ namespace TwinEdge.Gameplay
         public readonly Vector3 Position;
         public readonly int ProjectileId;
         public readonly Vector3 ShockDisplacement;
+        internal readonly ulong Sequence;
+        internal readonly ulong PlayerObject;
 
         internal CorridorTrapEvent(CorridorTrapEventKind eventKind, CorridorTrapActivation activation,
             CorridorTrapTarget target, double time, Vector3 position, int projectileId = 0)
@@ -33,6 +35,14 @@ namespace TwinEdge.Gameplay
             Position = position;
             ProjectileId = projectileId;
             ShockDisplacement = eventKind == CorridorTrapEventKind.Shock ? activation.ShockDirection * 5 : Vector3.zero;
+            Sequence = 0;
+            PlayerObject = target.PlayerObject;
+        }
+
+        internal CorridorTrapEvent(CorridorTrapEvent contact, ulong sequence)
+        {
+            this = contact;
+            Sequence = sequence;
         }
     }
 
@@ -62,7 +72,7 @@ namespace TwinEdge.Gameplay
             internal CorridorTrapView View;
             internal int NextShot;
             internal bool Open, RendererWasEnabled, SupportWasEnabled, Retired;
-            internal readonly Dictionary<(int Slot, int Life), double> SpecialEvents = new();
+            internal readonly Dictionary<(int Slot, ulong PlayerObject, int Life), double> SpecialEvents = new();
         }
 
         struct Arrow
@@ -92,6 +102,7 @@ namespace TwinEdge.Gameplay
         RaycastHit[] hits = new RaycastHit[16];
         Collider[] overlaps = new Collider[8];
         int nextProjectile;
+        ulong contactSequence;
         double previous = double.NegativeInfinity;
         bool ticking, disposed;
 
@@ -220,7 +231,7 @@ namespace TwinEdge.Gameplay
                 previous = now;
                 foreach (var edge in projectileEvents) ProjectileChanged?.Invoke(edge);
                 if (events.Count > 1) events.Sort(ContactOrder);
-                foreach (var contact in events) Detected?.Invoke(contact);
+                foreach (var contact in events) Detected?.Invoke(new CorridorTrapEvent(contact, ++contactSequence));
             }
             finally
             {
@@ -238,6 +249,20 @@ namespace TwinEdge.Gameplay
             if (tile != 0) return tile;
             int slot = a.Slot.CompareTo(b.Slot);
             return slot != 0 ? slot : a.ProjectileId.CompareTo(b.ProjectileId);
+        }
+
+        internal bool IsCurrentDetection(CorridorTrapEvent contact)
+        {
+            var activation = contact.Activation;
+            int index = activation.TileId - 1;
+            if (!ticking || contact.Sequence != contactSequence || activation.Match != match ||
+                (uint)index >= (uint)occupied.Length || activation.Revision == 0) return false;
+            if (contact.EventKind == CorridorTrapEventKind.FallRecovery)
+                return occupied[index] is { Open: true } tile && tile.Activation.Epoch == activation.Epoch &&
+                    tile.Activation.Revision == activation.Revision;
+
+            // A shot can still be in flight after its launcher has left rest.
+            return activation.Epoch == epoch && (contact.ProjectileId != 0 || revisions[index] == activation.Revision);
         }
 
         void UpdateSlot(Slot slot, double from, double now, IReadOnlyList<CorridorTrapTarget> targets)
@@ -271,7 +296,7 @@ namespace TwinEdge.Gameplay
                 }
                 if (slot.Open)
                 {
-                    if (authority && !slot.Retired) DetectFalls(slot, now, targets);
+                    if (authority) DetectFalls(slot, now, targets);
                     if (phase == CorridorTrapPhase.Rest)
                     {
                         bool occupiedPit = false;
@@ -334,6 +359,7 @@ namespace TwinEdge.Gameplay
             });
             foreach (var target in targets)
             {
+                if (target.RecoveryPending) continue;
                 var position = target.Center;
                 double contactTime = now;
                 if (blade)
@@ -350,7 +376,7 @@ namespace TwinEdge.Gameplay
                 var eventKind = CorridorTrapEventKind.Contact;
                 if (activation.Kind == CorridorTrapKind.Shock)
                 {
-                    var key = (target.Slot, target.Life);
+                    var key = (target.Slot, target.PlayerObject, target.Life);
                     if (slot.SpecialEvents.TryGetValue(key, out double last) && now - last < ShockRepeat) continue;
                     slot.SpecialEvents[key] = now;
                     eventKind = CorridorTrapEventKind.Shock;
@@ -383,7 +409,8 @@ namespace TwinEdge.Gameplay
             var pit = PitVolume(slot.Tile);
             foreach (var target in targets)
             {
-                if (!SweptCapsuleBox(target, pit) || !slot.SpecialEvents.TryAdd((target.Slot, target.Life), now)) continue;
+                if (target.RecoveryPending || !SweptCapsuleBox(target, pit) ||
+                    !slot.SpecialEvents.TryAdd((target.Slot, target.PlayerObject, target.Life), now)) continue;
                 events.Add(new CorridorTrapEvent(CorridorTrapEventKind.FallRecovery, slot.Activation, target, now, target.Center));
             }
         }
@@ -435,6 +462,7 @@ namespace TwinEdge.Gameplay
                 CorridorTrapTarget victim = default;
                 foreach (var target in targets)
                 {
+                    if (target.RecoveryPending) continue;
                     Vector3 start = target.CenterAt(startFraction);
                     Vector3 end = target.CenterAt(endFraction);
                     float hit = CapsuleEntry(state.Position - start, delta - (end - start),
