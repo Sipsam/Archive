@@ -2,6 +2,28 @@
 
 V3-WORKSPACE-CLEANUP에서 이전 로컬 빌드, 배포 ZIP, 공식 이미지, 게시 영수증 및 원시 검증 자료를 정리했다. 아래의 이전 로컬 경로와 파일명은 당시 검증의 출처를 나타낸다. 공유 결과와 테스트 범위는 해당 시점의 기록이다.
 
+## V3-PLAYTEST-04 · 4차 사람 플레이테스트 준비
+
+2026-11-30 KST 팀 내부 배포용이다. 빌드 당시 로컬 HEAD, `origin/main`과 실제 원격 `main`은 `16000ed560e0ec5da21f507f8f828771075acb79`였다. 최종 게임플레이 커밋 `194d6332fdf7782a9d9636f80a50f87b9616c42e`부터 빌드 기준까지의 diff는 워크플로와 검증 문서 6개이며 `Assets/`, `Packages/`, `ProjectSettings/`와 빌드 도구는 동일하다. 이 결과와 [4차 참가자 안내](FourthHumanPlaytest.md)는 빌드 이후의 문서 변경이다.
+
+| 배포 항목 | 확인값 |
+| --- | --- |
+| 일반 Player | `Builds/V3Playtest-04-20261130-16000ed/V3Gameplay.exe` |
+| ZIP | `Builds/V3Playtest-04-20261130-16000ed.zip` |
+| 빌드 설정 | Unity 6000.3.27f1 (672d562a42a7), StandaloneWindows64, AMD64 PE, BuildOptions.None, Mono, 기존 URP |
+| 실제 그래픽 API | Windows 11 Pro 26300, AMD Radeon(TM) Graphics, 1280×720 창, Direct3D 11.0 feature level 11.1. 두 Relay 인스턴스에서 기존 자동 선택이 D3D11을 사용했고, 압축 해제본에서 `-force-d3d11` 부팅도 확인했다. 빌더의 D3D12 호환 런타임 파일도 유지했다. |
+| 실제 빌드 씬 순서 | `Assets/Game/Gameplay/Scenes/V3Gameplay.unity`, `Assets/Game/Level/Scenes/LevelBlockoutV3.unity` |
+| 크기와 파일 수 | 패키지 입력 231,911,193 B, ZIP 124,172,851 B, 실제 파일 214개, ZIP 멤버 214개 |
+| ZIP SHA-256 | `928bbf93d94cf9e6f296b8619b721a22d4a122d8c85f5793120a9d407288c83e` |
+| EXE / 게임 어셈블리 SHA-256 | `f083b0e879a9298cdcf9933a8f3b4f2b013e13f7d3e51221fc0d756b79e28807` / `e48e02089b1422b1024cafb38a64ca45227e281ce4cc63988231fb89ce67bebe` |
+
+- **L0 생산 참조 PASS.** 승인된 씬과 패킹 목록에서 DeepGullies `ConnectedRidgeline`, FinalPolish `MountainBlend`, 회랑 팔레트 및 하수도 메시·물 재질·물방울, 저장된 동쪽 공터 통로와 석조 경계를 확인했다. 게임 어셈블리와 생산 바인딩에서 이전 사람 피드백이 반영된 막대·손 그립과 등반, 다리 건설·복로 붕괴, 공동·개인 뗏목, 왕로 A/B와 실제 키패드, 지하 협동과 봉인, 보석·Return·PvP를 대조했다. 회랑 200타일, 함정 7종, 일정·바닥·원격 피해, 20/25/35/40% 밀도 목표, 쓰리 아웃과 입구 체크포인트, 하수도·12문양 공유 해금·오염수 0.85배, 시점·설정·HUD·지도·재입장·재경기의 생산 경로를 확인했다. 두 저장 복로 레이아웃과 세 성채 소켓이 활성 바인딩에 쓰이며, 해당 분기는 기존 출구를 차단하고 기존 복로 함정·하수도를 생성하지 않는다. 왕로 이후 동작 범위는 [TRAP-07](#v3-trap-07--집중-통합-검증)과 [TRAP-FOLLOWUP](#v3-trap-followup)의 집중 결과를 따른다.
+- **일반 Windows 빌드 PASS.** 기존 Library에서 `-batchmode -quit -force-d3d11 -buildTarget Win64 -projectPath D:\MyGame -executeMethod TwinEdge.Gameplay.Editor.GameplayFoundationSetup.BuildPlaytestPlayer`를 사용했다. `TWIN_EDGE_V3_BUILD`를 위 배포 폴더로 지정했다. Unity 빌드 결과 Success, 프로세스 종료 코드 0이다.
+- **일반 Player의 개발 진입점 검사 PASS.** Mono.Cecil로 실제 `Assembly-CSharp.dll`, `Unity.Netcode.Runtime.dll`의 타입, 멤버와 IL을 확인했다. 게임의 Development Relay 운전자, 강제 피해·위치·보석·해금·Phase 전환, 고정 시드 주입, F3 진단, Showcase와 기타 게임 fixture 진입점은 없었다. NGO에는 사용 중단된 호환 심볼이 남고, 일반 Player의 transport 구성에는 시뮬레이터 설정·적용 호출이 없다. 과거 산악 실험용 MonoBehaviour는 어셈블리에 남지만 배포 씬에 바인딩되지 않고 시작 훅이 없다. 실험 씬은 빌드 씬 목록에서 제외됐다. Unity의 Performance Testing 패키지가 빌드 버전과 기본 설정 메타데이터 두 건을 직렬화했고, 시험 어셈블리, 실행 결과 및 로그는 분배 파일에 없다.
+- **L3 일반 Player smoke PASS.** 동일 PC에서 두 1280×720 창의 생산 UI와 Windows 입력으로 진행했다. 메인 메뉴에서 서로 다른 한글 닉네임 입력, 실제 Relay 방 생성·코드 복사·붙여넣기·참여, Client 준비·Host 시작, 카운트다운, 왕로 최초 스폰, WASD 이동과 달리기, `V`로 두 시점, `Esc` 경기 메뉴, `M` 전체 지도와 닫은 뒤 월드 렌더링을 확인했다. 플레이 중 두 FOV와 두 감도, 흔들림·연출, 여섯 음량 슬라이더를 각각 변경해 UI 값을 확인했다. 포커스와 마우스 캡처 상태에서 `F3`를 눌러 개발 UI 미노출을 확인했다. Host의 방 나가기 확인 후 Client의 방 종료 안내와 새 Relay 방 참여도 통과했다. 압축 해제한 실행 파일을 다시 열어 마지막 한글 닉네임이 복원됐다. 일반 조작 범위의 테스트이며 별도 PC, 물리 IME 조합 또는 믹서 출력 계측을 수행하지 않았다.
+- **패키지·고지 PASS.** ZIP 멤버 목록과 CRC를 검사하고 일시 해제한 214개 전체 파일을 원본 크기와 SHA-256으로 대조했다. EXE, UnityPlayer, Mono, 게임 데이터, 네이티브 플러그인과 런타임, 한글 시작 안내, Noto Sans KR OFL, 오디오 출처와 CC0 전문을 동봉했다. 출처 문서에 프로젝트 합성 `SewerDrips.wav`가 기재돼 있다. 패킹된 KayKit `dungeon_texture.png`의 Git blob `3c36806274363fbe9edb04e8e4d2b46287778418`을 기존 감사와 대조하고 `KayKit-Notice.txt`에 Kay Lousberg와 해당 릴리스 CC0 고지를 넣었다. 팀 원본·파생 에셋의 공개 배포 권리 감사는 보류한다. [KayKit 제공자 고지](https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/blob/b0ca9bd96a8072ab36a3a5464f00ed1e06a16d07/LICENSE.txt)
+- **보류 범위와 보존.** 2·3·4차 실제 참가자 제출, 별도 PC, 1440p, 사람의 회랑 회피·하수도 선택·경고음 청취와 장시간 성능은 미검증이다. 지연 시 짧은 전조와 붕괴 시점 차이·원격 피해 지연은 이전 집중 표본이며, 공중 막대 1인칭 가림과 간헐적 다리 회귀도 안내서의 관찰 항목이다. 전체 월드, 전체 자동 경기와 전체 E2E Relay는 최종 통합에 보류했다. 공식 캡처는 비시각 작업이라 생략했다. 이번 빌드·smoke 로그, 임시 캡처, 어셈블리 검사와 ZIP 해제 검증은 Git 무시 경로 `Docs/Development/FourthHumanPlaytest/V1/`을 사용했다. 공유 결과 기록 후 임시 자료를 정리하고 무시되는 `Builds/`의 일반 Player 폴더와 ZIP을 남겼다. 공유 문서는 Git 추적 대상이다.
+
 ## V3-WORKSPACE-CLEANUP
 
 검증 기준 소스는 `194d6332fdf7782a9d9636f80a50f87b9616c42e`다. 메인 프로젝트의 기존 Library를 사용한 Windows Unity 6000.3.27f1 D3D11 배치 에디터에서 스크립트 컴파일을 통과했다. `TwinEdge.Levels.Editor.TrapCorridorReviewV3.ValidateSaved`와 `TwinEdge.Levels.Editor.SewerReviewV3.ValidateSaved`는 모두 종료 코드 0과 PASS를 기록했다. 두 명령은 저장 레이아웃과 CharacterController를 사용하는 국소 검사다.

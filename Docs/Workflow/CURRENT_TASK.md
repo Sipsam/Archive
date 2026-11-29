@@ -1,14 +1,14 @@
 # Current task
 
-**V3-WORKSPACE-CLEANUP** · Local artifact cleanup before Playtest 04
+**V3-PLAYTEST-04** · Fourth human playtest distribution
 
-**Checkpoint** `READY_TO_COMMIT` · **Base** `194d6332fdf7782a9d9636f80a50f87b9616c42e`
+**Checkpoint** `READY_TO_COMMIT` · **Build base** `16000ed560e0ec5da21f507f8f828771075acb79`
 
-Standard · Workflow, Storage and Build. Cleanup and scoped validation are complete. This checkpoint closes when its documentation commit is verified on live main. Playtest 04 can use that verified documentation commit as its source baseline. Its game and build inputs match the base.
+Standard · Workflow, Build and Validation. HEAD, origin/main and live main match the approved base. The diff from gameplay source `194d6332fdf7782a9d9636f80a50f87b9616c42e` contains only workflow and validation documentation. The pre-existing untracked design PDF and ignored team transfer packages are retained.
 
-Removed the earlier Builds, 522 official PNGs, raw development evidence and 19 temporary worktrees (11 in the project and 8 external). Removed old Logs and obj. Rider regenerated two current obj files. Retained the project's Library, Rider and Unity settings, tracked sources and assets, team transfer packages and the pre-existing untracked design PDF. The historical TRAP-FOLLOWUP publication was verified against its live source and all 15 PNG hashes before cleanup.
+The existing Library produced the ordinary Windows x64 Player. Same-PC D3D11 UI and Relay smoke, developer entry point checks and ZIP member, CRC and file hash checks passed. The package is for the team-internal fourth human playtest. [Validation Summary](../Playtest/ValidationSummary.md#v3-playtest-04--4차-사람-플레이테스트-준비) records the archive identity, smoke and verification limits. [Fourth Human Playtest](../Playtest/FourthHumanPlaytest.md) holds tester instructions and feedback.
 
-Git integrity, tracked path, scene GUID and package lock checks passed. Windows Unity 6000.3.27f1 D3D11 compiled the retained project and passed both saved-scene harnesses. The shared [validation result](../Playtest/ValidationSummary.md#v3-workspace-cleanup) identifies the commands and coverage. Temporary logs were removed. Nonvisual work, so official capture is skipped. The Playtest 04 build, human playtest, full world, full match, full E2E Relay and release remain deferred.
+Finalize the four playtest and workflow documents, verify and push the documentation commit, and compare it with live main. The build source stays at the hash above. The ignored `Builds/` retains the verified Player and ZIP. Temporary evidence used ignored `Docs/Development/FourthHumanPlaytest/V1/` and is retired after recording results. Official capture is skipped. Actual second, third and fourth human feedback, full integration and release remain deferred.
 
 ## State and handoff
 
