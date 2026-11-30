@@ -68,9 +68,7 @@ namespace TwinEdge.Gameplay
 
         public override void OnNetworkSpawn()
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
             ClearDeveloperPlayerRules();
-#endif
             if (IsServer)
             {
                 var coordinator = NetworkManager.GetComponent<NetworkSpawnCoordinator>();

@@ -403,8 +403,7 @@ namespace TwinEdge.Gameplay
     {
         internal void PrepareSewerRecordsForTest()
         {
-            PrepareCavernProbe();
-            for (int i = 0; i < Stages; i++) solvedGlyphs.Value |= CodeForStage(i) << (i * 6);
+            RecordSolvedPuzzle(crossBridge: true);
         }
 
         internal int SewerGlyphForTest(int index) => ((SolvedCode(index / 3) >> (index % 3 * 2)) & 3) - 1;

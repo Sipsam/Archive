@@ -285,11 +285,7 @@ public sealed class MultiplayerSessionManager : MonoBehaviour
             Issue = RoomIssue.InvalidNickname;
             return false;
         }
-        byte[] payload = PlayerNickname.Encode(normalized);
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        payload = V3DeveloperSession.EncodeNickname(payload);
-#endif
-        networkManager.NetworkConfig.ConnectionData = payload;
+        networkManager.NetworkConfig.ConnectionData = V3DeveloperSession.Encode(normalized);
         return true;
     }
 

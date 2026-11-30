@@ -43,6 +43,8 @@ namespace TwinEdge.Presentation
             ui.Button(pause, "조작법 다시 보기", () => gameplay.ShowControls());
             ui.Button(pause, "방 나가기", ConfirmLeave);
 
+            BuildDeveloperRoomControls(escapePage, pauseDeveloperButtons);
+
             settingsPage = Page("Settings", 184);
             var panel = Panel(settingsPage, new Vector2(.5f, .5f), new Vector2(790, 675));
             Label(panel, "설정", 36, 60, PresentationTheme.PrimaryText);

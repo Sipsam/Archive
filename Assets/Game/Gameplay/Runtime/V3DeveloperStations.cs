@@ -1,4 +1,3 @@
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
 using System.Collections.Generic;
 using TwinEdge.Levels;
@@ -153,4 +152,3 @@ namespace TwinEdge.Gameplay
         }
     }
 }
-#endif

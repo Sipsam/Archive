@@ -17,7 +17,10 @@ public sealed class NetworkSpawnCoordinator : MonoBehaviour
     private readonly Dictionary<ulong, int> clientSpawnSlots = new Dictionary<ulong, int>();
     private readonly Dictionary<ulong, (Pose Pose, string Checkpoint)> approvedV3Spawns = new();
     private readonly Dictionary<ulong, string> approvedNicknames = new();
+    private readonly Dictionary<ulong, bool> developerCandidates = new();
     private bool rebuilding;
+
+    internal bool RequestsDeveloperAccess(ulong id) => developerCandidates.TryGetValue(id, out bool candidate) && candidate;
 
     internal void BindFoundationSpawns(Transform[] points) => spawnPoints = points;
 
@@ -115,11 +118,9 @@ public sealed class NetworkSpawnCoordinator : MonoBehaviour
         }
 
         networkManager.NetworkConfig.ConnectionApproval = true;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
         if (networkManager.NetworkConfig.PlayerPrefab &&
-            networkManager.NetworkConfig.PlayerPrefab.GetComponent<TwinEdge.Gameplay.GameplayCharacter>())
-            TwinEdge.Gameplay.V3DeveloperSession.Configure(networkManager.NetworkConfig);
-#endif
+            networkManager.NetworkConfig.PlayerPrefab.GetComponent<GameplayCharacter>())
+            networkManager.NetworkConfig.ProtocolVersion = V3DeveloperSession.GameProtocol;
         sessions = networkManager.GetComponent<MultiplayerSessionManager>();
         networkManager.ConnectionApprovalCallback = ApproveConnection;
         networkManager.OnClientConnectedCallback += PlaceConnectedPlayer;
@@ -164,20 +165,13 @@ public sealed class NetworkSpawnCoordinator : MonoBehaviour
         bool isV3 = networkManager.NetworkConfig.PlayerPrefab.GetComponent<TwinEdge.Gameplay.GameplayCharacter>() != null;
         if (isV3)
         {
-            byte[] payload = request.Payload;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (!TwinEdge.Gameplay.V3DeveloperSession.TryReadNickname(ref payload))
-            {
-                response.Reason = "Use the same Twin Edge developer build.";
-                return;
-            }
-#endif
-            if (!TwinEdge.Gameplay.PlayerNickname.TryDecode(payload, out string nickname))
+            if (!V3DeveloperSession.TryDecode(request.Payload, out string nickname, out bool requestsAccess))
             {
                 response.Reason = InvalidNicknameReason;
                 return;
             }
             approvedNicknames[request.ClientNetworkId] = nickname;
+            developerCandidates[request.ClientNetworkId] = requestsAccess;
         }
         Transform spawnPoint = spawnPoints[spawnIndex];
         Pose pose = GetSpawnPose(spawnPoint, spawnIndex, out string checkpoint);
@@ -326,6 +320,7 @@ public sealed class NetworkSpawnCoordinator : MonoBehaviour
 
     private void HandleClientDisconnected(ulong clientId)
     {
+        developerCandidates.Remove(clientId);
         clientSpawnSlots.Remove(clientId);
         approvedV3Spawns.Remove(clientId);
         approvedNicknames.Remove(clientId);

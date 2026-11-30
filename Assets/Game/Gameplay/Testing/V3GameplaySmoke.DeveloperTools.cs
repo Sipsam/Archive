@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using TwinEdge.Gameplay;
 using TwinEdge.Presentation;
+using static TwinEdge.Gameplay.V3DeveloperCommand;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -18,7 +19,15 @@ public sealed partial class V3GameplaySmoke
         var input = player.GetComponent<GameplayInput>();
         bool screenshots = Array.IndexOf(Environment.GetCommandLineArgs(), "-v3DeveloperScreenshots") >= 0;
         yield return Until(() => game.AcceptsGameplay && input.AcceptsInput, "Developer smoke starts on real Outbound");
-        Check(V3DeveloperSession.Explicit && V3DeveloperSession.CanModify(game) == host, "Developer room authority matches role");
+        Check(!game.DeveloperEnabled, "Room defaults to no developer grants");
+        yield return ExpectCommand(game, game.MatchIdentity, 0, 1, RestoreStamina, V3DeveloperResult.Unauthorized);
+        yield return SyncContest("developer-denied", 90);
+        if (host)
+        {
+            Check(game.SetDeveloperConsent(own, true), "Host explicitly grants self");
+            Check(game.SetDeveloperConsent(remote, true), "Host explicitly grants current guest");
+        }
+        yield return Until(() => game.DeveloperGrant(own.LobbySlot) != 0, "Local grant replicated");
         Check(SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Direct3D11, "D3D11 Developer Player");
 
         yield return SyncContest("developer-metrics", 90);
@@ -73,19 +82,46 @@ public sealed partial class V3GameplaySmoke
         yield return Until(() => root.GetComponentsInChildren<Text>().Any(t => t.text.Contains("0 ms ± 0 ms")),
             "Local impairment settings restored");
         Click("플레이어");
-        Check(Find("무한 스태미나 전환").interactable == host, "Client cannot use Host-only buttons");
         if (!host)
         {
-            Find("무한 스태미나 전환").onClick.Invoke();
             own.SetDeveloperPlayerRules(unlimited: true, invulnerable: true);
-            Check(!own.DeveloperUnlimitedStamina && !own.DeveloperInvulnerable, "Client-side calls cannot enable server rules");
+            Check(!own.DeveloperUnlimitedStamina && !own.DeveloperInvulnerable, "Client direct calls cannot enable server rules");
+            Click("무한 스태미나 전환");
+            Click("일반 피해 무적 전환");
+            yield return Until(() => own.DeveloperUnlimitedStamina && own.DeveloperInvulnerable, "Client commands replicated");
+            Click("스태미나 채우기");
+            Click("지정 체크포인트 즉시 부활");
+            yield return Until(() => own.RespawnCount.Value >= 1 && own.StaminaFraction >= .99f, "Client respawn and stamina");
+            Click("이동");
+            int opponentLife = remote.RespawnCount.Value;
+            Click("상대");
+            Click("산기슭 시작");
+            yield return Until(() => remote.RespawnCount.Value > opponentLife, "Client teleports opponent");
+            int localLife = own.RespawnCount.Value;
+            Click("자신");
+            Click("산기슭 시작");
+            yield return Until(() => own.RespawnCount.Value > localLife, "Client teleports self");
+            // First UI command was accepted. Replaying its revision must leave the rules unchanged.
+            yield return ExpectCommand(game, game.MatchIdentity, game.DeveloperGrant(own.LobbySlot), 1,
+                UnlimitedStamina, V3DeveloperResult.Stale);
+            yield return ExpectCommand(game, game.MatchIdentity, game.DeveloperGrant(own.LobbySlot), 99,
+                V3DeveloperCommand.Teleport, V3DeveloperResult.Invalid, target: 3);
+        }
+        yield return SyncContest("developer-client-actions", 90);
+        if (host)
+        {
+            Check(remote.DeveloperInvulnerable && remote.DeveloperUnlimitedStamina, "Host sees client-issued rules");
+            Check(game.SetDeveloperConsent(remote, false), "Host revokes the current guest grant");
+            Check(!remote.DeveloperInvulnerable && !remote.DeveloperUnlimitedStamina, "Revocation clears developer rules");
+            Click("무한 스태미나 전환");
+            Click("일반 피해 무적 전환");
+            Check(own.DeveloperUnlimitedStamina && own.DeveloperDamageImmune, "Host uses the common command interface");
+            Click("지정 체크포인트 즉시 부활");
         }
         else
         {
-            Click("무한 스태미나 전환");
-            Click("일반 피해 무적 전환");
-            Check(own.DeveloperUnlimitedStamina && own.DeveloperDamageImmune, "Host rules toggled");
-            Click("지정 체크포인트 즉시 부활");
+            yield return Until(() => game.DeveloperGrant(own.LobbySlot) == 0 && !own.DeveloperInvulnerable, "Revocation replicated");
+            yield return ExpectCommand(game, game.MatchIdentity, 0, 99, RestoreStamina, V3DeveloperResult.Unauthorized);
         }
         yield return DeveloperKey(Key.F3);
         yield return DeveloperKey(Key.M);
@@ -120,9 +156,11 @@ public sealed partial class V3GameplaySmoke
         {
             yield return DeveloperKey(Key.F3);
             Click("이동");
+            int ownLife = own.RespawnCount.Value, peerLife = remote.RespawnCount.Value;
             Click("두 플레이어");
             Click("산기슭 시작");
-            yield return Until(() => own.RespawnCount.Value >= 2 && remote.RespawnCount.Value >= 1, "Host teleports both using life reset");
+            yield return Until(() => own.RespawnCount.Value > ownLife && remote.RespawnCount.Value > peerLife,
+                "Host teleports both using life reset");
             Click("경기");
             Click("복로 준비 · 봉인 해제 후 실제 E 획득");
         }
@@ -143,7 +181,18 @@ public sealed partial class V3GameplaySmoke
             "First pickup follows production Return transition", 15);
         if (host)
         {
+            yield return new WaitForSecondsRealtime(1);
             yield return DeveloperKey(Key.F3);
+            Click("현재 보석 드롭 · 기존 보호 시간 적용");
+        }
+        yield return Until(() => GemOwnership.Current.State == GemState.Dropped, "Developer gem drop replicated");
+        yield return SyncContest("developer-gem-dropped", 90);
+        if (host)
+        {
+            Click("자신");
+            Click("복로 보석 지급 · 선택한 한 명");
+            Check(GemOwnership.Current.State == GemState.Carried &&
+                GemOwnership.Current.Owner == own.OwnerClientId, "Developer gem grant accepted");
             Click("회랑 시험 스케줄러 시작");
             var hall = V3GameplayBootstrap.Current.Corridor;
             yield return Until(() => hall.State == CorridorLifecycle.Running, "Host starts corridor test epoch");
@@ -198,11 +247,12 @@ public sealed partial class V3GameplaySmoke
         if (host)
         {
             // Result isolation uses the stored finish and existing approval. This is developer test placement.
-            own.SetDeveloperPlayerRules(unlimited: true, invulnerable: true);
+            Check(game.SetDeveloperConsent(own, true), "Host grants self again after rejoin");
             ContestPlace(MarkerPoint("Mountain.V3.ReturnFinish"), Quaternion.identity);
             yield return Until(() => own.CanContestFinish, "Developer result station supported", 30);
             if (GemOwnership.Current.State != GemState.Carried)
-                Check(GemOwnership.Current.GiveDeveloperGem(own), "Developer Return gem grant");
+                yield return ExpectCommand(game, game.MatchIdentity, game.DeveloperGrant(own.LobbySlot), 999,
+                    GiveGem, V3DeveloperResult.Applied);
         }
         yield return Until(() => game.Phase == FoundationPhase.Finished && game.HasWinner, "Existing finish approval completes the fixture", 45);
         Check(!own.DeveloperInvulnerable && !own.DeveloperUnlimitedStamina, "Finished clears developer flags");
@@ -216,6 +266,14 @@ public sealed partial class V3GameplaySmoke
         Check(next.MatchIdentity != match && next.Phase == FoundationPhase.WaitingForPlayers &&
             GemOwnership.Current.State == GemState.Sealed && !nextPlayer.DeveloperInvulnerable &&
             !nextPlayer.DeveloperUnlimitedStamina, "New match resets gem and developer rules");
+        Check(!next.DeveloperEnabled && !next.DeveloperCommandsUsed, "New match clears consent and test status");
+        yield return SyncContest("developer-rematch-reset", 90);
+        if (host)
+        {
+            Check(next.SetDeveloperConsent(nextPlayer, true), "Consent can be granted in the rebuilt lobby");
+            yield return ExpectCommand(next, match, next.DeveloperGrant(nextPlayer.LobbySlot), 1,
+                RestoreStamina, V3DeveloperResult.Stale);
+        }
         yield return SyncContest("developer-rematch-ready", 90);
         if (host) yield return Until(() => !next.IsGameReady, "Developer client left", 80);
         var leave = sessions.LeaveRoomAsync();
@@ -238,6 +296,22 @@ public sealed partial class V3GameplaySmoke
             Check(button.interactable, "Action available " + name);
             button.onClick.Invoke();
         }
+    }
+
+    IEnumerator ExpectCommand(GameStateManager game, ulong match, uint grant, uint revision,
+        V3DeveloperCommand command, V3DeveloperResult expected, int target = 0)
+    {
+        V3DeveloperResult? actual = null;
+        void Receive(uint request, V3DeveloperResult result)
+        {
+            if (request == revision) actual = result;
+        }
+
+        game.DeveloperCommandCompleted += Receive;
+        game.RequestDeveloperCommandRpc(match, grant, revision, game.ActionRevision, command, target, 0, 0);
+        yield return Until(() => actual.HasValue, $"Developer command response {expected}");
+        game.DeveloperCommandCompleted -= Receive;
+        Check(actual == expected, $"Developer command response {expected}, received {actual}");
     }
 
     IEnumerator DeveloperKey(params Key[] keys)

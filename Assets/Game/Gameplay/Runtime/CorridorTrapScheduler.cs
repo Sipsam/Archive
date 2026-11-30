@@ -61,7 +61,6 @@ namespace TwinEdge.Gameplay
         public static double Target(int zone) => Targets[zone];
         public CorridorTrapActivation ActivationAt(int index) => schedules[index].Activation;
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
         internal double DeveloperDensityScale { get; set; } = 1;
 
         internal void RecordFixtureActivation(CorridorTrapActivation activation)
@@ -72,7 +71,6 @@ namespace TwinEdge.Gameplay
             // Give it its full rest interval before considering the tile again.
             slot.Due = Math.Max(slot.Due, activation.RestEnd);
         }
-#endif
 
         public void Tick(double now, Func<int, bool> hasSupport,
             Func<int, double, int> safetyCost, Func<CorridorTrapActivation, bool> admit)
@@ -94,9 +92,7 @@ namespace TwinEdge.Gameplay
             for (int zone = 0; zone < Targets.Length; zone++)
             {
                 double target = Targets[zone];
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
                 target *= DeveloperDensityScale;
-#endif
                 feedback[zone] = Math.Clamp(feedback[zone] + target * seconds, -3, 3);
                 double ramp = Math.Clamp((now - start + .25) / RampSeconds, 0, 1);
                 int quota = (int)Math.Round(ramp * target + feedback[zone], MidpointRounding.AwayFromZero);

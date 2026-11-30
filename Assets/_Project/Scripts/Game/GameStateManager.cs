@@ -41,7 +41,7 @@ public struct MatchTransitionWindow : INetworkSerializable, IEquatable<MatchTran
 }
 
 [RequireComponent(typeof(NetworkObject))]
-public sealed class GameStateManager : NetworkBehaviour
+public sealed partial class GameStateManager : NetworkBehaviour
 {
     public bool foundationMode;
     internal TwinEdge.Gameplay.NetworkInteractionTarget ContestInteractionSample { get; set; }
@@ -259,6 +259,7 @@ public sealed class GameStateManager : NetworkBehaviour
 
     void OnFoundationChanged(FoundationPhase before, FoundationPhase after)
     {
+        if (IsServer && after == FoundationPhase.Finished) ResetDeveloperPermissions();
         FoundationPhaseChanged?.Invoke(before, after);
         if (HasLiveAudio && IsHost && before == FoundationPhase.WaitingForPlayers && after == FoundationPhase.Preparing)
             AudioService.Play(AudioCueId.Start);
@@ -408,6 +409,7 @@ public sealed class GameStateManager : NetworkBehaviour
         {
             if (foundationMode && NetworkManager.NetworkConfig.EnableSceneManagement)
                 NetworkManager.SceneManager.SetClientSynchronizationMode(UnityEngine.SceneManagement.LoadSceneMode.Additive);
+            InitializeDeveloperPermissions();
             arrivedClientIds.Clear();
             turnPointArrivalCount.Value = 0;
             winnerClientId.Value = ulong.MaxValue;
@@ -515,6 +517,7 @@ public sealed class GameStateManager : NetworkBehaviour
 
     private void HandleClientDisconnected(ulong clientId)
     {
+        if (!NetworkManager.ShutdownInProgress) ResetDeveloperPermissions();
         if (Phase == FoundationPhase.Finished) rematchVotes.Value = 0;
         if (clientId == readyClientId)
         {

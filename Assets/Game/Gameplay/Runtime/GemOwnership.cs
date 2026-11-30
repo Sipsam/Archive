@@ -146,7 +146,6 @@ namespace TwinEdge.Gameplay
             }
         }
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
         internal bool GiveDeveloperGem(GameplayCharacter character)
         {
             if (!V3DeveloperSession.CanModify(game) || !bound || game.Phase != FoundationPhase.Return ||
@@ -159,7 +158,6 @@ namespace TwinEdge.Gameplay
             revision.Value++;
             return true;
         }
-#endif
 
         internal bool TryDropServer(ulong carrier, Vector3 feet)
         {

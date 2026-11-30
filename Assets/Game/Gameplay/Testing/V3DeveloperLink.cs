@@ -89,7 +89,7 @@ namespace TwinEdge.Gameplay
 
         internal bool Configure(NetworkManager manager, (uint delay, uint jitter, float loss)? profile)
         {
-            if (!V3DeveloperSession.Explicit || !manager.IsConnectedClient ||
+            if (!manager.IsConnectedClient ||
                 manager.NetworkConfig.NetworkTransport is not UnityTransport transport) return false;
             var driver = transport.GetNetworkDriver();
             if (!driver.IsCreated || !driver.CurrentSettings.TryGet<NetworkSimulatorParameter>(out var settings)) return false;

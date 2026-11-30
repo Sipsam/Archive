@@ -85,7 +85,6 @@ namespace TwinEdge.Gameplay
         public bool UsesBridgeJump(Vector3 feet) =>
             ReturnActive && InBridgeAirspace(feet) && Mathf.Abs(feet.y - StartPoint.y) < .3f;
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
         bool[] replayHazards;
         internal Pose? DeveloperReturnApproach(int slot) => returnApproach ? returnApproach.PoseForSlot(slot) : null;
 
@@ -101,7 +100,6 @@ namespace TwinEdge.Gameplay
                 throw new InvalidOperationException("Bridge replay route does not match the saved deck and hazard rules.");
             replayHazards = route.Select(slot => slot == '1').ToArray();
         }
-#endif
 
         public static bool[] SelectHazards(int count, int safeEnds, float fraction, int seed)
         {

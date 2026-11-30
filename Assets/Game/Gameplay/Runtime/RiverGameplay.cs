@@ -649,7 +649,6 @@ namespace TwinEdge.Gameplay
             }
         }
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
         internal void DetachDeveloperRider(ulong id)
         {
             if (!V3DeveloperSession.CanModify(game) || !TrySeat(id, out int index, out _, out var state)) return;
@@ -676,7 +675,6 @@ namespace TwinEdge.Gameplay
             ResetServer();
             return true;
         }
-#endif
 
         void Disconnect(ulong id)
         {

@@ -95,20 +95,14 @@ public sealed class RespawnManager : NetworkBehaviour
 
     internal void RespawnCorridorServer(PlayerMovement player) => Respawn(player, true, true);
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
     internal void PlaceDeveloperPlayer(PlayerMovement player, Pose? destination)
     {
         if (!TwinEdge.Gameplay.V3DeveloperSession.CanModify(gameStateManager)) return;
         TwinEdge.Gameplay.RiverGameplay.Current?.DetachDeveloperRider(player.OwnerClientId);
         Respawn(player, true, false, destination);
     }
-#endif
 
-    private void Respawn(PlayerMovement player, bool useAssignedCheckpoint, bool corridor
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        , Pose? developerDestination = null
-#endif
-        )
+    private void Respawn(PlayerMovement player, bool useAssignedCheckpoint, bool corridor, Pose? developerDestination = null)
     {
         if (!IsServer || player == null || !player.IsSpawned)
         {
@@ -149,9 +143,7 @@ public sealed class RespawnManager : NetworkBehaviour
             checkpoints[player.OwnerClientId] = checkpoint;
         }
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
         if (developerDestination.HasValue) checkpoint = developerDestination.Value;
-#endif
         if (character != null) { character.RespawnCount.Value++; character.SetCarryingServer(false); }
         lastSupportedHeight[player.OwnerClientId] = checkpoint.position.y;
         lastSupportedFeet[player.OwnerClientId] = checkpoint.position;

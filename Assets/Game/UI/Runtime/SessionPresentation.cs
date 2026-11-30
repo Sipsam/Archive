@@ -33,6 +33,7 @@ namespace TwinEdge.Presentation
         RectTransform activity;
         readonly LobbySlot[] slots = { new(), new() };
         readonly GameplayCharacter[] peers = new GameplayCharacter[2];
+        internal System.Collections.Generic.IReadOnlyList<GameplayCharacter> RoomPlayers => peers;
         string landingMessage = "", joinMessage = "", lobbyMessage = "";
         string operationText, pendingJoinCode, previousClientRoom;
         bool rejoining, attempting, departing;
@@ -65,6 +66,7 @@ namespace TwinEdge.Presentation
             BuildLocalMenus();
             BuildKeypad();
             BuildResult();
+            BuildDeveloperRoomBadge();
             gameplay = gameObject.AddComponent<GameplayPresentation>();
             gameplay.Initialize(game, ui);
             root.ShowScreen(loading);
@@ -123,6 +125,7 @@ namespace TwinEdge.Presentation
             else captureCountdownCursor = false;
             UpdateWorldCamera();
             RefreshControls(desired);
+            RefreshDeveloperRoomControls();
         }
 
         void ObserveDisconnect()
@@ -527,6 +530,7 @@ namespace TwinEdge.Presentation
                 slot.Image.enabled = false;
                 slot.Status = Label(card.transform, "", PresentationTheme.CaptionSize, 68, PresentationTheme.SecondaryText, TextAnchor.MiddleCenter);
             }
+            BuildDeveloperRoomControls(lobby, lobbyDeveloperButtons);
             lobbyStatus = Label(panel, "", PresentationTheme.CaptionSize, 51, PresentationTheme.Parchment);
             var actions = Row(panel, 58);
             lobbyAction = ui.Button(actions, "준비", () =>

@@ -64,7 +64,7 @@ namespace TwinEdge.Gameplay
         internal void Refresh(GameplayCharacter local)
         {
             player = local;
-            if (!V3DeveloperSession.Explicit || !game.manager.IsHost || !player)
+            if (!player || game.state.DeveloperGrant(player.LobbySlot) == 0)
             {
                 Clear();
                 return;
@@ -139,10 +139,10 @@ namespace TwinEdge.Gameplay
             if ((views & View.Attacks) != 0 && game.Corridor is { } combat)
                 DrawAttacks(mesh, combat);
             if ((views & View.Positions) != 0)
-                foreach (var peer in game.manager.ConnectedClientsList)
-                    if (peer.PlayerObject)
-                        Box(mesh, new Bounds(peer.PlayerObject.transform.position, Vector3.one * .4f),
-                            peer.PlayerObject.IsOwner ? Color.green : Color.yellow);
+                foreach (var character in game.SessionUI.RoomPlayers)
+                    if (character)
+                        Box(mesh, new Bounds(character.transform.position, Vector3.one * .4f),
+                            character.IsOwner ? Color.green : Color.yellow);
         }
 
         void DrawAttacks(VertexHelper mesh, CorridorTrapController hall)

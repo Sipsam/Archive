@@ -469,6 +469,14 @@ D3D11 작업 검토는 Unity `-batchmode -force-d3d11 -quit -executeMethod TwinE
 
 Run `TrapCorridorReviewV3.ValidateSaved` for the east yard wall and the saved portal paths. For live movement and both cameras, use `castleUnderground -CastleReturnStations -NetworkProfile A -FirstPerson client -Screenshots` with the candidate Development Player. The focused replay checks the former Return barrier, walk, sprint, jumps, both cameras, a charged throw, an injected approved shock and the locked sewer. It then follows the hall and the solved sewer through the common merge. The throw uses fixture placement inside the passage and the shock uses the production motion handler without a nearby trap.
 
+## V3-DEVTOOLS-03
+
+Build fresh normal and Developer Windows x64 Players from the same source with `GameplayFoundationSetup.BuildPlaytestPlayer` and `GameplayFoundationSetup.BuildPlayer`. Use separate ignored `Builds/` outputs and preserve the verified Playtest 04 R1 and Developer distributions. Record the EXE and managed assembly hashes and compare production NGO registration order, serialized fields and shared server RPCs. Verify Developer UI and Drivers are excluded from the ordinary Player. Keep evidence in ignored `Docs/Development/DeveloperTools/V3/`.
+
+Shell-open both EXEs without arguments. Use separate actual D3D11 Windows Players for each ordered normal/Developer Host and Client combination over secure Relay. Verify lobby, Ready and Start. Use the ordinary Host's normal UI for default denial, explicit grant, revocation and re-entry. Compare the Developer Client's result to the ordinary peer's replicated position, life and game state. Confirm ordinary F3/F4 absence and existing Escape, graphics, audio and camera settings. Check the previous protocol against a current Host using the archived Player as built.
+
+Run `Run-Relay.ps1 -Case developerTools -Build <Developer.exe> -Run <unique-id> -EvidenceRoot Docs/Development/DeveloperTools/V3` for correlated replies, all teleport targets, both Developer roles, staged seal and actual pickup, trap timing and density, disconnect and rematch. Tag these sessions as developer tests in the evidence. Full-world, full-match and final distribution remain deferred.
+
 ## V3-DEVTOOLS-01
 
 Unity 6000.3.27f1에서 BuildPlayer로 `Builds/V3Developer-<date>-<source>/`에 Development Player를, BuildPlaytestPlayer로 별도 검증 폴더에 일반 Player를 빌드합니다. 두 빌드의 어셈블리 해시와 검증 입력을 기록합니다. 기존 Playtest 04 Player와 ZIP을 보존합니다. Development Player는 명시적인 로컬 유지 예외입니다.
@@ -477,7 +485,7 @@ Unity 6000.3.27f1에서 BuildPlayer로 `Builds/V3Developer-<date>-<source>/`에 
 .\Tools\Playtest\Run-Relay.ps1 -Build 'Builds/V3Developer-<date>-<source>/V3Gameplay.exe' -Case developerTools -Run <unique-id> -Width 1600 -PresentationMetrics -EvidenceRoot Docs/Development/DeveloperTools/V1
 ```
 
-대표 화면이 필요하면 `-Screenshots`를 추가해 별도 실행합니다. 같은 장면에서 도구 꺼짐, F4, F3, 기록의 표본과 리소스 수를 비교합니다. 방 정보는 무시 경로에서만 관리합니다. 일반 Player의 관리 코드 제외를 확인합니다. 강제 배치와 스케줄러 조작은 개발 시험 입력입니다. 전체 월드, 전체 경기와 전체 E2E Relay는 최종 통합 범위입니다.
+대표 화면이 필요하면 `-Screenshots`를 추가해 별도 실행합니다. 같은 장면에서 도구 꺼짐, F4, F3, 기록의 표본과 리소스 수를 비교합니다. 방 정보는 무시 경로에서만 관리합니다. 이 절의 전체 관리 코드 제외는 DEVTOOLS-01 당시 계약입니다. 현재 계약은 [V3-DEVTOOLS-03](#v3-devtools-03)을 따릅니다. 강제 배치와 스케줄러 조작은 개발 시험 입력입니다. 전체 월드, 전체 경기와 전체 E2E Relay는 최종 통합 범위입니다.
 
 [개발자 도구의 권한과 지표](../Architecture/DeveloperTools.md)
 

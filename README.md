@@ -73,4 +73,4 @@ cd Team_DES
 
 ## V3 개발자 도구
 
-Windows D3D11 Development Player를 `-v3DeveloperSession`으로 실행하면 개발 전용 Relay 세션을 만들 수 있습니다. 경기 중 F3은 개발자 메뉴, F4는 읽기 전용 성능 오버레이입니다. 일반 Playtest Player는 기존 배포 경로를 사용합니다. [개발자 도구 사용법](Docs/Architecture/DeveloperTools.md)
+Windows D3D11 Developer Player의 `V3Gameplay.exe`를 더블클릭합니다. 같은 게임 버전의 일반 Player와 Developer Player는 서로 참가할 수 있습니다. 경기 중 F3은 개발자 메뉴, F4는 성능 오버레이입니다. 서버 명령을 사용하려면 방장이 현재 참가자의 개발 권한을 허용해야 합니다. [개발자 도구 사용법](Docs/Architecture/DeveloperTools.md)

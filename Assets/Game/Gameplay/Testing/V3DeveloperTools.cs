@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using TwinEdge.Presentation;
+using static TwinEdge.Gameplay.V3DeveloperCommand;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -29,10 +30,9 @@ namespace TwinEdge.Gameplay
         Text output, overlayText, graphCaption, status, permission;
         V3FrameGraph graph;
         UiButton[] tabs;
-        readonly List<UiButton> hostButtons = new();
+        readonly List<UiButton> commandButtons = new();
         readonly List<UiButton> sessionButtons = new();
-        readonly GameplayCharacter[] players = new GameplayCharacter[2];
-        readonly Pose[] destinations = new Pose[2];
+        uint lastGrant, requestRevision;
         readonly int[] zones = new int[4];
         readonly StringBuilder text = new(2048);
         int tab, target, risk = -1;
@@ -47,18 +47,27 @@ namespace TwinEdge.Gameplay
             this.game = game;
             this.ui = ui;
             game.state.FoundationPhaseChanged += OnPhase;
+            game.state.DeveloperCommandCompleted += OnCommandCompleted;
             game.manager.OnClientDisconnectCallback += OnDisconnect;
         }
 
         bool IsOpen => menu && menu.activeSelf;
         bool OverlayVisible => overlay && overlay.activeSelf;
-        bool CanModify => V3DeveloperSession.CanModify(game.state);
+        bool CanModify => game.state.AcceptsGameplay && LocalGrant != 0;
+        uint LocalGrant => game.state.DeveloperGrant(Local ? Local.LobbySlot : -1);
         GameplayCharacter Local => game.manager.LocalClient?.PlayerObject?.GetComponent<GameplayCharacter>();
         string Role => game.manager.IsHost ? "Host" : game.manager.IsClient ? "Client" : "Offline";
 
         void Update()
         {
             if (!game) return;
+            uint grant = LocalGrant;
+            if (lastGrant != grant)
+            {
+                if (lastGrant != 0 && debug) debug.Clear();
+                lastGrant = grant;
+                nextRefresh = 0;
+            }
             var keys = Keyboard.current;
             if (IsOpen && (!game.SessionUI.AllowsDeveloperMenu || game.state.TransitionBlocksInput ||
                 !game.manager.IsConnectedClient || keys?.escapeKey.wasPressedThisFrame == true ||
@@ -240,7 +249,7 @@ namespace TwinEdge.Gameplay
                 child.gameObject.SetActive(false);
                 Destroy(child.gameObject);
             }
-            hostButtons.Clear();
+            commandButtons.Clear();
             sessionButtons.Clear();
             status.text = "";
             output = Label(body, "", 21, Color.white, new[] { 250, 45, 105, 130, 140, 210, 400, 76 }[tab]);
@@ -248,36 +257,26 @@ namespace TwinEdge.Gameplay
             {
                 case 1:
                     TargetButtons();
-                    foreach (var station in stations.All)
-                    {
-                        var captured = station;
-                        Command(body, captured.Name, () => Place(captured));
-                    }
+                    for (int i = 0; i < stations.All.Count; i++)
+                        Command(body, stations.All[i].Name, Teleport, i, useTarget: true);
                     break;
                 case 2:
                     Command(body, "왕로 준비 · 산기슭 배치", Outbound);
-                    Command(body, "성채 퍼즐 시험 해금", () => StageSeal(false, false));
-                    Command(body, "지하 봉인 시험 · 두 플레이어 제단 배치", () => StageSeal(false, true));
-                    Command(body, "복로 준비 · 봉인 해제 후 실제 E 획득", () => StageSeal(true, true));
-                    Command(body, "회랑 시험 스케줄러 시작", () => game.Corridor?.StartDeveloperHall() == true);
-                    Command(body, "강 뗏목 초기화 · 탑승 중에는 거부", () => RiverGameplay.Current.ResetDeveloperRiver());
+                    Command(body, "성채 퍼즐 시험 해금", UnlockPuzzle);
+                    Command(body, "지하 봉인 시험 · 두 플레이어 제단 배치", StageSeal);
+                    Command(body, "복로 준비 · 봉인 해제 후 실제 E 획득", PrepareReturn);
+                    Command(body, "회랑 시험 스케줄러 시작", StartHall);
+                    Command(body, "강 뗏목 초기화 · 탑승 중에는 거부", ResetRiver);
                     TargetButtons();
-                    Command(body, "복로 보석 지급 · 선택한 한 명", () =>
-                    {
-                        int count = SelectPlayers();
-                        return count == 1 && GemOwnership.Current.GiveDeveloperGem(players[0]);
-                    });
+                    Command(body, "복로 보석 지급 · 선택한 한 명", GiveGem, useTarget: true);
                     Command(body, "현재 보석 드롭 · 기존 보호 시간 적용", DropGem);
                     break;
                 case 3:
                     TargetButtons();
-                    Command(body, "지정 체크포인트 즉시 부활", () => Players(p =>
-                        game.respawns.PlaceDeveloperPlayer(p.GetComponent<PlayerMovement>(), null)));
-                    Command(body, "스태미나 채우기", () => Players(p => p.SetDeveloperPlayerRules(restore: true)));
-                    Command(body, "무한 스태미나 전환", () => Players(p =>
-                        p.SetDeveloperPlayerRules(unlimited: !p.DeveloperUnlimitedStamina)));
-                    Command(body, "일반 피해 무적 전환", () => Players(p =>
-                        p.SetDeveloperPlayerRules(invulnerable: !p.DeveloperInvulnerable)));
+                    Command(body, "지정 체크포인트 즉시 부활", Respawn, useTarget: true);
+                    Command(body, "스태미나 채우기", RestoreStamina, useTarget: true);
+                    Command(body, "무한 스태미나 전환", UnlimitedStamina, useTarget: true);
+                    Command(body, "일반 피해 무적 전환", Invulnerability, useTarget: true);
                     break;
                 case 4:
                     BuildTrapControls();
@@ -304,93 +303,59 @@ namespace TwinEdge.Gameplay
             for (int i = 0; i < Targets.Length; i++)
             {
                 int index = i;
-                hostButtons.Add(ui.Button(row, Targets[i], () => { target = index; nextRefresh = 0; }, clickSound: false));
+                commandButtons.Add(ui.Button(row, Targets[i], () => { target = index; nextRefresh = 0; }, clickSound: false));
             }
         }
 
-        void Command(Transform parent, string label, Func<bool> action)
+        void Command(Transform parent, string label, V3DeveloperCommand command, int argument = 0, bool useTarget = false)
         {
-            var button = ui.Button(parent, label, () =>
+            commandButtons.Add(ui.Button(parent, label,
+                () => Submit(command, useTarget ? target : 0, argument), CanModify, clickSound: false));
+        }
+
+        void Submit(V3DeveloperCommand command, int selectedTarget, int argument, int detail = 0)
+        {
+            if (!CanModify) return;
+            status.text = "서버 승인 대기";
+            game.state.RequestDeveloperCommandRpc(game.state.MatchIdentity, LocalGrant, ++requestRevision,
+                game.state.ActionRevision, command, selectedTarget, argument, detail);
+        }
+
+        void OnCommandCompleted(uint revision, V3DeveloperResult result)
+        {
+            if (!status || revision != requestRevision) return;
+            status.text = result switch
             {
-                bool success = CanModify && action();
-                status.text = success ? "적용 · 개발 시험" : "거부 · 권한, 단계, 지원 지면 또는 대상 확인";
-                if (success) V3DeveloperSession.Audit(game.state, label);
-                nextRefresh = 0;
-            }, CanModify, clickSound: false);
-            hostButtons.Add(button);
-        }
-
-        int SelectPlayers(bool both = false)
-        {
-            int count = 0;
-            foreach (var client in game.manager.ConnectedClientsList)
-            {
-                var player = client.PlayerObject?.GetComponent<GameplayCharacter>();
-                if (!player || player.LobbySlot is not (0 or 1)) continue;
-                if (!both && target != 2 && (target == 0) != player.IsOwner) continue;
-                players[count++] = player;
-            }
-            return count == (both || target == 2 ? 2 : 1) ? count : 0;
-        }
-
-        bool Players(Action<GameplayCharacter> modify)
-        {
-            int count = SelectPlayers();
-            for (int i = 0; i < count; i++) modify(players[i]);
-            return count > 0;
-        }
-
-        bool Place(V3DeveloperStations.Station station, Func<bool> prepare = null, bool both = false)
-        {
-            if (station.ReturnOnly && game.state.Phase != FoundationPhase.Return) return false;
-            int count = SelectPlayers(both);
-            if (count == 0) return false;
-            for (int i = 0; i < count; i++)
-                if (!V3DeveloperStations.GroundedPose(players[i], station.PoseAt(players[i].LobbySlot), out destinations[i]))
-                    return false;
-            if (prepare != null && !prepare()) return false;
-            for (int i = 0; i < count; i++)
-                game.respawns.PlaceDeveloperPlayer(players[i].GetComponent<PlayerMovement>(), destinations[i]);
-            return true;
-        }
-
-        bool Outbound() => game.state.Phase == FoundationPhase.Outbound && Place(stations.All[0], both: true);
-
-        bool StageSeal(bool unlock, bool place)
-        {
-            var cave = UndergroundGameplay.Current;
-            if (!place) return game.state.Phase == FoundationPhase.Outbound && CastleGameplay.Current.DeveloperUnlockPuzzle();
-            return Place(new V3DeveloperStations.Station("제단", slot => cave.DeveloperPose(true, slot)),
-                () => cave.StageDeveloperSeal(unlock), both: true);
-        }
-
-        bool DropGem()
-        {
-            foreach (var client in game.manager.ConnectedClientsList)
-                if (GemOwnership.Current.Owner == client.ClientId && client.PlayerObject)
-                    return GemOwnership.Current.TryDropServer(client.ClientId, client.PlayerObject.transform.position);
-            return false;
+                V3DeveloperResult.Applied => "적용 · 개발 시험",
+                V3DeveloperResult.Unauthorized => "거부 · 방장 승인 필요",
+                V3DeveloperResult.Stale => "거부 · 경기 또는 요청이 갱신됨",
+                V3DeveloperResult.RateLimited => "거부 · 잠시 후 다시 시도",
+                V3DeveloperResult.Invalid => "거부 · 잘못된 대상 또는 입력",
+                _ => "거부 · 경기 단계, 지원 지면 또는 대상 확인"
+            };
+            nextRefresh = 0;
         }
 
         void BuildTrapControls()
         {
             var row = Row(body);
-            Command(row, "신규 발동 일시 정지", () => Schedule(true, game.Corridor?.DeveloperDensity ?? 1));
-            Command(row, "재개", () => Schedule(false, game.Corridor?.DeveloperDensity ?? 1));
+            Command(row, "신규 발동 일시 정지", HoldTraps);
+            Command(row, "재개", ResumeTraps);
             row = Row(body);
-            Command(row, "밀도 50%", () => Schedule(game.Corridor?.DeveloperHoldAdmissions == true, .5));
-            Command(row, "기본 밀도 복원", () => Schedule(game.Corridor?.DeveloperHoldAdmissions == true, 1));
-            Command(row, "밀도 150%", () => Schedule(game.Corridor?.DeveloperHoldAdmissions == true, 1.5));
+            Command(row, "밀도 50%", TrapDensity, 50);
+            Command(row, "기본 밀도 복원", TrapDensity, 100);
+            Command(row, "밀도 150%", TrapDensity, 150);
             var tile = ui.Field(body, "타일 번호 1–200", 3);
             foreach (CorridorTrapKind kind in Enum.GetValues(typeof(CorridorTrapKind)))
             {
                 var selected = kind;
-                Command(body, $"{kind} 발동", () => int.TryParse(tile.text, out int id) &&
-                    game.Corridor?.FireDeveloperTrap(selected, id) == true);
+                commandButtons.Add(ui.Button(body, $"{kind} 발동", () =>
+                {
+                    if (int.TryParse(tile.text, out int id)) Submit(FireTrap, 0, id, (int)selected);
+                    else status.text = "타일 번호를 입력해 주세요.";
+                }, CanModify, clickSound: false));
             }
         }
-
-        bool Schedule(bool hold, double density) => game.Corridor?.SetDeveloperSchedule(hold, density) == true;
 
         void BuildLinkControls()
         {
@@ -427,7 +392,7 @@ namespace TwinEdge.Gameplay
             foreach (V3DeveloperDebug.View view in Enum.GetValues(typeof(V3DeveloperDebug.View)))
             {
                 var selected = view;
-                hostButtons.Add(ui.Button(body, V3DeveloperDebug.Caption(selected), () =>
+                commandButtons.Add(ui.Button(body, V3DeveloperDebug.Caption(selected), () =>
                 {
                     if (!CanModify) return;
                     if (!debug)
@@ -448,11 +413,10 @@ namespace TwinEdge.Gameplay
 
         void RefreshMenu(GameplayCharacter player)
         {
-            foreach (var button in hostButtons) button.interactable = CanModify;
+            foreach (var button in commandButtons) button.interactable = CanModify;
             foreach (var button in sessionButtons)
-                button.interactable = V3DeveloperSession.Explicit && link.Simulator.HasValue;
-            permission.text = CanModify ? "개발 시험 세션 · Host 관리자" : V3DeveloperSession.Explicit
-                ? "개발 시험 세션 · 읽기 전용" : "Development · 읽기 전용";
+                button.interactable = link.Simulator.HasValue;
+            permission.text = CanModify ? "개발 시험 세션 · 방장 승인됨" : "서버 명령 · 방장 승인 필요";
             text.Clear();
             var corridor = game.Corridor;
             var gem = GemOwnership.Current;
@@ -483,9 +447,8 @@ namespace TwinEdge.Gameplay
                         text.AppendLine($"피격 제어 {player.ControlledUntilForTest:F2} · 누적 {strike.Strikes} · 감속 {strike.SlowUntil:F2} · 면역 {strike.ImmuneUntil:F2} (서버 초)");
                     }
                     if (CanModify)
-                        foreach (var peer in game.manager.ConnectedClientsList)
+                        foreach (var character in game.SessionUI.RoomPlayers)
                         {
-                            var character = peer.PlayerObject?.GetComponent<GameplayCharacter>();
                             if (character) text.AppendLine($"슬롯 {character.LobbySlot} · 무한 {character.DeveloperUnlimitedStamina} · 무적 {character.DeveloperInvulnerable}");
                         }
                     break;
@@ -549,10 +512,6 @@ namespace TwinEdge.Gameplay
         void ResetDevelopment()
         {
             if (IsOpen) CloseMenu();
-            if (game.manager.IsHost)
-                foreach (var peer in game.manager.ConnectedClientsList)
-                    peer.PlayerObject?.GetComponent<GameplayCharacter>()?.ClearDeveloperPlayerRules();
-            game.Corridor?.ClearDeveloperSchedule();
             if (debug) debug.Clear();
             link?.Restore(game.manager);
             frames?.Stop();
@@ -562,6 +521,7 @@ namespace TwinEdge.Gameplay
         {
             if (!game) return;
             game.state.FoundationPhaseChanged -= OnPhase;
+            game.state.DeveloperCommandCompleted -= OnCommandCompleted;
             game.manager.OnClientDisconnectCallback -= OnDisconnect;
             ResetDevelopment();
             frames?.Dispose();

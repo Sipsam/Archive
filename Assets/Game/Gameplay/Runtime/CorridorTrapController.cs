@@ -206,9 +206,9 @@ namespace TwinEdge.Gameplay
                 using (SchedulerCpu.Auto())
                 {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-                    if (!DamageFixture && !SewerPathTestHoldsAdmissions && !developerHoldAdmissions)
+                    if (!DamageFixture && !SewerPathTestHoldsAdmissions)
 #endif
-                        scheduler.Tick(now, supportCheck, safetyCost, admit);
+                        if (!DeveloperHoldAdmissions) scheduler.Tick(now, supportCheck, safetyCost, admit);
                 }
                 if (assess) ObserveSafety(now);
             }
@@ -385,7 +385,10 @@ namespace TwinEdge.Gameplay
             if (State == CorridorLifecycle.Running)
             {
                 mechanics.BeginEpoch(epoch);
-                scheduler = new CorridorTrapScheduler(layout.tiles, game.MatchIdentity, epoch, seed, now);
+                scheduler = new CorridorTrapScheduler(layout.tiles, game.MatchIdentity, epoch, seed, now)
+                {
+                    DeveloperDensityScale = DeveloperDensity
+                };
                 nextSafety = now;
             }
             else

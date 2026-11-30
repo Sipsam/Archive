@@ -207,7 +207,7 @@ namespace TwinEdge.Gameplay
             metadata = $"build_guid={Application.buildGUID}\nunity={Application.unityVersion}\n" +
                 $"cpu={SystemInfo.processorType}\ngpu={SystemInfo.graphicsDeviceName}\n" +
                 $"system_memory_mb={SystemInfo.systemMemorySize}\ngraphics={SystemInfo.graphicsDeviceType}\n" +
-                $"developer_session={V3DeveloperSession.Explicit}\n";
+                $"developer_session={V3GameplayBootstrap.Current?.state.DeveloperEnabled == true}\n";
             string source = Path.Combine(Path.GetDirectoryName(Application.dataPath), "DeveloperBuildSource.txt");
             try
             {

@@ -90,7 +90,7 @@ try {
             $marker = 'cavern-pass'
         }
         '^foundationImpaired$' { $extra = @('-v3ImpairedRelay') }
-        '^developerTools$' { $extra = @('-v3DeveloperSession', '-v3DeveloperSmoke'); $captureFlag = '-v3DeveloperScreenshots'; $timeout = 600 }
+        '^developerTools$' { $extra = @('-v3DeveloperSmoke'); $captureFlag = '-v3DeveloperScreenshots'; $timeout = 600 }
         '^cameraControls$' { $extra = @('-v3CameraControls'); $captureFlag = '-v3ControlScreenshots' }
         '^corridorScheduling$' { $extra = @('-v3CorridorScheduling'); $captureFlag = '-v3CorridorScreenshots'; $timeout = 330 }
         '^corridorSewer$' { $extra = @('-v3CorridorSewer'); $captureFlag = '-v3CorridorScreenshots'; $timeout = 330 }

@@ -1,12 +1,17 @@
-# Fourth human playtest revision 1
+# Unified developer session compatibility and permissions
 
-**V3-PLAYTEST-04-R1** | **Checkpoint** `READY_TO_COMMIT` | **Base** `7951c6b7c1043734dca8a3aa09770fb2050721e7`
+**V3-DEVTOOLS-03** | **Checkpoint** `READY_TO_COMMIT` | **Base** `7f20ddb813db8d0eb15b67727eeb4669403e959d`
 
-Built and verified the ordinary Windows Player and ZIP. The extracted pair passed the scoped D3D11 secure Relay, production graphics and local settings checks. Managed IL verified graphics, corridor teardown and edition boundaries. [Results and limits](../Playtest/ValidationSummary.md#v3-playtest-04-r1)
+Actual origin/main and local HEAD matched. The V3-PLAYTEST-04-R1 receipt verifies that its documentation commit landed. The ordinary R1 and Developer distributions from 7951c6b remain in ignored Builds. Preserve the untracked design PDF and replay log.
 
-Retired the original Playtest 04 Player and ZIP after verifying R1. The latest Developer Player, user PDF, replay log and team UnityPackages were preserved. Ignored build and validation receipts use `Docs/Development/FourthHumanPlaytest/V2/`. Official screenshot publication was skipped.
+| Scope | State | Completion |
+| --- | --- | --- |
+| Explore and Plan · Network, Gameplay, UI | COMPLETED | Common protocol, participant consent and command dispatch mapped. |
+| Implement · Network, Gameplay, UI | COMPLETED | Shared wire schema, server authorization and both edition entry points. |
+| Validate and Review · Windows D3D11 | COMPLETED | Separate builds, four secure Relay pairs, consent, previous protocol rejection and lifecycle passed. |
+| Finalize · Workflow | IN_PROGRESS | Commit and verify actual main, then capture the official map and affected runtime views. |
 
-Finalize the four shared documents. Commit and push to main, then verify live remote HEAD and write the finalization receipt. Reconcile this checkpoint with that receipt on resume. Actual participant feedback and final integration remain deferred.
+Ignored working evidence is under `Docs/Development/DeveloperTools/V3/`. All required candidate builds and focused checks passed. The evidence includes the build and managed schema audits, the native input pairs, the archived R1 rejection and the revised `devdev-04` run. See [Validation Summary](../Playtest/ValidationSummary.md#v3-devtools-03). Next action is to verify current remote ancestry, commit the exact task changes and push. Official map and runtime capture follow verified push. Full integration and distribution remain deferred.
 
 ## State and handoff
 
