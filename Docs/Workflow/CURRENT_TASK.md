@@ -1,19 +1,11 @@
-# V3 graphics quality and low-end performance
+# V3 active corridor teardown
 
-**V3-GRAPHICS-01** | **Checkpoint** `READY_TO_COMMIT` | **Base** `d3fc492529c54313826adcb23f571fcdf654ad65`
+**V3-TRAP-LIFECYCLE-01** | **Checkpoint** `IN_PROGRESS` | **Intake base** `faad4e9eeca6adfac66ea8367d03e0f13440c3ef`
 
-Complex. Rendering, Performance, UI and Gameplay. The preceding Developer Player and F4 publication are closed in the ignored ClientFrameTime receipt.
+V3-PERF-WORLD-01 closes as an investigation without a production optimization. The third shared High/Low repeats and exact occluded submissions remain deferred. The representative Client direct-quit exception is tracked here independently. The original stack and build evidence are retained in ignored `Docs/Development/WorldRendering/V1/probe-stations/`.
 
-| Scope | Worker | State |
-| --- | --- | --- |
-| PC quality, URP, presentation and hazard contracts | Explore | COMPLETED |
-| Common graphics UI, process-local settings and pipeline | Implement | COMPLETED |
-| Windows D3D11 Normal and Development checks | Validate / Review | COMPLETED |
-| Commit, verify push, update Developer Player and publish affected runtime images | Finalize | IN_PROGRESS |
+Complex. Diagnose the active-session quit, preserve trap simulation and replica behavior, and validate the production fix in focused Windows Players before a separate commit. V3-PERF-SSAO-01 follows as a limited screening task. Playtest 04, its ZIP, the retained Developer Player and the untracked team PDF remain outside the change scope.
 
-[Validation Summary](../Playtest/ValidationSummary.md#v3-graphics-01) records the three matched preset runs, fixed-camera visual checks, normal Player smoke, saved settings and re-entry/rematch. Same-hardware results cover the fixed foothill view. Presets use 67/85/100% and the approved PC assets for High. Playtest 04 and its ZIP matched the baseline. The untracked team PDF remains outside scope. Whole-world, full-match, full E2E and separate-PC coverage remain deferred.
-
-The reviewed Developer build and runtime input hashes are in the ignored GraphicsSettings V1 evidence. The build uses the Windows Development Player and Unity scripts-only rebuild against the saved world. Verify the staged scope and live main, commit and push. From the verified source, publish the graphics tab and selected comparison images, then retain the verified Developer Player and retire disposable review artifacts. Record the full commit and verified hashes in the ignored finalization receipt.
 ## State and handoff
 
 Use `PLANNED` for queued work, `IN_PROGRESS` for implementation, `VALIDATING` for scoped checks, `BLOCKED` for a prerequisite or unresolved failure, and `AWAITING_APPROVAL` for an explicit user gate. Once required checks and review pass, use `READY_TO_COMMIT`. Use `COMPLETED` after verifying commit and push, and `DEFERRED` for intentionally postponed work.

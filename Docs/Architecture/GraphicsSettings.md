@@ -28,3 +28,5 @@ URP 내부 렌더링 크기는 출력 창 크기와 독립적이다. 기존 화�
 `LocalGraphicsSettings`는 시작 시 기존 PlayerPrefs 저장 구조의 `TwinEdge.GraphicsSettings` 스냅샷을 한 번 읽는다. 키가 없거나 버전이 다른 스냅샷은 기본값을 사용한다. 슬라이더 입력은 즉시 적용하고 입력이 잠잠해지면 저장한다. 설정을 닫거나 애플리케이션이 종료될 때 보류된 저장을 마친다. 사용자 지정 값, FPS 제한, VSync, 배지 상태는 재실행과 씬 전환을 거쳐 복원된다. 동일 Windows 계정의 Player는 같은 저장 위치를 공유한다. 실행 중 값은 프로세스별 메모리를 사용하며 같은 계정의 다음 실행은 마지막 저장을 읽는다.
 
 품질 설정은 카메라, 시점, FOV, 조작, 사운드, 선택적 연출 효과와 별개다. NGO, 물리, 콜라이더, 함정 스케줄 및 피해, 오브젝트 표시 규칙을 변경하지 않는다. 회랑 낙하 경고 바닥 그림자는 조명 그림자에 의존하지 않는 `Impact shadow` 메시다. 위험 전조와 활성 메시, 착지 링과 경로 표시는 기존 게임플레이 수명과 재질을 사용한다. [검증 결과와 적용 범위](../Playtest/ValidationSummary.md#v3-graphics-01)
+
+V3-PERF-WORLD-01? ??? 1080p ?? ???? High ?? ???? 67%? ???? Draw Calls? Triangles? ????. High?? SSAO? ?? ?? Low? ?? ?? ????. ?? ?? ??? ?? ??? ?? ??? ????. [??? ?? ?? ??](../Playtest/ValidationSummary.md#v3-perf-world-01)
