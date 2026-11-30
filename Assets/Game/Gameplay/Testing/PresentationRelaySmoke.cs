@@ -35,6 +35,9 @@ namespace TwinEdge.Gameplay
             smoke.capture = args.Contains("-presentationScreenshots");
             smoke.audioTrace = args.Contains("-twinAudioTrace");
             smoke.settingsOnly = args.Contains("-presentationSettings");
+            int graphics = Array.IndexOf(args, "-graphicsComparison");
+            if (graphics >= 0) smoke.graphicsComparison = args[graphics + 1];
+            smoke.graphicsLocalProbe = args.Contains("-graphicsLocalSettings");
             smoke.localSettingsProbe = args.Contains("-presentationLocalSettings");
             smoke.restoreSettingsProbe = args.Contains("-presentationRestoreSettings");
             smoke.folder = args[Array.IndexOf(args, "-presentationEvidence") + 1];
@@ -43,9 +46,12 @@ namespace TwinEdge.Gameplay
         IEnumerator Start()
         {
             Application.runInBackground = true;
-            Application.targetFrameRate = host ? 60 : 30;
+            if (!graphicsLocalProbe && graphicsComparison == null) Application.targetFrameRate = host ? 60 : 30;
             InputSystem.settings = Instantiate(InputSystem.settings);
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            if (graphicsComparison != null)
+                foreach (var device in InputSystem.devices)
+                    if (device is Keyboard or Mouse) InputSystem.DisableDevice(device);
             Application.logMessageReceived += OnLog;
             game = V3GameplayBootstrap.Current;
             if (!game) game = FindFirstObjectByType<V3GameplayBootstrap>();
@@ -768,9 +774,9 @@ namespace TwinEdge.Gameplay
             yield return Wait(() => Exists((host ? "client-" : "host-") + stage), stage);
         }
 
-        IEnumerator Wait(Func<bool> condition, string stage)
+        IEnumerator Wait(Func<bool> condition, string stage, float timeout = 75)
         {
-            float deadline = Time.realtimeSinceStartup + 75;
+            float deadline = Time.realtimeSinceStartup + timeout;
             while (!condition() && Time.realtimeSinceStartup < deadline) yield return null;
             Require(condition(), stage);
             Debug.Log("Presentation check passed: " + stage);

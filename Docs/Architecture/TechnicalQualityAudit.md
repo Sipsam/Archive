@@ -213,3 +213,7 @@ Render Thread는 유효한 표본이 없었다. GC 계측은 운전자와 계측
 한 피어의 렌더링 부담을 낮춘 구간은 기존 시뮬레이션을 유지하고 Camera와 Canvas를 억제한 Development 시험이다. `SessionPresentation`이 같은 프레임의 Update에서 월드 카메라를 복원하므로 LateUpdate에서 다시 비활성화하고 SRP 카메라 콜백이 0인지 확인했다. 렌더 콜백의 0과 카메라가 일시적으로 활성화되어 보이는 Update 시점 스냅샷은 서로 다른 관측이다.
 
 느린 피어는 전경과 창 배치에 따라 바뀌었다. 같은 렌즈를 렌더링한 피어의 Draw Calls, Batches, SetPass와 Triangles는 비슷했고 월드 카메라가 하나씩 호출됐다. 느린 피어는 장시간의 GPU FrameTiming 및 그래픽 Present 대기와 적은 3D 엔진 점유를 보였다. 동반 피어의 월드·UI 제출을 억제했을 때 렌더링하는 피어의 프레임 간격과 꼬리 지연이 회복됐다. 이 PC에서 관측한 원인은 공유 GPU에서 동시 프레젠트할 때의 창 상태와 GPU 시간 배분이다. DWM·드라이버 내부의 구체적인 우선순위 규칙은 미계측이다.
+
+## V3-GRAPHICS-01
+
+QA-01 대응으로 일반 Player와 Developer Player에 동일한 [그래픽 설정](GraphicsSettings.md)을 구현했다. 높음의 기존 PC 렌더러를 기준으로 1080p 산기슭에서 낮음의 GPU 중앙값은 동시 렌더링 43.35→17.28ms, 동반 렌더링 격리 24.56→11.60ms였다. 높음과 중간의 3,984 Draw Calls가 낮음에서 2,079로 줄었다. 산악 불투명 표면, 가시 범위와 패스별 지오메트리 제출은 V3-PERF-WORLD-01 후보로 남는다. 이 수치는 AMD 내장 GPU 한 대의 동일 PC 피어 표본이다. [검증과 한계](../Playtest/ValidationSummary.md#v3-graphics-01)

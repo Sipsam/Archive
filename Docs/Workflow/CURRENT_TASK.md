@@ -1,22 +1,19 @@
-# V3 client frame-time investigation
+# V3 graphics quality and low-end performance
 
-**V3-PERF-CLIENT-01** · **Checkpoint** `READY_TO_COMMIT` · **Base** `c0001b519a9f9b980fd00b189185d93d43831f9e`
+**V3-GRAPHICS-01** | **Checkpoint** `READY_TO_COMMIT` | **Base** `d3fc492529c54313826adcb23f571fcdf654ad65`
 
-Complex · Performance, Rendering, Network, Gameplay, UI. The same session ran Explore, Diagnose, Implement, Validate, Review and Finalize. The pre-existing untracked design PDF is outside scope.
+Complex. Rendering, Performance, UI and Gameplay. The preceding Developer Player and F4 publication are closed in the ignored ClientFrameTime receipt.
 
 | Scope | Worker | State |
 | --- | --- | --- |
-| PERFCLIENT-A · Source and runtime configuration | Explore → Diagnose | COMPLETED |
-| PERFCLIENT-B · GPU competition, focus and role matrix | Diagnose → Validate | COMPLETED |
-| PERFCLIENT-C/D · Rendering, CPU, network and pacing attribution | Diagnose | COMPLETED |
-| PERFCLIENT-E/F · Development overlay and scoped verification | Implement → Validate | COMPLETED |
-| PERFCLIENT-G · Edition scope and Playtest 04 integrity | Validate → Review | COMPLETED |
-| PERFCLIENT-H · Commit, push and F4 publication | Finalize | IN_PROGRESS |
+| PC quality, URP, presentation and hazard contracts | Explore | COMPLETED |
+| Common graphics UI, process-local settings and pipeline | Implement | COMPLETED |
+| Windows D3D11 Normal and Development checks | Validate / Review | COMPLETED |
+| Commit, verify push, update Developer Player and publish affected runtime images | Finalize | IN_PROGRESS |
 
-[Validation Summary](../Playtest/ValidationSummary.md#v3-perf-client-01) records the three controlled D3D11 Relay repetitions, reverse launch order, visibility and rendering isolation, resolution costs, and matched overlay comparison. GPU scheduling and Present wait reproduced the same-PC asymmetry in either peer. The Development-only F4 update expands the graph range and reduces temporary metric strings. The focused Development Relay run passed in `overlay-review`. The normal Playtest 04 and its approved ZIP passed full contents verification. Separate-PC and full integration evidence remain pending.
+[Validation Summary](../Playtest/ValidationSummary.md#v3-graphics-01) records the three matched preset runs, fixed-camera visual checks, normal Player smoke, saved settings and re-entry/rematch. Same-hardware results cover the fixed foothill view. Presets use 67/85/100% and the approved PC assets for High. Playtest 04 and its ZIP matched the baseline. The untracked team PDF remains outside scope. Whole-world, full-match, full E2E and separate-PC coverage remain deferred.
 
-Ignored working evidence is in `Docs/Development/ClientFrameTime/V1/`. The diagnostic fixture was removed from Unity source. The next actions are verifying live main, committing the reviewed scope, verifying push, then building and checking the retained Developer Player from the resulting source commit. Publish only the affected official F4 view, then retire disposable evidence and the replaced local Developer Player. The finalization receipt records the pushed hash and screenshot and build identities. Whole-world, full-match and full E2E Relay remain deferred.
-
+The reviewed Developer build and runtime input hashes are in the ignored GraphicsSettings V1 evidence. The build uses the Windows Development Player and Unity scripts-only rebuild against the saved world. Verify the staged scope and live main, commit and push. From the verified source, publish the graphics tab and selected comparison images, then retain the verified Developer Player and retire disposable review artifacts. Record the full commit and verified hashes in the ignored finalization receipt.
 ## State and handoff
 
 Use `PLANNED` for queued work, `IN_PROGRESS` for implementation, `VALIDATING` for scoped checks, `BLOCKED` for a prerequisite or unresolved failure, and `AWAITING_APPROVAL` for an explicit user gate. Once required checks and review pass, use `READY_TO_COMMIT`. Use `COMPLETED` after verifying commit and push, and `DEFERRED` for intentionally postponed work.

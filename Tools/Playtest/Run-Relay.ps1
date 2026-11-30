@@ -11,6 +11,7 @@ param(
     [switch]$PolishTrace,
     [switch]$PoleGripFrames,
     [switch]$PresentationMetrics,
+    [ValidateSet('shared','isolated','views','regression')][string]$GraphicsComparison,
     [switch]$CastleBothHall,
     [switch]$CastleReturnStations,
     [ValidateSet('host','client','both')][string]$FirstPerson,
@@ -25,6 +26,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 if ($Run -notmatch '^[a-zA-Z0-9][a-zA-Z0-9_-]*$') { throw 'Use a single directory name for -Run.' }
+if ($GraphicsComparison -and ($Case -ne 'settings' -or $Headless)) { throw 'Graphics comparison requires visible D3D11 settings peers.' }
 if ($PoleGripFrames -and ($Case -ne 'mountainExchange' -or $Headless)) {
     throw 'Pole grip frame capture requires the D3D11 mountainExchange case.'
 }
@@ -169,6 +171,11 @@ try {
     if ($Screenshots -and !$Headless -and $captureFlag) { $extra += $captureFlag }
     if ($AudioTrace) { $extra += '-twinAudioTrace' }
     if ($PresentationMetrics) { $extra += '-v3PresentationMetrics' }
+    if ($GraphicsComparison) {
+        $extra += @('-graphicsComparison', $GraphicsComparison.ToLowerInvariant())
+        $timeout = 930
+        if ($GraphicsComparison -eq 'views') { $extra += '-presentationScreenshots' }
+    }
     if ($NetworkBaseline) {
         $extra += '-v3NetworkBaseline'
         if ($NetworkProfile -eq 'E') { $extra += '-v3NetworkDisconnect' }
@@ -190,7 +197,7 @@ try {
         }
         if ($NetworkProfile) { $arguments += @('-relayNetworkProbe', $output, $role, $NetworkProfile) }
         $quoted = $arguments | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }
-        $windowStyle = if (($NetworkProfile -or $Case -eq 'developerTools') -and !$Headless) { 'Normal' } else { 'Hidden' }
+        $windowStyle = if (($NetworkProfile -or $GraphicsComparison -or $Case -eq 'developerTools') -and !$Headless) { 'Normal' } else { 'Hidden' }
         $players += Start-Process -FilePath $exe -ArgumentList $quoted -PassThru -WindowStyle $windowStyle
     }
     $deadline = [DateTime]::UtcNow.AddSeconds($timeout)
@@ -199,7 +206,7 @@ try {
     while ([DateTime]::UtcNow -lt $deadline) {
         $active = @($players | Where-Object { !$_.HasExited })
         $failed = @($players | Where-Object { $_.HasExited -and $_.ExitCode -ne 0 })
-        if (($NetworkProfile -or $Case -eq 'developerTools') -and !$Headless -and !$windowRecorded -and $active.Count -eq 2) {
+        if (($NetworkProfile -or $GraphicsComparison -or $Case -eq 'developerTools') -and !$Headless -and !$windowRecorded -and $active.Count -eq 2) {
             $players | ForEach-Object { $_.Refresh() }
             if ($players[0].MainWindowHandle -ne 0 -and $players[1].MainWindowHandle -ne 0) {
                 "host=$($players[0].MainWindowHandle) client=$($players[1].MainWindowHandle)" |

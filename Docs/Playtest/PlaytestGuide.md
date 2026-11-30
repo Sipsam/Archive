@@ -488,3 +488,15 @@ Client 프레임 드랍 재현은 D3D11 secure Relay의 왕로 산기슭에서 �
 동반 피어의 렌더링을 격리할 때 연결과 시뮬레이션을 유지한다. Camera와 Canvas 억제 후 실제 SRP 카메라 콜백, 남은 UI 제출과 Draw Calls를 확인한다. 카메라가 다시 활성화되는 프레임이 없는지 검증한다. 각 조건에서 8초 예열 후 같은 시간대의 30초 이상을 기록하고, 핵심 조건은 세 번 반복한다. 성능 표본에 동기식 스크린샷과 Deep Profile을 섞지 않는다.
 
 FPS·P50/P95/P99·1% low·지연 프레임 비율과 함께 Unity FrameTiming의 유효 GPU 표본, Present/프레임 제한 마커와 실제 Windows 3D 엔진 사용률을 기록한다. 느린 피어가 역할을 따라가는지, 포커스를 따라가는지 먼저 확인한다. 개발 도구 비교는 동일 조건에서 꺼짐·F4·F3·기록을 별도로 측정한다. 일반 Player 비교는 생산 런타임이 변경될 때 별도 `BuildOptions.None` Player에서 수행한다. [측정 결과와 한계](ValidationSummary.md#v3-perf-client-01)
+
+## V3-GRAPHICS-01
+
+Unity 6000.3.27f1로 일반·Development Player를 각각 별도 `Builds/` 하위 경로에 빌드한다. 4차 배포 Player와 ZIP을 보존한다. 일반 Player에서 실제 입력으로 방 생성, 참여, 준비, 시작과 그래픽 메뉴, V, 지도를 확인한다. F3/F4 개발 기능은 일반 Player에서 열리지 않아야 한다. 그래픽 키가 없는 기존 계정의 기본값, 저장 후 재실행, 복원 모달과 기존 키 보존을 확인한다. 같은 Windows 계정의 피어는 레지스트리 값을 공유하므로 시험 전후 기존 환경설정을 보존한다.
+
+Development 비교의 기본 명령은 `Run-Relay.ps1 -Case settings -Build <Developer.exe> -Run <unique-id> -Width 1920 -GraphicsComparison <mode> -EvidenceRoot Docs/Development/GraphicsSettings/V1`이다.
+
+- `shared`와 `isolated`는 산기슭의 같은 출력·카메라·FOV에서 세 품질 × 세 반복을 기록한다. 두 창을 일부 노출하고 선택한 피어 또는 같은 외부 창을 Win32 전경에 유지한다. 8초 예열 후 30초를 측정하며 Win32 포커스와 CSV의 Unity 포커스, 카메라 콜백, URP 값 및 상한을 대조한다. `isolated`는 Host의 카메라와 Canvas 제출을 끄고 Relay 세션을 유지한다. 유효하지 않은 GPU나 프로파일러 수치에는 `NOT_MEASURED`를 사용한다.
+- `views`는 그래픽 탭의 1280×720, 1600×900, 1920×1080, 2560×1440 레이아웃을 검사한다. 저장된 산기슭, 산악, 성채, 회랑, 하수도에 테스트 배치한 뒤 두 시점에서 품질별로 확인한다. 회랑 위험 장면은 고정 시각과 동일한 발동 상태를 사용한다. 낮음의 지도 열기와 카메라 복원은 실제 M 입력으로 확인한다.
+- `regression`은 두 피어의 기존 사운드, 카메라 및 연출 검사와 함께 그래픽 값의 독립성 및 재입장을 확인한다. 같은 방 재경기는 별도의 `rematch` 집중 케이스로 확인한다. 전체 월드, 전체 경기, 전체 E2E Relay는 최종 통합에서만 실행한다.
+
+공식 이미지는 [공식 캡처](#official-screenshots)의 소스 확인을 거쳐 그래픽 탭과 관련 품질 비교 장면을 푸시한 소스에서 게시한다. 메뉴와 플레이 영상에는 방 정보를 포함하지 않는다. [설정 계약](../Architecture/GraphicsSettings.md)

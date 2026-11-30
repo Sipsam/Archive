@@ -28,6 +28,9 @@ namespace TwinEdge.Presentation
         bool screenTakesInput, overlayTakesInput;
         Coroutine transition;
         GraphicRaycaster raycaster;
+        Text fpsText;
+        float fpsSeconds;
+        int fpsFrames, lastFps;
 
         public static PresentationRoot Create(Scene scene)
         {
@@ -62,6 +65,46 @@ namespace TwinEdge.Presentation
             var layer = UiKit.Rect(transform, title);
             UiKit.Stretch(layer);
             return layer.gameObject.AddComponent<CanvasGroup>();
+        }
+
+        internal void BuildFpsDisplay(UiKit ui)
+        {
+            var badge = UiKit.Surface(transform, "FPS display", new Color32(19, 17, 15, 210)).rectTransform;
+            badge.anchorMin = badge.anchorMax = badge.pivot = new Vector2(.5f, 0);
+            badge.anchoredPosition = new Vector2(0, 12);
+            badge.sizeDelta = new Vector2(136, 34);
+            fpsText = ui.Text(badge, "", 22, PresentationTheme.PrimaryText, TextAnchor.MiddleCenter);
+            UiKit.Stretch(fpsText.rectTransform);
+            SetFpsVisible(LocalGraphicsSettings.ShowFps);
+        }
+
+        internal void SetFpsVisible(bool visible)
+        {
+            if (!fpsText) return;
+            var badge = fpsText.transform.parent.gameObject;
+            if (badge.activeSelf == visible) return;
+            badge.SetActive(visible);
+            fpsSeconds = 0;
+            fpsFrames = 0;
+            lastFps = -1;
+            fpsText.text = "";
+            Refresh();
+        }
+
+        void Update()
+        {
+            if (!fpsText || !fpsText.isActiveAndEnabled) return;
+            fpsSeconds += Time.unscaledDeltaTime;
+            fpsFrames++;
+            if (fpsSeconds < .25f) return;
+            int fps = Mathf.RoundToInt(fpsFrames / fpsSeconds);
+            if (fps != lastFps)
+            {
+                fpsText.text = $"{fps} FPS";
+                lastFps = fps;
+            }
+            fpsFrames = 0;
+            fpsSeconds = 0;
         }
 
         // Supply an inactive or active direct child of the corresponding layer.
@@ -155,7 +198,7 @@ namespace TwinEdge.Presentation
         {
             bool fading = curtain.gameObject.activeSelf;
             bool interactive = screenTakesInput || overlayTakesInput || modal || fading;
-            Canvas.enabled = screen || overlay || modal || fading;
+            Canvas.enabled = screen || overlay || modal || fading || (fpsText && fpsText.isActiveAndEnabled);
             raycaster.enabled = interactive;
             SetInteractive(screens, screenTakesInput && !modal && !fading);
             SetInteractive(overlays, overlayTakesInput && !modal && !fading);

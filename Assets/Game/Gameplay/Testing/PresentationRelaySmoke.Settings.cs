@@ -74,6 +74,13 @@ namespace TwinEdge.Gameplay
             Click(Settings, "화면");
             if (restoreSettingsProbe)
             {
+                if (graphicsLocalProbe)
+                {
+                    Require(LocalGraphicsSettings.Quality == LocalGraphicsSettings.Preset.Custom &&
+                        LocalGraphicsSettings.ShowFps && Application.targetFrameRate == 120,
+                        "graphics snapshot restored before the settings menu opens");
+                    CheckPipeline(75, 1024, 35, 2, false);
+                }
                 Require(Screen.fullScreen && ReadVolumes().SequenceEqual(restartVolumes) &&
                     audioSettings.Select(setting => (int)SettingSlider(setting.Label).value).SequenceEqual(restartVolumes) &&
                     mouse.value == 175 && firstMouse.value == 120 && firstFov.value == 76 && thirdFov.value == 53 &&
@@ -89,6 +96,7 @@ namespace TwinEdge.Gameplay
                     effect.value == 100 && !LocalPresentationSettings.PrefersFirstPerson &&
                     CourseMapPresentation.MinimapVisible && PlayerPrefs.GetString(nickname) == savedName,
                     "defaults restore current settings and preserve nickname");
+                if (graphicsLocalProbe) CheckGraphicsDefaults();
                 yield break;
             }
 
@@ -145,6 +153,7 @@ namespace TwinEdge.Gameplay
             LocalPresentationSettings.PrefersFirstPerson = true;
             Click(Settings, "화면");
             if (CourseMapPresentation.MinimapVisible) Click(Settings, minimap);
+            if (graphicsLocalProbe) CheckGraphicsControls();
             Require(PlayerPrefs.GetString(nickname) == savedName, "settings preserve nickname");
             yield return CaptureSettingsTabs("MainSettings", game.standbyCamera);
         }
@@ -188,26 +197,29 @@ namespace TwinEdge.Gameplay
         {
             const string minimap = "미니맵 표시";
             yield return Wait(() => Landing.gameObject.activeSelf && !Root.IsTransitioning, "main menu interactive");
+            if (graphicsComparison == "regression") LocalGraphicsSettings.Reset();
             int[] originalAudio = ReadVolumes();
             int[] changedAudio = { 50, 27, 0, 48, 81, 64 };
+            float roomTimeout = graphicsComparison != null ? 150 : 75;
             if (host)
             {
                 var menuCamera = GameObject.Find("Menu World Camera").GetComponent<Camera>();
-                yield return CaptureSettingsView("Landing", menuCamera);
+                if (graphicsComparison == null) yield return CaptureSettingsView("Landing", menuCamera);
                 Click(Landing, "설정");
-                yield return CaptureSettingsTabs("MainSettings", menuCamera);
+                if (graphicsComparison == null) yield return CaptureSettingsTabs("MainSettings", menuCamera);
                 SetSliders(changedAudio);
+                if (graphicsComparison == "regression") CheckGraphicsControls();
                 Click(Settings, "뒤로 가기");
                 yield return Wait(() => Landing.gameObject.activeSelf && !Root.IsTransitioning, "settings returns to main menu");
                 var create = game.sessions.CreateRoomAsync("솔마루");
-                yield return Wait(() => create.IsCompleted && game.sessions.HasSession, "settings host room");
+                yield return Wait(() => create.IsCompleted && game.sessions.HasSession, "settings host room", roomTimeout);
                 code = game.sessions.CurrentJoinCode;
                 File.WriteAllText(Path.Combine(folder, "room.tmp"), code);
                 File.Move(Path.Combine(folder, "room.tmp"), Path.Combine(folder, "room.txt"));
             }
             else
             {
-                yield return Wait(() => Exists("room"), "settings room available");
+                yield return Wait(() => Exists("room"), "settings room available", roomTimeout);
                 code = File.ReadAllText(Path.Combine(folder, "room.txt"));
                 yield return Join();
             }
@@ -230,6 +242,12 @@ namespace TwinEdge.Gameplay
             Require(!EscapeMenu.gameObject.activeSelf && !input.AcceptsInput, "countdown Escape preserves action guard");
             yield return Wait(() => State.AcceptsGameplay && View("Gameplay HUD").activeInHierarchy &&
                 !PresentationRoot.BlocksGameplay, "ordinary gameplay accepts Escape");
+            if (graphicsComparison is "shared" or "isolated" or "views")
+            {
+                yield return RunGraphicsComparison(local, keys);
+                InputSystem.RemoveDevice(keys);
+                yield break;
+            }
 
             int originalEffect = LocalPresentationSettings.EffectPercent;
             bool originalMap = CourseMapPresentation.MinimapVisible;
@@ -269,6 +287,7 @@ namespace TwinEdge.Gameplay
             if (!host)
             {
                 Require(ReadVolumes().SequenceEqual(originalAudio), "host slider adjustments leave the client audio independent");
+                if (graphicsComparison == "regression") CheckGraphicsDefaults();
                 Require(input.AcceptsInput, "host menu leaves client input available");
                 Require(Mathf.Approximately(MatchTransitionPresentation.EffectIntensity, originalEffect / 100f),
                     $"host setting leaves client effects independent (initial {originalEffect}, current {LocalPresentationSettings.EffectPercent})");
@@ -326,6 +345,11 @@ namespace TwinEdge.Gameplay
             Require(LocalPresentationSettings.EffectPercent == originalEffect && CourseMapPresentation.MinimapVisible == originalMap,
                 "local settings survive re-entry");
             Require(ReadVolumes().SequenceEqual(host ? changedAudio : originalAudio), "audio settings survive manual re-entry");
+            if (graphicsComparison == "regression")
+            {
+                if (host) CheckPipeline(75, 1024, 35, 2, false);
+                else CheckGraphicsDefaults();
+            }
             Require(LocalPresentationSettings.PrefersFirstPerson == host &&
                 LocalPresentationSettings.FirstFov == (host ? 78 : 63) &&
                 LocalPresentationSettings.ThirdFov == (host ? 57 : 61) &&

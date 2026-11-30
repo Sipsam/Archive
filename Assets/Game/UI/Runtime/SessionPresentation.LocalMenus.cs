@@ -24,8 +24,9 @@ namespace TwinEdge.Presentation
             (AudioService.VolumeBus.CharacterVoice, "캐릭터 음성")
         };
         readonly Slider[] soundSliders = new Slider[soundSettings.Length];
-        readonly UiButton[] settingsTabs = new UiButton[3];
-        readonly RectTransform[] settingsBodies = new RectTransform[3];
+        const int GraphicsTab = 3;
+        readonly UiButton[] settingsTabs = new UiButton[4];
+        readonly RectTransform[] settingsBodies = new RectTransform[4];
         Slider firstFovSlider, thirdFovSlider, firstMouseSlider, thirdMouseSlider, effectSlider, shakeSlider;
         Action cancelDialog, confirmDialog;
         bool restoreCapture;
@@ -43,17 +44,17 @@ namespace TwinEdge.Presentation
             ui.Button(pause, "방 나가기", ConfirmLeave);
 
             settingsPage = Page("Settings", 184);
-            var panel = Panel(settingsPage, new Vector2(.5f, .5f), new Vector2(790, 650));
+            var panel = Panel(settingsPage, new Vector2(.5f, .5f), new Vector2(790, 675));
             Label(panel, "설정", 36, 60, PresentationTheme.PrimaryText);
             var tabs = Row(panel, 56);
-            string[] tabLabels = { "사운드", "화면", "조작·연출" };
+            string[] tabLabels = { "사운드", "화면", "조작·연출", "그래픽" };
             for (int i = 0; i < tabLabels.Length; i++)
             {
                 int tab = i;
                 settingsTabs[i] = ui.Button(tabs, tabLabels[i], () => SelectSettingsTab(tab));
                 settingsBodies[i] = UiKit.Rect(panel, tabLabels[i] + " 설정");
-                UiKit.Measure(settingsBodies[i], 366);
-                UiKit.Stack(settingsBodies[i], 6, 0);
+                UiKit.Measure(settingsBodies[i], 391);
+                UiKit.Stack(settingsBodies[i], i == GraphicsTab ? 3 : 6);
             }
 
             for (int i = 0; i < soundSettings.Length; i++)
@@ -82,6 +83,7 @@ namespace TwinEdge.Presentation
                 value => LocalPresentationSettings.EffectPercent = value);
             shakeSlider = AddSlider(settingsBodies[2], "카메라 흔들림 강도", 0, 100,
                 value => LocalPresentationSettings.ShakePercent = value);
+            BuildGraphicsSettings(settingsBodies[GraphicsTab]);
             SelectSettingsTab(0);
             var buttons = Row(panel, 56);
             ui.Button(buttons, "기본값 복원", ConfirmDefaults);
@@ -98,35 +100,39 @@ namespace TwinEdge.Presentation
             localDialog.SetActive(false);
         }
 
-        UiButton AddChoice(Transform parent, string title, Action change, out Text value)
+        UiButton AddChoice(Transform parent, string title, Action change, out Text value, int height = 56)
         {
-            var row = SettingsRow(parent, title);
+            var row = SettingsRow(parent, title, height);
             var button = ui.Button(row, "", change);
             button.name = title;
-            button.GetComponent<LayoutElement>().flexibleWidth = 1;
+            var layout = button.GetComponent<LayoutElement>();
+            layout.minHeight = height;
+            layout.flexibleWidth = 1;
             value = button.GetComponentInChildren<Text>();
             return button;
         }
 
-        RectTransform SettingsRow(Transform parent, string title)
+        RectTransform SettingsRow(Transform parent, string title, int height)
         {
-            var row = Row(parent, 56);
+            var row = Row(parent, height);
             row.GetComponent<LayoutElement>().flexibleHeight = 0;
             row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
-            var label = Label(row, title, 24, 56, PresentationTheme.PrimaryText);
+            var label = Label(row, title, 24, height, PresentationTheme.PrimaryText);
             label.GetComponent<LayoutElement>().minWidth = 348;
             return row;
         }
 
-        Slider AddSlider(Transform parent, string title, int min, int max, Action<int> apply, string unit = "%")
+        Slider AddSlider(Transform parent, string title, int min, int max, Action<int> apply, string unit = "%",
+            int height = 56, Func<int, int> displayAmount = null)
         {
-            var row = SettingsRow(parent, title);
+            var row = SettingsRow(parent, title, height);
             var control = UiKit.Rect(row, title);
             control.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             var hit = UiKit.Surface(control, "Slider hit area", Color.clear, true);
             UiKit.Stretch(hit.rectTransform, 0, 0, 77);
             var track = UiKit.Surface(control, "Track", PresentationTheme.Stone);
-            UiKit.Stretch(track.rectTransform, 15, 24, 80, 24);
+            float trackInset = (height - 8) * .5f;
+            UiKit.Stretch(track.rectTransform, 15, trackInset, 80, trackInset);
             var fill = UiKit.Surface(track.transform, "Fill", PresentationTheme.Accent);
             UiKit.Stretch(fill.rectTransform);
             var travel = UiKit.Rect(control, "Thumb area");
@@ -149,7 +155,7 @@ namespace TwinEdge.Presentation
             // Update the label for both selection changes and silent synchronization.
             slider.onValueChanged.AddListener(amount =>
             {
-                value.text = $"{amount:0}{unit}";
+                value.text = $"{displayAmount?.Invoke((int)amount) ?? (int)amount}{unit}";
                 if (!syncingSettings) apply((int)amount);
             });
             value.text = $"{slider.value:0}{unit}";
@@ -180,6 +186,7 @@ namespace TwinEdge.Presentation
             thirdMouseSlider.value = LocalPresentationSettings.ThirdMousePercent;
             shakeSlider.value = LocalPresentationSettings.ShakePercent;
             effectSlider.value = LocalPresentationSettings.EffectPercent;
+            RefreshGraphicsSettings();
             syncingSettings = false;
             displayValue.text = Screen.fullScreen ? "전체화면" : "창모드";
             minimapValue.text = CourseMapPresentation.MinimapVisible ? "켜짐" : "꺼짐";
@@ -194,6 +201,7 @@ namespace TwinEdge.Presentation
 
         void CloseSettings()
         {
+            LocalGraphicsSettings.Save();
             if (visible == ScreenView.Match) ShowEscapeMenu();
             else root.FadeTo(BasePanel());
         }
@@ -270,6 +278,8 @@ namespace TwinEdge.Presentation
                 CourseMapPresentation.MinimapVisible = true;
                 LocalPresentationSettings.ResetCameraDefaults();
                 LocalPresentationSettings.EffectPercent = LocalPresentationSettings.DefaultPercent;
+                LocalGraphicsSettings.Reset();
+                LocalGraphicsSettings.Save();
                 if (!Application.isEditor)
                 {
                     if (Screen.fullScreen != LocalPresentationSettings.DefaultFullscreen) ToggleDisplay();

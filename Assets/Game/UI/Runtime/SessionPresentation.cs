@@ -54,6 +54,7 @@ namespace TwinEdge.Presentation
             root = game.Presentation;
             session = game.sessions;
             ui = new UiKit(font, emblem);
+            root.BuildFpsDisplay(ui);
             standbyListener = game.standbyCamera.GetComponent<AudioListener>();
             originalCameraEnabled = game.standbyCamera.enabled;
             BuildLanding();
@@ -90,6 +91,7 @@ namespace TwinEdge.Presentation
 
         void Update()
         {
+            LocalGraphicsSettings.UpdateSave();
             ObserveDisconnect();
             ReadPlayers();
             if (!session.HasSession) hadPartner = false;

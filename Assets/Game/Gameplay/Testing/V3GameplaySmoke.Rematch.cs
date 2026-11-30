@@ -48,6 +48,12 @@ public sealed partial class V3GameplaySmoke
         (LocalPresentationSettings.PrefersFirstPerson, LocalPresentationSettings.FirstFov, LocalPresentationSettings.ThirdFov,
             LocalPresentationSettings.FirstMousePercent, LocalPresentationSettings.ThirdMousePercent, LocalPresentationSettings.ShakePercent);
 
+    static (LocalGraphicsSettings.Preset Quality, int Scale, LocalGraphicsSettings.ShadowQuality Shadows, int Distance,
+        bool Ssao, LocalGraphicsSettings.FrameLimit Limit, bool VSync, bool Fps) RematchGraphicsSettings() =>
+        (LocalGraphicsSettings.Quality, LocalGraphicsSettings.ScaleStep, LocalGraphicsSettings.Shadows,
+            LocalGraphicsSettings.Distance, LocalGraphicsSettings.Ssao, LocalGraphicsSettings.Limit,
+            LocalGraphicsSettings.VSync, LocalGraphicsSettings.ShowFps);
+
     IEnumerator RunRematches(GameStateManager state)
     {
         string code = sessions.CurrentJoinCode;
@@ -56,6 +62,8 @@ public sealed partial class V3GameplaySmoke
         int[] volumes = buses.Select(AudioService.GetVolumePercent).ToArray();
         bool minimap = CourseMapPresentation.MinimapVisible;
         var cameraSettings = RematchCameraSettings();
+        var graphicsSettings = RematchGraphicsSettings();
+        var graphicsPipeline = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;
         int effects = LocalPresentationSettings.EffectPercent;
         bool fullscreen = Screen.fullScreen;
         Check(SessionPresentation.FormatResultTime(3599.99) == "59:59" &&
@@ -65,6 +73,9 @@ public sealed partial class V3GameplaySmoke
             var view = VisiblePage("Match Result");
             if (cycle == 1) yield return ObserveResultMotion(view);
             yield return Until(() => view.activeInHierarchy && !Bootstrap.Presentation.IsTransitioning, "result fade completed");
+            Check(RematchGraphicsSettings() == graphicsSettings &&
+                UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline == graphicsPipeline,
+                "graphics settings and the process pipeline survive results and rematches");
             if (cycle == 1) yield return PresentationMetrics.Sample(evidence, ContestRole, "result");
             Check(PresentationRoot.BlocksGameplay && !player.GetComponent<GameplayInput>().AcceptsInput, "result owns local input");
             bool localWin = state.Won(Seat);
