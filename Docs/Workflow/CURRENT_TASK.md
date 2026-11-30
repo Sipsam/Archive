@@ -1,12 +1,12 @@
 # V3 SSAO candidate screening
 
-**V3-PERF-SSAO-01** | **Checkpoint** `VALIDATING`
+**V3-PERF-SSAO-01** | **Checkpoint** `AWAITING_APPROVAL`
 
-V3-PERF-WORLD-01 closed as an investigation without a production optimization. V3-TRAP-LIFECYCLE-01 passed the direct quit, pool ownership, rejoin and focused gameplay checks. Its separate ordinary Player verified D3D11 front-end launch and close. The clean Developer replacement remains pending until the SSAO experiments finish.
+V3-PERF-WORLD-01 closed as an investigation without a production optimization. V3-TRAP-LIFECYCLE-01 passed live direct quit, pool ownership, rejoin and focused gameplay checks, and ordinary D3D11 front-end launch and close.
 
-The screening Player uses temporary derived Renderer and Pipeline assets. The production High, Medium and Low settings are preserved. At 1920x1080 with the companion camera isolated, screen downsampling, Depth source with supported reconstruction qualities, and reduced AO samples. Require matching foreground and SRP callbacks. Repeat promising candidates for at least 30 seconds three times and review paired images. Changes to the approved graphics contract require user review.
+SSAO screening and three 30-second Downsample comparisons finished. The candidate reduced the SSAO GPU marker and the medians of several frame metrics without a submission change. The paired images differ locally. Production settings remain unchanged pending a decision on an opt-in AO quality control. All other screened settings were rejected.
 
-Ignored receipts are under `Docs/Development/CorridorLifecycle/V1/` and `Docs/Development/SsaoScreening/V1/`. Playtest 04, its ZIP, and the retained Developer Player remain protected. Whole-world, full-match and full E2E Relay stay deferred.
+The clean Developer replacement from the remotely verified lifecycle source is tracked independently in the Lifecycle V1 receipt. Playtest 04 and its ZIP remain protected. Evidence is ignored under `Docs/Development/CorridorLifecycle/V1/` and `Docs/Development/SsaoScreening/V1/`. Whole-world, full-match and full E2E Relay stay deferred.
 
 ## State and handoff
 

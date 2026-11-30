@@ -1109,3 +1109,37 @@ Production diff tested against `0b01bf5577ca9372106e998c0ccbfafc65287b44`. The o
 - `PASS` A separate Windows x64 `BuildOptions.None` retry opened the real D3D11 menu window, excluded the development symbols and closed with exit code zero and no teardown exception. The first ordinary build stalled at the Burst postprocess under system resource contention. The serial retry used one Unity job worker. The normal Player test covered front-end launch and close. Live corridor cases used Development secure Relay.
 
 Build hashes, runtime and edition receipts are in ignored `Docs/Development/CorridorLifecycle/V1/`. No replacement of Playtest 04 or its ZIP was required. Whole-world, full-match and full E2E Relay remain deferred.
+
+## V3-PERF-SSAO-01
+
+Unity 6000.3.27f1, installed URP 17.3.0 and Windows D3D11 on one AMD Radeon integrated GPU. A temporary Development binary contained the verified corridor production diff and derived SSAO renderers. The baseline used stock High. Every candidate retained 100% render scale, a 2048 shadow atlas, 50 m distance and four cascades. All timing used the actual 1920x1080 render camera at the established foothill pose and FOV 60. The isolated Host produced no SRP camera calls. HWND and owning PID confirmed one external foreground per timing matrix. The Unity focus bit stayed at 1 throughout the Client trials despite the external Win32 foreground, so the native window observations determine the foreground description.
+
+### Eight-second screening
+
+Each trial had eight seconds of warm-up. These GPU medians are from this run only. Compared to the three interleaved stock samples, only downsampling gave a favorable screening signal. Depth Low and High change reconstruction quality relative to Depth Medium. Reduced AO samples changes eight to four with Depth Normals retained.
+
+| Input | GPU ms | SSAO GPU ms | Depth Normals GPU ms | Disposition |
+| --- | ---: | ---: | ---: | --- |
+| Stock High range | 26.61-28.41 | 5.02-5.81 | 1.96-2.10 | Reference |
+| Downsample | 21.22 | 1.58 | 1.89 | Repeat |
+| Depth, Medium reconstruction | 33.80 | 7.79 | NOT_MEASURED | Rejected |
+| Depth, Low reconstruction | 34.58 | 8.15 | NOT_MEASURED | Rejected |
+| Depth, High reconstruction | 40.24 | 11.11 | NOT_MEASURED | Rejected |
+| Four AO samples | 34.06 | 5.61 | 2.71 | Rejected |
+
+The Depth Normals marker produced zero usable blocks in Depth configurations. The Depth-only timing marker was unavailable. Total Draw Calls and geometry counts remained near stock for all variants. SSAO Off was not repeated.
+
+### Downsample repeat and visual review
+
+Three 30-second samples per input with eight-second warm-up, alternating comparison order. All six native foreground checks passed. Three-run medians follow.
+
+| Setting | FPS / 1% low | P95 / P99 ms | GPU ms | SSAO GPU ms | Depth Normals GPU ms | Draw Calls / Batches / Triangles |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Approved High | 27.77 / 12.88 | 50.69 / 73.42 | 30.279 | 6.439 | 2.007 | 3,984 / 3,837 / 1,434,146 |
+| Downsample only | 32.44 / 16.55 | 42.93 / 52.38 | 25.944 | 1.904 | 2.271 | 3,984 / 3,837 / 1,434,146 |
+
+The SSAO marker improved in each pair. Whole-frame GPU time changed by +0.97, -9.60 and -5.77 ms respectively. The three-run median improvement was 14.3% and the SSAO marker median fell 70.4%. Treat this as a result on one system, with varying whole-frame improvement. No cross-run comparison to the earlier WorldRendering GPU marker run is used.
+
+Ten paired 1920x1080 views captured foothill, mountain, castle, corridor and sewer in first and third person, outside timing. Geometry and the inspected route and puzzle cues remained legible in the paired views. Contact contrast differed locally. The center-crop mean absolute luma difference ranged from 0 to 1.56 levels on an 8-bit scale; the largest crops were in the sewer. These raster differences include animated water, characters and UI changes. The visual capture staged camera stations and did not establish complete active-hazard visual parity. Runtime lifecycle checks cover live warnings and projectile/floor state separately, under the approved presets.
+
+The candidate is suitable for review as an opt-in custom AO quality mode. Production settings, including approved High, remain unchanged. The evidence supports no default change or official screenshot publication. The combined binaries, foreground data, measurement summary and PNG pairs are under ignored `Docs/Development/SsaoScreening/V1/`.

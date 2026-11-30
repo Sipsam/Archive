@@ -513,3 +513,7 @@ Record Player GPU markers, Editor Frame Debugger submissions and whole-frame Pla
 Use two separate Windows D3D11 Development Players. Start the live corridor schedule with the actual Castle door crossing. Observe warning, active trap, flying arrow and open floor support before quitting the application directly. Treat the normal room leave and direct app quit as separate paths. Check the remaining peer's disconnect, pool ownership evidence and both shutdown logs after the pass markers. A late exception fails the run even with a zero exit code.
 
 Use `corridorScheduling` Profile A for rejoin, snapshot restoration, rematch and old packet rejection. Use `corridorDamage` Profile A for damage, gem, floor restoration and normal room exit. Build a separate `BuildOptions.None` Windows Player to check startup, development symbol exclusion and shutdown without replacing Playtest 04.
+
+## V3-PERF-SSAO-01
+
+For a temporary Unity 6000.3.27f1 Development build, derive the renderer and pipeline assets so shader stripping includes the tested URP 17.3.0 feature variants. Restore project quality settings and keep those derived assets out of production. Warm each fixed 1920x1080 foothill run for eight seconds with the same Win32 foreground owner and zero Host render callbacks. Use a short screen and run three interleaved 30-second repeats for a shortlisted input. Record actual SRP camera callbacks, Unity focus alongside HWND/PID, GPU markers and submission counts. Keep screenshot capture outside timing windows. [Results and limits](ValidationSummary.md#v3-perf-ssao-01)
