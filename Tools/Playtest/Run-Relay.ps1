@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory)][string]$Build,
     [Parameter(Mandatory)][string]$Run,
-    [ValidateSet('rematch','networkResult','networkCombat','networkClose','networkCloseResult','networkCloseRematch','networkCloseUnreachable','networkCloseClientLoss','presentation','settings','transition','transitionRecovery','foundation','foundationImpaired','cameraControls','developerTools','corridorMechanics','corridorScheduling','corridorDamage','corridorSewer','poleRecovery','bridge','bridgeContact','bridgeDisconnect','bridgeGuard','river','riverRecovery','castleUnderground','castleReconnect','castleKeypad','cavernHazards','cavernReconnect','contest','contestRegions','contestLifecycle','return','returnInput','returnReconnect','mountain','mountainExchange','mountainFromSpawn','mountainEntry','full','canyon','approach','summit','castle','castleWalk','riverLink','middle','finish')]
+    [ValidateSet('rematch','networkResult','networkCombat','networkClose','networkCloseResult','networkCloseRematch','networkCloseUnreachable','networkCloseClientLoss','presentation','settings','transition','transitionRecovery','foundation','foundationImpaired','cameraControls','developerTools','corridorMechanics','corridorScheduling','corridorDamage','corridorSewer','poleRecovery','bridge','bridgeContact','bridgeDisconnect','bridgeGuard','river','riverRecovery','castleUnderground','castleReconnect','castleKeypad','cavernRoles','cavernHazards','cavernReconnect','contest','contestRegions','contestLifecycle','return','returnInput','returnReconnect','mountain','mountainExchange','mountainFromSpawn','mountainEntry','full','canyon','approach','summit','castle','castleWalk','riverLink','middle','finish')]
     [string]$Case = 'foundation',
     [string]$PolePlan = 'Docs/Development/Gameplay/V1/MountainPole/ContinuousPlan.json',
     [string]$ReturnPlan = 'Docs/Development/Gameplay/V1/MountainReturn/Route.json',
@@ -15,6 +15,8 @@ param(
     [switch]$CastleBothHall,
     [switch]$CastleSwapRoles,
     [switch]$CastleRoleChecks,
+    [switch]$UndergroundSwapRoles,
+    [switch]$UndergroundRoleChecks,
     [switch]$CastleReturnStations,
     [ValidateSet('host','client','both')][string]$FirstPerson,
     [ValidateSet('A','B','C','D','E')][string]$NetworkProfile,
@@ -47,11 +49,17 @@ if ($NetworkProfile -and ($Case -in 'full','foundationImpaired' -or ($NetworkPro
 }
 if ($Case -match '^network' -and !$NetworkProfile) { throw 'Network cases require a network profile.' }
 if (($CastleBothHall -or $CastleReturnStations) -and $Case -ne 'castleUnderground') { throw 'Castle route options require castleUnderground.' }
-if (($CastleSwapRoles -or $CastleRoleChecks) -and $Case -notin 'castleUnderground','castleReconnect','castleKeypad') {
-    throw 'Castle role options require an isolated outbound castle case.'
+if ($CastleSwapRoles -and $Case -notin 'castleUnderground','castleReconnect','castleKeypad','cavernRoles') {
+    throw 'Castle role selection requires a case with actual Castle room admission.'
+}
+if ($CastleRoleChecks -and $Case -notin 'castleUnderground','castleReconnect','castleKeypad') {
+    throw 'Castle role checks require an isolated outbound Castle case.'
 }
 if (($CastleSwapRoles -or $CastleRoleChecks) -and $CastleReturnStations) {
     throw 'Castle role options require the physical outbound route.'
+}
+if ($UndergroundRoleChecks -and ($Case -notin 'castleUnderground','cavernRoles' -or $CastleReturnStations)) {
+    throw 'Underground role checks require castleUnderground or cavernRoles with physical cavern traversal.'
 }
 $project = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
 Push-Location -LiteralPath $project
@@ -126,6 +134,12 @@ try {
             if ($CastleReturnStations) { $extra += '-castleReturnStations' }
             if ($Case -eq 'castleReconnect') { $extra = @('-castleOutboundReconnect') }
             if ($Case -eq 'castleKeypad') { $extra = @('-castleKeypadOnly') }
+            if ($Case -eq 'cavernRoles') {
+                $extra = @('-castleCavernProbe','-castleRoomEntryProbe')
+                if (!$UndergroundRoleChecks) { $extra += '-castleTransitionOnly' }
+                $marker = 'cavern-pass'
+                $timeout = 650
+            }
             if ($Case -eq 'cavernHazards') { $extra = @('-castleCavernProbe','-castleCavernHazards'); $marker = 'hazards-pass' }
             if ($Case -eq 'cavernReconnect') { $extra = @('-castleCavernProbe','-castleCavernReconnect'); $marker = 'cavern-pass' }
         }
@@ -178,6 +192,8 @@ try {
     }
     if ($CastleSwapRoles) { $extra += '-castleSwapRoles' }
     if ($CastleRoleChecks) { $extra += '-castleRoleChecks' }
+    if ($UndergroundSwapRoles) { $extra += '-undergroundSwapRoles' }
+    if ($UndergroundRoleChecks) { $extra += '-undergroundRoleChecks' }
     if ($Screenshots -and !$Headless -and $captureFlag) { $extra += $captureFlag }
     if ($AudioTrace) { $extra += '-twinAudioTrace' }
     if ($PresentationMetrics) { $extra += '-v3PresentationMetrics' }

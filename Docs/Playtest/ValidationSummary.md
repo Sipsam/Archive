@@ -1216,3 +1216,20 @@ Build hashes, native foreground observations and the post-push capture receipt a
 - 첫 복로 실행의 지하 점프 실패는 단일 피어 쌍 재실행으로 통과했다. 재경기 픽스처에는 양쪽이 새 역할을 관측할 때까지 기다리는 지점과 countdown 부동소수점 오차 허용을 추가했다.
 
 검증 로그와 후보 산출물은 Git 무시 경로 `Docs/Development/CastleRoles/V1/` 및 `Builds/`에 있다. 공식 캡처는 검증·푸시 뒤 진행한다. 전체 월드, 전체 경기, 전체 E2E Relay는 최종 통합에서 다룬다.
+
+## V3-COOP-ROLE-02
+
+**PASS** | Windows x64 Unity 6000.3.27f1, D3D11, same-PC Unity Authentication and DTLS Relay, profile A | Base `61cc87e`
+
+| Host Castle / Underground | Development replay | Result |
+| --- | --- | --- |
+| A / A | `AA-Candidate04` | 0/0, eight timed crossings, both pads, first E pickup and permanent Return decks. |
+| A / B | `AB-Candidate05` | 0/0, eight timed crossings, both pads, first E pickup and permanent Return decks. |
+| B / A | `BA-Candidate07` | 0/0, extended role checks and eight timed crossings, real seal and E pickup, role-side altar respawn and reverse physical route to the Castle door. |
+| B / B | `BB-Candidate05` | 0/0, eight timed crossings, both pads, first E pickup and permanent Return decks. |
+
+- `cavernRoles` used physical Castle room admission at prepared entry poses, then staged completed Castle progress and the common cavern entry. Both players used normal movement, Space, and E to select and traverse the underground routes. The three builds share identical production runtime inputs in the local source hash receipt.
+- The extended replay verified occupied A0, pre-lock exchange, rejection of a wrong-role A0 request after lock, 25-second support expiry, paired recovery, a real missed jump and new ClientId recovery on an approved fixed shelf. `Reconnect-Candidate07` exercised interrupted joint seal, rejoined altar participation, real first gem pickup, permanent Return decks, gem relocation and recovery after another reconnect.
+- The saved-scene structure check passed. `Hazards-Candidate05` verified the 111 timed supports in eight groups, six fitted attack volumes, plus replicated warnings, hits, slow and knockback for one lane, and falling from the independent retracting stone. `Developer-Candidate05` verified the common start and both altar presets. `Rematch-Candidate05` verified two same-room resets of the role and lock values. Ordinary and Development builds matched 1,590 ordered NGO registration entries and the SDK DTLS default. The ordinary assembly excludes the replay drivers and Developer UI.
+- The earlier `AB-Candidate01` physically solved the Castle and completed the cave both ways with Host on underground B. Its Client reached the gallery after all twelve approved sewer inputs and wet/dry movement, and timed out waiting for the common merge approval. `Corridor-Candidate05` passed the direct saved hall/sewer connections, including both actual merge approvals and scheduler pause. The focused results cover that boundary separately. Earlier BA retries revealed replay capsule conflicts and an outward jump over the wall-side shelf. The final driver uses separated approach points and jumps inward over the lava. The first reconnect attempt hit its last-jump replay timeout. The retry ran by itself.
+- The per-peer exit codes, scoped replay markers, Player and assembly SHA-256 hashes, source manifests and diagnostics are in ignored `Docs/Development/UndergroundRoles/V1/`. The replay runs cover both roles on one PC. Whole-world, separate-PC human coverage, full match and full E2E Relay remain for final integration. This change to authority and role mapping uses the existing presentation and map assets, so official image publication is skipped.

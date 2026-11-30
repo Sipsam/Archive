@@ -174,7 +174,22 @@ public sealed partial class V3GameplaySmoke
             Click("성채 퍼즐 시험 해금");
             yield return Until(() => castle.DoorOpen && castle.Stage == 4 && Enumerable.Range(0, 4).All(i => castle.SolvedCode(i) != 0),
                 "authorized Castle test unlock retains all four sewer records");
+            Click("이동");
             Click("두 플레이어");
+            Click("지하 협동 구간");
+            var cave = UndergroundGameplay.Current;
+            yield return Until(() => Vector3.Distance(own.transform.position, cave.Entry) < 4 &&
+                Vector3.Distance(remote.transform.position, cave.Entry) < 4, "Underground start preset places both at the common approach");
+            Check(cave.RoleForSlot(own.LobbySlot) == UndergroundRole.Unassigned &&
+                cave.RoleForSlot(remote.LobbySlot) == UndergroundRole.Unassigned, "Common approach does not select a role");
+
+            Click("경기");
+            Click("지하 봉인 시험 · 두 플레이어 제단 배치");
+            yield return Until(() => cave.Seal == UndergroundSeal.ReadyForCooperation,
+                "Seal preset provisions roles and admits both assigned altar positions");
+            Check(cave.RolesLocked && cave.RoleForSlot(own.LobbySlot) == UndergroundRole.A &&
+                cave.RoleForSlot(remote.LobbySlot) == UndergroundRole.B && GemOwnership.Current.State == GemState.Sealed,
+                "Seal preset can stage missing underground roles independently of Castle roles");
             Click("복로 준비 · 봉인 해제 후 실제 E 획득");
         }
         yield return Until(() => game.Phase == FoundationPhase.SealPending && GemOwnership.Current.State == GemState.Available,

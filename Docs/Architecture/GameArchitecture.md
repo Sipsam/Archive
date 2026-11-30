@@ -91,7 +91,7 @@ Unity에서 **Tools > Twin Edge > Presentation > Bake Public Course Map** 또는
 
 ## V3 성채 왕로
 
-저장된 A1·B1 평면과 높이가 최초 역할을 선택하는 경계다. `CastleGameplay`가 네 단계의 기존 A/B 장치와 번호를 방별로 바인딩한다. 왕로 지하문은 두 방의 키패드를 승인한 뒤 열리고, 참가 슬롯 두 개가 실제 문턱을 지나야 성채 내부 파티션을 제거한다. 지하 협동의 슬롯 및 복로 회랑·하수도 바인딩은 기존 참가자 계약을 사용한다. [상호작용과 복구](GameplaySystems.md) · [역할 복제와 RPC](Multiplayer.md#왕로-성채-역할)
+저장된 A1·B1 평면과 높이가 최초 역할을 선택하는 경계다. `CastleGameplay`가 네 단계의 기존 A/B 장치와 번호를 방별로 바인딩한다. 왕로 지하문은 두 방의 키패드를 승인한 뒤 열리고, 참가 슬롯 두 개가 실제 문턱을 지나야 성채 내부 파티션을 제거한다. `UndergroundGameplay`는 저장된 Fixed_A0·Fixed_B0의 LandingSurface에서 별도의 지하 경로를 배정한다. 승인된 착지와 스위치 순서는 기존 111개 발판과 두 제단 패드를 사용한다. 참가 슬롯과 복로 회랑·하수도 바인딩은 이어서 기존 참가자 계약을 사용한다. [상호작용과 복구](GameplaySystems.md) · [역할 복제와 RPC](Multiplayer.md#왕로-성채-역할)
 
 ## V3 성채 복로
 

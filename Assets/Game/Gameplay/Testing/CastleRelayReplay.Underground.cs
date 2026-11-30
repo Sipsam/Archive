@@ -9,10 +9,25 @@ namespace TwinEdge.Gameplay
 {
     public sealed partial class CastleRelayReplay
     {
+        int undergroundLane;
+
+        int ChosenUndergroundLane => (host ? 0 : 1) ^
+            (Array.IndexOf(Environment.GetCommandLineArgs(), "-undergroundSwapRoles") >= 0 ? 1 : 0);
+
+        bool UndergroundRoleChecks => Array.IndexOf(Environment.GetCommandLineArgs(), "-undergroundRoleChecks") >= 0;
+
         IEnumerator RunCavernProbe()
         {
             var cave = UndergroundGameplay.Current;
             Require(cave != null && cave.IsBound, "saved underground gameplay bound");
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-castleRoomEntryProbe") >= 0)
+            {
+                // Use the saved room for admission, then isolate the cavern from the four Castle puzzles.
+                Vector3 roomFloor = V3GameplayBootstrap.SafeGround(castle.DeveloperRoom(lane).position);
+                player.PlaceAtOwner(roomFloor, Quaternion.identity);
+                yield return Wait(() => castle.RoleForSlot(slot) == PuzzleRole, "physical Castle room admits the chosen role");
+                yield return Rendezvous("cavern-probe-castle-roles");
+            }
             if (host)
             {
                 string[] args = Environment.GetCommandLineArgs();
@@ -112,17 +127,21 @@ namespace TwinEdge.Gameplay
             fullMatch?.Capture("cavern-entry");
             Capture("cavern-entry");
             CaptureView("cavern-overview", cave.Entry + new Vector3(-8, 6, 1), cave.Entry + new Vector3(-12, -4, -55));
-            yield return Split(cave);
+            undergroundLane = ChosenUndergroundLane;
+            if (UndergroundRoleChecks) yield return CheckUndergroundRoleSelection(cave);
+            else yield return Split(cave, undergroundLane);
+            yield return ExpectUndergroundRoles(cave, undergroundLane);
             yield return Rendezvous("at-start");
+            Debug.Log($"UNDERGROUND_ASSIGNMENT slot={slot} castle={castle.RoleForSlot(slot)} underground={cave.RoleForSlot(slot)}");
 
-            if (!isolated && fullMatch == null) yield return CheckLavaExpiry(cave);
+            if ((!isolated && fullMatch == null) || UndergroundRoleChecks) yield return CheckLavaExpiry(cave);
 
             for (int round = 0; round < 8; round++)
             {
                 int index = round;
                 int receiver = index % 2 == 0 ? 1 : 0;
                 double deadline;
-                if (slot != receiver)
+                if (undergroundLane != receiver)
                 {
                     yield return UseUnderground(cave.Station(cave.SwitchFor(index)));
                     yield return Wait(() => cave.GroupActive(index), $"switch activates opposite group {index + 1}");
@@ -139,16 +158,18 @@ namespace TwinEdge.Gameplay
                 {
                     yield return Wait(() => cave.GroupActive(index), $"partner activated group {index + 1}");
                     deadline = cave.Deadline(index);
-                    Vector3 start = cave.Landing(slot, index / 2);
+                    Vector3 start = cave.Landing(undergroundLane, index / 2);
                     yield return WalkPoint(start);
                     foreach (var deck in cave.GroupDecks(index)) yield return JumpTo(deck.Top);
                     int destination = index / 2 + 1;
-                    Vector3 landing = destination == 4 ? cave.EndOfRoute(slot) : cave.Landing(slot, destination);
-                    yield return JumpTo(landing, cave.ReplayLandingSupport(slot, destination));
+                    Vector3 landing = destination == 4 ? cave.EndOfRoute(undergroundLane) : cave.Landing(undergroundLane, destination);
+                    yield return JumpTo(landing, cave.ReplayLandingSupport(undergroundLane, destination));
                     Require(cave.Now <= cave.Deadline(index), $"physical crossing {index + 1} completed before deadline");
                 }
                 yield return Wait(() => cave.Step > index, $"server registers arrival for crossing {index + 1}", 36);
                 Debug.Log($"CAVERN_DURATION group={index + 1} remaining={deadline - cave.Now:F2}s");
+                if (UndergroundRoleChecks && index == 1)
+                    yield return CheckUndergroundLandingReconnect(cave);
             }
 
             yield return Wait(() => game.Phase == FoundationPhase.SealPending && cave.Seal == UndergroundSeal.ReadyForCooperation,
@@ -165,7 +186,7 @@ namespace TwinEdge.Gameplay
                 Require(gem.State == GemState.Sealed && game.CurrentState == GameState.Cooperation, "sealed gem refused");
                 if (host)
                 {
-                    yield return UseUnderground(cave.SealPad(slot));
+                    yield return UseUnderground(cave.SealPad(undergroundLane));
                     yield return Wait(() => cave.Participants == 1, "one seal participant");
                     yield return new WaitForSeconds(3);
                     Require(cave.Seal == UndergroundSeal.ReadyForCooperation, "one player cannot unseal");
@@ -178,9 +199,13 @@ namespace TwinEdge.Gameplay
             }
             if (testReconnect)
             {
-                yield return UseUnderground(cave.SealPad(slot));
+                yield return UseUnderground(cave.SealPad(undergroundLane));
                 yield return Wait(() => cave.Seal == UndergroundSeal.Unsealing, "seal started before disconnect probe");
-                if (!host) yield return RejoinCavern();
+                if (!host)
+                {
+                    yield return RejoinCavern();
+                    yield return ExpectUndergroundRoles(cave, undergroundLane);
+                }
                 else
                 {
                     yield return Wait(() => !game.IsGameReady && cave.Participants == 0, "disconnect cancels the shared channel");
@@ -191,11 +216,11 @@ namespace TwinEdge.Gameplay
                     "rejoined player restored altar and completed crossings");
                 yield return Rendezvous("seal-rejoined");
             }
-            yield return UseUnderground(cave.SealPad(slot));
+            yield return UseUnderground(cave.SealPad(undergroundLane));
             if (transitionsOnly)
             {
                 // Stay within the pad's participation radius and the gem's acquire radius.
-                yield return WalkPoint(cave.Altar + Vector3.right * (host ? -2.05f : 2.05f));
+                yield return WalkPoint(cave.Altar + Vector3.right * (undergroundLane == 0 ? -2.05f : 2.05f));
                 FaceAltarForCapture(cave);
             }
             yield return Wait(() => cave.Seal == UndergroundSeal.Unsealing || cave.Seal == UndergroundSeal.Unsealed,
@@ -234,7 +259,7 @@ namespace TwinEdge.Gameplay
             Capture("altar-unsealed");
             CaptureView("altar-gem", cave.Altar + new Vector3(5, 3, 5), cave.Altar + Vector3.up);
 
-            yield return WalkPoint(cave.Altar + Vector3.right * (host ? -1.1f : 1.1f));
+            yield return WalkPoint(cave.Altar + Vector3.right * (undergroundLane == 0 ? -1.1f : 1.1f));
             yield return Rendezvous("gem-ready");
             if (host || (!transitionReconnect && !testReconnect && fullMatch == null))
             {
@@ -300,7 +325,9 @@ namespace TwinEdge.Gameplay
                 {
                     yield return WalkPoint(cave.Altar + Vector3.forward * 12);
                     yield return Wait(() => character.RespawnCount.Value > returnDeaths, "carrier falls and respawns at the seal");
-                    Require(Vector3.Distance(player.transform.position, cave.Altar) < 6, "player respawn stays at altar");
+                    Vector3 altarRecovery = cave.Altar + new Vector3(undergroundLane == 0 ? -4 : 4, .15f, -2);
+                    yield return Wait(() => Vector3.Distance(player.transform.position, altarRecovery) < 1,
+                        "carrier respawns on the assigned side of the altar");
                 }
                 yield return Wait(() => gem.State == GemState.Relocated && Vector3.Distance(gem.Position, cave.Entry) < 1.5f,
                     "gem relocates independently to the lava start");
@@ -362,17 +389,17 @@ namespace TwinEdge.Gameplay
         {
             for (int stage = 3; stage >= 0; stage--)
             {
-                int group = stage * 2 + (slot == 0 ? 1 : 0);
-                yield return WalkPoint(stage == 3 ? cave.EndOfRoute(slot) : cave.Landing(slot, stage + 1));
+                int group = stage * 2 + (undergroundLane == 0 ? 1 : 0);
+                yield return WalkPoint(stage == 3 ? cave.EndOfRoute(undergroundLane) : cave.Landing(undergroundLane, stage + 1));
                 // Permanent Return decks allow a normal stamina break on each fixed landing.
                 yield return Wait(() => character.StaminaFraction >= .95f, "stamina recovered on fixed Return landing", 14);
                 var decks = cave.GroupDecks(group);
                 for (int i = decks.Count - 1; i >= 0; i--)
                     yield return JumpTo(decks[i].Top);
-                yield return JumpTo(cave.Landing(slot, stage), cave.ReplayLandingSupport(slot, stage));
+                yield return JumpTo(cave.Landing(undergroundLane, stage), cave.ReplayLandingSupport(undergroundLane, stage));
             }
-            yield return Walk(slot == 0 ? -17 : 47, 240);
-            yield return Walk(slot == 0 ? 37.7f : 42.3f, 240);
+            yield return Walk(undergroundLane == 0 ? -17 : 47, 240);
+            yield return Walk(undergroundLane == 0 ? 37.7f : 42.3f, 240);
         }
 
         void FaceAltarForCapture(UndergroundGameplay cave)
@@ -438,10 +465,10 @@ namespace TwinEdge.Gameplay
         {
             // Stand on a timed support through its original deadline and fall through to lava.
             int oldDeaths = character.RespawnCount.Value;
-            if (host) yield return UseUnderground(cave.Station(0));
+            if (undergroundLane == 0) yield return UseUnderground(cave.Station(0));
             yield return Wait(() => cave.GroupActive(0), "first opposing group activated");
             double expiry = cave.Deadline(0);
-            if (!host)
+            if (undergroundLane == 1)
             {
                 yield return WalkPoint(cave.Landing(1, 0));
                 for (int i = 0; i < 4; i++)
@@ -453,14 +480,109 @@ namespace TwinEdge.Gameplay
                 Require(!cave.GroupDecks(0)[3].Object.activeInHierarchy && cave.Deadline(0) == expiry, "expiry removes collider and view");
             }
             yield return Wait(() => character.RespawnCount.Value > oldDeaths, "lava contact resets reciprocal traversal", 40);
-            yield return Split(cave);
+            yield return Wait(() => cave.Step == 0 && cave.Deadline(0) == 0 && cave.RolesLocked &&
+                Vector3.Distance(player.transform.position, cave.Landing(undergroundLane, 0)) < 1,
+                "paired lava recovery preserves roles and returns each player to their own starting shelf");
             yield return Rendezvous("retry");
+
+            if (UndergroundRoleChecks)
+            {
+                int old = character.RespawnCount.Value;
+                if (undergroundLane == 0)
+                    yield return WalkPoint(cave.Landing(0, 0) - Vector3.right * 2);
+                else
+                {
+                    yield return Split(cave, 0, 1.6f);
+                    yield return WalkPoint(cave.Station(0).transform.position);
+                    Require(!cave.CanUse(0, player.OwnerClientId), "wrong lane has no A0 prompt after lock");
+                    cave.ProbeWrongLaneRequest(0, character);
+                    yield return new WaitForSeconds(.4f);
+                    Require(cave.Deadline(0) == 0, "server rejected wrong-lane A0 request after lock");
+                    yield return Split(cave, 1);
+                }
+                yield return Rendezvous("locked-input");
+                yield return ExpectUndergroundRoles(cave, undergroundLane);
+                if (undergroundLane == 0) yield return UseUnderground(cave.Station(0));
+                yield return Wait(() => cave.GroupActive(0), "group active for deliberate missed jump");
+                if (undergroundLane == 1)
+                {
+                    Vector3 start = player.transform.position;
+                    SetKeys(Key.Space, Key.LeftShift);
+                    yield return Wait(() => player.transform.position.y > start.y + .055f, "deliberate missed jump took off", 1);
+                    SetKeys(Key.LeftShift);
+                    // B0 extends to the east wall. Jump inward to miss the course over the lava.
+                    SteerWorld(Vector3.left);
+                    yield return Wait(() => player.transform.position.y < start.y - 1,
+                        "deliberate missed jump falls past the inside lip of B0", 6);
+                }
+                yield return Wait(() => character.RespawnCount.Value > old, "missed jump leads to genuine lava recovery", 18);
+                SetKeys();
+                SteerWorld(Vector3.zero);
+                yield return Wait(() => cave.Deadline(0) == 0 &&
+                    Vector3.Distance(player.transform.position, cave.Landing(undergroundLane, 0)) < 1,
+                    "missed jump recovers at the locked role's start");
+                yield return Rendezvous("missed-jump-recovered");
+            }
         }
 
-        IEnumerator Split(UndergroundGameplay cave)
+        IEnumerator CheckUndergroundRoleSelection(UndergroundGameplay cave)
         {
-            yield return Walk(slot == 0 ? -17 : 47, 240);
-            yield return WalkPoint(cave.Landing(slot, 0));
+            if (host) yield return Split(cave, 0);
+            yield return Wait(() => cave.RoleForSlot(host ? slot : 1 - slot) == UndergroundRole.A,
+                "first supported A0 entrant claims A");
+            if (!host)
+            {
+                yield return Split(cave, 0, 1.6f);
+                yield return new WaitForSeconds(.3f);
+                Require(cave.RoleForSlot(slot) == UndergroundRole.Unassigned && !cave.RolesLocked,
+                    "second entrant cannot claim occupied A0");
+            }
+            yield return Rendezvous("same-underground-lane");
+            if (!host) yield return Split(cave, 1);
+            yield return ExpectUndergroundRoles(cave, host ? 0 : 1);
+            yield return Rendezvous("initial-underground-roles");
+
+            yield return Split(cave, host ? 1 : 0);
+            yield return ExpectUndergroundRoles(cave, host ? 1 : 0);
+            Require(!cave.RolesLocked && cave.Deadline(0) == 0, "opposite start shelves exchange roles before play");
+            yield return Rendezvous("swapped-underground-roles");
+            if (undergroundLane != (host ? 1 : 0)) yield return Split(cave, undergroundLane);
+        }
+
+        IEnumerator ExpectUndergroundRoles(UndergroundGameplay cave, int expectedLane)
+        {
+            yield return Wait(() => cave.RoleForSlot(slot) == (UndergroundRole)(expectedLane + 1) &&
+                cave.RoleForSlot(1 - slot) == (UndergroundRole)(2 - expectedLane), "independent underground roles replicated", 60);
+        }
+
+        IEnumerator CheckUndergroundLandingReconnect(UndergroundGameplay cave)
+        {
+            int originalSlot = slot;
+            yield return Rendezvous("underground-fixed-landing");
+            if (!host)
+            {
+                yield return RejoinCavern();
+                Require(slot == originalSlot, "new ClientId keeps the participant slot");
+                yield return Wait(() => Vector3.Distance(player.transform.position, cave.Landing(undergroundLane, 1)) < 1 &&
+                    character.CheckpointName.Value.ToString() == "Underground landing",
+                    "new ClientId restores its actual accepted lane landing");
+            }
+            else yield return Wait(() => !game.IsGameReady, "server paused the traversal for rejoin");
+            yield return Wait(() => game.IsGameReady && cave.Step == 2 && cave.RolesLocked, "rejoin preserves locked progress", 90);
+            yield return ExpectUndergroundRoles(cave, undergroundLane);
+            yield return Rendezvous("underground-landing-resumed");
+        }
+
+        IEnumerator Split(UndergroundGameplay cave, int targetLane, float shelfOffset = 0)
+        {
+            Vector3 origin = castle.World(0, 0, 0);
+            Vector3 local = player.transform.position - origin;
+            Vector3 shelf = cave.Landing(targetLane, 0) - origin;
+            // Give the two physical capsules room to pass on the common approach during exchanges.
+            float approach = UndergroundRoleChecks ? (host ? 238.5f : 241.5f) : 240;
+            if (local.z < approach - 1) yield return Walk(local.x, approach);
+            yield return Walk(shelf.x + shelfOffset, approach);
+            yield return Walk(shelf.x + shelfOffset, shelf.z);
         }
 
         IEnumerator WalkPoint(Vector3 point)
@@ -542,6 +664,9 @@ namespace TwinEdge.Gameplay
 
     public sealed partial class UndergroundGameplay
     {
+        internal void ProbeWrongLaneRequest(int id, GameplayCharacter character) =>
+            UseRpc(id, Step, Deadline(Step), game.ActionRevision, character.RespawnCount.Value);
+
         internal void SetProbeSeconds(int seconds)
         {
             if (IsServer) platformSeconds = Mathf.Clamp(seconds, 20, 30);
@@ -603,9 +728,9 @@ namespace TwinEdge.Gameplay
         internal bool ProbeWarningVisible => System.Array.Exists(traps, t => t.Warning.activeSelf);
         internal Vector3[] Stairs => config.stairs;
         internal int SwitchFor(int index) => SwitchOrder[index];
-        internal UndergroundStation SealPad(int slot) => stations[SealStation + slot];
+        internal UndergroundStation SealPad(int lane) => stations[SealStation + lane];
         internal Collider ReplayLandingSupport(int lane, int stage) => stage == Stages ? altarSurface : landingSurfaces[lane, stage];
-        internal Vector3 EndOfRoute(int slot) => Altar + new Vector3(slot == 0 ? -8 : 8, 0, 5);
+        internal Vector3 EndOfRoute(int lane) => Altar + new Vector3(lane == 0 ? -8 : 8, 0, 5);
         internal bool AllGroupsPermanent => Returning && System.Linq.Enumerable.All(groups, g =>
             System.Linq.Enumerable.All(g, d => d.Object.activeInHierarchy));
     }

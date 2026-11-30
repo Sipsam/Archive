@@ -172,6 +172,9 @@ public sealed partial class V3GameplaySmoke
                 SetResultFixture(CastleGameplay.Current, "accepted", 3);
                 SetResultFixture(CastleGameplay.Current, "sewerOpen", true);
                 SetResultFixture(UndergroundGameplay.Current, "seal", UndergroundSeal.Unsealed);
+                SetResultFixture(UndergroundGameplay.Current, "firstRole", UndergroundRole.B);
+                SetResultFixture(UndergroundGameplay.Current, "secondRole", UndergroundRole.A);
+                SetResultFixture(UndergroundGameplay.Current, "rolesLocked", true);
                 ResultField<NetworkList<double>>(UndergroundGameplay.Current, "deadlines")[0] = state.MatchServerTime + 40;
                 var raft = RiverGameplay.Current.Read(0);
                 raft.Status = RiverRaftStatus.Arrived;
@@ -191,6 +194,8 @@ public sealed partial class V3GameplaySmoke
             yield return Until(() => oldBridge.CompletedDeliveries == oldBridge.TotalDeliveries && oldBridge.IsCollapsed(0) &&
                 CastleGameplay.Current.DoorOpen && CastleGameplay.Current.SewerOpen && CastleGameplay.Current.Stage == 2 &&
                 UndergroundGameplay.Current.Seal == UndergroundSeal.Unsealed && UndergroundGameplay.Current.Deadline(0) > 0 &&
+                UndergroundGameplay.Current.RolesLocked && UndergroundGameplay.Current.RoleForSlot(0) == UndergroundRole.B &&
+                UndergroundGameplay.Current.RoleForSlot(1) == UndergroundRole.A &&
                 RiverGameplay.Current.Read(0).Hits == 2 && RiverGameplay.Current.IsSeated(manager.LocalClientId) &&
                 GemOwnership.Current.State == (cycle == 1 ? GemState.Carried : GemState.Dropped),
                 "staged bridge, castle, sewer, underground, damaged raft with riders and old gem progress replicated");
@@ -246,6 +251,8 @@ public sealed partial class V3GameplaySmoke
             Check(BridgeGameplay.Current.CompletedDeliveries == 0 && !BridgeGameplay.Current.IsCollapsed(0) &&
                 CastleGameplay.Current.Stage == 0 && !CastleGameplay.Current.DoorOpen && !CastleGameplay.Current.SewerOpen &&
                 UndergroundGameplay.Current.Seal == UndergroundSeal.Sealed && UndergroundGameplay.Current.Deadline(0) == 0 &&
+                !UndergroundGameplay.Current.RolesLocked && UndergroundGameplay.Current.RoleForSlot(0) == UndergroundRole.Unassigned &&
+                UndergroundGameplay.Current.RoleForSlot(1) == UndergroundRole.Unassigned &&
                 GemOwnership.Current.State == GemState.Sealed && GemOwnership.Current.Owner == ulong.MaxValue &&
                 ResultField<NetworkVariable<uint>>(GemOwnership.Current, "revision").Value == 0 &&
                 RiverGameplay.Current.Read(0).Status == RiverRaftStatus.Hidden && RiverGameplay.Current.Read(0).Hits == 0 &&

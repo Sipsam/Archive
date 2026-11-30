@@ -1,17 +1,15 @@
-# Free Castle Puzzle Role Selection
+# Independent Underground Cooperative Lane Selection
 
-**V3-COOP-ROLE-01** | **Checkpoint** `READY_TO_COMMIT` | **Base** `788a8ff13fdea7f1f7642f33cbbaf29d7015420a`
+**V3-COOP-ROLE-02** | **Checkpoint** `READY_TO_COMMIT` | **Base** `61cc87e395fc9f596ac9038b9af8f07fcd84cc56`
 
-V3-DEVTOOLS-03 closure was reconciled with the live base and its finalization receipt. Preserve the original untracked design PDF and replay log.
-
-| Scope | State | Completion |
+| Scope | State | Evidence |
 | --- | --- | --- |
-| Explore and Plan · Gameplay, Network, UI | COMPLETED | Audited actual room bounds, stations, participant lifecycle, private RPCs and replay routing. |
-| Implement · Gameplay, Network, UI | COMPLETED | Server room choice and independent progress, existing participant-based underground and Return contracts, Korean HUD and replay fixtures. |
-| Validate and Review · D3D11 Relay | COMPLETED | Both assignments, tie, conflict, switching, lock, privacy, physical routes, death, manual re-entry, rematch and Developer presets. Both Windows editions built and share the NGO schema. |
-| Finalize · Workflow | IN_PROGRESS | Commit and verify live main, then publish official map and runtime views from the verified source. |
+| Explore and Plan · Gameplay, Network, Level | COMPLETED | Saved Fixed_A0/Fixed_B0 and altar supports, lane-independent approval and slot-owned recovery audited. |
+| Implement · Gameplay, Network | COMPLETED | Independent server-approved A/B selection, role lock, checkpoint resume and seal mapping. Protocol 3. |
+| Validate and Review · Workflow, Gameplay | COMPLETED | All four role combinations, actual cave traversal and E pickup, expiry, missed jump, same-role rejection, pre-lock exchange, lock, rejoin, rematch, Developer presets and corridor/sewer scoped regression passed. |
+| Finalize · Workflow | IN_PROGRESS | Commit the reviewed paths and compare the full commit with live main. Record push verification in the local finalization receipt. |
 
-Candidate receipts, source hashes and finalization evidence use ignored `Docs/Development/CastleRoles/V1/`. The [shared results](../Playtest/ValidationSummary.md#v3-coop-role-01) record the separate production-path and fixture checks. Independent underground role selection is V3-COOP-ROLE-02. Whole-world, full-match and full E2E validation remain deferred.
+[Shared results and limits](../Playtest/ValidationSummary.md#v3-coop-role-02) describe the aborted broader corridor run and the passing isolated route check. Ignored evidence and SHA-256 manifests are under `Docs/Development/UndergroundRoles/V1/`. The original untracked design PDF and replay log are outside the task. Official images are skipped for this authority and role-mapping change. Full integration awaits explicit user initiation under [V3-INTEGRATION](ROADMAP.md).
 
 ## State and handoff
 
