@@ -337,8 +337,12 @@ namespace TwinEdge.Gameplay
             if (presentation == null) return;
             if (!slot.Retired && (phase == CorridorTrapPhase.Warning || phase == CorridorTrapPhase.Active || phase == CorridorTrapPhase.Restoring))
             {
-                slot.View ??= presentation.Rent(activation.Kind);
-                slot.View.Show(activation, tile, phase, now, layout.interior.max.y);
+                if (slot.View == null || !slot.View.Root)
+                {
+                    ReleaseView(slot);
+                    slot.View = presentation.Rent(activation.Kind);
+                }
+                slot.View?.Show(activation, tile, phase, now, layout.interior.max.y);
             }
             else ReleaseView(slot);
         }
@@ -622,8 +626,9 @@ namespace TwinEdge.Gameplay
         void ReleaseView(Slot slot)
         {
             if (slot.View == null) return;
-            presentation.Return(slot.Activation.Kind, slot.View);
+            var view = slot.View;
             slot.View = null;
+            presentation.Return(slot.Activation.Kind, view);
         }
 
         static void Restore(Slot slot)

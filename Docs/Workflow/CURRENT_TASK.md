@@ -1,10 +1,12 @@
-# V3 active corridor teardown
+# V3 SSAO candidate screening
 
-**V3-TRAP-LIFECYCLE-01** | **Checkpoint** `IN_PROGRESS` | **Intake base** `faad4e9eeca6adfac66ea8367d03e0f13440c3ef`
+**V3-PERF-SSAO-01** | **Checkpoint** `VALIDATING`
 
-V3-PERF-WORLD-01 closes as an investigation without a production optimization. The third shared High/Low repeats and exact occluded submissions remain deferred. The representative Client direct-quit exception is tracked here independently. The original stack and build evidence are retained in ignored `Docs/Development/WorldRendering/V1/probe-stations/`.
+V3-PERF-WORLD-01 closed as an investigation without a production optimization. V3-TRAP-LIFECYCLE-01 passed the direct quit, pool ownership, rejoin and focused gameplay checks. Its separate ordinary Player verified D3D11 front-end launch and close. The clean Developer replacement remains pending until the SSAO experiments finish.
 
-Complex. Diagnose the active-session quit, preserve trap simulation and replica behavior, and validate the production fix in focused Windows Players before a separate commit. V3-PERF-SSAO-01 follows as a limited screening task. Playtest 04, its ZIP, the retained Developer Player and the untracked team PDF remain outside the change scope.
+The screening Player uses temporary derived Renderer and Pipeline assets. The production High, Medium and Low settings are preserved. At 1920x1080 with the companion camera isolated, screen downsampling, Depth source with supported reconstruction qualities, and reduced AO samples. Require matching foreground and SRP callbacks. Repeat promising candidates for at least 30 seconds three times and review paired images. Changes to the approved graphics contract require user review.
+
+Ignored receipts are under `Docs/Development/CorridorLifecycle/V1/` and `Docs/Development/SsaoScreening/V1/`. Playtest 04, its ZIP, and the retained Developer Player remain protected. Whole-world, full-match and full E2E Relay stay deferred.
 
 ## State and handoff
 

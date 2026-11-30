@@ -44,6 +44,7 @@ namespace TwinEdge.Gameplay
         bool initialized;
         byte completed, bridge, routeProgress;
         uint epoch;
+        bool disposed;
         double nextRequest;
 
         struct PeerSample
@@ -132,7 +133,7 @@ namespace TwinEdge.Gameplay
 
         internal void Render()
         {
-            if (authority) return;
+            if (disposed || authority) return;
             double estimate = network.ServerTime.Time;
             AdvanceVisualClock(estimate);
             if (!initialized)
@@ -162,7 +163,7 @@ namespace TwinEdge.Gameplay
 
         void TickServer()
         {
-            if (!game || !game.IsSpawned || !layout) return;
+            if (disposed || !game || !game.IsSpawned || !layout) return;
             double now = game.MatchServerTime;
             if (now <= lastServerTick) return;
             lastServerTick = now;
@@ -471,8 +472,13 @@ namespace TwinEdge.Gameplay
 
         public void Dispose()
         {
+            if (disposed) return;
+            disposed = true;
             if (authority && network.NetworkTickSystem != null) network.NetworkTickSystem.Tick -= TickServer;
             UnregisterMessages();
+            mechanics.Detected -= OnDetection;
+            mechanics.ProjectileChanged -= OnProjectile;
+            mechanics.SupportChanged -= OnSupport;
             mechanics.Dispose();
             if (!authority && layout)
                 for (int i = 0; i < open.Length; i++)

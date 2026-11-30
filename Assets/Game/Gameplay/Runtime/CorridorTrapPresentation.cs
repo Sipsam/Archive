@@ -17,7 +17,11 @@ namespace TwinEdge.Gameplay
         readonly Stack<CorridorTrapView>[] views = new Stack<CorridorTrapView>[7];
         readonly Stack<Transform> arrows = new();
         readonly Stack<Transform> sparks = new();
+        readonly HashSet<CorridorTrapView> rentedViews = new();
+        readonly HashSet<Transform> rentedArrows = new();
         readonly List<(Transform View, double End)> impacts = new();
+        bool disposed;
+        bool Available => !disposed && root;
         readonly bool audio;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         internal int AudioRequests { get; private set; }
@@ -67,23 +71,29 @@ namespace TwinEdge.Gameplay
 
         internal CorridorTrapView Rent(CorridorTrapKind kind)
         {
+            if (!Available) return null;
             var pool = views[(int)kind];
+            while (pool.Count > 0 && !pool.Peek().Root) pool.Pop();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (pool.Count == 0) TileViewsCreated++;
 #endif
             var view = pool.Count == 0 ? new CorridorTrapView(this, kind, root) : pool.Pop();
+            rentedViews.Add(view);
             view.Root.gameObject.SetActive(true);
             return view;
         }
 
         internal void Return(CorridorTrapKind kind, CorridorTrapView view)
         {
+            if (!rentedViews.Remove(view) || !Available || !view.Root) return;
             view.Root.gameObject.SetActive(false);
             views[(int)kind].Push(view);
         }
 
         internal Transform RentArrow()
         {
+            if (!Available) return null;
+            while (arrows.Count > 0 && !arrows.Peek()) arrows.Pop();
             if (arrows.Count == 0)
             {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -102,20 +112,21 @@ namespace TwinEdge.Gameplay
                 arrows.Push(holder);
             }
             var view = arrows.Pop();
+            rentedArrows.Add(view);
             view.gameObject.SetActive(true);
             return view;
         }
 
         internal void ReturnArrow(Transform view)
         {
-            if (!view) return;
+            if (!rentedArrows.Remove(view) || !Available || !view) return;
             view.gameObject.SetActive(false);
             arrows.Push(view);
         }
 
         internal void Play(AudioCueId cue, Vector3 point)
         {
-            if (!audio) return;
+            if (!audio || !Available) return;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             AudioRequests++;
             if (AudioService.Play(cue, point)) AudioAccepted++;
@@ -126,7 +137,8 @@ namespace TwinEdge.Gameplay
 
         internal void Impact(Vector3 position, double now)
         {
-            if (effectIntensity() <= 0) return;
+            if (!Available || effectIntensity() <= 0) return;
+            while (sparks.Count > 0 && !sparks.Peek()) sparks.Pop();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (sparks.Count == 0) ImpactViewsCreated++;
 #endif
@@ -144,8 +156,11 @@ namespace TwinEdge.Gameplay
             {
                 var impact = impacts[i];
                 if (now < impact.End) continue;
-                impact.View.gameObject.SetActive(false);
-                sparks.Push(impact.View);
+                if (Available && impact.View)
+                {
+                    impact.View.gameObject.SetActive(false);
+                    sparks.Push(impact.View);
+                }
                 impacts.RemoveAt(i);
             }
         }
@@ -268,6 +283,14 @@ namespace TwinEdge.Gameplay
 
         public void Dispose()
         {
+            if (disposed) return;
+            disposed = true;
+            rentedViews.Clear();
+            rentedArrows.Clear();
+            foreach (var pool in views) pool.Clear();
+            arrows.Clear();
+            sparks.Clear();
+            impacts.Clear();
             if (root) Destroy(root.gameObject);
             Destroy(ring);
             Destroy(shadow);

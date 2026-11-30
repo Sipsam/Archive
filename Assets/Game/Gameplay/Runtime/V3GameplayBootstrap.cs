@@ -219,8 +219,9 @@ namespace TwinEdge.Gameplay
 
         void DisposeCorridor()
         {
-            Corridor?.Dispose();
+            var corridor = Corridor;
             Corridor = null;
+            corridor?.Dispose();
             if (!ActiveSewer) return;
             ActiveSewer = null;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD

@@ -506,3 +506,10 @@ Development 비교의 기본 명령은 `Run-Relay.ps1 -Case settings -Build <Dev
 Verify the retained Developer Player source label, executable SHA-256 and assembly SHA-256. Run the documented `settings` shared and isolated cases at 1920x1080. Keep the same external Win32 window in the foreground and parts of both Player windows exposed. Record the observed screen, callback camera pose and camera count. The isolated Host must report zero SRP camera callbacks. Run builds, Editor captures and other Players separately. Keep interrupted foreground samples as diagnostic evidence.
 
 Record Player GPU markers, Editor Frame Debugger submissions and whole-frame Player FrameTiming separately. Test one quality input per development-only trial, then restore the approved renderer. Compare High and Low under matching views and workloads. Check colliders and visual hazards for a retained change, and capture images outside timing windows. [Measurements and limits](ValidationSummary.md#v3-perf-world-01)
+
+
+## V3-TRAP-LIFECYCLE-01
+
+Use two separate Windows D3D11 Development Players. Start the live corridor schedule with the actual Castle door crossing. Observe warning, active trap, flying arrow and open floor support before quitting the application directly. Treat the normal room leave and direct app quit as separate paths. Check the remaining peer's disconnect, pool ownership evidence and both shutdown logs after the pass markers. A late exception fails the run even with a zero exit code.
+
+Use `corridorScheduling` Profile A for rejoin, snapshot restoration, rematch and old packet rejection. Use `corridorDamage` Profile A for damage, gem, floor restoration and normal room exit. Build a separate `BuildOptions.None` Windows Player to check startup, development symbol exclusion and shutdown without replacing Playtest 04.

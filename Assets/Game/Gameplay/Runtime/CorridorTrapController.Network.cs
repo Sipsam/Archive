@@ -70,7 +70,7 @@ namespace TwinEdge.Gameplay
 
         void ReceiveRequest(ulong sender, FastBufferReader reader)
         {
-            if (!game.IsSpawned || !network.ConnectedClients.ContainsKey(sender) ||
+            if (disposed || !game.IsSpawned || !network.ConnectedClients.ContainsKey(sender) ||
                 !spawns.TryGetSlot(sender, out _) || reader.Length - reader.Position != sizeof(ulong)) return;
             reader.ReadValueSafe(out ulong match);
             if (match != game.MatchIdentity) return;
@@ -185,7 +185,7 @@ namespace TwinEdge.Gameplay
 
         void ReceiveState(ulong sender, FastBufferReader reader)
         {
-            if (sender != NetworkManager.ServerClientId || !game.IsSpawned) return;
+            if (disposed || sender != NetworkManager.ServerClientId || !game.IsSpawned) return;
             int payloadBytes = reader.Length - reader.Position;
             reader.ReadValueSafe(out ulong match);
             reader.ReadValueSafe(out ushort layoutVersion);
@@ -352,8 +352,8 @@ namespace TwinEdge.Gameplay
         void SetSupport(int index, bool supported)
         {
             var tile = layout.tiles[index];
-            tile.floorSupport.enabled = supported;
-            tile.floorRenderer.enabled = supported;
+            if (tile.floorSupport) tile.floorSupport.enabled = supported;
+            if (tile.floorRenderer) tile.floorRenderer.enabled = supported;
         }
 
         partial void ObservePacket(bool send, bool snapshot, int bytes, int activations, int supports, int projectiles, double age);

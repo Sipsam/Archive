@@ -272,3 +272,11 @@ keep 동벽 소켓은 X=94, 동쪽 갤러리 측벽의 시작은 X=130이고 두
 서버가 실제 지하문 통과와 분기 접근을 확인한 슬롯에 회랑 입구 체크포인트를 승인한다. 두 부활 포즈는 저장된 Slot 0과 Slot 1 앵커에서 읽는다. 하수도로 갈 때도 같은 승인 지점을 지난다. 문양 패널은 CastleGameplay의 기존 정답과 슬롯별 진행을 사용하고 공유 승인으로 양끝 철문을 연다.
 
 후보는 승인된 전조 시작보다 1.5초 앞서 일정을 전송하며 안전 탐색은 미래 예약을 포함한다. Client는 현재 epoch와 revision의 서버 일정에서 붕괴 지원면 제거 시점을 파생한다. 서버 지원면 복원 승인 및 스냅샷이 바닥 복귀를 결정한다. 기존 격리 시험은 Development 전용 진입에서 별도로 유지한다.
+
+## V3-TRAP-LIFECYCLE-01
+
+During direct application shutdown, NGO and scene cleanup can destroy the native trap view before the Bootstrap's `OnDisable` disposes its managed controller. The observed exception came from reading `Root.gameObject` in a retained view after its Transform had been destroyed.
+
+Bootstrap clears the active controller reference first. The controller gates render and packet callbacks, unregisters its tick and message handlers, and unsubscribes mechanics events before mechanical cleanup. Same-match snapshots and epoch changes can still replace replica mechanics while reusing the live Presentation.
+
+Presentation tracks each rented trap view and arrow, accepts a return once, avoids accessing destroyed Unity objects, and clears pool and impact ownership on repeated-safe disposal. A closed Presentation cannot create new views. Mechanics still restores surviving floor support and keeps its existing server damage, projectile sweep, gem and match/epoch rules. [Focused validation](../Playtest/ValidationSummary.md#v3-trap-lifecycle-01)

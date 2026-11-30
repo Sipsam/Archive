@@ -1098,3 +1098,14 @@ These single runs had foreground transitions and do not establish a ranking or b
 After collection, the Client direct quit raised a destroyed-reference `NullReferenceException` through `V3GameplayBootstrap.OnDisable` and `CorridorTrapPresentation.Return`, despite 0/0 process codes. V3-TRAP-LIFECYCLE-01 tracks this separately.
 
 The investigation closed without a production candidate. A third shared High and Low repeat and actual occluded submissions remain deferred. Candidate visual and physics regression, ordinary Player replacement and official screenshots were inapplicable. Existing Playtest 04 and its ZIP preserved all 215 SHA-256 entries. The Developer Player executable and assembly matched the retained receipt. Evidence is ignored under `Docs/Development/WorldRendering/V1/`. Whole-world, full-match and full E2E Relay were deferred.
+
+
+## V3-TRAP-LIFECYCLE-01
+
+Production diff tested against `0b01bf5577ca9372106e998c0ccbfafc65287b44`. The original Windows D3D11 direct Client quit stack reached `Component.gameObject` from `CorridorTrapPresentation.Return` after NGO quit and Bootstrap disable. The correct regression checks inspect shutdown logs independently from exit codes. [Lifecycle contract](../Architecture/TrapCorridorArchitecture.md#v3-trap-lifecycle-01)
+
+- `PASS` Three direct Client quits and one direct Host quit on Windows D3D11 Development secure Relay. The quitting peer observed epoch 1, a warning, an active trap, one or two flying arrows and one to six open floor supports. Both peers completed 0/0 in every case and the remaining peer observed the disconnect. Both roles passed isolated checks for duplicate pool returns, distinct subsequent rents, destroyed roots, repeated disposal and no allocations after disposal. The logs contained no recurrence of the teardown exception. The earlier driver attempts failed before quit because a fixture name was corrupted in generation. The verified retry selected a saved floor tile by its row and column.
+- `PASS` Focused Profile A `corridorScheduling` and `corridorDamage` each finished 0/0. These exercised real rejoin, current snapshot restoration, same-room rematch, retired match packet rejection, affected damage and gem rules, floor support restoration and ordinary room close.
+- `PASS` A separate Windows x64 `BuildOptions.None` retry opened the real D3D11 menu window, excluded the development symbols and closed with exit code zero and no teardown exception. The first ordinary build stalled at the Burst postprocess under system resource contention. The serial retry used one Unity job worker. The normal Player test covered front-end launch and close. Live corridor cases used Development secure Relay.
+
+Build hashes, runtime and edition receipts are in ignored `Docs/Development/CorridorLifecycle/V1/`. No replacement of Playtest 04 or its ZIP was required. Whole-world, full-match and full E2E Relay remain deferred.
