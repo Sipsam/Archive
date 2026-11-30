@@ -1201,3 +1201,18 @@ For the production implementation spot check, the two D3D11 peers used the same 
 The medians retain the earlier improvement direction on this machine. Submission counts were close in this short run and matched in the earlier three-repeat comparison. The short sample does not replace that comparison. Full-world, full-match and full E2E Relay remain deferred.
 
 Build hashes, native foreground observations and the post-push capture receipt are recorded in ignored `Docs/Development/GraphicsSsao/V1/`. The commit-qualified runtime capture set is published under ignored `Screenshots/Development/GraphicsSettings/`. [Settings contract](../Architecture/GraphicsSettings.md)
+
+## V3-COOP-ROLE-01
+
+기준 소스는 실제 main의 `788a8ff13fdea7f1f7642f33cbbaf29d7015420a`다. Unity 6000.3.27f1 Windows x64 Player로 같은 PC에서 D3D11과 Unity Relay DTLS를 사용했다. Candidate02는 기본 배치의 네 단계, 실제 uGUI 키패드, 물리 지하문과 재입장을 통과했다. 역할 교환 인자가 Player에 전달되지 않은 탐색 실행이므로 교환 결과에는 사용하지 않는다. 첫 검증 후보 Candidate03의 어셈블리 SHA-256은 `D6EF732FB44F0D3BF579F936E402420F0A21633AAAD33378FB88A410814A942B`다.
+
+- `normal-Candidate03` 및 `swap-Candidate03`은 두 배치 모두 0/0이다. 네 단계의 실제 힌트와 송신기, 세 문양과 오답 초기화, 양쪽 문 열림, 두 uGUI 키패드, 효과음 대상, 지하문 체크포인트·통과 및 새 ClientId로 수동 재입장을 검증했다.
+- 교환 실행은 서버 갱신 한 번에 들어온 두 Relay PlayerObject의 위치 표본과 별도의 실제 이동 충돌을 검증했다. Host는 A를 떠나 B를 선택했고 Client는 A를 얻었다. 고정 후 Host가 실제 A 발판 옆에서 보낸 요청과 역할 이전이 거부됐다. 기본 실행은 A가 먼저 힌트를 읽은 뒤 미선택 Client가 남은 B를 얻었다.
+- `rejoin-Candidate03`은 0/0이다. 상류 부두 복구 뒤 새 ClientId에 기존 참가 슬롯과 고정 역할, 첫 단계 기록 및 진행 중이던 벽 메시지가 연결됐다.
+- `developer-Candidate03`은 0/0이다. 승인된 Host B·Client A 이동 프리셋, 개발자 성채 해금과 네 기록, 기존 복로 준비 경로를 확인했다. 일반·Developer Player의 NGO 등록 1,560개가 같은 순서였다.
+- `return-Candidate05`은 0/0이다. 교환 배치의 왕로 퍼즐과 키패드, 실제 지하문, 지하의 왕복 발판과 공동 봉인, 첫 보석의 생산 Return 전환, 신규 회랑, 실제 기록한 열두 문양과 공유 철문 해금 및 배수로 통과를 이어서 검증했다.
+- `rematch-Candidate05`은 0/0이다. 두 차례 같은 방 재경기에서 기존 배정과 잠금이 초기화되고 로컬 번호가 비어 있는 것을 확인했다. 첫 재경기에서는 같은 참가자가 반대쪽 방에 들어가 새 역할을 얻었다.
+- `swap-Candidate04`은 0/0이다. 두 역할, 점유 충돌 및 고정 후 상대 방 안내를 1280×720 HUD로 검토했다. Candidate03 이후 변경은 Development 캡처와 재경기 검증 픽스처에 한정된다. Candidate05 어셈블리 SHA-256은 `915C29942FBAFC20C58AD7E3A19F174A7C57E5826E7FBCB2567F7CE94BBD9B95`다.
+- 첫 복로 실행의 지하 점프 실패는 단일 피어 쌍 재실행으로 통과했다. 재경기 픽스처에는 양쪽이 새 역할을 관측할 때까지 기다리는 지점과 countdown 부동소수점 오차 허용을 추가했다.
+
+검증 로그와 후보 산출물은 Git 무시 경로 `Docs/Development/CastleRoles/V1/` 및 `Builds/`에 있다. 공식 캡처는 검증·푸시 뒤 진행한다. 전체 월드, 전체 경기, 전체 E2E Relay는 최종 통합에서 다룬다.

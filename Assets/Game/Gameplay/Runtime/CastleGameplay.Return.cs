@@ -239,7 +239,7 @@ namespace TwinEdge.Gameplay
                 trap.Previous = point;
                 foreach (var peer in NetworkManager.ConnectedClientsList)
                 {
-                    int slot = Slot(peer.ClientId);
+                    int slot = ParticipantSlot(peer.ClientId);
                     if (slot < 0 || peer.PlayerObject == null || (trap.Hit & (1 << slot)) != 0 || Now < graceUntil[slot]) continue;
                     var player = peer.PlayerObject;
                     Vector3 feet = player.transform.position - config.origin;

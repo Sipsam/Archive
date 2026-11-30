@@ -1,17 +1,17 @@
-# Unified developer session compatibility and permissions
+# Free Castle Puzzle Role Selection
 
-**V3-DEVTOOLS-03** | **Checkpoint** `READY_TO_COMMIT` | **Base** `7f20ddb813db8d0eb15b67727eeb4669403e959d`
+**V3-COOP-ROLE-01** | **Checkpoint** `READY_TO_COMMIT` | **Base** `788a8ff13fdea7f1f7642f33cbbaf29d7015420a`
 
-Actual origin/main and local HEAD matched. The V3-PLAYTEST-04-R1 receipt verifies that its documentation commit landed. The ordinary R1 and Developer distributions from 7951c6b remain in ignored Builds. Preserve the untracked design PDF and replay log.
+V3-DEVTOOLS-03 closure was reconciled with the live base and its finalization receipt. Preserve the original untracked design PDF and replay log.
 
 | Scope | State | Completion |
 | --- | --- | --- |
-| Explore and Plan · Network, Gameplay, UI | COMPLETED | Common protocol, participant consent and command dispatch mapped. |
-| Implement · Network, Gameplay, UI | COMPLETED | Shared wire schema, server authorization and both edition entry points. |
-| Validate and Review · Windows D3D11 | COMPLETED | Separate builds, four secure Relay pairs, consent, previous protocol rejection and lifecycle passed. |
-| Finalize · Workflow | IN_PROGRESS | Commit and verify actual main, then capture the official map and affected runtime views. |
+| Explore and Plan · Gameplay, Network, UI | COMPLETED | Audited actual room bounds, stations, participant lifecycle, private RPCs and replay routing. |
+| Implement · Gameplay, Network, UI | COMPLETED | Server room choice and independent progress, existing participant-based underground and Return contracts, Korean HUD and replay fixtures. |
+| Validate and Review · D3D11 Relay | COMPLETED | Both assignments, tie, conflict, switching, lock, privacy, physical routes, death, manual re-entry, rematch and Developer presets. Both Windows editions built and share the NGO schema. |
+| Finalize · Workflow | IN_PROGRESS | Commit and verify live main, then publish official map and runtime views from the verified source. |
 
-Ignored working evidence is under `Docs/Development/DeveloperTools/V3/`. All required candidate builds and focused checks passed. The evidence includes the build and managed schema audits, the native input pairs, the archived R1 rejection and the revised `devdev-04` run. See [Validation Summary](../Playtest/ValidationSummary.md#v3-devtools-03). Next action is to verify current remote ancestry, commit the exact task changes and push. Official map and runtime capture follow verified push. Full integration and distribution remain deferred.
+Candidate receipts, source hashes and finalization evidence use ignored `Docs/Development/CastleRoles/V1/`. The [shared results](../Playtest/ValidationSummary.md#v3-coop-role-01) record the separate production-path and fixture checks. Independent underground role selection is V3-COOP-ROLE-02. Whole-world, full-match and full E2E validation remain deferred.
 
 ## State and handoff
 

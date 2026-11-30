@@ -409,7 +409,9 @@ namespace TwinEdge.Gameplay
         internal int SewerGlyphForTest(int index) => ((SolvedCode(index / 3) >> (index % 3 * 2)) & 3) - 1;
         internal CastleStation[] RenewalStationsForTest() => stations.Skip(firstRenewalStation).ToArray();
         internal void SubmitEarlierMatchSewerInputForTest(CastleStation station, int slot) =>
-            RequestStationUseRpc(station.Id, Stage, Progress(slot).Revision, game.MatchIdentity - 1, game.ActionRevision);
+            RequestStationUseRpc(station.Id, Stage, Progress(slot).Revision,
+                NetworkManager.LocalClient.PlayerObject.GetComponent<GameplayCharacter>().RespawnCount.Value,
+                Selection(slot).Revision, game.MatchIdentity - 1, game.ActionRevision);
     }
 }
 #endif

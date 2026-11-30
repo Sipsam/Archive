@@ -13,6 +13,8 @@ param(
     [switch]$PresentationMetrics,
     [ValidateSet('shared','isolated','views','regression','ssaotiming','ssaoviews')][string]$GraphicsComparison,
     [switch]$CastleBothHall,
+    [switch]$CastleSwapRoles,
+    [switch]$CastleRoleChecks,
     [switch]$CastleReturnStations,
     [ValidateSet('host','client','both')][string]$FirstPerson,
     [ValidateSet('A','B','C','D','E')][string]$NetworkProfile,
@@ -45,6 +47,12 @@ if ($NetworkProfile -and ($Case -in 'full','foundationImpaired' -or ($NetworkPro
 }
 if ($Case -match '^network' -and !$NetworkProfile) { throw 'Network cases require a network profile.' }
 if (($CastleBothHall -or $CastleReturnStations) -and $Case -ne 'castleUnderground') { throw 'Castle route options require castleUnderground.' }
+if (($CastleSwapRoles -or $CastleRoleChecks) -and $Case -notin 'castleUnderground','castleReconnect','castleKeypad') {
+    throw 'Castle role options require an isolated outbound castle case.'
+}
+if (($CastleSwapRoles -or $CastleRoleChecks) -and $CastleReturnStations) {
+    throw 'Castle role options require the physical outbound route.'
+}
 $project = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
 Push-Location -LiteralPath $project
 $players = @()
@@ -168,6 +176,8 @@ try {
         $height = if ($Width -eq 1024) { 720 } else { [int]($Width * 9 / 16) }
         @('-force-d3d11','-screen-fullscreen','0','-screen-width',"$Width",'-screen-height',"$height")
     }
+    if ($CastleSwapRoles) { $extra += '-castleSwapRoles' }
+    if ($CastleRoleChecks) { $extra += '-castleRoleChecks' }
     if ($Screenshots -and !$Headless -and $captureFlag) { $extra += $captureFlag }
     if ($AudioTrace) { $extra += '-twinAudioTrace' }
     if ($PresentationMetrics) { $extra += '-v3PresentationMetrics' }

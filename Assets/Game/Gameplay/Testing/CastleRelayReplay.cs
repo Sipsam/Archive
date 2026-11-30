@@ -17,7 +17,10 @@ namespace TwinEdge.Gameplay
     {
         string output, role, room;
         bool host, failed, screenshots, outboundReconnect, keypadOnly;
-        int slot;
+        int slot, lane;
+        bool roleChecks;
+        CastleRole PuzzleRole => CastleGameplay.RoleForLane(lane);
+        CastleGameplay.PuzzleProgress Puzzle => castle.RoomProgress(PuzzleRole);
         FullMatchRelayReplay fullMatch;
         Keyboard keyboard;
         Gamepad movementPad;
@@ -38,7 +41,8 @@ namespace TwinEdge.Gameplay
             var replay = new GameObject(nameof(CastleRelayReplay)).AddComponent<CastleRelayReplay>();
             replay.role = args[mode + 1];
             replay.host = replay.role == "host";
-            replay.slot = replay.host ? 0 : 1;
+            replay.lane = ChosenLane(replay.host);
+            replay.roleChecks = args.Contains("-castleRoleChecks");
             replay.output = args[path + 1];
             replay.screenshots = args.Contains("-castleScreenshots");
             replay.outboundReconnect = args.Contains("-castleOutboundReconnect");
@@ -117,33 +121,41 @@ namespace TwinEdge.Gameplay
             game = match.Game;
             keyboard = match.Keyboard;
             castle = CastleGameplay.Current;
-            slot = host ? 0 : 1;
+            lane = ChosenLane(host);
             yield return BindPlayer();
             yield return ReplayCourse(walkOnly);
         }
+
+        static int ChosenLane(bool isHost) =>
+            (isHost ? 0 : 1) ^ (Environment.GetCommandLineArgs().Contains("-castleSwapRoles") ? 1 : 0);
 
         IEnumerator ReplayCourse(bool walkOnly = false)
         {
             yield return TraverseGate(false);
             Capture("gate-entry");
-            var initial = castle.RoomPlan(0, slot);
-            yield return Walk(initial.center.x, host ? 48 : 52);
-            yield return Walk(initial.center.x, initial.yMin - 3);
-            yield return Walk(initial.center.x, initial.yMin + 3);
+            if (roleChecks) yield return CheckRoleSelection();
+            else
+            {
+                if (keypadOnly && PuzzleRole == CastleRole.B)
+                    yield return Wait(() => castle.RolesLocked && castle.RoleForSlot(slot) == CastleRole.Unassigned,
+                        "first hint locks A while B is still unassigned", 70);
+                yield return EnterFirstRoom(PuzzleRole);
+            }
+            yield return Wait(() => castle.RoleForSlot(slot) == PuzzleRole, $"approved physical room {PuzzleRole}");
             Require(player.IsGrounded, "grounded beyond the first puzzle arch");
 
             for (int stage = 0; stage < 4; stage++)
             {
-                Rect plan = castle.RoomPlan(stage, slot);
-                float exit = castle.RoomPlan(Mathf.Min(stage + 1, 3), slot).center.x;
+                Rect plan = castle.RoomPlan(stage, lane);
+                float exit = castle.RoomPlan(Mathf.Min(stage + 1, 3), lane).center.x;
                 if (stage == 0 && fullMatch == null)
                 {
-                    var foreign = Station(CastleGameplay.Action.Pad, 1 - slot, stage, 0);
-                    var before = castle.Progress(slot);
+                    var foreign = Station(CastleGameplay.Action.Pad, 1 - lane, stage, 0);
+                    var before = Puzzle;
                     castle.UseRpc(foreign.Id, stage, before.Revision);
                     castle.UseRpc(-1, stage, before.Revision);
                     yield return new WaitForSeconds(.3f);
-                    Require(castle.Progress(slot).Equals(before), "foreign and invalid station requests rejected");
+                    Require(Puzzle.Equals(before), "foreign and invalid station requests rejected");
                     yield return Walk(exit, plan.yMax - 2);
                     SteerWorld(Vector3.forward);
                     yield return new WaitForSeconds(1);
@@ -152,50 +164,51 @@ namespace TwinEdge.Gameplay
                 }
 
                 int code;
-                if (slot == stage % 2)
+                if (lane == stage % 2)
                 {
-                    yield return UseAndConfirm(Station(CastleGameplay.Action.ReadHint, slot, stage),
+                    yield return UseAndConfirm(Station(CastleGameplay.Action.ReadHint, lane, stage),
                         () => castle.LocalHint(stage) != 0, $"private hint for stage {stage + 1}");
                     code = castle.LocalHint(stage);
                     if (stage == 0 && fullMatch == null)
                     {
-                        yield return Use(Station(CastleGameplay.Action.Signal, slot, stage));
+                        yield return Use(Station(CastleGameplay.Action.Signal, lane, stage));
                         yield return Wait(() => CastleGameplay.SignalLength(castle.Signal) == 1, "partial wall message");
-                        yield return Use(Station(CastleGameplay.Action.ClearSignal, slot, stage));
+                        yield return Use(Station(CastleGameplay.Action.ClearSignal, lane, stage));
                         yield return Wait(() => castle.Signal == 0, "partial signal cancelled");
                     }
                     for (int i = 0; i < 3; i++)
                     {
                         int glyph = ((code >> (i * 2)) & 3) - 1;
                         int count = i + 1;
-                        yield return UseAndConfirm(Station(CastleGameplay.Action.Signal, slot, stage, glyph),
+                        yield return UseAndConfirm(Station(CastleGameplay.Action.Signal, lane, stage, glyph),
                             () => CastleGameplay.SignalLength(castle.Signal) == count, $"message stone {count} at stage {stage + 1}");
                     }
                 }
                 else
                 {
-                    yield return Walk(slot == 0 ? 4 : -4, plan.center.y);
+                    yield return Walk(lane == 0 ? 4 : -4, plan.center.y);
                     Require(castle.LocalHint(stage) == 0, $"no private hint for stage {stage + 1}");
                     yield return Wait(() => CastleGameplay.SignalLength(castle.Signal) == 3, $"partner wall message at stage {stage + 1}", 30);
                     code = castle.Signal;
                 }
+                if (stage == 0 && roleChecks) yield return CheckLockedWrongRoom();
                 Capture($"stage-{stage + 1}-signal");
                 if (stage == 0) fullMatch?.Capture("castle-wall-signal");
 
                 if (stage < 2 && fullMatch == null)
                 {
-                    var room = Station(CastleGameplay.Action.Pad, slot, stage).transform.parent;
+                    var room = Station(CastleGameplay.Action.Pad, lane, stage).transform.parent;
                     var labels = room.GetComponentsInChildren<TextMesh>();
-                    string guide = slot == stage % 2 ? "WALL TRANSMITTER" : "WALL RECEIVER";
+                    string guide = lane == stage % 2 ? "WALL TRANSMITTER" : "WALL RECEIVER";
                     Require(labels.Any(label => label.text.StartsWith(guide)) &&
                         labels.Any(label => label.text == "Solve both sides to record") && castle.SolvedCode(stage) == 0,
                         "wall guidance is present without revealing the unsolved sequence");
-                    yield return CaptureHeading($"wall-guidance-{stage + 1}", slot == 0 ? 270 : 90);
+                    yield return CaptureHeading($"wall-guidance-{stage + 1}", lane == 0 ? 270 : 90);
                 }
                 if (stage == 0 && fullMatch == null)
                 {
-                    var first = Station(CastleGameplay.Action.Pad, slot, stage, (code & 3) - 1);
-                    yield return UseAndConfirm(first, () => castle.Progress(slot).Steps == 1, "first pad accepted before reset");
+                    var first = Station(CastleGameplay.Action.Pad, lane, stage, (code & 3) - 1);
+                    yield return UseAndConfirm(first, () => Puzzle.Steps == 1, "first pad accepted before reset");
                     yield return Rendezvous("castle-first-pads");
                     yield return Wait(() => Enumerable.Range(0, 2).All(lane =>
                         PadIsPressed(Station(CastleGameplay.Action.Pad, lane, stage, first.Value))),
@@ -204,7 +217,7 @@ namespace TwinEdge.Gameplay
                     yield return Rendezvous("castle-first-pads-seen");
                     // Enter the same glyph again: every sequence uses each glyph once.
                     yield return Use(first);
-                    yield return Wait(() => castle.Progress(slot).Feedback == -1 && castle.Progress(slot).Steps == 0,
+                    yield return Wait(() => Puzzle.Feedback == -1 && Puzzle.Steps == 0,
                         "wrong symbol resets only this player's attempt");
                     yield return Wait(() => !PadIsPressed(first), "wrong input raises the previously accepted cap");
                     yield return CaptureDoorPad("door-pad-reset", first);
@@ -214,32 +227,32 @@ namespace TwinEdge.Gameplay
                 {
                     int glyph = ((code >> (i * 2)) & 3) - 1;
                     sewerAnswer[stage * 3 + i] = glyph;
-                    var pad = Station(CastleGameplay.Action.Pad, slot, stage, glyph);
-                    int oldRevision = castle.Progress(slot).Revision;
-                    yield return UseAndConfirm(pad, () => castle.Stage > stage || castle.Progress(slot).Revision > oldRevision,
+                    var pad = Station(CastleGameplay.Action.Pad, lane, stage, glyph);
+                    int oldRevision = Puzzle.Revision;
+                    yield return UseAndConfirm(pad, () => castle.Stage > stage || Puzzle.Revision > oldRevision,
                         $"accepted symbol {i + 1} of stage {stage + 1}");
                     if (i == 0 && stage == 0 && fullMatch == null)
                     {
                         yield return Wait(() => PadIsPressed(pad), "server-approved glyph lowers the rendered cap");
-                        int revision = castle.Progress(slot).Revision;
+                        int revision = Puzzle.Revision;
                         castle.UseRpc(pad.Id, stage, oldRevision);
                         yield return new WaitForSeconds(.25f);
-                        Require(castle.Progress(slot).Revision == revision, "stale repeated input rejected");
+                        Require(Puzzle.Revision == revision, "stale repeated input rejected");
                     }
                 }
                 yield return Wait(() => castle.Stage > stage, $"both solved stage {stage + 1}", 35);
                 if (fullMatch == null)
                 {
-                    var room = Station(CastleGameplay.Action.Pad, slot, stage).transform.parent;
+                    var room = Station(CastleGameplay.Action.Pad, lane, stage).transform.parent;
                     string recorded = string.Join("  ", sewerAnswer.Skip(stage * 3).Take(3).Select(glyph => CastleGameplay.Glyphs[glyph]));
                     yield return Wait(() => castle.SolvedCode(stage) == code &&
                         room.Find("Sewer record").GetComponentsInChildren<TextMesh>().Any(label => label.text == recorded) &&
-                        Enumerable.Range(0, 3).All(glyph => !PadIsPressed(Station(CastleGameplay.Action.Pad, slot, stage, glyph))),
+                        Enumerable.Range(0, 3).All(glyph => !PadIsPressed(Station(CastleGameplay.Action.Pad, lane, stage, glyph))),
                         "stage advance raises all caps and records the actual sewer glyphs");
                     if (stage == 0 && screenshots)
                     {
-                        yield return Walk(slot == 0 ? 4 : -4, plan.yMax - 3.1f);
-                        yield return CaptureHeading("sewer-record", slot == 0 ? 270 : 90);
+                        yield return Walk(lane == 0 ? 4 : -4, plan.yMax - 3.1f);
+                        yield return CaptureHeading("sewer-record", lane == 0 ? 270 : 90);
                     }
                 }
                 yield return Walk(exit, plan.yMax - 2);
@@ -255,21 +268,21 @@ namespace TwinEdge.Gameplay
 
             Require(!castle.CanUse(Station(CastleGameplay.Action.SewerPad, -1, 4), slot),
                 "server keeps sewer input disabled before return");
-            yield return UseAndConfirm(Station(CastleGameplay.Action.Collect, slot, 4),
-                () => castle.LocalNumber >= 0, "private four-digit number");
-            yield return UseAndConfirm(Station(CastleGameplay.Action.Keypad, slot, 4),
-                () => castle.KeypadForLocal == slot, "local keypad opened");
+            if (roleChecks) yield return CheckNumberPrivacy();
+            else yield return ReadNumber();
+            yield return UseAndConfirm(Station(CastleGameplay.Action.Keypad, lane, 4),
+                () => castle.KeypadForLocal == PuzzleRole, "local keypad opened");
             if (keypadOnly) yield return CheckKeypad();
             else
             {
                 if (fullMatch == null)
                 {
-                    int old = castle.Progress(slot).Revision;
+                    int old = Puzzle.Revision;
                     castle.SubmitNumberRpc((castle.LocalNumber + 1) % 10000, old);
-                    yield return Wait(() => castle.Progress(slot).Revision != old && castle.Progress(slot).Feedback == -1,
+                    yield return Wait(() => Puzzle.Revision != old && Puzzle.Feedback == -1,
                         "incorrect four-digit number rejected");
                 }
-                castle.SubmitNumberRpc(castle.LocalNumber, castle.Progress(slot).Revision);
+                castle.SubmitNumberRpc(castle.LocalNumber, Puzzle.Revision);
             }
             yield return Wait(() => castle.DoorOpen, "both four-digit codes open basement", 30);
             if (keypadOnly) yield return CaptureKeypad("hud-restored", null, 1920);
@@ -401,20 +414,28 @@ namespace TwinEdge.Gameplay
         IEnumerator CheckOutboundRecovery()
         {
             string done = Path.Combine(output, "client-rejoin.txt");
+            if (lane == 1)
+            {
+                yield return Use(Station(CastleGameplay.Action.Signal, lane, 1));
+                yield return Wait(() => CastleGameplay.SignalLength(castle.Signal) == 1, "message in progress before disconnect");
+            }
+            yield return Wait(() => CastleGameplay.SignalLength(castle.Signal) == 1, "both see partial message before re-entry");
+            int message = castle.Signal;
+            yield return Rendezvous("outbound-recovery-start");
             if (host)
             {
                 var respawns = game.GetComponent<RespawnManager>();
                 respawns.RespawnPlayer(player);
                 yield return Wait(() => player != null && Vector3.Distance(player.transform.position, castle.OutboundSpawn(slot)) < 1.5f,
                     "castle outbound death uses upper dock");
-                Require(castle.Stage == 1 && castle.AllEarlierDoorsOpen(), "outbound death preserves doors");
+                Require(castle.Stage == 1 && castle.AllEarlierDoorsOpen() && castle.RoleForSlot(slot) == PuzzleRole,
+                    "outbound death preserves doors and the locked room");
                 yield return Wait(() => File.Exists(done), "outbound reconnect completed", 100);
             }
             else
             {
-                yield return Use(Station(CastleGameplay.Action.Signal, slot, 1));
-                yield return Wait(() => CastleGameplay.SignalLength(castle.Signal) == 1, "message in progress before disconnect");
-                int message = castle.Signal;
+                ulong before = manager.LocalClientId;
+                int originalSlot = slot;
                 yield return LeaveAndWaitForHost("outbound");
                 yield return Join();
                 yield return BindPlayer();
@@ -422,8 +443,10 @@ namespace TwinEdge.Gameplay
                     "outbound reconnect resumes at upper dock");
                 Require(castle.Stage == 1 && castle.AllEarlierDoorsOpen() && castle.Signal == message,
                     "outbound reconnect restores doors, stage and partial wall message");
-                Require(castle.SolvedCode(0) != 0 && castle.Progress(slot).PressedGlyphs == 0,
-                    "outbound reconnect restores the solved record and raised pads");
+                Require(manager.LocalClientId != before && slot == originalSlot && castle.RoleForSlot(slot) == PuzzleRole &&
+                    castle.RoleForSlot(1 - slot) != PuzzleRole && castle.RolesLocked &&
+                    castle.SolvedCode(0) != 0 && Puzzle.PressedGlyphs == 0,
+                    "new ClientId restores the same slot, locked room, solved record and raised pads");
                 File.WriteAllText(done, "PASS");
             }
             File.WriteAllText(Path.Combine(output, role + "-pass.txt"), "PASS: outbound death or reconnect and persistence");
@@ -440,10 +463,12 @@ namespace TwinEdge.Gameplay
         IEnumerator BindPlayer()
         {
             yield return Wait(() => manager.IsConnectedClient && manager.LocalClient?.PlayerObject is { IsSpawned: true } &&
-                castle.Slot(manager.LocalClientId) == slot,
-                "server allocated path " + (slot == 0 ? "A" : "B"));
+                castle.ParticipantSlot(manager.LocalClientId) >= 0,
+                "server allocated the participant slot");
             player = manager.LocalClient.PlayerObject.GetComponent<PlayerMovement>();
             character = player.GetComponent<GameplayCharacter>();
+            slot = character.LobbySlot;
+            Require(castle.ParticipantSlot(manager.LocalClientId) == slot, "player and castle agree on the approved participant slot");
             player.GetComponent<GameplayInput>().SimulateCapturedCursor = true;
         }
 
@@ -592,7 +617,7 @@ namespace TwinEdge.Gameplay
         }
 
         CastleStation Station(CastleGameplay.Action kind, int path, int stage, int value = 0) =>
-            castle.stations.Single(s => s.Kind == kind && s.Slot == path && s.Stage == stage && s.Value == value);
+            castle.stations.Single(s => s.Kind == kind && s.Role == CastleGameplay.RoleForLane(path) && s.Stage == stage && s.Value == value);
 
         static bool PadIsPressed(CastleStation pad) => pad.transform.Find("Door pad cap").localPosition.y < .2f;
 
@@ -791,11 +816,11 @@ namespace TwinEdge.Gameplay
     public sealed partial class CastleGameplay
     {
         internal Vector3 OutboundSpawn(int slot) => DockPose(slot).position;
-        internal int LocalHint(int index) => hintStage == index ? hintCode : 0;
-        internal int LocalNumber => localNumber;
-        internal int KeypadForLocal => pendingKeypad;
+        internal int LocalHint(int index) => PrivateHint(index);
+        internal int LocalNumber => PrivateNumber;
+        internal CastleRole KeypadForLocal => IsKeypadOpen ? keypadContext.Role : CastleRole.Unassigned;
         internal bool PartitionsDisabled => !partitions.gameObject.activeInHierarchy;
-        internal Rect RoomPlan(int index, int slot) => config.rooms.Single(room => room.id == $"{Lane(slot)}{index + 1}").plan;
+        internal Rect RoomPlan(int index, int slot) => puzzleRooms[index, slot].plan;
         internal bool AllEarlierDoorsOpen() => unlockedGroups.Take(Stage).All(gate => !gate.activeInHierarchy &&
             gate.GetComponentsInChildren<Collider>(true).All(collider => !collider.gameObject.activeInHierarchy));
         internal (float x, float z) TrapPoint(int index) => (traps[index].X, traps[index].Z);

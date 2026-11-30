@@ -41,7 +41,7 @@ Use this command to reproduce the windowed Direct3D 11 setup used for the Window
 | Outbound mountain | Approach opposite pole ends and press E. Follow the thin ochre boundary on the rock to read the edge of usable footing. Swing the orbit player onto another shelf and exchange roles once stable. The shaft can pass through rock while both players still need clearance. At Big summit, release the pole and follow the ramp. |
 | Outbound bridge and canyon | Use E at the crate, take one timber grip each, carry to the socket and both approve with E. Install all 13 deliveries, cross, then descend the straight stone stairway to the lower dock. |
 | Outbound river | Board the linked raft with E. Both players row with W/S and coordinate their strokes. Use the stamina display to pace stronger strokes. Disembark at the upper dock and walk to the castle. |
-| Outbound castle | Follow your assigned A or B lane. Read the clue and press E on the wall transmitter buttons in order. Use the three large door pads to enter that order. Check the completed sequence on the Sewer Record plaque before leaving each stage. Use your four-digit number at your keypad and both cross the basement door. |
+| Outbound castle | Enter either vacant room to choose A or B. You can change rooms before the first puzzle interaction. The HUD shows both choices. Read the clue and press E on the wall transmitter buttons in order. Use the three large door pads to enter that order. Check the completed sequence on the Sewer Record plaque before leaving each stage. Use your four-digit number at your keypad and both cross the basement door. |
 | Underground altar | Activate each timed switch for the opposite lane. Cross before the 25-second timer expires. At the altar, both press E at their seal stations and remain nearby until the seal opens. Use E to acquire the gem and start Return. |
 | Return underground and castle | Use the permanent stones, then navigate the trap corridor or enter the twelve outbound glyphs in order at the sewer shortcut. An accepted pad lowers and turns green briefly. A wrong glyph leaves your progress intact. Return to the upper dock. |
 | Return river and canyon | Board a solo raft each. W/S rows and A/D steers. After the lower dock, climb the canyon path. |
@@ -60,7 +60,7 @@ Rate mountain control, timber repetition, raft steering and obstacle avoidance, 
 
 ### Session sheet
 
-Record the build, date, testers, Host/Client roles, castle slots, PC specs and network locations once per session. Use one copy of the table per tester.
+Record the build, date, testers, Host/Client roles, selected Castle rooms, PC specs and network locations once per session. Use one copy of the table per tester.
 
 | Section | Started | Ended | Retries or pauses | Rating / notes |
 | --- | --- | --- | --- | --- |
@@ -533,3 +533,9 @@ Build an ordinary Windows x64 Player with `BuildPlaytestPlayer` (`BuildOptions.N
 Use the ordinary Player to verify the graphics row, persistence, all-settings reset and the Development boundary. Seed v1 snapshots with each SSAO Boolean and a custom scale, shadow tuple, FPS limit, VSync and FPS badge. Verify the v2 values the next time graphics settings are saved. Check defaults with the key absent.
 
 Use `Run-Relay.ps1 -Case settings` and `-GraphicsComparison regression` for the preset cycle, settings, map, peer independence and re-entry. Use `-Case rematch` for the scoped rematch. `-GraphicsComparison ssaotiming -Width 1920` compares High, Low and High at the fixed foothill pose with Host rendering isolated. Confirm the same native foreground owner, 1080p output, matching camera pose and unchanged scale and shadows. `-GraphicsComparison ssaoviews` compares Off, Low and High at fixed views and staged trap times. Inspect the actual screenshots and keep only the relevant commit-qualified graphics UI and SSAO comparisons in the post-push set. [Official capture](#official-screenshots)
+
+## V3-COOP-ROLE-01
+
+Build a unique Windows Development Player with `GameplayFoundationSetup.BuildPlayer` and use visible D3D11 Relay with separate run IDs. Start both `castleKeypad` assignments at the castle gate. Use `-CastleSwapRoles` for Host B and Client A and `-CastleRoleChecks` to sample a same-update tie and then walk into the same room, change rooms, and attempt a wrong-room input at the physical pad after the lock. With `-AudioTrace -Screenshots`, verify private clues, collection, keypad input, both checkpoint respawns and re-entry with a new ClientId. The tie samples two actual PlayerObjects in one server update. Regular room selection, four stages, codes and basement passage use normal inputs and server approvals.
+
+Run swapped `castleReconnect` for in-progress re-entry and swapped `castleUnderground` from the castle gate for the existing underground participant lanes, real seal and Return transition, commissioned hall and all twelve recorded sewer inputs. Run `rematch` for two resets and room re-selection and `developerTools` for the approved Developer fixtures. Full match, full E2E and whole-world regression stay in final integration.

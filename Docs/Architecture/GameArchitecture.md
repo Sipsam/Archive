@@ -89,6 +89,10 @@ Unity에서 **Tools > Twin Edge > Presentation > Bake Public Course Map** 또는
 
 재경기에서는 NGO가 `V3Gameplay`를 Single로 다시 열고 `LevelBlockoutV3`를 Additive로 다시 연다. 저장된 레벨을 기반으로 기믹의 런타임 바인딩과 초기 스폰을 다시 구성한다. 세션 루트는 NGO의 DontDestroyOnLoad 수명을 사용하며, 새 부트스트랩이 기존 루트에 연결한다. 로컬 닉네임, Master 음량, 미니맵 표시 설정은 기존 PlayerPrefs를 통해 유지한다. [서버 동의 및 복구](Multiplayer.md#결과와-재경기)
 
+## V3 성채 왕로
+
+저장된 A1·B1 평면과 높이가 최초 역할을 선택하는 경계다. `CastleGameplay`가 네 단계의 기존 A/B 장치와 번호를 방별로 바인딩한다. 왕로 지하문은 두 방의 키패드를 승인한 뒤 열리고, 참가 슬롯 두 개가 실제 문턱을 지나야 성채 내부 파티션을 제거한다. 지하 협동의 슬롯 및 복로 회랑·하수도 바인딩은 기존 참가자 계약을 사용한다. [상호작용과 복구](GameplaySystems.md) · [역할 복제와 RPC](Multiplayer.md#왕로-성채-역할)
+
 ## V3 성채 복로
 
 LevelBlockoutV3의 회랑과 Stone Sewer 루트는 저장된 성채 소켓과 공통 분기·합류를 쓴다. 일반 Gameplay 씬의 팔레트가 두 경로의 생산 바인딩을 선택한다. 왕로에서는 석재 마개가 유지된다. 첫 보석 전환과 지하문 통과 이후 동쪽 입구를 지나 함정 회랑 또는 해금한 하수도로 갈 수 있다. 합류 이후 안뜰, 남쪽 정문, 상류 부두 연결은 기존 경로를 사용한다. [생산 바인딩과 검증 상태](TrapCorridorArchitecture.md#v3-trap-07-생산-바인딩-후보)

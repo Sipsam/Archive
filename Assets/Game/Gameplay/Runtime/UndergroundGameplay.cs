@@ -265,7 +265,7 @@ namespace TwinEdge.Gameplay
 
         internal bool CanUse(int id, ulong client)
         {
-            int lane = castle.Slot(client);
+            int lane = castle.ParticipantSlot(client);
             if (!IsBound || !IsSpawned || !game.AcceptsGameplay || lane < 0) return false;
             if (id == GemStation) return gem.CanAcquire;
             if (!Cooperative) return false;
@@ -320,7 +320,7 @@ namespace TwinEdge.Gameplay
         internal bool HasParticipant(ulong clientId)
         {
             if (!IsSpawned) return false;
-            int lane = castle.Slot(clientId);
+            int lane = castle.ParticipantSlot(clientId);
             return lane >= 0 && (participants.Value & (1 << lane)) != 0;
         }
 
@@ -339,7 +339,7 @@ namespace TwinEdge.Gameplay
 
         internal void InterruptContestServer(ulong client)
         {
-            int slot = castle.Slot(client);
+            int slot = castle.ParticipantSlot(client);
             if (!IsSpawned || !IsServer || slot < 0 || (participants.Value & (1 << slot)) == 0) return;
             ClearParticipation();
             recentFailure.Value = UndergroundFailure.SealCancelled;
@@ -419,7 +419,7 @@ namespace TwinEdge.Gameplay
 
         internal float SpeedScale(PlayerMovement player)
         {
-            int slot = castle.Slot(player.OwnerClientId);
+            int slot = castle.ParticipantSlot(player.OwnerClientId);
             return IsSpawned && slot >= 0 && slot < slowedUntil.Count && slowedUntil[slot] > Now ? trapSpeed : 1f;
         }
     }

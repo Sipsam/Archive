@@ -18,7 +18,7 @@ namespace TwinEdge.Gameplay
     internal static class V3DeveloperSession
     {
         // Bump when the production V3 wire schema changes. Both Player editions use it.
-        internal const ushort GameProtocol = 1;
+        internal const ushort GameProtocol = 2;
 
         internal const bool OffersTools =
 #if UNITY_EDITOR || DEVELOPMENT_BUILD

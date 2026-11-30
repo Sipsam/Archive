@@ -167,6 +167,7 @@ public sealed partial class V3GameplaySmoke
                 state.SetRematchConsentRpc(oldMatch + 1, true);
                 SetResultFixture(oldBridge, "deliveries", oldBridge.TotalDeliveries);
                 ResultField<NetworkList<int>>(oldBridge, "collapsed").Add(0);
+                if (cycle == 1) CastleGameplay.Current.SeedLockedRolesForRematch();
                 SetResultFixture(CastleGameplay.Current, "stage", 2);
                 SetResultFixture(CastleGameplay.Current, "accepted", 3);
                 SetResultFixture(CastleGameplay.Current, "sewerOpen", true);
@@ -193,6 +194,9 @@ public sealed partial class V3GameplaySmoke
                 RiverGameplay.Current.Read(0).Hits == 2 && RiverGameplay.Current.IsSeated(manager.LocalClientId) &&
                 GemOwnership.Current.State == (cycle == 1 ? GemState.Carried : GemState.Dropped),
                 "staged bridge, castle, sewer, underground, damaged raft with riders and old gem progress replicated");
+            Check(CastleGameplay.Current.RolesLocked && CastleGameplay.Current.RoleForSlot(Seat) ==
+                (cycle == 1 ? (host ? CastleRole.B : CastleRole.A) : (host ? CastleRole.A : CastleRole.B)),
+                "rematch starts with the old locked room roles present");
             Check(!state.HasRematchVote(0) && !state.HasRematchVote(1), "wrong match identity rejected");
             yield return SyncContest($"fixture-{cycle}");
             PageButton(view, "재경기").onClick.Invoke();
@@ -247,6 +251,9 @@ public sealed partial class V3GameplaySmoke
                 RiverGameplay.Current.Read(0).Status == RiverRaftStatus.Hidden && RiverGameplay.Current.Read(0).Hits == 0 &&
                 RiverGameplay.Current.Read(0).Left == ulong.MaxValue && RiverGameplay.Current.Read(0).Right == ulong.MaxValue,
                 "bridge, castle, sewer, underground, gem and raft at defaults");
+            Check(!CastleGameplay.Current.RolesLocked && CastleGameplay.Current.RoleForSlot(0) == CastleRole.Unassigned &&
+                CastleGameplay.Current.RoleForSlot(1) == CastleRole.Unassigned && CastleGameplay.Current.LocalNumber < 0,
+                "new match clears both room selections, lock and local number");
             state.SetRematchConsentRpc(state.MatchIdentity, true);
             state.SetRematchConsentRpc(oldMatch, true);
             if (host) state.RequestMatchStartRpc();
@@ -267,9 +274,24 @@ public sealed partial class V3GameplaySmoke
             yield return SyncContest($"ready-{cycle}");
             yield return RelayMatchStart.Run(state);
             Check(state.Phase == FoundationPhase.Outbound && state.Transition.Kind == MatchTransition.Countdown &&
-                state.Transition.End - state.Transition.Start == 3, "manual Ready and Start ran the server countdown");
+                Math.Abs(state.Transition.End - state.Transition.Start - 3) < 1e-6, "manual Ready and Start ran the server countdown");
             if (RematchCapture) CaptureRematchView($"outbound-{cycle}");
-            if (cycle == 1) yield return FinishNewMatch(state);
+            if (cycle == 1)
+            {
+                yield return Until(() => state.AcceptsGameplay, "countdown finished before new castle role selection");
+                var castle = CastleGameplay.Current;
+                Pose room = castle.DeveloperRoom(Seat);
+                player.PlaceAtOwner(room.position + Vector3.up * .12f, room.rotation);
+                CastleRole expected = host ? CastleRole.A : CastleRole.B;
+                yield return Until(() => castle.RoleForSlot(Seat) == expected &&
+                    castle.RoleForSlot(1 - Seat) != CastleRole.Unassigned && !castle.RolesLocked,
+                    "both peers select the opposite rooms in the fresh match");
+                yield return SyncContest("fresh-castle-roles-selected");
+                if (host) castle.SeedLockedRolesForRematch(keepSelection: true);
+                yield return Until(() => castle.RolesLocked, "selected roles retained for the second reset fixture");
+                yield return SyncContest("fresh-castle-roles-picked");
+                yield return FinishNewMatch(state);
+            }
         }
 
         var freshIdentity = state.MatchIdentity;
@@ -395,5 +417,21 @@ public sealed partial class V3GameplaySmoke
 
     internal static void SetResultFixture<T>(Component owner, string name, T value) where T : unmanaged =>
         ResultField<NetworkVariable<T>>(owner, name).Value = value;
+}
+
+namespace TwinEdge.Gameplay
+{
+    public sealed partial class CastleGameplay
+    {
+        internal void SeedLockedRolesForRematch(bool keepSelection = false)
+        {
+            if (!keepSelection)
+            {
+                SetRole(0, CastleRole.B);
+                SetRole(1, CastleRole.A);
+            }
+            rolesLocked.Value = true;
+        }
+    }
 }
 #endif

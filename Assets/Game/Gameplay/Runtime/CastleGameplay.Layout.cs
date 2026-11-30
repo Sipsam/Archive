@@ -54,7 +54,6 @@ namespace TwinEdge.Gameplay
                 return;
             }
 
-            var rooms = new FortressRoomV3[Stages, 2];
             for (int i = 0; i < Stages; i++)
             for (int lane = 0; lane < 2; lane++)
             {
@@ -65,7 +64,7 @@ namespace TwinEdge.Gameplay
                     Debug.LogError($"Castle gameplay binding mismatch in {id}.", keep);
                     return;
                 }
-                rooms[i, lane] = room;
+                puzzleRooms[i, lane] = room;
             }
 
             Physics.SyncTransforms();
@@ -96,9 +95,9 @@ namespace TwinEdge.Gameplay
 
             for (int i = 0; i < Stages; i++)
             {
-                float z = rooms[i, 0].plan.yMax;
-                var a = rooms[Mathf.Min(i + 1, Stages - 1), 0].plan;
-                var b = rooms[Mathf.Min(i + 1, Stages - 1), 1].plan;
+                float z = puzzleRooms[i, 0].plan.yMax;
+                var a = puzzleRooms[Mathf.Min(i + 1, Stages - 1), 0].plan;
+                var b = puzzleRooms[Mathf.Min(i + 1, Stages - 1), 1].plan;
                 var gates = Group(chambers, $"Stage {i + 1} door leaves");
                 unlockedGroups[i] = gates.gameObject;
                 Door(gates, "A door", a.center.x, z, 6);
@@ -106,14 +105,14 @@ namespace TwinEdge.Gameplay
                 Divider(chambers, z, b.center.x, a.center.x);
                 for (int lane = 0; lane < 2; lane++)
                 {
-                    var room = rooms[i, lane];
+                    var room = puzzleRooms[i, lane];
                     AddReservation(keep.generated.transform, $"{room.id}/DigitReservation");
                     AddReservation(keep.generated.transform, $"{room.id}/OppositeHint_{(room.hint ? "Source" : "Receiver")}");
-                    BuildRoom(i, lane, room, rooms[i, 0].plan.center.y);
+                    BuildRoom(i, lane, room, puzzleRooms[i, 0].plan.center.y);
                 }
             }
 
-            Divider(chambers, rooms[0, 0].plan.yMin, rooms[0, 1].plan.center.x, rooms[0, 0].plan.center.x);
+            Divider(chambers, puzzleRooms[0, 0].plan.yMin, puzzleRooms[0, 1].plan.center.x, puzzleRooms[0, 0].plan.center.x);
             // Existing shared masonry starts at Z=58. Close the seam at the first arch.
             var h = config.undergroundDoor;
             Panel(layout, "Basement west wall", config.keep.xMin, h.x - 3.6f, h.z);
@@ -123,7 +122,7 @@ namespace TwinEdge.Gameplay
             {
                 float side = Side(lane);
                 var badge = Station(chambers, Action.Collect, lane, Stages, 0,
-                    new Vector3(side * 9, 1.25f, rooms[3, lane].plan.yMax + 6), "E: read your four-digit stone");
+                    new Vector3(side * 9, 1.25f, puzzleRooms[3, lane].plan.yMax + 6), "E: read your four-digit stone");
                 Model(badge.transform, numberModel != null ? numberModel : hintModel, new Vector3(1.3f, 1.8f, 1.1f));
                 Label(badge.transform, "NUMBER " + Lane(lane), Vector3.up * 1.1f, 180);
                 digits[lane] = badge.gameObject;
@@ -280,7 +279,7 @@ namespace TwinEdge.Gameplay
             Label(clear.transform, "CLEAR", Vector3.up * .7f, side * 90, .095f);
         }
 
-        CastleStation Station(Transform parent, Action kind, int slot, int index, int value, Vector3 position, string prompt)
+        CastleStation Station(Transform parent, Action kind, int lane, int index, int value, Vector3 position, string prompt)
         {
             var root = Group(parent, kind + " " + (kind is Action.Pad or Action.Signal or Action.SewerPad ? Glyphs[value] : prompt));
             root.localPosition = position;
@@ -291,7 +290,7 @@ namespace TwinEdge.Gameplay
             station.Castle = this;
             station.Id = stations.Count;
             station.Kind = kind;
-            station.Slot = slot;
+            station.Role = RoleForLane(lane);
             station.Stage = index;
             station.Value = value;
             station.Prompt = prompt;
@@ -405,10 +404,11 @@ namespace TwinEdge.Gameplay
                 SetActive(digits[lane], Stage == Stages);
                 if (!commissionedReturn) SetActive(sewerDoors[lane], !SewerOpen);
             }
+            int privateHint = PrivateHint(Stage);
             for (int i = 0; i < Stages; i++)
             {
                 SetActive(unlockedGroups[i], Stage <= i);
-                string nextHint = i == Stage && i == hintStage ? ReadGlyphs(hintCode) : "HINT";
+                string nextHint = i == Stage && privateHint != 0 ? ReadGlyphs(privateHint) : "HINT";
                 if (hintText[i].text != nextHint) hintText[i].text = nextHint;
                 int completed = i < Stage ? SolvedCode(i) : 0;
                 if (completed != displayedSewerRecords[i])
@@ -419,7 +419,7 @@ namespace TwinEdge.Gameplay
                 }
                 for (int lane = 0; lane < 2; lane++)
                 {
-                    int pressed = i == Stage ? Progress(lane).PressedGlyphs : 0;
+                    int pressed = i == Stage ? RoomProgress(RoleForLane(lane)).PressedGlyphs : 0;
                     for (int glyph = 0; glyph < Glyphs.Length; glyph++)
                     {
                         var cap = padCaps[i, lane, glyph];
@@ -458,7 +458,7 @@ namespace TwinEdge.Gameplay
             if (!IsSpawned) return null;
             bool nearRenewal = NearRenewalPanel(player.transform.position);
             if (!nearRenewal && !Contains(player.transform.position)) return null;
-            int slot = Slot(player.OwnerClientId);
+            int slot = ParticipantSlot(player.OwnerClientId);
             if (slot < 0) return null;
             var p = Progress(slot);
             if (Returning)
@@ -467,22 +467,25 @@ namespace TwinEdge.Gameplay
                     $"하수도 문양 입력 {p.SewerLength}/{answer.Length}";
                 return p.Injured ? "부상 · 이동이 느려지고 달릴 수 없습니다." : "성채 회랑을 통과하세요.";
             }
-            if (Stage < Stages)
-                return $"문양 협동 {Stage + 1}/{Stages} · 발판 {p.Steps}/3" +
-                    (p.Feedback < 0 ? " · 입력 초기화" : p.Steps == 3 ? " · 상대 대기" : "");
             if (DoorOpen) return "두 플레이어 모두 지하 입구를 통과하세요.";
-            return (accepted.Value & (1 << slot)) != 0 ? "번호 확인 · 상대 입력 대기" :
-                localNumber >= 0 ? $"내 번호 {localNumber:D4} · 키패드에 입력하세요." : "내 방의 번호를 확인하세요.";
+            CastleRole mine = RoleForSlot(slot), partner = RoleForSlot(1 - slot);
+            CastleRole here = EntryRoom(player.transform.position);
+            string choices = $"나 {RoleLabel(mine)} · 상대 {RoleLabel(partner)}";
+            if (here != CastleRole.Unassigned && here != mine)
+                return choices + (here == partner ? " · 상대가 선택한 방" : " · 내 방으로 이동");
+            if (mine == CastleRole.Unassigned) return choices + "\n빈 A방 또는 B방에 들어가세요.";
+            if (Stage < Stages)
+            {
+                var room = RoomProgress(mine);
+                return choices + $"\n문양 {Stage + 1}/{Stages} · 발판 {room.Steps}/3" +
+                    (room.Feedback < 0 ? " · 입력 초기화" : room.Steps == 3 ? " · 상대 대기" :
+                        !RolesLocked ? " · 조작 전 변경 가능" : "");
+            }
+            if ((accepted.Value & (1 << RoleIndex(mine))) != 0) return choices + " · 번호 확인 · 상대 대기";
+            int number = PrivateNumber;
+            return number >= 0 ? $"내 번호 {number:D4} · {mine} 키패드에 입력하세요." : choices + " · 내 방의 번호 확인";
         }
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        internal void DrawDiagnostics(NetworkObject player)
-        {
-            if (!ready || Slot(player.OwnerClientId) < 0 || !Contains(player.transform.position)) return;
-            GUILayout.Label($"Castle / Stage {Stage} / Crossed {Crossed} / Traps {ActiveTrapCount()}");
-            GUILayout.Label(IsServer ? string.Join(" | ", Enumerable.Range(0, Stages).Select(i => ReadGlyphs(CodeForStage(i)))) +
-                $"\nNumbers {numbers[0]:D4} / {numbers[1]:D4}" : "Authoritative answers available on Host");
-        }
-#endif
+        static string RoleLabel(CastleRole role) => role == CastleRole.Unassigned ? "미선택" : role + "방";
     }
 }

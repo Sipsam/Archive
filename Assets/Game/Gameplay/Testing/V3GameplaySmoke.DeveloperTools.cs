@@ -161,7 +161,20 @@ public sealed partial class V3GameplaySmoke
             Click("산기슭 시작");
             yield return Until(() => own.RespawnCount.Value > ownLife && remote.RespawnCount.Value > peerLife,
                 "Host teleports both using life reset");
+            Click("자신");
+            Click("성채 B 퍼즐방");
+            var castle = CastleGameplay.Current;
+            yield return Until(() => castle.RoleForSlot(own.LobbySlot) == CastleRole.B && !castle.RolesLocked,
+                "approved Host B-room preset selects B through room admission");
+            Click("상대");
+            Click("성채 A 퍼즐방");
+            yield return Until(() => castle.RoleForSlot(remote.LobbySlot) == CastleRole.A && !castle.RolesLocked,
+                "approved Client A-room preset selects A through room admission");
             Click("경기");
+            Click("성채 퍼즐 시험 해금");
+            yield return Until(() => castle.DoorOpen && castle.Stage == 4 && Enumerable.Range(0, 4).All(i => castle.SolvedCode(i) != 0),
+                "authorized Castle test unlock retains all four sewer records");
+            Click("두 플레이어");
             Click("복로 준비 · 봉인 해제 후 실제 E 획득");
         }
         yield return Until(() => game.Phase == FoundationPhase.SealPending && GemOwnership.Current.State == GemState.Available,

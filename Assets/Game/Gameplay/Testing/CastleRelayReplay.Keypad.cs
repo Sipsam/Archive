@@ -23,7 +23,7 @@ namespace TwinEdge.Gameplay
             var root = V3GameplayBootstrap.Current.Presentation;
             var modal = root.Modals.Find("Castle Keypad").gameObject;
             var input = player.GetComponent<GameplayInput>();
-            var station = Station(CastleGameplay.Action.Keypad, slot, 4);
+            var station = Station(CastleGameplay.Action.Keypad, lane, 4);
             var display = modal.transform.Find("Panel/Content/Keypad display").GetComponentInChildren<Text>(true);
             keypadMouse = InputSystem.AddDevice<Mouse>();
             yield return Wait(() => modal.activeInHierarchy, "server-approved E opens the uGUI keypad");
@@ -61,7 +61,7 @@ namespace TwinEdge.Gameplay
             Require(KeypadDigits(display) == "____", "reopening starts a fresh local entry");
 
             var baseline = (keypadErrors, keypadAccepts);
-            var remoteStart = castle.Progress(1 - slot).Revision;
+            var remoteStart = castle.RoomProgress(CastleGameplay.RoleForLane(1 - lane)).Revision;
             yield return PresentationMetrics.Sample(output, role, "keypad");
             yield return Rendezvous("keypad-private-baseline");
             if (host)
@@ -84,8 +84,8 @@ namespace TwinEdge.Gameplay
                 yield return ClickKeypad(modal, "확인");
                 yield return Wait(() => modal.GetComponentsInChildren<Text>().Any(t => t.text == "번호가 일치하지 않습니다."),
                     "server rejection appears for the input owner");
-                Require(!castle.DoorOpen && castle.Progress(slot).Feedback == -1 &&
-                    castle.Progress(1 - slot).Revision == remoteStart, "wrong code preserves the door and the other player's progress");
+                Require(!castle.DoorOpen && Puzzle.Feedback == -1 &&
+                    castle.RoomProgress(CastleGameplay.RoleForLane(1 - lane)).Revision == remoteStart, "wrong code preserves the door and the other player's progress");
                 yield return CaptureKeypad("keypad-rejected", modal, 1920);
                 for (int i = 0; i < 4; i++) yield return PressKeypadKey(Key.Backspace);
             }
@@ -111,14 +111,21 @@ namespace TwinEdge.Gameplay
             yield return Rendezvous("keypad-before-reconnect");
             if (!host)
             {
+                ulong before = manager.LocalClientId;
+                int originalSlot = slot;
                 yield return LeaveAndWaitForHost("after the accepted keypad codes");
                 yield return Join();
                 yield return BindPlayer();
+                Require(manager.LocalClientId != before && slot == originalSlot && castle.LocalNumber < 0,
+                    "new ClientId keeps participant slot without stale private number");
             }
             yield return Rendezvous("keypad-after-reconnect");
             yield return Wait(() => game.AcceptsGameplay && castle.Stage == 4 && castle.DoorOpen && castle.PartitionsOpen &&
                 V3GameplayBootstrap.Current.Presentation.Overlays.Find("Gameplay HUD").gameObject.activeInHierarchy,
                 "reconnect restores solved castle and gameplay HUD");
+            Require(castle.RolesLocked && castle.RoleForSlot(slot) == PuzzleRole &&
+                castle.RoleForSlot(1 - slot) == CastleGameplay.RoleForLane(1 - lane),
+                "rejoin preserves both exclusive castle roles");
             Require(!castle.IsKeypadOpen && !V3GameplayBootstrap.Current.Presentation.HasModal &&
                 FindObjectsByType<EventSystem>(FindObjectsSortMode.None).Length == 1,
                 "reconnect keeps a single EventSystem and clears keypad ownership");
