@@ -29,4 +29,4 @@ URP 내부 렌더링 크기는 출력 창 크기와 독립적이다. 기존 화�
 
 품질 설정은 카메라, 시점, FOV, 조작, 사운드, 선택적 연출 효과와 별개다. NGO, 물리, 콜라이더, 함정 스케줄 및 피해, 오브젝트 표시 규칙을 변경하지 않는다. 회랑 낙하 경고 바닥 그림자는 조명 그림자에 의존하지 않는 `Impact shadow` 메시다. 위험 전조와 활성 메시, 착지 링과 경로 표시는 기존 게임플레이 수명과 재질을 사용한다. [검증 결과와 적용 범위](../Playtest/ValidationSummary.md#v3-graphics-01)
 
-V3-PERF-WORLD-01? ??? 1080p ?? ???? High ?? ???? 67%? ???? Draw Calls? Triangles? ????. High?? SSAO? ?? ?? Low? ?? ?? ????. ?? ?? ??? ?? ??? ?? ??? ????. [??? ?? ?? ??](../Playtest/ValidationSummary.md#v3-perf-world-01)
+V3-PERF-WORLD-01 isolated the graphics submission difference at the 1080p foothill. Changing High render scale to 67% preserved Draw Calls and Triangles. Switching only High SSAO off reproduced the Low submission counts. [Measurements and limits](../Playtest/ValidationSummary.md#v3-perf-world-01)
