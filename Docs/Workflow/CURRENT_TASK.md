@@ -1,14 +1,12 @@
-# V3 configurable SSAO quality
+# Fourth human playtest revision 1
 
-**V3-GRAPHICS-02** | **Checkpoint** `READY_TO_COMMIT` | **Base** `77a4fec4615bd37ca32148aec23c46c56c35b723`
+**V3-PLAYTEST-04-R1** | **Checkpoint** `READY_TO_COMMIT` | **Base** `7951c6b7c1043734dca8a3aa09770fb2050721e7`
 
-Local HEAD and live remote main matched at intake. The base includes the V3-TRAP-LIFECYCLE-01 production fix `03d1dd0`. The user approved the opt-in Downsample option from V3-PERF-SSAO-01.
+Built and verified the ordinary Windows Player and ZIP. The extracted pair passed the scoped D3D11 secure Relay, production graphics and local settings checks. Managed IL verified graphics, corridor teardown and edition boundaries. [Results and limits](../Playtest/ValidationSummary.md#v3-playtest-04-r1)
 
-The index covers settings migration, the Korean three-state control, the Downsample renderer and pipeline, focused Player checks and shared contracts. The original URP assets, scenes and lifecycle production code are outside the diff. Prior evidence is under ignored `Docs/Development/SsaoScreening/V1/`. Build and run evidence for this task is under ignored `Docs/Development/GraphicsSsao/V1/`.
+Retired the original Playtest 04 Player and ZIP after verifying R1. The latest Developer Player, user PDF, replay log and team UnityPackages were preserved. Ignored build and validation receipts use `Docs/Development/FourthHumanPlaytest/V2/`. Official screenshot publication was skipped.
 
-Both Windows x64 builds passed. The ordinary D3D11 options, both v1 migrations, restart, reset and developer boundary passed. D3D11 settings Relay, rematch, paired visual review and isolated 1080p GPU spot check passed with peer exit codes 0/0. The first timing harness lost native foreground control and the overlapping visual run failed its countdown input guard. Both were replaced by passing serial runs. [Shared results](../Playtest/ValidationSummary.md#v3-graphics-02)
-
-Verify live main and the staged diff, commit and push. After verification, promote the validated Developer Player, then publish the scoped runtime views from the verified source and record `publication.txt` and `finalization.txt` in the task evidence. Reconcile this committed checkpoint with Git and those receipts. Preserve Playtest 04, its ZIP and the pre-existing untracked PDF and replay log. Whole-world, full-match and full E2E Relay stay deferred.
+Finalize the four shared documents. Commit and push to main, then verify live remote HEAD and write the finalization receipt. Reconcile this checkpoint with that receipt on resume. Actual participant feedback and final integration remain deferred.
 
 ## State and handoff
 

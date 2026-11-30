@@ -99,7 +99,30 @@ UI.Layout은 미계측이다. F4에서 두 피어의 할당이 함께 증가했�
 
 실행 근거는 무시 경로 `Docs/Development/DeveloperTools/V1/devtools-09/`, `normal-audit.txt`, `playtest04-preservation.txt`다. 별도 Development Player `Builds/V3Developer-20261130-dbda71a/V3Gameplay.exe`는 사용자 지속 시험용으로 유지한다. 일반 Player 검증 사본은 임시 산출물이다.
 
+## V3-PLAYTEST-04-R1
+
+2026-11-30 KST 팀 내부 배포용이다. 빌드 시 HEAD, `origin/main`, 실제 원격 `main`은 모두 `7951c6b7c1043734dca8a3aa09770fb2050721e7`였다. 기존 Playtest 04는 `16000ed560e0ec5da21f507f8f828771075acb79`에서 빌드했다. 배포 확인을 기록한 후속 문서 커밋과 Player의 빌드 소스는 별개다.
+
+| 배포 항목 | 확인값 |
+| --- | --- |
+| 일반 Player | `Builds/V3Playtest-04-R1-20261130-7951c6b/V3Gameplay.exe` |
+| ZIP | `Builds/V3Playtest-04-R1-20261130-7951c6b.zip` |
+| 크기와 파일 수 | 원본 231,926,104 B, ZIP 124,178,860 B, 원본 214개, ZIP 멤버 214개 |
+| ZIP SHA-256 | `474c16fbf81ae5ac7a4e1cc23452fa81efb783e765552c164f3b2d580d0391c3` |
+| EXE / 게임 어셈블리 SHA-256 | `f083b0e879a9298cdcf9933a8f3b4f2b013e13f7d3e51221fc0d756b79e28807` / `8d2bb3c81af13b03cc4a083211a02e5ff46ba2b8235ee2933bd0287b1339849c` |
+| 빌드 | Unity 6000.3.27f1, StandaloneWindows64, BuildOptions.None, Mono, 기존 URP. V3Gameplay → LevelBlockoutV3. 기존 Library, Job Worker 1개, 빌드 종료 코드 0. |
+
+- **생산 콘텐츠 PASS.** 소스 diff에서 V3-GRAPHICS-01(`faad4e9`), V3-TRAP-LIFECYCLE-01(`03d1dd0`), V3-GRAPHICS-02(`7951c6b`)와 공유 문서를 검토했다. 두 씬, 패키지 구성과 프로젝트 설정은 기존 Playtest 04와 동일하다. 실제 게임 어셈블리 IL에서 URP 렌더링 해상도, 그림자 아틀라스·거리·캐스케이드, FPS·VSync 및 v1 저장 읽기와 SSAO의 두 대체 파이프라인·렌더러 포함을 확인했다. 회랑에서는 파괴된 뷰 방어와 중복 반환 방지, Presentation 정리 및 Controller 콜백 해제, Mechanics 정리가 반영됐다. 기존 서버 함정·붕괴 복원 동작의 집중 검증은 [V3-TRAP-LIFECYCLE-01](#v3-trap-lifecycle-01)을 참조한다.
+- **개발 기능 제외 PASS.** V3-DEVTOOLS-01 및 V3-PERF-CLIENT-01의 Development 관리 메뉴, 세션 조작, 배치·피해·보석·퍼즐·함정 제어, UTP 임페어먼트 적용, CSV 계측과 시험 운전자 진입점이 일반 게임 어셈블리에서 제외됐다. 씬의 transport 시뮬레이터 입력은 0이다. 게임 중 실제 F3·F4 입력과 개발 플래그로 부팅한 일반 Player에서 개발 UI는 표시되지 않았다. 일반 FPS 배지는 동작했다.
+- **D3D11 일반 Player Relay smoke PASS.** ZIP을 해제한 일반 Player 두 개를 AMD Radeon(TM) Graphics에서 1280×720 창, Direct3D 11.0(level 11.1)으로 실행했다. 별도 Authentication 프로필과 생산 UI로 secure Relay(DTLS 기본값) 방 생성·코드 복사·참여, 한글 닉네임 입력(붙여넣기)·저장, Client 준비·Host 시작, 두 캐릭터의 왕로 스폰, 이동, V 시점 전환, M 지도 및 닫은 뒤 월드 렌더링, Esc 설정을 확인했다. Host의 확인 모달을 통한 정상 방 종료 후 Client의 종료 안내와 신규 방 참여가 통과했다. 양쪽 Player 종료 코드 0.
+- **그래픽 및 기존 설정 PASS.** 높음 기본값, 낮음 67%/512/25m/1/SSAO 끄기, 중간 85%/1024/35m/2/높음, 높음 100%/2048/50m/4/높음, 사용자 지정 해상도·그림자와 SSAO 끄기·낮음·높음, 30/60/120/무제한, VSync 및 FPS 표시를 실제 UI와 저장값에서 대조했다. Host가 사용자 지정일 때 Client는 높음을 유지했다. Client를 낮음으로 바꾼 뒤에도 Host의 사용자 지정은 유지됐다. 시점별 FOV와 감도, 흔들림·연출 강도 및 음량 6개의 UI와 저장 동작을 확인했다. 사용자 지정 값과 한글 닉네임의 재실행 복원, v1 SSAO false→끄기 및 true→높음과 변경 시 v2 저장을 확인했다.
+- **산기슭 짧은 적용 확인.** 같은 3인칭 위치에서 Host 창을 전경에 둔 상태로 최대 FPS 무제한, VSync 끄기를 유지했다. FPS 배지 순간 표본은 높음 70, 낮음 93이었다. 3D 월드의 선명도 차이가 보였고 창 해상도는 동일했다. 같은 GPU의 두 창과 포커스가 표본에 영향을 줄 수 있다. 반복 GPU 벤치마크는 [V3-GRAPHICS-01](#v3-graphics-01) 및 [V3-PERF-SSAO-01](#v3-perf-ssao-01)에 기록돼 있다.
+- **패키지·보존 PASS.** ZIP 멤버 목록과 CRC, 압축 해제한 전 파일의 크기·SHA-256을 빌드 원본과 대조했다. Mono와 네이티브 런타임, 기존 고지 4건과 R1 한글 시작 안내를 동봉했다. Development 로그, DoNotShip 자료와 시험 도구는 제외했다. 검증 후 이전 일반 Player와 ZIP을 삭제했다. `Builds/V3Developer-20261130-7951c6b/`는 유지했다.
+- **커버리지.** 실제 참가자 평가, 별도 PC 성능, 물리 IME 조합, 실제 1440p, 전체 성채 진행과 활성 회랑 종료의 직접 재현은 미검증이다. 전체 월드 회귀, 전체 자동 경기와 전체 E2E Relay는 최종 통합에 보류했다. 비시각 작업으로 공식 스크린샷 게시를 생략했다. 배포본과 검증 영수증은 Git 무시 경로 `Builds/`, `Docs/Development/FourthHumanPlaytest/V2/`에 각각 보관한다. [R1 참가자 안내](FourthHumanPlaytest.md)
+
 ## V3-PLAYTEST-04 · 4차 사람 플레이테스트 준비
+
+아래는 원본 Playtest 04의 역사적 기록이다. 현재 배포 경로는 [R1](#v3-playtest-04-r1)을 참조한다.
 
 2026-11-30 KST 팀 내부 배포용이다. 빌드 당시 로컬 HEAD, `origin/main`과 실제 원격 `main`은 `16000ed560e0ec5da21f507f8f828771075acb79`였다. 최종 게임플레이 커밋 `194d6332fdf7782a9d9636f80a50f87b9616c42e`부터 빌드 기준까지의 diff는 워크플로와 검증 문서 6개이며 `Assets/`, `Packages/`, `ProjectSettings/`와 빌드 도구는 동일하다. 이 결과와 [4차 참가자 안내](FourthHumanPlaytest.md)는 빌드 이후의 문서 변경이다.
 
