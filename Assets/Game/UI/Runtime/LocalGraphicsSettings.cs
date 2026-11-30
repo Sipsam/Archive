@@ -9,10 +9,13 @@ namespace TwinEdge.Presentation
     {
         internal enum Preset { Low, Medium, High, Custom }
         internal enum ShadowQuality { Low, Medium, High }
+        internal enum SsaoQuality { Off, Low, High }
         internal enum FrameLimit { Unlimited = 0, Fps30 = 30, Fps60 = 60, Fps120 = 120 }
 
         const string PrefsKey = "TwinEdge.GraphicsSettings";
         const string NoSsaoAsset = "PC_RPAsset_NoSSAO";
+        const string DownsampleSsaoAsset = "PC_RPAsset_DownsampleSSAO";
+        const int SettingsVersion = 2;
         internal const int MinScale = 50, LastScaledPercent = 95, FullScaleStep = 96;
         internal const int MinShadowDistance = 25, MaxShadowDistance = 50;
 
@@ -24,14 +27,20 @@ namespace TwinEdge.Presentation
             public int scale;
             public ShadowQuality shadows;
             public int distance;
-            public bool ssao;
+            public SsaoQuality ssaoQuality;
             public FrameLimit limit;
             public bool vsync, showFps;
         }
 
+        [Serializable]
+        struct LegacySsao
+        {
+            public bool ssao;
+        }
+
         static Settings settings;
         static RenderPipelineAsset originalOverride;
-        static UniversalRenderPipelineAsset source, standard, noSsao;
+        static UniversalRenderPipelineAsset source, standard, noSsao, downsampleSsao;
         static int originalCap, originalVSync;
         static bool initialized, pendingSave;
         static float saveAt;
@@ -40,7 +49,7 @@ namespace TwinEdge.Presentation
         internal static int ScaleStep => settings.scale == 100 ? FullScaleStep : settings.scale;
         internal static ShadowQuality Shadows => settings.shadows;
         internal static int Distance => settings.distance;
-        internal static bool Ssao => settings.ssao;
+        internal static SsaoQuality Ssao => settings.ssaoQuality;
         internal static FrameLimit Limit => settings.limit;
         internal static bool VSync => settings.vsync;
         internal static bool ShowFps => settings.showFps;
@@ -66,7 +75,12 @@ namespace TwinEdge.Presentation
                 try
                 {
                     var snapshot = JsonUtility.FromJson<Settings>(saved);
-                    if (snapshot.version == 1) settings = snapshot;
+                    if (snapshot.version == 1)
+                    {
+                        snapshot.ssaoQuality = JsonUtility.FromJson<LegacySsao>(saved).ssao ? SsaoQuality.High : SsaoQuality.Off;
+                        snapshot.version = SettingsVersion;
+                    }
+                    if (snapshot.version == SettingsVersion) settings = snapshot;
                 }
                 catch (ArgumentException) { settings = Defaults(); }
             }
@@ -77,15 +91,17 @@ namespace TwinEdge.Presentation
 
         static Settings Defaults() => new()
         {
-            version = 1,
+            version = SettingsVersion,
             preset = Preset.High, scale = 100, shadows = ShadowQuality.High,
-            distance = MaxShadowDistance, ssao = true, limit = FrameLimit.Unlimited
+            distance = MaxShadowDistance, ssaoQuality = SsaoQuality.High, limit = FrameLimit.Unlimited
         };
 
         static void Normalize()
         {
             if (settings.limit is not (FrameLimit.Unlimited or FrameLimit.Fps30 or FrameLimit.Fps60 or FrameLimit.Fps120))
                 settings.limit = FrameLimit.Unlimited;
+            if (settings.ssaoQuality is < SsaoQuality.Off or > SsaoQuality.High)
+                settings.ssaoQuality = SsaoQuality.High;
             if (settings.preset == Preset.Custom && settings.scale >= MinScale &&
                 settings.distance >= MinShadowDistance && settings.shadows is >= ShadowQuality.Low and <= ShadowQuality.High)
             {
@@ -98,11 +114,11 @@ namespace TwinEdge.Presentation
 
         static void SetPresetValues(Preset preset)
         {
-            (settings.scale, settings.shadows, settings.distance, settings.ssao) = preset switch
+            (settings.scale, settings.shadows, settings.distance, settings.ssaoQuality) = preset switch
             {
-                Preset.Low => (67, ShadowQuality.Low, 25, false),
-                Preset.Medium => (85, ShadowQuality.Medium, 35, true),
-                _ => (100, ShadowQuality.High, 50, true)
+                Preset.Low => (67, ShadowQuality.Low, 25, SsaoQuality.Off),
+                Preset.Medium => (85, ShadowQuality.Medium, 35, SsaoQuality.High),
+                _ => (100, ShadowQuality.High, 50, SsaoQuality.High)
             };
             settings.preset = preset;
         }
@@ -131,9 +147,14 @@ namespace TwinEdge.Presentation
             Customize();
         }
 
-        internal static void ToggleSsao()
+        internal static void NextSsaoQuality()
         {
-            settings.ssao = !settings.ssao;
+            settings.ssaoQuality = settings.ssaoQuality switch
+            {
+                SsaoQuality.Off => SsaoQuality.Low,
+                SsaoQuality.Low => SsaoQuality.High,
+                _ => SsaoQuality.Off
+            };
             Customize();
         }
 
@@ -152,15 +173,19 @@ namespace TwinEdge.Presentation
         static void ApplyWorldQuality()
         {
             if (!source) return;
-            if (settings.ssao && settings.scale == 100 && settings.shadows == ShadowQuality.High && settings.distance == MaxShadowDistance)
+            if (settings.ssaoQuality == SsaoQuality.High && settings.scale == 100 &&
+                settings.shadows == ShadowQuality.High && settings.distance == MaxShadowDistance)
             {
                 if (QualitySettings.renderPipeline != originalOverride) QualitySettings.renderPipeline = originalOverride;
                 return;
             }
 
-            var pipeline = settings.ssao
-                ? standard ??= Clone(source)
-                : noSsao ??= Clone(Resources.Load<UniversalRenderPipelineAsset>(NoSsaoAsset));
+            var pipeline = settings.ssaoQuality switch
+            {
+                SsaoQuality.Off => noSsao ??= Clone(Resources.Load<UniversalRenderPipelineAsset>(NoSsaoAsset)),
+                SsaoQuality.Low => downsampleSsao ??= Clone(Resources.Load<UniversalRenderPipelineAsset>(DownsampleSsaoAsset)),
+                _ => standard ??= Clone(source)
+            };
             pipeline.renderScale = settings.scale / 100f;
             pipeline.shadowDistance = settings.distance;
             (pipeline.mainLightShadowmapResolution, pipeline.shadowCascadeCount) = settings.shadows switch
@@ -254,7 +279,8 @@ namespace TwinEdge.Presentation
             Application.targetFrameRate = originalCap;
             if (standard) UnityEngine.Object.Destroy(standard);
             if (noSsao) UnityEngine.Object.Destroy(noSsao);
-            source = standard = noSsao = null;
+            if (downsampleSsao) UnityEngine.Object.Destroy(downsampleSsao);
+            source = standard = noSsao = downsampleSsao = null;
             initialized = false;
             Application.quitting -= Release;
 #if UNITY_EDITOR

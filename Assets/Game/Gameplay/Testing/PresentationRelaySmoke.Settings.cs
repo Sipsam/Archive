@@ -79,7 +79,7 @@ namespace TwinEdge.Gameplay
                     Require(LocalGraphicsSettings.Quality == LocalGraphicsSettings.Preset.Custom &&
                         LocalGraphicsSettings.ShowFps && Application.targetFrameRate == 120,
                         "graphics snapshot restored before the settings menu opens");
-                    CheckPipeline(75, 1024, 35, 2, false);
+                    CheckPipeline(75, 1024, 35, 2, LocalGraphicsSettings.SsaoQuality.Low);
                 }
                 Require(Screen.fullScreen && ReadVolumes().SequenceEqual(restartVolumes) &&
                     audioSettings.Select(setting => (int)SettingSlider(setting.Label).value).SequenceEqual(restartVolumes) &&
@@ -242,7 +242,7 @@ namespace TwinEdge.Gameplay
             Require(!EscapeMenu.gameObject.activeSelf && !input.AcceptsInput, "countdown Escape preserves action guard");
             yield return Wait(() => State.AcceptsGameplay && View("Gameplay HUD").activeInHierarchy &&
                 !PresentationRoot.BlocksGameplay, "ordinary gameplay accepts Escape");
-            if (graphicsComparison is "shared" or "isolated" or "views")
+            if (graphicsComparison is "shared" or "isolated" or "views" or "ssaotiming" or "ssaoviews")
             {
                 yield return RunGraphicsComparison(local, keys);
                 InputSystem.RemoveDevice(keys);
@@ -347,7 +347,7 @@ namespace TwinEdge.Gameplay
             Require(ReadVolumes().SequenceEqual(host ? changedAudio : originalAudio), "audio settings survive manual re-entry");
             if (graphicsComparison == "regression")
             {
-                if (host) CheckPipeline(75, 1024, 35, 2, false);
+                if (host) CheckPipeline(75, 1024, 35, 2, LocalGraphicsSettings.SsaoQuality.Low);
                 else CheckGraphicsDefaults();
             }
             Require(LocalPresentationSettings.PrefersFirstPerson == host &&

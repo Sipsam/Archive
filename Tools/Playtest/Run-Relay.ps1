@@ -11,7 +11,7 @@ param(
     [switch]$PolishTrace,
     [switch]$PoleGripFrames,
     [switch]$PresentationMetrics,
-    [ValidateSet('shared','isolated','views','regression')][string]$GraphicsComparison,
+    [ValidateSet('shared','isolated','views','regression','ssaotiming','ssaoviews')][string]$GraphicsComparison,
     [switch]$CastleBothHall,
     [switch]$CastleReturnStations,
     [ValidateSet('host','client','both')][string]$FirstPerson,
@@ -174,7 +174,7 @@ try {
     if ($GraphicsComparison) {
         $extra += @('-graphicsComparison', $GraphicsComparison.ToLowerInvariant())
         $timeout = 930
-        if ($GraphicsComparison -eq 'views') { $extra += '-presentationScreenshots' }
+        if ($GraphicsComparison -in 'views','ssaoviews') { $extra += '-presentationScreenshots' }
     }
     if ($NetworkBaseline) {
         $extra += '-v3NetworkBaseline'

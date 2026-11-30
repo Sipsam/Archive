@@ -1,12 +1,14 @@
-# V3 SSAO candidate screening
+# V3 configurable SSAO quality
 
-**V3-PERF-SSAO-01** | **Checkpoint** `AWAITING_APPROVAL`
+**V3-GRAPHICS-02** | **Checkpoint** `READY_TO_COMMIT` | **Base** `77a4fec4615bd37ca32148aec23c46c56c35b723`
 
-V3-PERF-WORLD-01 closed as an investigation without a production optimization. V3-TRAP-LIFECYCLE-01 passed live direct quit, pool ownership, rejoin and focused gameplay checks, and ordinary D3D11 front-end launch and close.
+Local HEAD and live remote main matched at intake. The base includes the V3-TRAP-LIFECYCLE-01 production fix `03d1dd0`. The user approved the opt-in Downsample option from V3-PERF-SSAO-01.
 
-SSAO screening and three 30-second Downsample comparisons finished. The candidate reduced the SSAO GPU marker and the medians of several frame metrics without a submission change. The paired images differ locally. Production settings remain unchanged pending a decision on an opt-in AO quality control. All other screened settings were rejected.
+The index covers settings migration, the Korean three-state control, the Downsample renderer and pipeline, focused Player checks and shared contracts. The original URP assets, scenes and lifecycle production code are outside the diff. Prior evidence is under ignored `Docs/Development/SsaoScreening/V1/`. Build and run evidence for this task is under ignored `Docs/Development/GraphicsSsao/V1/`.
 
-The clean Developer replacement from the remotely verified lifecycle source is tracked independently in the Lifecycle V1 receipt. Playtest 04 and its ZIP remain protected. Evidence is ignored under `Docs/Development/CorridorLifecycle/V1/` and `Docs/Development/SsaoScreening/V1/`. Whole-world, full-match and full E2E Relay stay deferred.
+Both Windows x64 builds passed. The ordinary D3D11 options, both v1 migrations, restart, reset and developer boundary passed. D3D11 settings Relay, rematch, paired visual review and isolated 1080p GPU spot check passed with peer exit codes 0/0. The first timing harness lost native foreground control and the overlapping visual run failed its countdown input guard. Both were replaced by passing serial runs. [Shared results](../Playtest/ValidationSummary.md#v3-graphics-02)
+
+Verify live main and the staged diff, commit and push. After verification, promote the validated Developer Player, then publish the scoped runtime views from the verified source and record `publication.txt` and `finalization.txt` in the task evidence. Reconcile this committed checkpoint with Git and those receipts. Preserve Playtest 04, its ZIP and the pre-existing untracked PDF and replay log. Whole-world, full-match and full E2E Relay stay deferred.
 
 ## State and handoff
 

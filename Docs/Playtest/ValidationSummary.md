@@ -1142,4 +1142,28 @@ The SSAO marker improved in each pair. Whole-frame GPU time changed by +0.97, -9
 
 Ten paired 1920x1080 views captured foothill, mountain, castle, corridor and sewer in first and third person, outside timing. Geometry and the inspected route and puzzle cues remained legible in the paired views. Contact contrast differed locally. The center-crop mean absolute luma difference ranged from 0 to 1.56 levels on an 8-bit scale; the largest crops were in the sewer. These raster differences include animated water, characters and UI changes. The visual capture staged camera stations and did not establish complete active-hazard visual parity. Runtime lifecycle checks cover live warnings and projectile/floor state separately, under the approved presets.
 
-The candidate is suitable for review as an opt-in custom AO quality mode. Production settings, including approved High, remain unchanged. The evidence supports no default change or official screenshot publication. The combined binaries, foreground data, measurement summary and PNG pairs are under ignored `Docs/Development/SsaoScreening/V1/`.
+V3-GRAPHICS-02 approved Downsample for opt-in use with the existing approved presets. The combined binaries, foreground data, measurement summary and PNG pairs for this investigation were recorded under ignored `Docs/Development/SsaoScreening/V1/`. [Implementation checks](#v3-graphics-02)
+
+## V3-GRAPHICS-02
+
+Windows x64 ordinary (`BuildOptions.None`) and Developer builds succeeded in Unity 6000.3.27f1 with URP 17.3.0. Source baseline `77a4fec` includes corridor teardown fix `03d1dd0`. The ordinary assembly includes the SSAO control and excludes the 16 checked development symbols. Both alternate renderer and pipeline assets are in the ordinary package. Playtest 04 and its ZIP were preserved.
+
+For SSAO Low, the pipeline differs from approved High only in asset name and renderer reference, and the renderer differs only in asset name and `Downsample`. All SSAO feature parameters match the Downsample candidate from V3-PERF-SSAO-01. The original PC and NoSSAO assets are byte-identical to the base.
+
+The Developer D3D11 settings Relay case passed 0/0 with checks for default High, the actual three pipelines and renderers, the approved preset cycle, Custom, FPS limit, VSync, FPS badge, local camera and sound settings, map input, peer independence, and re-entry. The focused rematch passed 0/0 with SSAO Low seeded, preserving the selected pipeline and settings across two result and rematch cycles. These are same-PC sessions with two distinct Unity Authentication profiles.
+
+The ordinary Player launched and closed cleanly in D3D11 with Development command-line flags and F3/F4 input. No developer overlay appeared. With the graphics key absent, the settings screen showed the approved High defaults. Actual clicks confirmed the three SSAO states. In two v1 snapshots, false restored as Off and true as High. The next graphics save wrote v2 while preserving Custom, 77% render scale, Medium shadows at 39 m, a 60 FPS stored cap, VSync and the FPS badge. Other existing preference values survived the SSAO saves. Low restored on relaunch, and the settings confirmation restored the full default High snapshot.
+
+The 1600×900 D3D11 visual case passed 0/0. It used fixed first- and third-person viewpoints at the foothill, mountain, castle interior, corridor and sewer, with the same scale and shadows in all three SSAO modes. The staged Falling, Collapse and Spike views held the trap phase constant. The inspected captures show the fall shadow, warning cues, red active outline, collapse opening, partner, gem, checkpoint notification and HUD. Low's local contact contrast differs from High. The map opened in Low and restored the world camera on close. Graphics settings renders at 1280×720, 1600×900, 1920×1080 and 2560×1440 passed the layout checks. This review covers the recorded stations and trap phases. Water, character animation and time-limited HUD notices can vary between captures.
+
+For the production implementation spot check, the two D3D11 peers used the same 1920×1080 foothill view and cap/VSync settings as the isolated comparison. The Host reported zero render camera callbacks. The Client used its fixed camera at FOV 60, and 24 Win32 observations per sample matched the same external foreground window. Each sample ran for 12 seconds after an eight-second warm-up.
+
+| Sequence | SSAO GPU ms | Whole-frame GPU ms | Draw Calls / Batches / Triangles |
+| --- | ---: | ---: | ---: |
+| High | 6.490 | 30.707 | 3,984 / 3,837 / 1,434,198 |
+| Low | 2.149 | 29.569 | 3,983 / 3,836 / 1,433,702 |
+| High | 8.003 | 35.110 | 3,984 / 3,837 / 1,434,146 |
+
+The medians retain the earlier improvement direction on this machine. Submission counts were close in this short run and matched in the earlier three-repeat comparison. The short sample does not replace that comparison. Full-world, full-match and full E2E Relay remain deferred.
+
+Build hashes, native foreground observations and the post-push capture receipt are recorded in ignored `Docs/Development/GraphicsSsao/V1/`. The commit-qualified runtime capture set is published under ignored `Screenshots/Development/GraphicsSettings/`. [Settings contract](../Architecture/GraphicsSettings.md)

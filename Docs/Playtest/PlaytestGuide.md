@@ -517,3 +517,11 @@ Use `corridorScheduling` Profile A for rejoin, snapshot restoration, rematch and
 ## V3-PERF-SSAO-01
 
 For a temporary Unity 6000.3.27f1 Development build, derive the renderer and pipeline assets so shader stripping includes the tested URP 17.3.0 feature variants. Restore project quality settings and keep those derived assets out of production. Warm each fixed 1920x1080 foothill run for eight seconds with the same Win32 foreground owner and zero Host render callbacks. Use a short screen and run three interleaved 30-second repeats for a shortlisted input. Record actual SRP camera callbacks, Unity focus alongside HWND/PID, GPU markers and submission counts. Keep screenshot capture outside timing windows. [Results and limits](ValidationSummary.md#v3-perf-ssao-01)
+
+## V3-GRAPHICS-02
+
+Build an ordinary Windows x64 Player with `BuildPlaytestPlayer` (`BuildOptions.None`) and a separate Developer Player with `BuildPlayer`. Preserve Playtest 04 and its ZIP. On memory-constrained machines, use a single Unity job worker and run the Editor builds and D3D11 sessions serially. Preserve the local preference values around the tests.
+
+Use the ordinary Player to verify the graphics row, persistence, all-settings reset and the Development boundary. Seed v1 snapshots with each SSAO Boolean and a custom scale, shadow tuple, FPS limit, VSync and FPS badge. Verify the v2 values the next time graphics settings are saved. Check defaults with the key absent.
+
+Use `Run-Relay.ps1 -Case settings` and `-GraphicsComparison regression` for the preset cycle, settings, map, peer independence and re-entry. Use `-Case rematch` for the scoped rematch. `-GraphicsComparison ssaotiming -Width 1920` compares High, Low and High at the fixed foothill pose with Host rendering isolated. Confirm the same native foreground owner, 1080p output, matching camera pose and unchanged scale and shadows. `-GraphicsComparison ssaoviews` compares Off, Low and High at fixed views and staged trap times. Inspect the actual screenshots and keep only the relevant commit-qualified graphics UI and SSAO comparisons in the post-push set. [Official capture](#official-screenshots)

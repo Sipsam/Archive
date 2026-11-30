@@ -49,7 +49,7 @@ public sealed partial class V3GameplaySmoke
             LocalPresentationSettings.FirstMousePercent, LocalPresentationSettings.ThirdMousePercent, LocalPresentationSettings.ShakePercent);
 
     static (LocalGraphicsSettings.Preset Quality, int Scale, LocalGraphicsSettings.ShadowQuality Shadows, int Distance,
-        bool Ssao, LocalGraphicsSettings.FrameLimit Limit, bool VSync, bool Fps) RematchGraphicsSettings() =>
+        LocalGraphicsSettings.SsaoQuality Ssao, LocalGraphicsSettings.FrameLimit Limit, bool VSync, bool Fps) RematchGraphicsSettings() =>
         (LocalGraphicsSettings.Quality, LocalGraphicsSettings.ScaleStep, LocalGraphicsSettings.Shadows,
             LocalGraphicsSettings.Distance, LocalGraphicsSettings.Ssao, LocalGraphicsSettings.Limit,
             LocalGraphicsSettings.VSync, LocalGraphicsSettings.ShowFps);

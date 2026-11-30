@@ -70,7 +70,9 @@ V3-PRES-01 사용자 승인 기준. 이후 화면, 음향과 연출 구현은 �
 | 사운드 · 전체 음량, 배경 음악, 게임 효과음, 환경음, UI 효과음, 캐릭터 음성 | 각각 100%, 정수 0–100% | [AudioService와 버스별 저장 키](../Architecture/AudioArchitecture.md#로컬-음량-설정) |
 | 화면 모드 | 창모드, 전체화면 | `TwinEdge.DisplayFullscreen`, `LocalPresentationSettings`가 Windows 전체화면 창과 창모드를 적용 |
 | 미니맵 표시 | 켜짐 | `TwinEdge.MinimapVisible`, `CourseMapPresentation.MinimapVisible`을 HUD, N키와 설정에서 공유 |
-| 그래픽 · 품질, 렌더링 해상도, 그림자, SSAO, 최대 FPS, VSync, FPS 표시 | 높음, 100%, 2048/50m/4 캐스케이드, SSAO 켜짐, 무제한, VSync와 FPS 표시 꺼짐 | [그래픽 설정과 Player 수명](../Architecture/GraphicsSettings.md) |
+| 그래픽 · 품질, 렌더링 해상도, 그림자, 주변광 차폐(SSAO), 최대 FPS, VSync, FPS 표시 | 높음, 100%, 2048/50m/4 캐스케이드, SSAO 높음, 무제한, VSync와 FPS 표시 꺼짐 | [그래픽 설정과 Player 수명](../Architecture/GraphicsSettings.md) |
+
+주변광 차폐(SSAO)는 같은 그래픽 행에서 끄기, 낮음, 높음을 순환한다. 개별 선택은 사용자 지정으로 전환한다. 낮음은 내부 AO 해상도를 낮추며, 그래픽 품질 프리셋의 낮음은 SSAO 끄기, 중간과 높음은 SSAO 높음을 선택한다.
 | 화면 · 1인칭 FOV | 65°, 정수 50–90° | `TwinEdge.FirstPersonFov`, 게임플레이 카메라의 수직 FOV |
 | 화면 · 3인칭 FOV | 60°, 정수 45–90° | `TwinEdge.ThirdPersonFov`, 게임플레이 카메라의 수직 FOV |
 | 조작·연출 · 1인칭 및 3인칭 마우스 감도 | 각각 100%, 정수 10–200% | `TwinEdge.FirstPersonMouseSensitivityPercent`와 `TwinEdge.ThirdPersonMouseSensitivityPercent` |

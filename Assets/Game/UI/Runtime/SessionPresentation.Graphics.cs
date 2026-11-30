@@ -8,6 +8,7 @@ namespace TwinEdge.Presentation
     public sealed partial class SessionPresentation
     {
         const int GraphicsRowHeight = 39;
+        internal const string SsaoLabel = "주변광 차폐(SSAO)";
         static readonly string[] qualityLabels = { "낮음", "중간", "높음", "사용자 지정" };
         UiButton frameLimitButton;
         Text presetValue, shadowValue, ssaoValue, frameLimitValue, vsyncValue, fpsValue;
@@ -26,7 +27,7 @@ namespace TwinEdge.Presentation
             shadowDistanceSlider = AddSlider(body, "그림자 거리", Graphics.MinShadowDistance, Graphics.MaxShadowDistance,
                 value => ChangeGraphics(() => Graphics.SetShadowDistance(value)), "m", GraphicsRowHeight);
             shadowDistanceSlider.interactable = Graphics.SupportsWorldQuality;
-            AddGraphicsChoice(body, "SSAO", Graphics.ToggleSsao, out ssaoValue).interactable = Graphics.SupportsWorldQuality;
+            AddGraphicsChoice(body, SsaoLabel, Graphics.NextSsaoQuality, out ssaoValue).interactable = Graphics.SupportsWorldQuality;
             frameLimitButton = AddGraphicsChoice(body, "최대 FPS", Graphics.NextLimit, out frameLimitValue);
             AddGraphicsChoice(body, "수직 동기화 (VSync)", Graphics.ToggleVSync, out vsyncValue);
             AddGraphicsChoice(body, "FPS 표시", Graphics.ToggleFps, out fpsValue);
@@ -50,7 +51,12 @@ namespace TwinEdge.Presentation
             renderScaleSlider.value = Graphics.ScaleStep;
             shadowValue.text = qualityLabels[(int)Graphics.Shadows];
             shadowDistanceSlider.value = Graphics.Distance;
-            ssaoValue.text = ToggleLabel(Graphics.Ssao);
+            ssaoValue.text = Graphics.Ssao switch
+            {
+                Graphics.SsaoQuality.Off => "끄기",
+                Graphics.SsaoQuality.Low => "낮음",
+                _ => "높음"
+            };
             frameLimitButton.interactable = !Graphics.VSync;
             frameLimitValue.text = Graphics.VSync ? "주사율 동기화" : Graphics.Limit switch
             {
