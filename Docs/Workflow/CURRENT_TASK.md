@@ -1,16 +1,11 @@
-# V3 최종 통합
+# Twin Edge 1.0.0 최종 Windows 배포
 
-**V3-INTEGRATION** | **Complex** | **Checkpoint** `READY_TO_COMMIT` | **Base** `61148b5feae308b5db8a63aed201e265993365a9`
+**V3-RELEASE** | **Standard** | **Checkpoint** `READY_TO_COMMIT` | **Build source** `9f7629df3533e3719c0f23968669eb922c05bba3`
 
-| Scope | State | Evidence |
-| --- | --- | --- |
-| Explore and Plan · Workflow | COMPLETED | 로컬과 실제 원격 main 일치. 선행 커밋 788a8ff, 61cc87e, 61148b5 확인. 사용자 추가 버그 및 피드백 없음. |
-| Implement · Gameplay replay | COMPLETED | Full1/Full2의 성채와 지하 선택, 실제 키패드, 회랑·하수도 선택, 계측 및 하드웨어 설정을 Development Driver에 연결. |
-| Validate · Level, Rendering | COMPLETED | 두 저장 씬·재질·회랑·하수도, 정상 계획, 동쪽 공터, 실제 협곡 하행과 상행, 다리 발판·붕괴 및 대표 연결 통과. 양방향 협곡 전용 12조합과 실제 Player 근거를 보존했다. |
-| Validate · Gameplay, Network, UI | COMPLETED | 후보 14 두 전체 경기 0/0 및 양쪽 승자·정지 시간 일치. 같은 소스의 네 Relay 조합, 일반 설정·결과·재경기와 활성 회랑 직접 종료 통과. |
-| Review and Finalize · Workflow | IN_PROGRESS | 필수 게이트, 후보 소스 일치 및 변경 범위를 확인했다. 다음 작업은 정확한 경로만 커밋하고 실제 원격 main과 비교하는 것이다. 공식 캡처 게이트는 건너뜀이다. |
-
-변경 경로는 막대 해제와 체크포인트 동기화, Development 재생 및 그래픽 설정, Relay 실행 도구 및 작업 문서다. 증거는 Git 무시 경로 `Docs/Development/FinalIntegration/V1/`에 보존한다. 기존 일반 및 Developer 배포본, 원래 미추적 디자인 PDF 및 replay 로그는 유지한다. [실행·실패 기록](../Playtest/FinalIntegration.md)
+- 일반과 Developer Windows Player 및 두 ZIP을 승인 생산 소스에서 순차 제작했다. 각 SHA-256과 검증은 [최종 배포](../Playtest/FinalRelease.md)에 있다.
+- 두 에디션의 네 Relay 조합과 권한, 그래픽·카메라·오디오, 압축 해제 전체 파일 비교와 무인자 부팅을 통과했다. 후보 14의 통합 전체 경기 결과를 같은 생산 입력과 바이너리 근거로 인계했다.
+- 이전 Playtest 04 R1과 이전 Developer Player·ZIP, 임시 후보·압축 해제본 및 원시 출력을 정리했다. 패키지와 증거는 각각 Git이 무시하는 `Builds/`와 `Docs/Development/FinalRelease/V1/`에 보존했다. 외부 공개 및 별도 PC 사람 검증은 보류다.
+- 최종 조치는 배포 문서만 커밋·푸시하고 실제 원격 main을 전체 해시로 확인하는 것이다. 이 체크포인트를 담은 배포 문서 커밋이 실제 원격 main에 있으면 [로드맵](ROADMAP.md)의 완료 상태로 해석한다. 배포 Player의 소스는 위 통합 커밋이다.
 
 ## State and handoff
 

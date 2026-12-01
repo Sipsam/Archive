@@ -2,6 +2,15 @@
 
 V3-WORKSPACE-CLEANUP에서 이전 로컬 빌드, 배포 ZIP, 공식 이미지, 게시 영수증 및 원시 검증 자료를 정리했다. 아래의 이전 로컬 경로와 파일명은 당시 검증의 출처를 나타낸다. 공유 결과와 테스트 범위는 해당 시점의 기록이다.
 
+## V3-RELEASE · Twin Edge 1.0.0
+
+승인 생산 소스 `9f7629df3533e3719c0f23968669eb922c05bba3`. 기존 Unity 6000.3.27f1 Library에서 Windows x64 Mono URP 일반 `BuildOptions.None`과 Developer `BuildOptions.Development`를 순차 빌드했다. 실제 두 에디션에서 D3D11 DTLS Relay 네 조합, 일반 Host의 승인·철회와 Developer Client 명령, F3/F4 경계, 카메라·오디오·그래픽 및 정상 종료 뒤 새 방 참여를 확인했다. 두 ZIP은 전체 실제 압축 해제와 파일별 SHA-256, 실행 인자 없는 부팅을 통과했다.
+
+- 일반 ZIP 124,234,939바이트, 250파일, SHA-256 `C43A56EB43CD9CBC4D5EA77BBBAF3A0A3D118BE5FFD87D3A6E470996EC5EC248`.
+- Developer ZIP 150,612,099바이트, 254파일, SHA-256 `3BCF0ADBDC19CD128B7096E0518AF85BBD2A3CCA321645CBF5F1A67E2579478E`.
+
+후보 14와 생산 입력, 양쪽 EXE 및 게임 어셈블리의 일치를 확인해 통합의 Full1과 Full2 성과를 인계했다. 이전 R1과 이전 Developer 배포본 및 임시 후보를 정리했다. 배포 패키지와 로컬 증거는 Git 무시 경로에 있다. 팀 내부용 고지를 동봉했으며 외부 공개와 별도 PC의 사람 검증은 보류다. [최종 배포 경로, 결과와 권리 범위](FinalRelease.md)
+
 ## V3-INTEGRATION
 
 실제 원격 main `61148b5`에서 사용자가 최종 통합을 시작했다. 저장 월드, 산악 결합, 집중 회귀 및 후보 14의 네 가지 Relay 조합과 일반 Player 직접 검증을 통과했다. 두 정상 전체 경기가 일반 산기슭 스폰부터 실제 결승까지 통과했다. Full1은 Client 승리, 양쪽 2,389.656936초, 사망 Host 2·Client 1이다. Full2는 Host 승리, 양쪽 2,344.280910초, 사망 Host 0·Client 1이다. 두 경기 모두 양쪽 종료 코드 0이다. 별도 PC의 사람 경기, 실제 1440p 디스플레이, 경고음 청취와 방향 인지는 미검증이다. [최종 통합 검증과 승인 후보](FinalIntegration.md)

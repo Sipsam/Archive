@@ -2,7 +2,7 @@
 
 ## 시작
 
-Unity 6000.3.27f1 Windows x64 Developer Player의 `V3Gameplay.exe`를 더블클릭합니다. 실행 인자는 필요하지 않습니다. 같은 게임 프로토콜 버전이면 일반 Player와 Developer Player 모두 방을 만들거나 참여할 수 있습니다. 보관용 Developer 빌드의 소스는 Player 옆 `DeveloperBuildSource.txt`에서 확인합니다.
+Unity 6000.3.27f1 Windows x64 Developer Player의 `V3Gameplay.exe`를 더블클릭합니다. 실행 인자는 필요하지 않습니다. 같은 게임 프로토콜 버전이면 일반 Player와 Developer Player 모두 방을 만들거나 참여할 수 있습니다. 1.0.0 팀 내부 배포본의 일반/Developer 네 가지 Host·Client Relay 조합을 검증했습니다. Player 옆 `ReleaseSource.txt`와 Developer의 `DeveloperBuildSource.txt`에서 생산 소스를 확인합니다. [최종 배포 및 호환 범위](../Playtest/FinalRelease.md)
 
 기존 Relay 방 만들기, 참가, 준비, 시작을 사용합니다. 방이 시작되면 F3으로 메뉴를 열고 F3 또는 Esc로 닫습니다. F3은 기존 모달이나 지도와 입력을 공유하며 닫는 프레임의 월드 입력을 막습니다. F4는 커서나 플레이어 입력을 가져가지 않는 화면 왼쪽 위의 성능 패널입니다. 그래프는 최근 최대 300프레임을 표시합니다. 세로 범위는 0–50ms에서 시작하며 최근 최장 프레임을 포함하도록 50ms 단위로 조절합니다.
 
@@ -32,7 +32,7 @@ Unity 6000.3.27f1 Windows x64 Developer Player의 `V3Gameplay.exe`를 더블클�
 
 네트워크 탭의 B/s는 현재 UTP 드라이버 누계의 표본 간 차이입니다. 신뢰 시퀀스 간극과 재전송은 별도 지표입니다. 실제 패킷 손실률과 NGO 전체 처리 횟수는 N/A로 표시합니다. 회랑 수신 시각 차이는 서버 발신 시각과 수신 당시 NGO 서버 시각 추정값의 차이이며 음수일 수 있습니다. A/B/C/D 또는 입력한 값은 이 프로세스의 송신 시뮬레이터에만 적용됩니다. 양쪽에서 사용할 경우 각각 적용합니다.
 
-성능 탭에서 기록을 시작한 뒤 메뉴를 닫아 플레이할 수 있습니다. 다시 열고 기록을 중지하면 `Application.persistentDataPath/DeveloperCaptures/<UTC>-<GUID>/`에 `frames.csv`와 `summary.txt`를 백그라운드로 저장합니다. 각 기록의 GUID로 같은 PC의 동시 저장을 분리합니다. 최대 60,000개 표본에서 자동 종료합니다. 빌드 시 `TWIN_EDGE_V3_BUILD_SOURCE`를 설정하면 빌드 레이블을 요약에 포함합니다. 사용자가 제공하는 레이블에는 커밋이나 워크트리 식별자만 사용합니다. 인증 정보는 기록하지 않습니다.
+성능 탭에서 기록을 시작한 뒤 메뉴를 닫아 플레이할 수 있습니다. 다시 열고 기록을 중지하면 `Application.persistentDataPath/DeveloperCaptures/<UTC>-<GUID>/`에 `frames.csv`와 `summary.txt`를 백그라운드로 저장합니다. Windows의 기본 위치는 `%USERPROFILE%\AppData\LocalLow\DefaultCompany\MyGame\DeveloperCaptures\<UTC>-<GUID>\`이며 `Player.log`는 상위 `MyGame` 폴더에 있습니다. 각 기록의 GUID로 같은 PC의 동시 저장을 분리합니다. 최대 60,000개 표본에서 자동 종료합니다. 빌드 시 `TWIN_EDGE_V3_BUILD_SOURCE`를 설정하면 빌드 레이블을 요약에 포함합니다. 사용자가 제공하는 레이블에는 커밋이나 워크트리 식별자만 사용합니다. 인증 정보는 기록하지 않습니다.
 
 [검증 절차](../Playtest/PlaytestGuide.md#v3-devtools-03)
 
