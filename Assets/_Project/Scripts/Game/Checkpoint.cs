@@ -51,6 +51,10 @@ public sealed class Checkpoint : MonoBehaviour
     {
         GameStateManager state = FindFirstObjectByType<GameStateManager>();
         if (state == null || !state.CanPlay || player == null) return false;
+        // The owner publishes its released pole pose as a teleport. Until that update arrives,
+        // an older owner transform can still report the previous summit on the server.
+        if (player.TryGetComponent<TwinEdge.Gameplay.PoleMotor>(out var poleMotor) && poleMotor.AwaitingServerReleasePosition)
+            return false;
         if (TwinEdge.Gameplay.RiverGameplay.Current?.IsSeated(player.OwnerClientId) == true) return false;
         if (phase == CheckpointPhase.Cooperation && state.CurrentState != GameState.Cooperation) return false;
         if (phase == CheckpointPhase.Competition && state.CurrentState != GameState.Competition) return false;

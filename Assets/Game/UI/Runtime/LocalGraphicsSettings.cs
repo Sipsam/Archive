@@ -230,6 +230,17 @@ namespace TwinEdge.Presentation
             Application.targetFrameRate = settings.vsync || settings.limit == FrameLimit.Unlimited ? -1 : (int)settings.limit;
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal static void ApplyFullReplayGraphics()
+        {
+            SetPresetValues(Preset.Low);
+            settings.limit = FrameLimit.Fps60;
+            settings.vsync = false;
+            ApplyWorldQuality();
+            ApplyPacing();
+        }
+#endif
+
         internal static void ToggleFps()
         {
             settings.showFps = !settings.showFps;

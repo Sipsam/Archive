@@ -121,7 +121,7 @@ namespace TwinEdge.Gameplay
             game = match.Game;
             keyboard = match.Keyboard;
             castle = CastleGameplay.Current;
-            lane = ChosenLane(host);
+            lane = match.FullIntegration ? match.CastleLane : ChosenLane(host);
             yield return BindPlayer();
             yield return ReplayCourse(walkOnly);
         }
@@ -142,6 +142,7 @@ namespace TwinEdge.Gameplay
                 yield return EnterFirstRoom(PuzzleRole);
             }
             yield return Wait(() => castle.RoleForSlot(slot) == PuzzleRole, $"approved physical room {PuzzleRole}");
+            Debug.Log($"CASTLE_ASSIGNMENT slot={slot} castle={castle.RoleForSlot(slot)}");
             Require(player.IsGrounded, "grounded beyond the first puzzle arch");
 
             for (int stage = 0; stage < 4; stage++)
@@ -272,7 +273,8 @@ namespace TwinEdge.Gameplay
             else yield return ReadNumber();
             yield return UseAndConfirm(Station(CastleGameplay.Action.Keypad, lane, 4),
                 () => castle.KeypadForLocal == PuzzleRole, "local keypad opened");
-            if (keypadOnly) yield return CheckKeypad();
+            if (fullMatch?.FullIntegration == true) yield return SubmitFullReplayKeypad();
+            else if (keypadOnly) yield return CheckKeypad();
             else
             {
                 if (fullMatch == null)
@@ -286,10 +288,11 @@ namespace TwinEdge.Gameplay
             }
             yield return Wait(() => castle.DoorOpen, "both four-digit codes open basement", 30);
             if (keypadOnly) yield return CaptureKeypad("hud-restored", null, 1920);
+            fullMatch?.MarkStage("castle-basement-door");
             yield return Walk(host ? 1.7f : -1.7f, 242.6f);
             if (fullMatch == null)
                 yield return CheckBasementRecovery(FoundationPhase.Outbound, 242.75f);
-            if (!host)
+            if (fullMatch == null && !host)
             {
                 yield return Wait(() => castle.Crossed == 1, "host crossed while client remains door-front");
                 Require(!castle.Returning, "door-front proximity does not convert corridor");
@@ -307,8 +310,12 @@ namespace TwinEdge.Gameplay
             if (fullMatch != null) yield return fullMatch.Barrier("basement-door");
             if (walkOnly) yield break;
             var underground = UndergroundGameplay.Current;
+            fullMatch?.MarkStage("underground-outbound");
             yield return TraverseUnderground(underground);
             yield return Wait(() => castle.Returning && game.Phase == FoundationPhase.Return, "gem pickup starts the castle Return");
+            if (fullMatch?.FullIntegration == true)
+                Require(V3GameplayBootstrap.Current.ActiveSewer != null && V3GameplayBootstrap.Current.Corridor != null,
+                    "full integration requires the saved production corridor and sewer");
             Require(V3GameplayBootstrap.Current.ActiveSewer || Environment.GetCommandLineArgs().Contains("-castleLegacyReturn"),
                 "saved production Return commissioned or explicit legacy fixture");
             if (V3GameplayBootstrap.Current.ActiveSewer)

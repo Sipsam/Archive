@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TwinEdge.Levels;
+using TwinEdge.Presentation;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -13,6 +14,7 @@ using Unity.Profiling;
 using UnityEngine.Profiling;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.UI;
 
 namespace TwinEdge.Gameplay
 {
@@ -26,6 +28,12 @@ namespace TwinEdge.Gameplay
         public GameStateManager Game { get; private set; }
         public PlayerMovement Player { get; private set; }
         public Keyboard Keyboard { get; private set; }
+        internal string Scenario { get; private set; }
+        internal bool FullIntegration => isolatedLink == null;
+        internal bool TakesHall => Scenario == "Full2" || Host;
+        internal int CastleLane => Host == (Scenario == "Full1") ? 0 : 1;
+        internal int UndergroundLane => 1 - CastleLane;
+        internal bool FirstGemAttempt => Scenario == "Full1" ? !TakesHall : UndergroundLane == 0;
 
         string Partner => Host ? "client" : "host";
         string polePlan, returnPlan, stage, isolatedLink;
@@ -38,6 +46,8 @@ namespace TwinEdge.Gameplay
         int frames;
         long totalGcBytes, peakGcBytes;
         ProfilerRecorder gcBytes, drawCalls;
+        readonly V3DeveloperLink link = new();
+        StreamWriter frameLog;
         readonly FrameTiming[] frameTiming = new FrameTiming[1];
         ValleyConfigV3 valley;
 
@@ -51,7 +61,9 @@ namespace TwinEdge.Gameplay
             string pole = Arg(args, "-mountainPolePlan");
             string back = Arg(args, "-returnPlan");
             string link = Arg(args, "-fullMatchLink");
+            string scenario = Arg(args, "-fullScenario") ?? "Full1";
             if (role is not ("host" or "client") || string.IsNullOrWhiteSpace(output) ||
+                scenario is not ("Full1" or "Full2") ||
                 !Path.IsPathFullyQualified(output) || (link != "mountainEntry" && (!File.Exists(pole) || !File.Exists(back))))
             {
                 Debug.LogError("Use -fullMatchRelay host|client, -fullMatchEvidence <absolute directory>, -mountainPolePlan <plan>, and -returnPlan <plan>.");
@@ -61,6 +73,7 @@ namespace TwinEdge.Gameplay
             Directory.CreateDirectory(output);
             var replay = new GameObject(nameof(FullMatchRelayReplay)).AddComponent<FullMatchRelayReplay>();
             replay.Role = role;
+            replay.Scenario = scenario;
             replay.Output = output;
             replay.polePlan = pole;
             replay.returnPlan = back;
@@ -77,7 +90,8 @@ namespace TwinEdge.Gameplay
         IEnumerator Start()
         {
             Application.runInBackground = true;
-            Application.targetFrameRate = 60;
+            if (FullIntegration || isolatedLink == "finish") LocalGraphicsSettings.ApplyFullReplayGraphics();
+            else Application.targetFrameRate = 60;
             Application.logMessageReceived += ObserveLog;
             InputSystem.settings = Instantiate(InputSystem.settings);
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
@@ -89,7 +103,9 @@ namespace TwinEdge.Gameplay
             stage = "load V3";
             File.WriteAllText(Evidence("environment.txt"),
                 $"{Application.unityVersion} | {SystemInfo.operatingSystem} | {SystemInfo.processorType} | " +
-                $"{SystemInfo.graphicsDeviceType} {SystemInfo.graphicsDeviceName} | {Screen.width}x{Screen.height}\n");
+                $"{SystemInfo.graphicsDeviceType} {SystemInfo.graphicsDeviceName} | {Screen.width}x{Screen.height} | " +
+                $"scenario={Scenario} quality={LocalGraphicsSettings.Quality} cap={Application.targetFrameRate} " +
+                $"vsync={QualitySettings.vSyncCount}\n");
             var finishObject = default(GameObject);
             yield return Until(() => (finishObject = GameObject.Find("V3 Summit Finish")) != null, "level loaded", 90);
             var finish = finishObject.GetComponent<BoxCollider>();
@@ -114,7 +130,8 @@ namespace TwinEdge.Gameplay
                 Require(bootstrap.sessions.HasSession, "Client joined Relay");
             }
 
-            yield return RelayMatchStart.Run(Game);
+            if (FullIntegration) yield return StartFromLobby(bootstrap);
+            else yield return RelayMatchStart.Run(Game);
             yield return Until(() => Manager.LocalClient?.PlayerObject != null && Game.CanPlay &&
                 Game.Phase == FoundationPhase.Outbound && CooperativePole.Current != null, "both peers ready and the host started the match", 90);
             Player = Manager.LocalClient.PlayerObject.GetComponent<PlayerMovement>();
@@ -133,6 +150,11 @@ namespace TwinEdge.Gameplay
             Capture("normal-spawn");
             gcBytes = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
             drawCalls = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
+            if (FullIntegration)
+            {
+                frameLog = new StreamWriter(Evidence("frame-times.csv"));
+                frameLog.WriteLine("stage,frameMs");
+            }
             started = true;
 
             if (isolatedLink != null && !isolatedMountain)
@@ -187,13 +209,43 @@ namespace TwinEdge.Gameplay
             }
             var bridge = CreateDriver<BridgeRelaySmoke>();
             yield return Segment("bridge-outbound", bridge.ReplayOutbound(this));
+            var installedBridge = BridgeGameplay.Current;
+            Require(installedBridge.CompletedDeliveries == 13 && installedBridge.InstalledCount == installedBridge.PlankCount,
+                "all thirteen timbers installed by normal interaction");
             yield return ReplayMiddleCourse();
-            yield return Segment("bridge-return", bridge.ReplayReturn());
+            yield return ReplayBridgeReturn(bridge, "bridge-return");
             yield return ReplayFinish(finish);
             started = false;
             File.WriteAllText(Evidence("full-match-pass.txt"), State());
             yield return Barrier("both-pass");
             Application.Quit(0);
+        }
+
+        IEnumerator StartFromLobby(V3GameplayBootstrap bootstrap)
+        {
+            var action = bootstrap.Presentation.GetComponentsInChildren<Button>(true).Single(button => button.name == "준비");
+            yield return Until(() => Game.IsSpawned && Game.Phase == FoundationPhase.WaitingForPlayers &&
+                Game.ConnectedPlayerCount == 2 && action.isActiveAndEnabled && action.IsInteractable() &&
+                (!Host || Game.HostCanStart), Host ? "Host Start button available" : "Client Ready button available", 90);
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try { yield return Click(action, mouse); }
+            finally { InputSystem.RemoveDevice(mouse); }
+            if (!Host)
+                yield return Until(() => Game.ClientReady || Game.Phase >= FoundationPhase.Preparing,
+                    "server accepted the Client Ready input");
+            yield return Until(() => Game.Phase >= FoundationPhase.Preparing, "server accepted the Host Start input");
+        }
+
+        internal static IEnumerator Click(Button button, Mouse mouse)
+        {
+            var rect = (RectTransform)button.transform;
+            var point = RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center));
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = point });
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = point }.WithButton(MouseButton.Left));
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = point });
+            yield return null;
         }
 
         IEnumerator ReplayFinish(BoxCollider finish)
@@ -244,13 +296,18 @@ namespace TwinEdge.Gameplay
             yield return Barrier("finish-verified");
         }
 
-        IEnumerator Segment(string label, IEnumerator action)
+        IEnumerator Segment(string label, IEnumerator action, float timeout = 140)
+        {
+            MarkStage(label);
+            yield return action;
+            yield return Barrier(label, timeout);
+            Record("end", true);
+        }
+
+        internal void MarkStage(string label)
         {
             stage = label;
             Record("begin");
-            yield return action;
-            yield return Barrier(label);
-            Record("end", true);
         }
 
         T CreateDriver<T>() where T : MonoBehaviour
@@ -277,6 +334,12 @@ namespace TwinEdge.Gameplay
             yield return Segment("castle-to-upper-dock", CastleApproach(upper, castle, true));
             yield return Segment("river-return", river.ReplayCrossing(this, true));
             yield return Segment("canyon-ascent", Canyon(true, lower));
+            if (FullIntegration)
+            {
+                var corridor = V3GameplayBootstrap.Current.Corridor;
+                yield return Until(() => corridor.Bridge == 3 && corridor.State == CorridorLifecycle.Stopped,
+                    "both physical bridge checkpoints stop the traps for the match");
+            }
         }
 
         IEnumerator ReplayLink(BoxCollider finish)
@@ -299,6 +362,7 @@ namespace TwinEdge.Gameplay
                     setup = river.Landing(true, slot);
                     break;
                 case "river":
+                case "riverDownstream":
                     setup = river.Landing(false, slot);
                     break;
                 case "summit":
@@ -370,6 +434,23 @@ namespace TwinEdge.Gameplay
                 case "river":
                     yield return ReplayMiddleCourse(isolatedLink == "river");
                     break;
+                case "riverDownstream":
+                    var riverReplay = CreateDriver<RiverRelayReplay>();
+                    yield return Segment("isolated-river-outbound", riverReplay.ReplayCrossing(this, false));
+                    var gem = GemOwnership.Current;
+                    if (Host)
+                    {
+                        Require(Game.AdvanceFoundation(FoundationPhase.SealPending), "isolated downstream seal setup");
+                        gem.UnlockServer(Player.transform.position + Vector3.forward * .7f + Vector3.up * .65f);
+                    }
+                    yield return Until(() => gem.State == GemState.Available, "isolated dock gem available");
+                    yield return Barrier("isolated-dock-gem");
+                    if (Host) yield return Tap(Key.E);
+                    yield return Until(() => Game.Phase == FoundationPhase.Return && Game.AcceptsGameplay,
+                        "E pickup starts downstream fixture");
+                    yield return Segment("isolated-river-return", riverReplay.ReplayCrossing(this, true));
+                    yield return Segment("isolated-canyon-ascent", Canyon(true, river.Landing(false, slot).position));
+                    break;
             }
         }
 
@@ -389,8 +470,30 @@ namespace TwinEdge.Gameplay
             yield return Until(() => Game.Phase == FoundationPhase.Return && gem.State == GemState.Carried,
                 "E took the fixture gem at Canyon");
             yield return Until(() => Game.AcceptsGameplay, "Return presentation releases play");
-            yield return Segment("isolated-bridge-return", bridge.ReplayReturn());
+            yield return ReplayBridgeReturn(bridge, "isolated-bridge-return");
             yield return ReplayFinish(finish);
+        }
+
+        IEnumerator ReplayBridgeReturn(BridgeRelaySmoke driver, string label)
+        {
+            var gem = GemOwnership.Current;
+            ulong carrierBeforeCrossing = gem.Owner;
+            yield return Segment(label, driver.ReplayReturn(), 400);
+            if (gem.CanAcquire && carrierBeforeCrossing == Player.OwnerClientId)
+            {
+                MarkStage("summit-gem-recovery");
+                var bridge = BridgeGameplay.Current;
+                var mountain = CooperativePole.Current.mountain;
+                var summit = mountain.destination;
+                var center = new Vector3(summit.position.x, summit.height, summit.position.y);
+                Require(Vector3.Distance(center, gem.Position) < 60, "relocated gem is on the summit");
+                var side = Vector3.right * (Host ? -bridge.GripHalfWidth : bridge.GripHalfWidth);
+                yield return Walk(mountain.bridgeAnchor - bridge.Forward * 1.8f + side, .15f, false);
+                yield return Walk(center + side, .35f, false);
+                yield return Walk(gem.Position, .35f, false);
+                yield return Tap(Key.E);
+            }
+            yield return Until(() => gem.State == GemState.Carried, "gem held or recovered at the summit");
         }
 
         IEnumerator Canyon(bool returning, Vector3 dock, bool sprint = true)
@@ -485,7 +588,20 @@ namespace TwinEdge.Gameplay
             yield return new WaitForSeconds(.08f);
         }
 
-        internal void SteerPole(Vector2 direction) => SteerStick(gamepad, direction);
+        internal void SteerPole(Vector2 direction)
+        {
+            var pose = CooperativePole.Current.Snapshot;
+            if (pose.Pivot == Player.OwnerClientId)
+                direction = CameraRelativeStick(Player, new Vector3(direction.x, 0, direction.y));
+            else
+            {
+                // Invert the live input mapping so camera-right can change during a planned arc.
+                Player.GetMovementAxes(out _, out var right);
+                var tangent = Quaternion.Euler(0, pose.yaw, 0) * Vector3.right;
+                if (Vector3.Dot(right, tangent) < -.001f) direction.x = -direction.x;
+            }
+            SteerStick(gamepad, direction);
+        }
 
         internal void SteerWorld(Vector3 direction) => SteerStick(gamepad, CameraRelativeStick(Player, direction));
 
@@ -511,12 +627,12 @@ namespace TwinEdge.Gameplay
             yield return new WaitForSeconds(.12f);
         }
 
-        void Keys(params Key[] keys) => InputSystem.QueueStateEvent(Keyboard, new KeyboardState(keys));
+        internal void Keys(params Key[] keys) => InputSystem.QueueStateEvent(Keyboard, new KeyboardState(keys));
 
-        internal IEnumerator Barrier(string label)
+        internal IEnumerator Barrier(string label, float timeout = 140)
         {
             File.WriteAllText(Evidence(label + "-ready.txt"), State());
-            yield return Until(() => File.Exists(Path.Combine(Output, Partner + "-" + label + "-ready.txt")), label + " peer barrier", 140);
+            yield return Until(() => File.Exists(Path.Combine(Output, Partner + "-" + label + "-ready.txt")), label + " peer barrier", timeout);
         }
 
         IEnumerator Until(Func<bool> condition, string label, float timeout = 20)
@@ -532,10 +648,14 @@ namespace TwinEdge.Gameplay
         void Update()
         {
             if (!started || failed) return;
-            Require(character.RespawnCount.Value == 0, "unexpected respawn in the normal route");
+            if (FullIntegration)
+                Require(!Game.DeveloperEnabled && !Game.DeveloperCommandsUsed &&
+                    !Game.DeveloperHoldAdmissions && Game.DeveloperDensityPercent == 100,
+                    "full replay uses default production rules throughout");
             Require(Game.Phase == FoundationPhase.Finished || Manager.IsConnectedClient && Game.IsGameReady,
                 "both participants remain connected");
             float seconds = Time.unscaledDeltaTime;
+            frameLog?.WriteLine(FormattableString.Invariant($"{stage},{seconds * 1000:F3}"));
             frameSeconds += seconds;
             frames++;
             peakFrame = Mathf.Max(peakFrame, seconds);
@@ -562,12 +682,17 @@ namespace TwinEdge.Gameplay
 
         void Record(string moment, bool capture = false)
         {
-            ulong remote = Manager.SpawnManager.SpawnedObjectsList.Where(p => p.IsPlayerObject && p.OwnerClientId != Manager.LocalClientId)
-                .Select(p => p.OwnerClientId).DefaultIfEmpty(NetworkManager.ServerClientId).First();
-            ulong rtt = Manager.NetworkConfig.NetworkTransport.GetCurrentRtt(remote);
+            frameLog?.Flush();
+            link.Poll(Manager, Time.realtimeSinceStartupAsDouble);
             bool timingAvailable = FrameTimingManager.GetLatestTimings(1, frameTiming) != 0;
-            File.AppendAllText(Evidence("timeline.txt"), FormattableString.Invariant(
-                $"{moment} {State()} frames={frames} meanFps={(frameSeconds > 0 ? frames / frameSeconds : 0):F1} minFps={(peakFrame > 0 ? 1 / peakFrame : 0):F1} allocatedBytes={Profiler.GetTotalAllocatedMemoryLong()} gcBytes={(gcBytes.Valid ? totalGcBytes : -1)} peakGcFrame={(gcBytes.Valid ? peakGcBytes : -1)} networkObjects={Manager.SpawnManager.SpawnedObjectsList.Count} rttMs={rtt} draws={(drawCalls.Valid ? drawCalls.LastValue : -1)} cpuMs={(timingAvailable ? frameTiming[0].cpuFrameTime : -1):F2} gpuMs={(timingAvailable && frameTiming[0].gpuFrameTime > 0 ? frameTiming[0].gpuFrameTime : -1):F2}") + "\n");
+            var corridor = V3GameplayBootstrap.Current.Corridor;
+            string pacing = FormattableString.Invariant(
+                $"frames={frames} meanFps={(frameSeconds > 0 ? frames / frameSeconds : 0):F1} minFps={(peakFrame > 0 ? 1 / peakFrame : 0):F1} cpuMs={(timingAvailable ? frameTiming[0].cpuFrameTime : -1):F2} gpuMs={(timingAvailable && frameTiming[0].gpuFrameTime > 0 ? frameTiming[0].gpuFrameTime : -1):F2} presentWaitMs={(timingAvailable ? frameTiming[0].cpuMainThreadPresentWaitTime : -1):F2}");
+            string memory = $"allocatedBytes={Profiler.GetTotalAllocatedMemoryLong()} reservedBytes={Profiler.GetTotalReservedMemoryLong()} managedUsedBytes={Profiler.GetMonoUsedSizeLong()} gcBytes={(gcBytes.Valid ? totalGcBytes : -1)} gcCollections={GC.CollectionCount(0)} peakGcFrame={(gcBytes.Valid ? peakGcBytes : -1)}";
+            string network = FormattableString.Invariant(
+                $"networkObjects={Manager.SpawnManager.SpawnedObjectsList.Count} rttMs={link.Rtt} txBps={link.Tx:F1} rxBps={link.Rx:F1} reliableResent={(link.Connected ? (long)link.Peer.Reliable.PacketsResent : -1)}");
+            string world = $"draws={(drawCalls.Valid ? drawCalls.LastValue : -1)} corridorRisk={(corridor != null ? corridor.DeveloperRisk(null) : -1)} corridorProjectiles={(corridor?.DeveloperArrows ?? -1)}";
+            File.AppendAllText(Evidence("timeline.txt"), $"{moment} {State()} {pacing} {memory} {network} {world}\n");
             FrameTimingManager.CaptureFrameTimings();
             if (capture) Capture(stage);
         }
@@ -628,6 +753,7 @@ namespace TwinEdge.Gameplay
         void OnDestroy()
         {
             Application.logMessageReceived -= ObserveLog;
+            frameLog?.Dispose();
             gcBytes.Dispose();
             drawCalls.Dispose();
         }

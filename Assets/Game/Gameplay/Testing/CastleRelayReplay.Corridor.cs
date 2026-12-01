@@ -27,6 +27,7 @@ namespace TwinEdge.Gameplay
                 gem.UnlockServer(V3GameplayBootstrap.SafeGround(altar) + Vector3.up);
             }
             yield return Wait(() => gem.State == GemState.Available, "focused altar pickup available");
+            yield return Rendezvous("focused-altar-available");
             if (host) gem.RequestAcquire();
             yield return Wait(() => (!host || game.FirstGemPickupApproved) && game.AcceptsGameplay && castle.Returning,
                 "actual first pickup approves Return");
@@ -162,7 +163,10 @@ namespace TwinEdge.Gameplay
             var fork = layout.fork.position;
             var merge = layout.merge.position;
             var turn = layout.courtyardInterface.position;
-            bool hall = fullMatch == null && (host || Environment.GetCommandLineArgs().Contains("-castleBothHall"));
+            bool full = fullMatch?.FullIntegration == true;
+            bool hall = full ? fullMatch.TakesHall :
+                fullMatch == null && (host || Environment.GetCommandLineArgs().Contains("-castleBothHall"));
+            fullMatch?.MarkStage(hall ? "castle-return-hall-approach" : "castle-return-sewer-approach");
             float lane = host ? -1.1f : 1.1f;
             float worldX = player.transform.position.x;
             yield return WalkCorridorPoint(new Vector3(worldX, fork.y, fork.z + lane));
@@ -181,13 +185,14 @@ namespace TwinEdge.Gameplay
             StartCoroutine(MeasureCorridorRoute(route));
             if (hall)
             {
+                fullMatch?.MarkStage("castle-return-active-hall");
                 SetCorridorProbeSegment("production-hall");
                 yield return TraverseActiveHall(corridor, lane);
             }
             else
             {
                 float sewerX = sewer.channel.center.x + (host ? -2.35f : 2.35f);
-                if (fullMatch != null ? host : !host)
+                if (full || (fullMatch != null ? host : !host))
                 {
                     if (fullMatch == null && Environment.GetCommandLineArgs().Contains("-castleReturnStations"))
                     {
@@ -215,6 +220,7 @@ namespace TwinEdge.Gameplay
                 yield return Wait(() => castle.SewerOpen && sewer.gates.All(gate => !gate.gameObject.activeInHierarchy),
                     "shared glyph solution opens both production gates", 190);
                 Capture("production-sewer-unlocked");
+                fullMatch?.MarkStage("castle-return-wet-sewer");
                 SetCorridorProbeSegment("production-sewer");
                 yield return WalkCorridorPoint(new Vector3(sewerX, fork.y, fork.z - 1));
                 float wetX = sewer.channel.center.x + lane * .65f;
@@ -241,7 +247,8 @@ namespace TwinEdge.Gameplay
             Debug.Log($"TRAP07 ROUTE slot={slot} hall={hall} seed={(host ? corridor.MatchSeed : 0)} " +
                 $"deaths={character.RespawnCount.Value - deaths} metres={route.Metres:F3} " +
                 $"seconds={Time.realtimeSinceStartup - started:F3} glyphSeconds={glyphSeconds:F3}");
-            yield return Rendezvous("production-merged");
+            yield return Rendezvous("production-merged", full ? 330 : 100);
+            fullMatch?.MarkStage("castle-return-common-merge");
             Capture("production-common-merge");
             yield return Wait(() => corridor.Completed == 3 && corridor.State == CorridorLifecycle.Paused,
                 "both approved trips pause the scheduler");
@@ -328,14 +335,16 @@ namespace TwinEdge.Gameplay
             var exit = layout.exitBoundary.position;
             int centerColumn = lane < 0 ? 4 : 5;
             yield return WalkCorridorPoint(entry + new Vector3(lane, 0, 1));
-            float deadline = Time.realtimeSinceStartup + 180;
+            float deadline = Time.realtimeSinceStartup + (fullMatch?.FullIntegration == true ? 300 : 180);
             int life = character.RespawnCount.Value;
             int target = centerColumn;
             int hallView = 0;
             var queue = new int[layout.tiles.Length];
             var first = new int[layout.tiles.Length];
             var neighbors = new int[4];
-            while (player.transform.position.z > exit.z + 1.25f)
+            var gem = GemOwnership.Current;
+            bool recoverGem = fullMatch?.FullIntegration == true && gem.Owner == player.OwnerClientId;
+            while (player.transform.position.z > exit.z + 1.25f || recoverGem && gem.CanAcquire)
             {
                 Require(Time.realtimeSinceStartup < deadline, $"active hall timed out at {player.transform.position:F2}", log: false);
                 Vector3 feet = player.transform.position;
@@ -351,16 +360,25 @@ namespace TwinEdge.Gameplay
                     target = centerColumn;
                     Debug.Log($"TRAP07 HALL retry slot={slot} life={life} checkpoint={character.CheckpointName.Value}");
                 }
-                if ((layout.tiles[target].worldCenter - feet).sqrMagnitude < .36f ||
-                    corridor.ObservedTileDanger(target))
+                bool retrieving = recoverGem && gem.CanAcquire;
+                var gemPosition = gem.Position;
+                if (retrieving && Vector3.Distance(gemPosition, feet) < 1.5f)
                 {
-                    int row = Mathf.Clamp(Mathf.FloorToInt((entry.z - 3 - feet.z) / 5), 0, TrapCorridorLayoutV3.Rows - 1);
-                    int column = Mathf.Clamp(Mathf.FloorToInt((feet.x - layout.interior.min.x) / 5), 0, TrapCorridorLayoutV3.Columns - 1);
-                    int current = row * TrapCorridorLayoutV3.Columns + column;
-                    target = NextHallTile(corridor, current, centerColumn, queue, first, neighbors);
+                    SteerWorld(Vector3.zero);
+                    SetKeys(Key.E);
+                    yield return new WaitForSeconds(.15f);
+                    SetKeys();
+                    yield return null;
+                    continue;
                 }
-                bool leaveHall = feet.z <= exit.z + 6.1f && Mathf.Abs(feet.x - exit.x) < 2.85f;
-                var destination = leaveHall ? exit + new Vector3(lane, 0, -2) : layout.tiles[target].worldCenter;
+                int goal = retrieving ? HallTile(layout, gemPosition) : layout.tiles.Length - TrapCorridorLayoutV3.Columns + centerColumn;
+                int current = HallTile(layout, feet);
+                if (retrieving || (layout.tiles[target].worldCenter - feet).sqrMagnitude < .36f ||
+                    corridor.ObservedTileDanger(target))
+                    target = NextHallTile(corridor, current, goal, queue, first, neighbors);
+                bool leaveHall = !retrieving && feet.z <= exit.z + 6.1f && Mathf.Abs(feet.x - exit.x) < 2.85f;
+                var destination = leaveHall ? exit + new Vector3(lane, 0, -2) :
+                    retrieving && current == goal ? gemPosition : layout.tiles[target].worldCenter;
                 Vector3 direction = destination - feet;
                 direction.y = 0;
                 SteerWorld(Vector3.ClampMagnitude(direction / .55f, 1));
@@ -374,7 +392,14 @@ namespace TwinEdge.Gameplay
             yield return WalkCorridorPoint(layout.merge.position + new Vector3(-2, 0, lane));
         }
 
-        static int NextHallTile(CorridorTrapController corridor, int current, int exitColumn,
+        static int HallTile(TrapCorridorLayoutV3 layout, Vector3 point)
+        {
+            int row = Mathf.Clamp(Mathf.FloorToInt((layout.entryBoundary.position.z - 3 - point.z) / 5), 0, TrapCorridorLayoutV3.Rows - 1);
+            int column = Mathf.Clamp(Mathf.FloorToInt((point.x - layout.interior.min.x) / 5), 0, TrapCorridorLayoutV3.Columns - 1);
+            return row * TrapCorridorLayoutV3.Columns + column;
+        }
+
+        static int NextHallTile(CorridorTrapController corridor, int current, int goal,
             int[] queue, int[] first, int[] neighbors)
         {
             const int columns = TrapCorridorLayoutV3.Columns;
@@ -382,13 +407,12 @@ namespace TwinEdge.Gameplay
             first[current] = current;
             queue[0] = current;
             int count = 1, best = current;
-            int goal = queue.Length - columns + exitColumn;
             for (int head = 0; head < count; head++)
             {
                 int tile = queue[head];
                 if (tile == goal) return first[tile];
-                if (tile / columns > best / columns ||
-                    tile / columns == best / columns && Mathf.Abs(tile % columns - exitColumn) < Mathf.Abs(best % columns - exitColumn))
+                if (Mathf.Abs(tile / columns - goal / columns) < Mathf.Abs(best / columns - goal / columns) ||
+                    tile / columns == best / columns && Mathf.Abs(tile % columns - goal % columns) < Mathf.Abs(best % columns - goal % columns))
                     best = tile;
                 neighbors[0] = tile + columns;
                 neighbors[1] = tile % columns > 0 ? tile - 1 : -1;

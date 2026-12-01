@@ -172,7 +172,7 @@ V3-PERF-01에서 설치된 URP 17.3.0과 Global Settings를 대조했다. `PC_Re
 | QA-10 · 오디오·단기 수명 및 네트워크 기준 | V3-PERF-02에서 Audio DSP·Streaming, UI 반복 전환과 자원을 측정했다. V3-NET-BASELINE에서 정상 Relay 대기실·이동의 피어별 UTP 송수신, RTT, 신뢰성 간극·재전송과 NGO RPC·변수 Δ·Transform 메시지 유형별 표본을 기록했다. | 개별 RPC와 변수·직렬화 바이트, 독립 와이어·장기 메모리와 Decode CPU는 `NOT_MEASURED`다. [측정과 한계](../Playtest/ValidationSummary.md#v3-net-baseline--network-traffic-and-resilience) |
 | NET-01 · 정상 방 종료와 단절 대기 | Profile C에서 종료 요청 후 Host UTP가 약 0.13초에 닫혔고 Client는 명시적 사유 없이 30.27초 후 `Connection`으로 분류했다. 별도 Client 단절 시험에서 Host의 약 30초 동안 신뢰성 재전송을 관측했다. | 정상 종료는 C/D 각 3회에서 `HostLeft`와 새 방 참가를 검증했다. 통신이 차단된 경우 기존 약 30초 타임아웃과 신뢰성 재전송이 관측됐다. 전송 큐와 와이어 손실은 미계측이다. [재현과 검증](../Playtest/ValidationSummary.md#v3-net-close-01--graceful-session-shutdown) |
 | QA-11 · `HUMAN_REVIEW_REQUIRED` | 별도 두 PC의 2·3차 사람 리뷰, 실제 1440p·IME와 청취·조작. | 제출을 기다리고 실제 세션, 하드웨어, 증상 빈도를 기록한다. 기존 자동화 자료는 비교 기준이다. |
-| QA-12 · `DEFERRED` | 최신 전체 월드, 전체 경기, 전체 E2E Relay와 최종 배포. | V3-INTEGRATION과 별도 사용자 시작 조건. 혼합된 역사 빌드 결과를 현재 통합 PASS로 사용하지 않는다. |
+| QA-12 · `PASS` | 저장 월드, 두 정상 전체 경기 및 동일 소스의 일반·Developer Windows 후보를 검증했다. | 실제 별도 PC, 사람 장시간 조작, 1440p 및 청취 한계를 별도로 기록했다. [통합 검증과 승인 후보](../Playtest/FinalIntegration.md) |
 | QA-13 · `SUSPECTED` · P3 | URP 17.3.0 대조에서 PC Renderer의 7개는 이전 APV 리소스 필드였고 현재 대응 리소스는 해석됐다. 기본 볼륨 프로필의 4개 스크립트 참조는 여전히 미해결이다. | 활성 패스 오류나 비용과의 연계가 확인되지 않아 직렬화 참조를 보존한다. 대형 packed 에셋의 전이·동적 사용 여부도 열린 검토 항목이다. |
 
 ### 후속 작업과 완료 조건
@@ -188,7 +188,7 @@ V3-PERF-01에서 설치된 URP 17.3.0과 Global Settings를 대조했다. `PC_Re
 | V3-NET-CLOSE-01 · Complex | NET-01. 종료 사유 전달과 Host·Client 세션 정리 순서. | 실제 Relay C/D 각 3회 연속 `HostLeft`와 새 방 참가, 도달 불가 타임아웃, Outbound·Finished 재입장과 재경기, 일반 D3D11 Player를 확인한다. | [계측과 결과](../Playtest/ValidationSummary.md#v3-net-close-01--graceful-session-shutdown). |
 | V3-PRES-FOLLOWUP · Standard | QA-05/08 P2/P3. 막대 손 그립 잔차와 지하 캡처 시각. | 같은 두 피어의 착지/정지/역할 변경 로그의 최대 17.4cm 잔차 감소와 시각 확인, 공중 그립 1mm 로그 정밀도 유지. 배너 시작·표시·캡처 시각을 각 피어에서 기록. | 포즈/캡처 원인 분리. 서버 판정 변경 없이 표현만 변경. 위험 중간. |
 | V3-FEEDBACK-FINAL · Standard | QA-06/11. 2·3차 제출, 실제 사람의 입력·시각·청취·진행·기기 피드백. | 별도 두 PC의 체크리스트와 실제 1440p 표시 기록을 수집하고, 재현 가능한 보고만 후속 범위로 확정. | 제출 대기. 빌드·코드 변경은 별도 승인. |
-| V3-INTEGRATION · Complex | QA-12. 승인 주요 작업 이후 최신 전체 월드·전체 경기·전체 E2E Relay 및 최종 Windows Player 통합 검증. | 기존 ROADMAP 승인 조건과 Playtest Guide L5, 결과 및 범위 근거 기록. | 사용자 명시 시작과 주요 개발 완료. 기존 보류 유지. |
+| V3-INTEGRATION · Complex | QA-12. 승인 주요 작업 이후 최신 전체 월드·전체 경기·전체 E2E Relay 및 최종 Windows Player 통합 검증. | 기존 ROADMAP 승인 조건과 Playtest Guide L5, 결과 및 범위 근거 기록. | 사용자 명시 요청으로 `61148b5`에서 시작했다. |
 | V3-RELEASE · Workflow | 통과한 최종 통합 기준의 승인 배포. | 승인 빌드와 배포 ZIP의 구성·고지·해시 및 원격 소스 대조. | V3-INTEGRATION 통과와 배포 승인. |
 
 ## V3-TRAP-07 성채 복로 실측
@@ -242,3 +242,12 @@ The foothill Player GPU markers identified Opaque, SSAO and Depth Normals as the
 ## V3-PERF-SSAO-01
 
 Of the five URP 17.3.0 inputs screened, only SSAO downsampling advanced to repeated timing. At the fixed foothill, it lowered the SSAO GPU marker from 6.439 to 1.904 ms and median whole-frame GPU time from 30.279 to 25.944 ms, with unchanged geometry submissions. One of three paired GPU-frame comparisons was slower. The Depth variants removed the Depth Normals marker, retained similar total submissions and cost more overall in screening. Reduced AO samples did not advance. The approved world and graphics contract remain in place pending visual review. [Scope and evidence](../Playtest/ValidationSummary.md#v3-perf-ssao-01)
+
+## V3-INTEGRATION
+
+최종 통합의 첫 전체 경기는 막대 회전 6번에서 중단됐다. 생산 입력 규칙, 계획 각도와 실제 스냅샷을 비교해 자동 Driver의 카메라 기준 입력 변환 누락을 확인했다. 수정은 Development의 입력 생성에 적용한다. [실패 증거와 재검증 범위](../Playtest/FinalIntegration.md)
+
+- P1 정상 체크포인트 덮어쓰기. 원격 막대 해제 시 서버가 시작점 위치를 잠깐 다시 적용해 정상 체크포인트를 덮었다. 후보 06과 07에서 양쪽이 막대를 놓고 정상 체크포인트를 유지한 채 다리를 통과했다.
+- P2 막대 해제 직후의 원격 위치 표본. 후보 14 Full1과 Full2에서 Host는 해제 직후 각 한 표본에 Client의 이전 위치를 기록했다. Client 본인과 양쪽 체크포인트는 정상에 있었고 다음 주기 표본에서 Host의 Client 위치도 현재 위치였다. 두 경기 모두 목재 설치와 왕로 다리를 완료했다. 실제 화면에 표시된 시간과 프레임 수는 `NOT_MEASURED`다. [전체 경기 근거](../Playtest/FinalIntegration.md)
+- Developer 동시 CSV 저장. 두 피어의 저장 폴더에 같은 밀리초 식별자가 쓰였으며 한 피어의 완료 확인이 실패했다. 문자로 표시되는 시간 옆에 기록별 GUID를 사용한다.
+- 목재 수와 발판 수 혼동, 개인 뗏목 재탑승 승인·순위 복제 대기 및 붕괴 다리의 체크포인트 재시도 누락은 경기 Driver에서 발생했다. 실제 서버 체크포인트와 부활을 관측해 같은 경로를 다시 진행하도록 했다. [후보·결과별 증거](../Playtest/FinalIntegration.md#실패-및-수정-이력)

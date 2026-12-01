@@ -1,6 +1,7 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System;
 using System.Collections;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using TwinEdge.Presentation;
@@ -17,6 +18,21 @@ namespace TwinEdge.Gameplay
         Mouse keypadMouse;
         int keypadErrors, keypadAccepts;
         static bool TraceKeypadAudio => Environment.GetCommandLineArgs().Contains("-twinAudioTrace");
+
+        IEnumerator SubmitFullReplayKeypad()
+        {
+            var modal = V3GameplayBootstrap.Current.Presentation.Modals.Find("Castle Keypad").gameObject;
+            yield return Wait(() => modal.activeInHierarchy, "production keypad opened for owner input");
+            string answer = castle.LocalNumber.ToString("D4", CultureInfo.InvariantCulture);
+            foreach (char digit in answer)
+                yield return PressKeypadKey(KeypadKey(digit));
+            var display = modal.transform.Find("Panel/Content/Keypad display").GetComponentInChildren<Text>(true);
+            Require(KeypadDigits(display) == answer, "four input digits reached the keypad");
+            keypadMouse = InputSystem.AddDevice<Mouse>();
+            yield return ClickKeypad(modal, "확인");
+            InputSystem.RemoveDevice(keypadMouse);
+            yield return Wait(() => !modal.activeSelf, "server approval closes the production keypad");
+        }
 
         IEnumerator CheckKeypad()
         {
@@ -168,14 +184,7 @@ namespace TwinEdge.Gameplay
         {
             var button = KeypadButton(modal, caption);
             Require(button.IsInteractable(), "keypad button enabled", log: false);
-            var rect = (RectTransform)button.transform;
-            var position = RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center));
-            InputSystem.QueueStateEvent(keypadMouse, new MouseState { position = position });
-            yield return null;
-            InputSystem.QueueStateEvent(keypadMouse, new MouseState { position = position }.WithButton(MouseButton.Left));
-            yield return null;
-            InputSystem.QueueStateEvent(keypadMouse, new MouseState { position = position });
-            yield return null;
+            yield return FullMatchRelayReplay.Click(button, keypadMouse);
         }
 
         IEnumerator PressKeypadKey(Key key)

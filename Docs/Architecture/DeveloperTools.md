@@ -32,7 +32,7 @@ Unity 6000.3.27f1 Windows x64 Developer Player의 `V3Gameplay.exe`를 더블클�
 
 네트워크 탭의 B/s는 현재 UTP 드라이버 누계의 표본 간 차이입니다. 신뢰 시퀀스 간극과 재전송은 별도 지표입니다. 실제 패킷 손실률과 NGO 전체 처리 횟수는 N/A로 표시합니다. 회랑 수신 시각 차이는 서버 발신 시각과 수신 당시 NGO 서버 시각 추정값의 차이이며 음수일 수 있습니다. A/B/C/D 또는 입력한 값은 이 프로세스의 송신 시뮬레이터에만 적용됩니다. 양쪽에서 사용할 경우 각각 적용합니다.
 
-성능 탭에서 기록을 시작한 뒤 메뉴를 닫아 플레이할 수 있습니다. 다시 열고 기록을 중지하면 `Application.persistentDataPath/DeveloperCaptures/<UTC>/`에 `frames.csv`와 `summary.txt`를 백그라운드로 저장합니다. 최대 60,000개 표본에서 자동 종료합니다. 빌드 시 `TWIN_EDGE_V3_BUILD_SOURCE`를 설정하면 빌드 레이블을 요약에 포함합니다. 사용자가 제공하는 레이블에는 커밋이나 워크트리 식별자만 사용합니다. 인증 정보는 기록하지 않습니다.
+성능 탭에서 기록을 시작한 뒤 메뉴를 닫아 플레이할 수 있습니다. 다시 열고 기록을 중지하면 `Application.persistentDataPath/DeveloperCaptures/<UTC>-<GUID>/`에 `frames.csv`와 `summary.txt`를 백그라운드로 저장합니다. 각 기록의 GUID로 같은 PC의 동시 저장을 분리합니다. 최대 60,000개 표본에서 자동 종료합니다. 빌드 시 `TWIN_EDGE_V3_BUILD_SOURCE`를 설정하면 빌드 레이블을 요약에 포함합니다. 사용자가 제공하는 레이블에는 커밋이나 워크트리 식별자만 사용합니다. 인증 정보는 기록하지 않습니다.
 
 [검증 절차](../Playtest/PlaytestGuide.md#v3-devtools-03)
 

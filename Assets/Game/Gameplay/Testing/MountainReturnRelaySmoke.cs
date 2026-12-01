@@ -132,11 +132,52 @@ namespace TwinEdge.Gameplay
             output = match.Output;
             prefix = match.Role;
             launch = match.Player.GetComponent<MountainReturnLaunch>();
-            launch.DevelopmentInputDriver = true;
             var plan = JsonUtility.FromJson<Plan>(File.ReadAllText(routeFile));
-            Check(plan.legs.Count > 0, "Collider route exists");
-            yield return FlyRoute(plan);
+            Check(plan.legs.Count > 0 && plan.legs.TrueForAll(leg => Mathf.Approximately(leg.pitch, 45f)),
+                "Full-match route uses the default production launch elevation");
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                foreach (var leg in plan.legs)
+                {
+                    yield return Until(() => launch.State.Value == LaunchState.Ready, "Launch available");
+                    yield return match.Walk(leg.start, .08f, false);
+                    yield return AimWithMouse(mouse, leg.yaw);
+                    match.Keys(Key.R);
+                    yield return Until(() => launch.State.Value == LaunchState.Charging, "Actual R press authorized charge");
+                    float halfFrameCharge = Time.unscaledDeltaTime / (2 * launch.config.chargeSeconds);
+                    yield return Until(() => launch.Charge + halfFrameCharge >= leg.charge &&
+                        launch.PredictionVisible && launch.Prediction.Summit == leg.to,
+                        $"Owner preview reaches {leg.to} at the planned charge", 5);
+                    match.Keys();
+                    yield return Until(() => launch.InFlight, "Actual R release authorized flight");
+                    yield return Until(() => !launch.InFlight, "Actual flight completed", 12);
+                    Check(launch.LastLanding.Value.ToString() == leg.to, "Actual landing " + leg.to);
+                    File.AppendAllText(Path.Combine(output, prefix + "-landings.txt"),
+                        $"{leg.from} -> {leg.to} position={launch.transform.position} R input\n");
+                }
+            }
+            finally { InputSystem.RemoveDevice(mouse); }
             yield return Until(() => launch.State.Value == LaunchState.Ready, "Controls restored on Start");
+        }
+
+        IEnumerator AimWithMouse(Mouse mouse, float targetYaw)
+        {
+            var player = fullMatch.Player;
+            float gain = .15f;
+            float deadline = Time.realtimeSinceStartup + 3;
+            while (true)
+            {
+                float before = player.ViewYaw;
+                float error = Mathf.DeltaAngle(before, targetYaw);
+                if (Mathf.Abs(error) < .08f) yield break;
+                Check(Time.realtimeSinceStartup < deadline, $"Mouse input could not aim at {targetYaw:F2} from {before:F2}");
+                float delta = Mathf.Clamp(error / gain, -300f, 300f);
+                InputSystem.QueueStateEvent(mouse, new MouseState { delta = Vector2.right * delta });
+                yield return null;
+                float observed = Mathf.DeltaAngle(before, player.ViewYaw) / delta;
+                if (observed > .0001f) gain = observed;
+            }
         }
 
         IEnumerator FlyRoute(Plan plan)
@@ -145,27 +186,21 @@ namespace TwinEdge.Gameplay
             foreach (var leg in plan.legs)
             {
                 yield return Until(() => launch.State.Value == LaunchState.Ready, "Launch available");
-                if (fullMatch == null) yield return WalkTo(leg.start);
-                else yield return fullMatch.Walk(leg.start, .08f, false);
+                yield return WalkTo(leg.start);
                 yield return new WaitForSeconds(.4f);
                 uint revision = launch.Revision.Value;
                 launch.PrepareRpc(revision); yield return Until(() => launch.State.Value == LaunchState.Charging, "Charge authorized");
                 yield return Until(() => launch.Charge >= leg.charge, "Authoritative charge reached requested strength", 5);
-                if (fullMatch == null)
-                {
-                    launch.FireRpc(revision, float.NaN, leg.pitch, leg.charge);
-                    yield return new WaitForSeconds(.1f);
-                    Check(launch.State.Value == LaunchState.Charging, "Nonfinite launch rejected");
-                }
-                var forecast = fullMatch == null
-                    ? launch.PredictLanding(launch.config.Velocity(leg.yaw, leg.pitch, leg.charge))
-                    : default;
+                launch.FireRpc(revision, float.NaN, leg.pitch, leg.charge);
+                yield return new WaitForSeconds(.1f);
+                Check(launch.State.Value == LaunchState.Charging, "Nonfinite launch rejected");
+                var forecast = launch.PredictLanding(launch.config.Velocity(leg.yaw, leg.pitch, leg.charge));
                 launch.FireRpc(revision, leg.yaw, leg.pitch, leg.charge);
                 yield return Until(() => launch.State.Value == LaunchState.Flying, "Launch accepted");
-                if (fullMatch == null) launch.FireRpc(revision, leg.yaw, leg.pitch, leg.charge);
+                launch.FireRpc(revision, leg.yaw, leg.pitch, leg.charge);
                 yield return Until(() => launch.State.Value != LaunchState.Flying, "Actual flight completed", 12);
                 Check(launch.LastLanding.Value.ToString() == leg.to, "Actual landing " + leg.to);
-                if (fullMatch == null) ReportPrediction(forecast, leg.to, leg.yaw, leg.pitch, leg.charge);
+                ReportPrediction(forecast, leg.to, leg.yaw, leg.pitch, leg.charge);
                 File.AppendAllText(output + "/" + prefix + "-landings.txt", (++count) + " " + leg.from + " -> " + leg.to + " position=" + launch.transform.position + "\n");
             }
         }

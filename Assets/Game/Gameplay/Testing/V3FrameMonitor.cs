@@ -203,7 +203,7 @@ namespace TwinEdge.Gameplay
         {
             if (Recording || export is { IsCompleted: false }) return;
             directory = Path.Combine(Application.persistentDataPath, "DeveloperCaptures",
-                DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture));
+                DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture) + "-" + Guid.NewGuid().ToString("N"));
             metadata = $"build_guid={Application.buildGUID}\nunity={Application.unityVersion}\n" +
                 $"cpu={SystemInfo.processorType}\ngpu={SystemInfo.graphicsDeviceName}\n" +
                 $"system_memory_mb={SystemInfo.systemMemorySize}\ngraphics={SystemInfo.graphicsDeviceType}\n" +

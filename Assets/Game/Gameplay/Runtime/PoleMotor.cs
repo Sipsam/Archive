@@ -16,6 +16,10 @@ namespace TwinEdge.Gameplay
         bool controllerEnabled;
         bool suspended;
         OwnerNetworkTransform networkTransform;
+        uint attachedTeleportRevision;
+        bool awaitingReleaseTeleport;
+        internal bool AwaitingServerReleasePosition => awaitingReleaseTeleport && networkTransform != null &&
+            networkTransform.ReceivedTeleportRevision == attachedTeleportRevision;
         public void SuspendForRespawn() { suspended = true; if (Attached) Release(); Attached = false; }
         void Awake()
         {
@@ -34,7 +38,12 @@ namespace TwinEdge.Gameplay
             {
                 controllerEnabled = controller.enabled; controller.enabled = false; movement.ResetVerticalVelocity();
                 networkTransform = GetComponent<OwnerNetworkTransform>();
-                if (networkTransform != null) networkTransform.enabled = false;
+                awaitingReleaseTeleport = false;
+                if (networkTransform != null)
+                {
+                    attachedTeleportRevision = networkTransform.ReceivedTeleportRevision;
+                    networkTransform.enabled = false;
+                }
             }
             if (next)
             {
@@ -51,11 +60,15 @@ namespace TwinEdge.Gameplay
         }
         void Release()
         {
+            var feet = transform.position;
+            var facing = transform.rotation;
             controller.enabled = controllerEnabled;
             movement.ResetVerticalVelocity();
-            if (networkTransform != null) networkTransform.enabled = true;
+            if (networkTransform == null) return;
+            awaitingReleaseTeleport = identity.IsSpawned && identity.NetworkManager.IsServer && !identity.IsOwner;
+            networkTransform.enabled = true;
             if (identity.IsSpawned && identity.IsOwner)
-                GetComponent<OwnerNetworkTransform>()?.Teleport(transform.position, transform.rotation, transform.localScale);
+                networkTransform.Teleport(feet, facing, transform.localScale);
         }
         void OnDisable() { if (Attached) Release(); Attached = false; }
     }

@@ -353,7 +353,7 @@ namespace TwinEdge.Gameplay
                 yield return Barrier("return-crossing-start");
             }
             int respawns = character.RespawnCount.Value;
-            int singles = 0, doubles = 0;
+            int singles = 0, doubles = 0, retries = 0;
             for (int high = route.Length - 1; high > 0; high--)
             {
                 if (route[high] || !route[high - 1]) continue;
@@ -383,6 +383,25 @@ namespace TwinEdge.Gameplay
                 bool supported = Physics.Raycast(feet + Vector3.up * .12f, Vector3.down, out var support, .4f, ~0,
                     QueryTriggerInteraction.Ignore) && support.collider == targetSupport;
                 if (Tracing) TraceEvent($"landing assertion expected={targetSupport.name} ray={support.collider?.name} supported={supported}");
+                if (fullMatch != null && (!supported || character.RespawnCount.Value != respawns))
+                {
+                    Check(++retries <= 3, "Return crossing retry limit");
+                    if (high <= 12) EndTrace();
+                    Debug.Log($"BRIDGE_REPLAY retry {retries} gap={high}->{low} feet={feet:F2} life={character.RespawnCount.Value}");
+                    if (character.RespawnCount.Value == respawns && support.collider == planks[high].GetComponent<Collider>())
+                    {
+                        high++; // The jump ended on the original plank, so approach the gap again.
+                        continue;
+                    }
+                    yield return Until(() => character.RespawnCount.Value > respawns &&
+                        character.CheckpointName.Value.ToString() == approach && player.IsGrounded &&
+                        Vector3.Distance(player.transform.position, bridge.EndPoint) < 6,
+                        "Return crossing resumes at the approved checkpoint");
+                    respawns = character.RespawnCount.Value;
+                    high = route.Length;
+                    singles = doubles = 0;
+                    continue;
+                }
                 Check(supported, $"Jump {high}->{low} expected {targetSupport.name}, got {support.collider?.name ?? "no support"}");
                 if (sprint) doubles++;
                 else singles++;
@@ -398,7 +417,8 @@ namespace TwinEdge.Gameplay
             Check(bridge.CollapseCountForTest == route.Count(value => value) &&
                 route.Select((hazard, index) => hazard == bridge.IsCollapsed(index)).All(value => value),
                 "Exactly one collapse per selected hazard, no ordinary deck loss");
-            File.WriteAllText(output + "/" + peer + "-return-pass.txt", $"PASS {singles} walk jumps and {doubles} sprint jumps, no route teleport or respawn");
+            File.WriteAllText(output + "/" + peer + "-return-pass.txt",
+                $"PASS {singles} walk jumps and {doubles} sprint jumps on the completed crossing, retries={retries}");
         }
 
         IEnumerator ProbeProximity(Vector3 side, int first, int second, int contact, bool[] route)

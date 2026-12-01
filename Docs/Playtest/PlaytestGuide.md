@@ -283,10 +283,17 @@ The loss cases apply a verified 100% UTP transmit and receive drop to the Client
 Run the following only after the [roadmap](../Workflow/ROADMAP.md) prerequisites are met and the user explicitly starts final integration. Use the matching Development Player and route data prepared above.
 
 ```powershell
-.\Tools\Playtest\Run-Relay.ps1 -Build $build -Run Full1 -Case full
+.\Tools\Playtest\Run-Relay.ps1 -Build $build -Case full -FullScenario Full1 -Run <unique-full1-id> -Width 1280 -EvidenceRoot Docs/Development/FinalIntegration/V1 -Screenshots -AudioTrace
+.\Tools\Playtest\Run-Relay.ps1 -Build $build -Case full -FullScenario Full2 -Run <unique-full2-id> -Width 1280 -EvidenceRoot Docs/Development/FinalIntegration/V1 -Screenshots -AudioTrace
 ```
 
-The full replay starts at normal spawn and uses production inputs, character controllers and RPCs through the seal, first pickup, return and finish. It can take over 42 minutes. Keep Windows awake and verify that both peers exit successfully, write pass files and report the same winner and stopped timer. Also verify the final saved world, affected system boundaries, and the Windows Player that packs both DeepGullies and FinalPolish. Check D3D11 rendering and collision in that Player and validate the distribution build. Use the [validation summary](ValidationSummary.md) to identify remaining human and platform coverage.
+Full1 uses Host Castle A and underground B through the active hall, with Client Castle B and underground A through the sewer. Full2 uses Host Castle B and underground A, Client Castle A and underground B, and both enter the active hall. Both click Ready and Start in the lobby, use the production keypad and pick up the first gem with E. Mouse aim and R press and release drive the mountain Return legs from the generated collision plan. The bridge driver reads the server's hazard assignments via a local evidence file and the hall driver samples the local peer's tile warnings, active phases and disabled floor renderers. These observations guide input and limit what automated completion says about human traversal.
+
+Run one pair at a time with the Editor closed. The full and finish cases use Low, 60 FPS and VSync off in memory. At width 1280, both D3D11 windows target 720p. Keep Windows awake, monitor each peer's timeline and preserve failed-run evidence. Verify that both exit successfully, write pass files and report the same winner and stopped timer. Use per-frame intervals for P95/P99 and the mean of the slowest 1% for 1% low. The timeline's CPU, GPU and Present wait are periodic supported samples. Record unsupported counters as `NOT_MEASURED`.
+
+Verify the saved world and affected cross-system boundaries. Test the ordinary Windows x64 Player separately for Relay, settings, authority, movement, lifecycle and direct presentation. Validate combined DeepGullies and FinalPolish in the current Windows candidate. Track full results, versioned evidence and remaining human and platform checks in [Final Integration](FinalIntegration.md).
+
+For a focused downstream regression, use `-Case riverDownstream` with the same Development candidate and a unique run ID. The fixture starts at the lower dock, completes the linked crossing to unlock the solo rafts, and stages the gem for an E pickup. It then checks both actual solo rafts, replicated race order and physical canyon ascent. Use `-Case riverRecovery` for damage, rebuild, slot recovery and E reboarding.
 
 ## 산악 단독 편집기 실험
 

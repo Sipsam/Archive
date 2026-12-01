@@ -1,15 +1,16 @@
-# Independent Underground Cooperative Lane Selection
+# V3 최종 통합
 
-**V3-COOP-ROLE-02** | **Checkpoint** `READY_TO_COMMIT` | **Base** `61cc87e395fc9f596ac9038b9af8f07fcd84cc56`
+**V3-INTEGRATION** | **Complex** | **Checkpoint** `READY_TO_COMMIT` | **Base** `61148b5feae308b5db8a63aed201e265993365a9`
 
 | Scope | State | Evidence |
 | --- | --- | --- |
-| Explore and Plan · Gameplay, Network, Level | COMPLETED | Saved Fixed_A0/Fixed_B0 and altar supports, lane-independent approval and slot-owned recovery audited. |
-| Implement · Gameplay, Network | COMPLETED | Independent server-approved A/B selection, role lock, checkpoint resume and seal mapping. Protocol 3. |
-| Validate and Review · Workflow, Gameplay | COMPLETED | All four role combinations, actual cave traversal and E pickup, expiry, missed jump, same-role rejection, pre-lock exchange, lock, rejoin, rematch, Developer presets and corridor/sewer scoped regression passed. |
-| Finalize · Workflow | IN_PROGRESS | Commit the reviewed paths and compare the full commit with live main. Record push verification in the local finalization receipt. |
+| Explore and Plan · Workflow | COMPLETED | 로컬과 실제 원격 main 일치. 선행 커밋 788a8ff, 61cc87e, 61148b5 확인. 사용자 추가 버그 및 피드백 없음. |
+| Implement · Gameplay replay | COMPLETED | Full1/Full2의 성채와 지하 선택, 실제 키패드, 회랑·하수도 선택, 계측 및 하드웨어 설정을 Development Driver에 연결. |
+| Validate · Level, Rendering | COMPLETED | 두 저장 씬·재질·회랑·하수도, 정상 계획, 동쪽 공터, 실제 협곡 하행과 상행, 다리 발판·붕괴 및 대표 연결 통과. 양방향 협곡 전용 12조합과 실제 Player 근거를 보존했다. |
+| Validate · Gameplay, Network, UI | COMPLETED | 후보 14 두 전체 경기 0/0 및 양쪽 승자·정지 시간 일치. 같은 소스의 네 Relay 조합, 일반 설정·결과·재경기와 활성 회랑 직접 종료 통과. |
+| Review and Finalize · Workflow | IN_PROGRESS | 필수 게이트, 후보 소스 일치 및 변경 범위를 확인했다. 다음 작업은 정확한 경로만 커밋하고 실제 원격 main과 비교하는 것이다. 공식 캡처 게이트는 건너뜀이다. |
 
-[Shared results and limits](../Playtest/ValidationSummary.md#v3-coop-role-02) describe the aborted broader corridor run and the passing isolated route check. Ignored evidence and SHA-256 manifests are under `Docs/Development/UndergroundRoles/V1/`. The original untracked design PDF and replay log are outside the task. Official images are skipped for this authority and role-mapping change. Full integration awaits explicit user initiation under [V3-INTEGRATION](ROADMAP.md).
+변경 경로는 막대 해제와 체크포인트 동기화, Development 재생 및 그래픽 설정, Relay 실행 도구 및 작업 문서다. 증거는 Git 무시 경로 `Docs/Development/FinalIntegration/V1/`에 보존한다. 기존 일반 및 Developer 배포본, 원래 미추적 디자인 PDF 및 replay 로그는 유지한다. [실행·실패 기록](../Playtest/FinalIntegration.md)
 
 ## State and handoff
 

@@ -67,6 +67,8 @@ namespace TwinEdge.Gameplay
                 other.Status == RiverRaftStatus.Sailing, "other race raft damage and voyage preserved");
             yield return FileBarrier("solo-recovered");
             yield return ValidateReconnect(game, manager);
+            if (host) yield return BoardFromDock(1, character);
+            yield return FileBarrier("recovered-raft-reboarded");
             File.WriteAllText(Path.Combine(output, peer + "-pass.txt"),
                 "PASS. Real Relay, controlled rock placement, production keyboard strokes and physical hits. Five shared and three solo. Rider rejoined the live race. Station teleports are setup.");
             Application.Quit();

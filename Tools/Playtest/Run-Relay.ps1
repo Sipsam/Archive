@@ -1,8 +1,9 @@
 param(
     [Parameter(Mandatory)][string]$Build,
     [Parameter(Mandatory)][string]$Run,
-    [ValidateSet('rematch','networkResult','networkCombat','networkClose','networkCloseResult','networkCloseRematch','networkCloseUnreachable','networkCloseClientLoss','presentation','settings','transition','transitionRecovery','foundation','foundationImpaired','cameraControls','developerTools','corridorMechanics','corridorScheduling','corridorDamage','corridorSewer','poleRecovery','bridge','bridgeContact','bridgeDisconnect','bridgeGuard','river','riverRecovery','castleUnderground','castleReconnect','castleKeypad','cavernRoles','cavernHazards','cavernReconnect','contest','contestRegions','contestLifecycle','return','returnInput','returnReconnect','mountain','mountainExchange','mountainFromSpawn','mountainEntry','full','canyon','approach','summit','castle','castleWalk','riverLink','middle','finish')]
+    [ValidateSet('rematch','networkResult','networkCombat','networkClose','networkCloseResult','networkCloseRematch','networkCloseUnreachable','networkCloseClientLoss','presentation','settings','transition','transitionRecovery','foundation','foundationImpaired','cameraControls','developerTools','corridorMechanics','corridorScheduling','corridorDamage','corridorSewer','poleRecovery','bridge','bridgeContact','bridgeDisconnect','bridgeGuard','river','riverRecovery','castleUnderground','castleReconnect','castleKeypad','cavernRoles','cavernHazards','cavernReconnect','contest','contestRegions','contestLifecycle','return','returnInput','returnReconnect','mountain','mountainExchange','mountainFromSpawn','mountainEntry','full','canyon','approach','summit','castle','castleWalk','riverLink','riverDownstream','middle','finish')]
     [string]$Case = 'foundation',
+    [ValidateSet('Full1','Full2')][string]$FullScenario,
     [string]$PolePlan = 'Docs/Development/Gameplay/V1/MountainPole/ContinuousPlan.json',
     [string]$ReturnPlan = 'Docs/Development/Gameplay/V1/MountainReturn/Route.json',
     [switch]$Headless,
@@ -30,6 +31,12 @@ param(
 
 $ErrorActionPreference = 'Stop'
 if ($Run -notmatch '^[a-zA-Z0-9][a-zA-Z0-9_-]*$') { throw 'Use a single directory name for -Run.' }
+if ($FullScenario -and $Case -ne 'full') { throw 'FullScenario requires the full case.' }
+if ($Case -eq 'full') {
+    if (!$FullScenario) { $FullScenario = 'Full1' }
+    if ($Headless) { throw 'Full integration requires D3D11 Players.' }
+    if ($UndergroundSwapRoles) { throw 'FullScenario sets both Castle and underground role choices.' }
+}
 if ($GraphicsComparison -and ($Case -ne 'settings' -or $Headless)) { throw 'Graphics comparison requires visible D3D11 settings peers.' }
 if ($PoleGripFrames -and ($Case -ne 'mountainExchange' -or $Headless)) {
     throw 'Pole grip frame capture requires the D3D11 mountainExchange case.'
@@ -160,14 +167,17 @@ try {
             $extra = @('-mountainPolePlan',(Resolve-Path -LiteralPath $PolePlan).Path)
             if ($Case -eq 'mountainExchange') { $extra += '-mountainFirstExchange'; $marker = 'exchange-pass'; $timeout = 420 }
         }
-        '^(full|mountainFromSpawn|mountainEntry|canyon|approach|summit|castle|castleWalk|riverLink|middle|finish)$' {
+        '^(full|mountainFromSpawn|mountainEntry|canyon|approach|summit|castle|castleWalk|riverLink|riverDownstream|middle|finish)$' {
             $marker = 'full-match-pass'
             $mode = 'fullMatchRelay'; $evidence = 'fullMatchEvidence'; $timeout = 3900; $captureFlag = '-fullMatchScreenshots'
             if ($Case -ne 'mountainEntry') {
                 $extra = @('-mountainPolePlan',(Resolve-Path -LiteralPath $PolePlan).Path,
                            '-returnPlan',(Resolve-Path -LiteralPath $ReturnPlan).Path)
             }
-            if ($Case -ne 'full') {
+            if ($Case -eq 'full') {
+                $extra += @('-fullScenario',$FullScenario)
+            }
+            else {
                 $link = switch ($Case) {
                     'riverLink' { 'river' }
                     'mountainFromSpawn' { 'mountain' }
@@ -187,8 +197,9 @@ try {
     $hash | Set-Content -LiteralPath "$output/assembly-sha256.txt"
     (Get-FileHash -LiteralPath $exe).Hash | Set-Content -LiteralPath "$output/player-sha256.txt"
     $graphics = if ($Headless) { @('-batchmode','-nographics') } else {
-        $height = if ($Width -eq 1024) { 720 } else { [int]($Width * 9 / 16) }
-        @('-force-d3d11','-screen-fullscreen','0','-screen-width',"$Width",'-screen-height',"$height")
+        $widthPixels = if ($Case -eq 'full' -and $Width -eq 1024) { 1280 } else { $Width }
+        $height = if ($widthPixels -eq 1024) { 720 } else { [int]($widthPixels * 9 / 16) }
+        @('-force-d3d11','-screen-fullscreen','0','-screen-width',"$widthPixels",'-screen-height',"$height")
     }
     if ($CastleSwapRoles) { $extra += '-castleSwapRoles' }
     if ($CastleRoleChecks) { $extra += '-castleRoleChecks' }
@@ -273,8 +284,8 @@ finally {
         if (!$playerProcess.HasExited) { Stop-Process -InputObject $playerProcess -ErrorAction SilentlyContinue }
         if (!$playerProcess.WaitForExit(5000)) { throw "Player process did not close before evidence cleanup." }
     }
-    if (($Case -in 'settings','castleKeypad' -or $BridgeTrace -or $BridgeHazardRoute -or $BridgeCarryRepeats -gt 1 -or $NetworkProfile) -and $createdOutput) {
-        foreach ($name in 'room.txt', 'room.tmp') {
+    if (($Case -in 'full','riverDownstream','settings','castleKeypad' -or $BridgeTrace -or $BridgeHazardRoute -or $BridgeCarryRepeats -gt 1 -or $NetworkProfile) -and $createdOutput) {
+        foreach ($name in 'room.txt', 'room.tmp', 'room.txt.tmp') {
             $codeFile = Join-Path $output $name
             if (Test-Path -LiteralPath $codeFile) { Remove-Item -LiteralPath $codeFile }
         }

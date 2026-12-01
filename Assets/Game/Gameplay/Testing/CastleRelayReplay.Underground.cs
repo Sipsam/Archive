@@ -127,7 +127,7 @@ namespace TwinEdge.Gameplay
             fullMatch?.Capture("cavern-entry");
             Capture("cavern-entry");
             CaptureView("cavern-overview", cave.Entry + new Vector3(-8, 6, 1), cave.Entry + new Vector3(-12, -4, -55));
-            undergroundLane = ChosenUndergroundLane;
+            undergroundLane = fullMatch?.FullIntegration == true ? fullMatch.UndergroundLane : ChosenUndergroundLane;
             if (UndergroundRoleChecks) yield return CheckUndergroundRoleSelection(cave);
             else yield return Split(cave, undergroundLane);
             yield return ExpectUndergroundRoles(cave, undergroundLane);
@@ -216,6 +216,7 @@ namespace TwinEdge.Gameplay
                     "rejoined player restored altar and completed crossings");
                 yield return Rendezvous("seal-rejoined");
             }
+            fullMatch?.MarkStage("underground-seal-and-pickup");
             yield return UseUnderground(cave.SealPad(undergroundLane));
             if (transitionsOnly)
             {
@@ -261,7 +262,9 @@ namespace TwinEdge.Gameplay
 
             yield return WalkPoint(cave.Altar + Vector3.right * (undergroundLane == 0 ? -1.1f : 1.1f));
             yield return Rendezvous("gem-ready");
-            if (host || (!transitionReconnect && !testReconnect && fullMatch == null))
+            bool pickup = fullMatch?.FullIntegration == true ? fullMatch.FirstGemAttempt :
+                host || (!transitionReconnect && !testReconnect && fullMatch == null);
+            if (pickup)
             {
                 SetKeys(Key.E);
                 if (!screenshots || fullMatch != null)
@@ -314,6 +317,7 @@ namespace TwinEdge.Gameplay
             {
                 fullMatch.Capture("altar-gem-carried");
                 yield return fullMatch.Barrier("seal-and-gem");
+                fullMatch.MarkStage("underground-return");
                 yield return CrossReturn(cave);
             }
             else
@@ -644,11 +648,11 @@ namespace TwinEdge.Gameplay
                 yield return WalkPoint(top);
         }
 
-        IEnumerator Rendezvous(string mark)
+        IEnumerator Rendezvous(string mark, float timeout = 100)
         {
             File.WriteAllText(Path.Combine(output, role + "-" + mark + ".ready"), "");
             yield return Wait(() => File.Exists(Path.Combine(output, (host ? "client" : "host") + "-" + mark + ".ready")),
-                "both peers reached " + mark, 100);
+                "both peers reached " + mark, timeout);
         }
     }
 
