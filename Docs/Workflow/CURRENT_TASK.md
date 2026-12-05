@@ -1,11 +1,18 @@
-# Twin Edge 공식 게임플레이 트레일러 사전 제작
+﻿# Twin Edge V3-TRAILER-02
 
-**V3-TRAILER-01** | **Standard** | **Checkpoint** `READY_TO_COMMIT` | **Intake base** `f7b2df815fcd6184b938816f10ffaef07f405a51`
+**Complex** | **Checkpoint** `READY_TO_COMMIT` | **Intake base** `5fb3c4a8457274d2e91010c99cf3a604f915f879`
 
-- 완료 범위는 [연출 브리프](../Marketing/TrailerCreativeBrief.md), [41개 쇼트](../Marketing/TrailerStoryboard.md), [촬영·자동 편집](../Marketing/TrailerCapturePlan.md), [권리](../Marketing/TrailerRights.md), [Manifest](../../Tools/Marketing/TrailerManifest.json) 및 독립 후속 [로드맵](ROADMAP.md)이다. 1.0.0 Windows 배포 입력의 생산 소스는 `9f7629df3533e3719c0f23968669eb922c05bba3`다.
-- L0 PASS. JSON 파싱, 12개 시퀀스·41개 쇼트·3,300f 연속성, 원본/속도/타임코드·큐·경로와 저장 마커, 집중 Relay 진입점, FFmpeg 음원 길이, 두 ZIP 고지 해시와 기존 배포·스크린샷 545파일의 작업 전후 바이트 보존을 확인했다. M03은 15.36초 원본의 반복 계약으로 보정했다. 증거 `Docs/Development/Trailer/V1/verification.json`과 작업 전 SHA-256 표는 Git 무시 상태다.
-- 생산 소스, Packages, ProjectSettings, 배포본은 변경 없이 유지한다. Unity·Relay 재실행, 빌드, 공식 스크린샷, 실촬영·편집 렌더 및 외부 공개는 이번 범위에서 실행하지 않았다. 기존 미추적 PDF와 로그는 그대로 보존한다.
-- 이 작업의 커밋이 실제 원격 main에 일치하면 V3-TRAILER-01을 완료로 해석한다. 다음 사용자 승인 작업은 V3-TRAILER-02다. 기준은 동일 저장 입력, R01/R02의 카메라 경로·캐릭터 애니메이션 및 짧은 D3D11 RT/readback·색·메모리 검증이다. 라이브 녹화, 편집·공개 Resolve는 각 후속 작업에서 처리한다.
+| Work | Worker and domains | State | Evidence |
+| --- | --- | --- | --- |
+| Saved anchors, actor and capture implementation | Explore, Plan, Implement · Cinematics, Rendering, Animation | `COMPLETED` | Editor-only camera, actual saved world and production rig, High D3D11 and per-take receipts. R01 resolved and R02 uses fixed Idle on supported terrain. |
+| Short D3D11 capture and comparison | Validate, Diagnose · Rendering, Animation | `COMPLETED` | SH01 and SH02 each passed 18 frames, same-pose still comparison and AsyncGPUReadback RGB equality. `Marketing/Working/short-gate.json`. |
+| Four source clips and review | Validate, Review · Marketing | `COMPLETED` | SH01 180f/30, SH02 240f/60, SH10 150f/30, SH12 150f/30. Original canyon and castle frames rejected for framing, targeted retakes passed. Entire decode, image sequence, CFR grid and media/receipt hashes passed. |
+| Shared record and publication | Finalize · Workflow | `IN_PROGRESS` | Actual remote, HEAD and tracking ref verified at the intake base. Stage exact scope, commit, push, and compare full HEAD with actual remote. Treat this checkpoint as closed when that commit matches actual remote main. |
+
+- [Capture system and verified takes](../Marketing/TrailerCaptureSystem.md), [shared validation](../Playtest/ValidationSummary.md#v3-trailer-02--오프라인-시네마틱), and [timeline](../../Tools/Marketing/TrailerManifest.json). The 41 shots, 3,300 master frames, approved copy and f2016 remain intact.
+- Ignored evidence in `Docs/Development/Trailer/V2/` includes the 545-file before/after SHA-256 snapshots, capture review and final validation. The PowerShell before/after comparison initially reported a type mismatch; both saved maps compared equal by path and hash. Marketing takes, raw frames, review files and failures are local and ignored. All four manifests are technically accepted for internal work with team playback review still pending.
+- Official screenshot publication skipped by request. Production assets/settings, normal and Developer releases, two ZIPs, official screenshots, the untracked design PDF and replay log are preserved. V3-TRAILER-03–05, new gameplay runs and external release are deferred.
+- Staged diff checks required trimming generator whitespace in new metadata and final blank lines. Both 18-frame short gates passed again with the final source hashes and matching sampled poses.
 
 ## State and handoff
 

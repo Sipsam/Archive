@@ -68,7 +68,7 @@ Use this page for ordering and dependencies. [CURRENT_TASK](CURRENT_TASK.md) hol
 | ID | Task | State | Dependencies and completion |
 | --- | --- | --- | --- |
 | V3-TRAILER-01 | Pre-production | `COMPLETED` | Production source and saved world audited. 110-second [brief](../Marketing/TrailerCreativeBrief.md), [storyboard](../Marketing/TrailerStoryboard.md), [capture and editing contract](../Marketing/TrailerCapturePlan.md), [rights record](../Marketing/TrailerRights.md) and [frame manifest](../../Tools/Marketing/TrailerManifest.json). Closure follows the remote verification rule in CURRENT_TASK. |
-| V3-TRAILER-02 | Automated cinematic capture | `PLANNED` | Requires 01 and an explicit start. Resolve offline camera and actor poses and confirm short D3D11 tests, readback and color. |
+| V3-TRAILER-02 | Automated cinematic capture | `COMPLETED` | R01 camera paths and R02 production Idle fallback resolved. Four verified offline source clips, receipts, and review reel. Closure follows the remote verification rule in CURRENT_TASK. [Capture system and results](../Marketing/TrailerCaptureSystem.md). |
 | V3-TRAILER-03 | Gameplay footage capture | `PLANNED` | Requires 01 and the capture/receipt conventions from 02. Confirm live timing, production approvals, split screen and per-shot takes. |
 | V3-TRAILER-04 | Automatic editing and audio | `PLANNED` | Requires approved cinematic/live takes, accepted sync and cleared source audio. Bind the frame manifest and automate the cut and mix. |
 | V3-TRAILER-05 | Final rendering and review | `PLANNED` | Requires 04, rights and privacy review for the intended audience, and master playback verification. Public distribution requires separate authorization. |

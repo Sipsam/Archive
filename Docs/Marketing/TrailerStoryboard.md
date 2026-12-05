@@ -23,6 +23,10 @@
 
 저장 월드 쇼트의 씬은 `LevelBlockoutV3.unity`다. 실제 플레이와 합성 원본은 `V3Gameplay.unity` 및 런타임에 로드하는 `LevelBlockoutV3.unity`를 사용한다. 렌즈 숫자는 수직 FOV 목표이며 시작·끝은 구도 지시다. 실제 Unity 위치·회전, 지지와 카메라 여유는 Resolve에서 확인한다. 최소 원본은 피어별 길이이며 승인까지 걸리는 플레이와 예열은 별도다. [씬·앵커·캡처 계약](TrailerCapturePlan.md)
 
+### 오프라인 원본 Resolve
+
+SH01은 DeepGullies의 `Peak_11`을 향하는 크레인 구도, SH10은 하류 계단과 부두를 드러내는 상승 후진, SH12는 성채 정문 축으로 접근하는 오빗으로 촬영했다. SH02는 같은 입구의 생산 Idle 두 명을 담는 고정 대체를 채택했다. 60fps 원본 240f 중 [60, 180)의 120f를 30fps에서 0.5배속으로 사용한다. 나머지 쇼트의 마스터 타임라인, 카피와 첫 보석 f2016은 기존 계획을 따른다. [실측 앵커·렌즈와 테이크](TrailerCaptureSystem.md)
+
 ### HUD 표시
 
 - **off**는 시네마틱/카드에 HUD와 이름표를 제외한다.

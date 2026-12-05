@@ -75,3 +75,6 @@ list.txt
 /Assets/Material.meta
 /Assets/Material/*.unitypackage
 /Assets/Material/*.unitypackage.meta
+
+# Local trailer footage and review outputs
+/Marketing/

@@ -2,6 +2,12 @@
 
 V3-WORKSPACE-CLEANUP에서 이전 로컬 빌드, 배포 ZIP, 공식 이미지, 게시 영수증 및 원시 검증 자료를 정리했다. 아래의 이전 로컬 경로와 파일명은 당시 검증의 출처를 나타낸다. 공유 결과와 테스트 범위는 해당 시점의 기록이다.
 
+## V3-TRAILER-02 · 오프라인 시네마틱
+
+저장 씬 소스 `5fb3c4a8457274d2e91010c99cf3a604f915f879`, Unity 6000.3.27f1, URP 17.3.0, AMD Radeon D3D11, High/100%/SSAO High에서 검증했다. SH01·SH02 짧은 시험 18f씩, 네 쇼트 전체 720 source frames, H.264 인코딩과 실제 PTS 및 SHA-256을 확인했다. SH02 원본은 60fps, 생산 Idle 고정 대체다. 첫 협곡·성채 프레이밍을 제외하고 수정 테이크를 확인했다. [테이크, 포즈, 색상, 경로 및 검토 범위](../Marketing/TrailerCaptureSystem.md)
+
+Editor 스크립트는 `Assembly-CSharp-Editor.dll`에서 확인했다. 배포 506개 파일 및 공식 스크린샷 39개 SHA-256이 작업 전후 일치했다. 원본과 로컬 증거는 `Marketing/`, `Docs/Development/Trailer/V2/`의 Git 무시 경로에 있다. 생산 Player 빌드, 공식 이미지 생성, Relay, 실제 팀 재생 검토와 외부 공개는 이번 검증 범위 밖이다.
+
 ## V3-RELEASE · Twin Edge 1.0.0
 
 승인 생산 소스 `9f7629df3533e3719c0f23968669eb922c05bba3`. 기존 Unity 6000.3.27f1 Library에서 Windows x64 Mono URP 일반 `BuildOptions.None`과 Developer `BuildOptions.Development`를 순차 빌드했다. 실제 두 에디션에서 D3D11 DTLS Relay 네 조합, 일반 Host의 승인·철회와 Developer Client 명령, F3/F4 경계, 카메라·오디오·그래픽 및 정상 종료 뒤 새 방 참여를 확인했다. 두 ZIP은 전체 실제 압축 해제와 파일별 SHA-256, 실행 인자 없는 부팅을 통과했다.

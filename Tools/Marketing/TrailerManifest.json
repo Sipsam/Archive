@@ -42,12 +42,12 @@
     "ridge": {
       "provenance": "saved",
       "reference": "Mountain_ConnectedGeology / ConnectedRidgeline; 공식 Mountain Perspective bounds·FrameMountain",
-      "poseStatus": "UNRESOLVED"
+      "poseStatus": "RESOLVED_OFFLINE"
     },
     "spawn": {
       "provenance": "saved",
       "reference": "Mountain.V3.InitialSpawn + Mountain.V3.TrailEntrance; 두 slot spawn pose",
-      "poseStatus": "UNRESOLVED"
+      "poseStatus": "RESOLVED_OFFLINE"
     },
     "pole": {
       "provenance": "saved",
@@ -72,7 +72,7 @@
     "canyon": {
       "provenance": "saved",
       "reference": "Canyon Stone Stairway / Valley.V3.LowerCheckpoint; 공식 Canyon Perspective",
-      "poseStatus": "UNRESOLVED"
+      "poseStatus": "RESOLVED_OFFLINE"
     },
     "river": {
       "provenance": "mixed",
@@ -82,7 +82,7 @@
     "castleFront": {
       "provenance": "saved",
       "reference": "CastleExterior / CastleApproach; 공식 Castle Perspective",
-      "poseStatus": "UNRESOLVED"
+      "poseStatus": "RESOLVED_OFFLINE"
     },
     "castleRooms": {
       "provenance": "mixed",
@@ -341,7 +341,7 @@
         "verticalFovDegrees": 44,
         "movement": "공식 Mountain 원경 기준 위쪽→능선 전경 쪽으로 상승",
         "easing": "easeInOut",
-        "poseStatus": "WORLD_POSE_PENDING"
+        "poseStatus": "WORLD_POSE_RESOLVED"
       },
       "actors": {
         "A": "화면 밖",
@@ -408,9 +408,7 @@
       "success": "등성이 2개 층과 골의 분리가 보임",
       "fallback": "산기슭 고정 와이드",
       "risk": "원경 컬링·안개 경계",
-      "unresolvedRequirementIds": [
-        "R01"
-      ]
+      "unresolvedRequirementIds": []
     },
     {
       "id": "SH02",
@@ -434,7 +432,7 @@
         "verticalFovDegrees": 38,
         "movement": "입구의 뒷쪽 넓은 샷→두 망토 사이를 향해 낮게 전진",
         "easing": "easeInOut",
-        "poseStatus": "WORLD_POSE_PENDING"
+        "poseStatus": "WORLD_POSE_RESOLVED"
       },
       "actors": {
         "A": "입구 좌측에서 기존 걷기 후 정지",
@@ -502,10 +500,7 @@
       "success": "두 실루엣과 목표 방향이 함께 읽힘",
       "fallback": "같은 입구의 기존 idle 두 명을 고정 촬영",
       "risk": "지면 미끄러짐·보폭; 60샘플/초에서만 0.5배",
-      "unresolvedRequirementIds": [
-        "R01",
-        "R02"
-      ]
+      "unresolvedRequirementIds": []
     },
     {
       "id": "SH03",
@@ -1184,7 +1179,7 @@
         "verticalFovDegrees": 42,
         "movement": "공식 Canyon 상단 프레이밍→계단 하단과 부두를 함께 드러내도록 뒤로 상승",
         "easing": "easeInOut",
-        "poseStatus": "WORLD_POSE_PENDING"
+        "poseStatus": "WORLD_POSE_RESOLVED"
       },
       "actors": {
         "A": "화면 밖",
@@ -1249,9 +1244,7 @@
       "success": "계단부터 강까지 하행 방향이 읽힘",
       "fallback": "정지 계단 부감",
       "risk": "벽과 카메라 사이 여유",
-      "unresolvedRequirementIds": [
-        "R01"
-      ]
+      "unresolvedRequirementIds": []
     },
     {
       "id": "SH11",
@@ -1368,7 +1361,7 @@
         "verticalFovDegrees": 38,
         "movement": "공식 Castle 외부 사선→정문 축 앞으로 완만하게 호를 그리며 전진",
         "easing": "easeInOut",
-        "poseStatus": "WORLD_POSE_PENDING"
+        "poseStatus": "WORLD_POSE_RESOLVED"
       },
       "actors": {
         "A": "화면 밖",
@@ -1434,9 +1427,7 @@
       "success": "지형에서 실제 정문 방향으로 이어짐",
       "fallback": "정문 외부 고정 와이드",
       "risk": "벽을 통과하는 직선 경로 방지",
-      "unresolvedRequirementIds": [
-        "R01"
-      ]
+      "unresolvedRequirementIds": []
     },
     {
       "id": "SH13",
@@ -4480,7 +4471,8 @@
     {
       "id": "R01",
       "ownerTask": "V3-TRAILER-02",
-      "status": "UNRESOLVED",
+      "status": "RESOLVED",
+      "resolution": "Saved-world camera and anchor measurements are stored per take. See Docs/Marketing/TrailerCaptureSystem.md.",
       "description": "저장 월드 카메라 path·actor pose·근평면·광원/안개 검토",
       "anchorIds": [
         "ridge",
@@ -4492,7 +4484,8 @@
     {
       "id": "R02",
       "ownerTask": "V3-TRAILER-02",
-      "status": "UNRESOLVED",
+      "status": "RESOLVED",
+      "resolution": "SH02 uses the planned fixed Idle fallback with the production rig and cape indices 0 and 3, sampled at 60fps.",
       "description": "팀 리그 걷기 클립, 실제 망토색, 지지면 보폭, RT/readback 성능과 색 검증",
       "anchorIds": [
         "spawn"
