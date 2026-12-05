@@ -126,7 +126,10 @@ namespace TwinEdge.Gameplay
         }
         int count;
 
-        internal IEnumerator ReplayFromSummit(FullMatchRelayReplay match, string routeFile)
+        internal static Vector3 ReplayEntry(string routeFile) =>
+            JsonUtility.FromJson<Plan>(File.ReadAllText(routeFile)).legs[0].start;
+
+        internal IEnumerator ReplayFromSummit(FullMatchRelayReplay match, string routeFile, bool firstLegOnly = false)
         {
             fullMatch = match;
             output = match.Output;
@@ -155,6 +158,7 @@ namespace TwinEdge.Gameplay
                     Check(launch.LastLanding.Value.ToString() == leg.to, "Actual landing " + leg.to);
                     File.AppendAllText(Path.Combine(output, prefix + "-landings.txt"),
                         $"{leg.from} -> {leg.to} position={launch.transform.position} R input\n");
+                    if (firstLegOnly) break;
                 }
             }
             finally { InputSystem.RemoveDevice(mouse); }

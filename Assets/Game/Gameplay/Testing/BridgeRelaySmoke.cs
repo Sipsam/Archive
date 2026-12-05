@@ -161,6 +161,8 @@ namespace TwinEdge.Gameplay
                 if (targetDelivery) BeginTrace("carry-" + (delivery + 1) + trialSuffix, default, bridge.SupplyPoint);
                 yield return WalkTo(bridge.SupplyPoint + side, true);
                 yield return Barrier("supply" + delivery + trialSuffix);
+                if (delivery == 0 && fullMatch != null && fullMatch.TrailerCapePreview)
+                    yield return fullMatch.WaitForTrailerRecorder("trailer-first-timber");
                 if (host) yield return Tap(Key.E);
                 yield return Until(() => bridge.Load.supplied, "E supply " + delivery);
                 yield return Until(() => ReferenceEquals(player.GetComponent<PlayerInteraction>().CurrentTarget, bridge), "Grip target " + delivery);
@@ -281,12 +283,15 @@ namespace TwinEdge.Gameplay
                 yield return Until(() => bridge.CompletedDeliveries == expected, "Server installation " + expected);
                 CheckSupport(bridge.InstalledCount);
                 yield return Barrier("installed" + expected);
+                if (delivery == 0 && fullMatch != null && fullMatch.TrailerCapePreview)
+                    fullMatch.MarkStage("trailer-first-timber-installed");
                 if (targetDelivery) EndTrace();
                 trial = 1;
                 delivery++;
             }
 
             int respawns = player.GetComponent<GameplayCharacter>().RespawnCount.Value;
+            if (fullMatch != null) yield return fullMatch.WaitForRequestedTrailerCut("trailer-bridge-cross");
             yield return WalkTo(bridge.EndPoint + side + Vector3.forward * 3, true);
             Check(player.transform.position.z > bridge.EndPoint.z && player.GetComponent<GameplayCharacter>().RespawnCount.Value == respawns,
                 "Continuous summit-to-Canyon outbound crossing");

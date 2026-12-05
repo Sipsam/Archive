@@ -35,7 +35,7 @@ Ryzen 7 4700U, AMD Radeon iGPU, OS 인식 약 7.42GiB, 빌드 메모리 부족 �
 | 기존 Editor / Player 스틸 | 기존 bounds, D3D11 워밍업, 씬 로드, 고정 카메라 뷰와 동기 `RenderTexture → ReadPixels → PNG`를 재사용. 02의 짧은 오프라인 폴백은 가능하나 연속 Live에서 GPU 대기와 I/O 병목을 만들 수 있다. 오프라인에서도 전체 프레임을 메모리에 쌓지 않는다. |
 | 전용 RT / AsyncGPUReadback | 02 기본 후보. 단일 1080p 카메라용 RT, RGBA8 1장 약 7.9MiB, 3슬롯 readback 약 23.7MiB의 CPU 픽셀 버퍼 외에 RT·깊이·URP 내부 버퍼가 든다. D3D11 기기에서 지원/포맷/감마/상하 방향을 확인한다. [AsyncGPUReadback](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Rendering.AsyncGPUReadback.html) |
 | 고정 프레임 샘플링 | 별도 Editor 촬영 전용 카메라와 기존 애니메이터 클립을 정수 frameIndex 시각으로 평가. 30샘플/초, SH02는 60샘플/초 후 30fps에서 한 프레임씩 사용. Unity `Time.captureFramerate`는 오프라인 대안이며 촬영용 터널 밖 게임의 시간이나 라이브 물리에 적용하지 않는다. [Unity 시간 API](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Time-captureFramerate.html) |
-| 실제 Player 창 녹화 | 03 기본은 캡처 피어의 1920×1080 실제 client area를 Windows.Graphics.Capture로 확보하는 후보. 창 핸들·DPI·알림·가림·HDR·커서·포커스 확인. FFmpeg `gdigrab`은 현 설치에 보이는 폴백이며 1080p 유효 프레임이 검증될 때만 사용한다. `dshow`의 장치 열거는 WASAPI endpoint 수집과 구분한다. [Windows 창 캡처](https://learn.microsoft.com/en-us/windows/apps/develop/media-authoring-processing/screen-capture) |
+| 실제 Player 창 녹화 | 실제 client area의 1920×1080, 1600×900, 1280×720을 허용한다. 1080p WGC 진단의 반복 공백을 근거로 HWND 지정 `gdigrab`과 AMD AMF의 적응형 설정을 우선 실측한다. 창 핸들·DPI·알림·가림·HDR·커서·포커스를 확인한다. [Windows 창 캡처](https://learn.microsoft.com/en-us/windows/apps/develop/media-authoring-processing/screen-capture) |
 | 오디오 별도 수집 | 같은 PC에서는 동반 피어 무음 및 알림 비활성, 캡처 피어 Music 0%와 나머지 버스 설정 기록, Windows endpoint WASAPI loopback 48kHz 스테레오 PCM을 QPC에 맞춘다. 사용 가능한 단일 endpoint를 독점 청음·녹음하고 시작·끝 동기 사건을 기록한다. 캐릭터 대사 목소리 대신 승인 기합과 실제 효과만 쓴다. [WASAPI](https://learn.microsoft.com/en-us/windows/win32/coreaudio/loopback-recording) |
 | FFmpeg 및 클립 분할 | 로컬 FFmpeg/ffprobe 9.1, libx264, AAC, gdigrab/dshow 항목 확인. 오프라인은 순차 PNG 또는 검증된 스트리밍 중간본, Live는 타임스탬프가 있는 단일 테이크별 MKV와 PCM WAV를 우선 검토한다. 원본 테이크는 SH ID 단위로 교체 가능하며 재인코딩은 녹화 종료 뒤 한다. [FFmpeg 툴 문서](https://ffmpeg.org/documentation.html) |
 
@@ -48,27 +48,31 @@ Ryzen 7 4700U, AMD Radeon iGPU, OS 인식 약 7.42GiB, 빌드 메모리 부족 �
 
 ### V3-TRAILER-03 · 온라인 시스템 인수 조건
 
-1. 1.0.0 일반·Developer를 분리 실행 경로에서 읽고 `ReleaseSource.txt` 및 EXE/어셈블리 해시를 기록한다. `-force-d3d11`, 로컬 그래픽 메뉴, 현재 마우스와 V 전환을 사용한다. 기본 목표 녹화 피어 High/100% 렌더 스케일이고, GPU가 불안정한 경우 캡처 피어 1080p 출력/100%를 먼저 유지하면서 SSAO Low 또는 Off 등 실측으로 단계 조정한다. 동반은 저해상도/Low와 30fps 제한을 먼저 사용하고 가능하면 다른 PC로 옮긴다. 동반의 카메라·Canvas 제출 억제는 과거 측정에 사용한 별도 Developer 계측의 원리이며 stock 배포본 옵션으로 간주하지 않는다. 보조 피어 입력·NGO·시계·오디오가 정상인 경우에만 03 검토 후보로 사용한다. [그래픽 정책](../Architecture/GraphicsSettings.md)
+1. 1.0.0 일반·Developer를 분리 실행 경로에서 읽고 `ReleaseSource.txt` 및 EXE/어셈블리 해시를 기록한다. `-force-d3d11`, 로컬 그래픽 메뉴, 현재 마우스와 V 전환을 사용한다. 100% 렌더 스케일에서 900p SSAO Low·Off, 720p SSAO Low·Off 순으로 30/60fps 제한을 비교한다. 동반은 저해상도, Low 기반 그림자, render scale 50%, SSAO Off, 30fps, Master 0%를 사용한다. 동반 카메라·Canvas 제출을 억제하는 경우 실제 카메라 방향, 정상 입력·NGO·서버 시간 및 SRP 결과를 검증한다. [그래픽 정책](../Architecture/GraphicsSettings.md)
 2. 실시간 캡처 시 NGO 30Hz, Fixed Timestep 0.02초와 서버 권한·중력·실제 키 입력을 유지한다. `timeScale`과 `captureFramerate`를 변경하지 않는다. 실제 피어의 상/하향과 방향은 `ThirdPersonCamera` 충돌 및 가림을 확인한다. 3인칭 기본 60°, 1인칭 65°, 제안한 다른 FOV는 기존 로컬 설정으로 적용·복원한다. V의 0.15초 전환은 원칙상 컷 밖에 두며 실제 PvP 잡힘의 3인칭 강제를 유지한다. [카메라 아키텍처](../Architecture/CameraArchitecture.md)
 3. 8초 예열 뒤 산악, 회랑, 강, 결과의 동작 중 15초씩 먼저 계측한다. 창·오디오 시계, 게임 렌더 프레임과 획득 타임스탬프를 함께 적는다. Live 큐는 서버 진행을 막지 않으며 포화 시 드롭을 표기하고 테이크를 재시도한다. 같은 PC 두 고해상도 창을 동시에 녹화하지 않는다. SH14는 한 테이크 동시 양쪽 시점이므로 분리 PC 우선, 동반 화면이 낮은 해상도여도 해당 패널에 필요한 해상도와 UI 가독성을 만족하는지 확인한다. 동일 이벤트의 양쪽 동시 수집이 어려우면 정상 승인에 맞춘 순차 편집 대체를 사용하고 한 경기인 것처럼 합성하지 않는다.
 4. 우선 검수는 준비 전후 실제 UGS/NGO 통신과 게임 단계, 첫 로컬 획득 f2016, 위험 표시, 실제 결과 카드다. 우회로 거리는 압축해 편집하되 성공한 입력 순서를 바꾸지 않는다. 캡처 원본에는 실측 좌표·FOV·시점 소유자·품질·지원면·실제 판정 및 시험 준비를 명시한다. 게임과 개발자 오버레이가 달라져도 편집의 프레임 표와 재테이크 ID는 유지한다.
 
 03의 테이크는 02의 `sourceKey`와 독립적인 `takeId` 연결, 미디어·영수증 SHA-256, 편집 가능 상태와 공개 승인 범위를 이어받는다. 온라인 데이터에는 실제 빌드 식별자와 현장 PCM 경로를 채운다. 동반 피어의 이벤트 순서·시계 오프셋, 승인 시점 전후 실시간 프레임 드롭, SH14 두 패널의 가시 영역을 짧은 샘플에서 먼저 검증한다. [오프라인 실행과 재촬영](TrailerCaptureSystem.md)
 
+실행 도구와 진단 결과는 [라이브 촬영 기록](TrailerGameplayCapture.md)에 기록한다.
+
 ## 기계 처리 계약 · V3-TRAILER-04
+
+SH28 [2340, 2400)은 실제 충격 링과 넉백을 사용한다. 정상 일반 함정의 1·2회 피격과 안전 드롭은 별도 연결 원본으로 기록한다. 실제 충격의 activation revision과 일반 피해·보석 드롭 revision을 구분하고, A의 E 회수까지 소유권 흐름을 확인한다. 연결 원본의 사용 구간은 후속 편집에서 승인한다. [서버 접촉 승인](../../Assets/Game/Gameplay/Runtime/CorridorTrapController.Damage.cs) · [충격 이동](../../Assets/Game/Gameplay/Runtime/GameplayCharacter.Contest.cs)
 
 ### 기획 Manifest와 Capture Manifest
 
 - `TrailerManifest.json` v1은 스토리보드와 같은 0 기반, 시작 포함·끝 제외의 **최종 30fps 프레임**을 사용한다. `sequenceOrder` 순서에 갭/겹침이 없으며 `endFrameExclusive - startFrame = targetDurationFrames`. 영상 전환은 쇼트 슬롯 내부이고 `overlapFrames=0`. 자막과 오디오는 그 위에 독립적으로 놓인다.
-- `edit.sourceSegments`의 `sourceKey`는 Capture Manifest가 실제 파일 및 승인 테이크와 연결한다. `sourceFile=null`과 `trimStatus=PLANNED`는 미촬영 상태다. `inFrame/outFrameExclusive`는 정규화된 **원본 sourceFps 그리드**의 초기 계획값이다. 실제 테이크 승인·동기화 후 실측 인·아웃을 덮어쓰는 별도 편집 바인딩을 만들고 기획 타임라인을 보존한다. 60fps SH02의 120개 원본 프레임은 0.5배 재생 시 120개 마스터 프레임이 된다. 신호나 승인 프레임에 맞출 때 원본 수집 시작 시각은 충분한 pre/post 핸들 안에서 이동한다.
+- `edit.sourceSegments`의 `sourceKey`는 Capture Manifest가 실제 파일 및 승인 테이크와 연결한다. 추적하는 기획 파일의 `sourceFile=null`과 `trimStatus=PLANNED`는 기획 상태를 표시한다. 실제 상태와 PTS·인·아웃은 로컬 `AdaptiveEditInputs.json`과 테이크별 편집 바인딩에서 읽는다. 60fps SH02의 120개 원본 프레임은 0.5배 재생 시 120개 마스터 프레임이 된다. 신호나 승인 프레임에 맞출 때 원본 수집 시작 시각은 기록된 pre/post 핸들 안에서 이동한다.
 - Capture Manifest는 `sourceKey, takeId, status, path, pcmPath, sha256, audioSha256, sourceCommit, exeHash, assemblyHash, captureClass, scenePaths, resolvedAnchorIds, cameraPoses, actorSlotAndAlias, costumeId, matchAlias, phase, localEventFrames, sanitizedServerEventIds, eventClockMap, deviceAndGraphics, devActions, fpsAndTiming, mediaProbe, rightIds, privacyReview, approval`을 기록한다. 시간 매핑 `eventClockMap`에는 영상 첫 PTS와 QPC, 오디오 첫 샘플 QPC와 샘플레이트, 필요 시 NGO 서버 시각과 로컬 관측 시간을 기록한다. 영상에 방 코드·토큰·시험 로그를 구울 근거로 사용하지 않는다.
 - 같은 `sourceKey`의 대체 테이크는 새 `takeId`로 기록하고, 이전 체크섬은 보존하면서 승인 참조만 교체한다. 넘겨받은 미해결 Shot/음원/권리 바인딩은 렌더 입력에서 실패 처리한다. 검토용 임시 렌더에는 임시 화면임을 명시할 수 있다.
 
 ### 편집 순서
 
 1. ffprobe JSON으로 스트림·해상도·시간축·샘플레이트를 확인한다. raw 테이크와 진단표를 읽어 영상 시작/끝·trim·event index를 결정한다. 원본 PTS를 VFR 기준으로 검사한 뒤 CFR working clip을 만든다. `trim`/ `setpts`로 정확한 프레임 수와 시간 0을 얻고, 실제 60fps slow-motion은 `setpts`로 두 배 길이로 펼친다. 온라인 경고·발사·접촉 컷에는 보간이나 프레임 합성을 적용하지 않는다.
-2. 화면 바깥 픽셀만 자르고 전체 화면은 1920×1080으로 맞춘다. 소스의 색 범위·색원색·전달 함수를 읽고 SDR BT.709 제한 범위로 한 번 변환한다. 태그만 바꿔 밝기를 맞춘 것으로 간주하지 않는다. `setsar=1`과 동일 픽셀 포맷·time base로 표준화한다.
-3. SH14는 정규화된 1920×1080 양 소스에서 초기 중앙 `[480,0,960,1080]`를 잘라 A 왼쪽·B 오른쪽에 붙이고 `xstack` 또는 좌우 합성을 사용한다. 실제 승인에 대해 동일 경기 별칭·스테이지·revision과 양쪽 표시 프레임을 확보한다. A의 버튼 다운과 B의 승인 수신을 동등 이벤트로 간주해 무조건 겹치지 않는다. 적절한 첫 동작은 샷 시작 +12f 부근에 표시하고 실제 지연을 유지한 뒤 시계 보정 잔차가 1f를 넘으면 다시 맞추거나 순차 대체한다. 레이블 `A · 송신` / `B · 수신`은 좌우 각 패널 상단 안전 영역에만 배치한다. 좌우 crop을 가로로 옮겨 기믹을 살릴 수 있으며 양쪽 정답·닉네임을 검수한다. A의 현장음만 기본으로 사용해 승인음을 이중 재생하지 않는다.
+2. 실제 원본 해상도를 Capture Manifest와 mediaProbe에 기록한다. 16:9 비율을 유지하며 900p·720p 원본은 Lanczos 공간 리샘플링으로 1920×1080에 맞춘다. 소스의 색 범위·색원색·전달 함수를 읽고 SDR BT.709 제한 범위로 한 번 변환한다. `setsar=1`과 동일 픽셀 포맷·time base로 표준화한다.
+3. SH14는 같은 경기 성채 1단계 revision 2의 실제 A 900p 송신과 B 640×360 수신 원본을 확보했다. 승인한 순차 대안은 A 36f, B 54f이며 첫 입력은 마스터 f1302다. `CompositeBinding.json`의 PTS·QPC와 각 패널의 문양 가림 좌표를 사용한다. 레이블 `A · 송신` / `B · 수신`은 각 화면 상단 안전 영역에 배치한다. A의 실제 현장음과 실측 시계를 함께 사용한다.
 4. SH22의 승인 로컬 첫 표시를 f2016에 매핑하고 그 전 음악 fade-out 종료 f2009, 이후 f2064 재진입을 맞춘다. 목재·하수도·결과 등 큰 이벤트에 동기 검사를 수행한다. SH41은 `#171614` 정지 배경 및 권리가 확인된 활자 카드 120f를 별도 생성한다. 카피는 Manifest 프레임을 사용해 UTF-8 글꼴 렌더 후 alpha 합성한다. 한국어 글리프와 Clean의 타이틀/팀명을 검수한다.
 5. Audio는 48kHz에서 1 마스터 프레임에 1600샘플, 총 5,280,000개/채널 기준이다. `atrim/asetpts`와 fade/volume을 적용한 현장 PCM에 J/L 컷·환경음·음악을 더한다. 소스는 `audio.sourceKey`/자산 기록과 연결하고 cue in/out, gain dB, fades, ducking을 편집 세션에 저장한다. M03은 ffprobe 실측 15.36초라서 단일 발췌로 797f를 채울 수 없다. 최소 두 패스의 반복을 만들고 연결부 6–12f를 청취해 트림한다. 나머지 곡은 필요한 길이 이상의 단일 발췌 후보가 있다. 시작/끝 동기를 비교해 샘플레이트 변환은 한 번만 수행하며 짧은 구간의 승인 시각은 화면과 오디오에서 최대 1f 이내로 맞춘다.
 6. shot 단위 중간본을 순서대로 concat하고 마스터 H.264 `libx264`(High, CRF 18–20 후보), `yuv420p`, AAC 192kb/s 후보 48kHz stereo, `+faststart`로 내보낸다. 검정 시작 12f 페이드, 프레임 3180 카드 진입, f3299 마지막 카드 포함. H.264 인코딩과 AAC 코덱 패딩을 고려해 컨테이너가 제시하는 디코드 구간의 시작/끝과 실제 A/V 길이·정렬을 확인한다. [FFmpeg trim·fps·xstack·loudnorm](https://ffmpeg.org/ffmpeg-filters.html) · [ffprobe](https://ffmpeg.org/ffprobe.html)
@@ -77,6 +81,7 @@ Ryzen 7 4700U, AMD Radeon iGPU, OS 인식 약 7.42GiB, 빌드 메모리 부족 �
 
 - 원본 메타데이터에 고유 프레임 ID, PTS 간격 및 캡처 콜백·Writer 드롭 수를 기록한다. 움직임과 실제 승인 구간의 누락·인접 중복·PTS 역행은 0을 목표로 하고, 정적·의도된 정지 장면과 비교한다. Live 원본에서 연속 66.7ms 이상 공백 또는 프레임 변환 후 2개 이상 같은 움직임 프레임이 연속될 때 리뷰를 요구한다. 최신 분석은 `ffprobe -show_frames`, 원본/정규화 프레임 ID 대조, `framemd5` 및 `freezedetect` 참고 수치와 프레임 육안 확인을 조합한다. 고위험 동작과 SH14, SH22, SH39–40은 구간 안의 승인 프레임 손실이 있으면 해당 원본만 재촬영한다.
 - 시각/오디오 동기 오차는 대표 접점으로 시작·끝 각각 최대 1프레임, 33.34ms. 서버 절대 시각과 실제 화면·오디오에서 관측한 승인 사이 지연을 혼동하지 않는다. 오디오 드리프트, 왜곡, 플립, 감마 변형이나 경고 가독성 저하는 원본 버전과 설정을 변경해 고친다. 최고 PCM 샘플과 디코드 True Peak 및 LUFS-I도 최종 검수한다.
+- 실제 편집 트림에 포함되는 모든 구간의 누락, 반복 프레임, PTS 역행 및 모션 끊김을 검토한다. 워밍업·대기·사용하지 않는 핸들의 공백은 별도 인덱스로 기록할 수 있다. 실제 승인 또는 필요한 핸들이 끊긴 구간은 재촬영한다.
 - 마스터의 실제 디코드 수가 3,300f이고 fps 30/1, 1920×1080, H.264, SDR BT.709, AAC 2ch 48kHz, 가시 길이 110.000초를 확인한다. V3-TRAILER-05에서 실제 재생한 결과로 협동→경쟁, 방향, 소유권, 개인정보·권리, 카피 안전 영역과 청취를 팀 검토한다.
 
 ## 산출물 관리와 Resolve
@@ -87,6 +92,6 @@ Ryzen 7 4700U, AMD Radeon iGPU, OS 인식 약 7.42GiB, 빌드 메모리 부족 �
 | --- | --- |
 | R01–R02 · 02 | SH01/02/10/12 실제 경로 및 시야, 앵커 트랜스폼, 팀 걷기 클립/망토·보폭, 렌더 타이밍·메모리·색 비교. |
 | R03–R05 · 03 | 정상 owner 카메라·지지·UI, 성채 같은 승인과 crop, 회랑 타일/revision 7종, 정상 드롭/재획득과 하수도/합류 PvP 위치. 마커/창 크기에 따라 컷을 확인한다. |
-| R07 · 03 | 실제 1080p 속도와 다운그레이드 대안, 양 피어 비용, 48kHz 싱크, 원본 파일·인/아웃 승인. |
+| R07 · 03 | 1080p·900p·720p 중 실제 대표 Gate와 샷별 검증을 통과한 원본, 양 피어 비용, 48kHz 효과음 동기, 파일 해시 및 실제 인·아웃 승인. |
 | R06 · 04 | 음악의 최종 라이선스 바인딩·BPM/트림/믹스와 노출/색/카피 최종 프레임. |
 | R08 · 05 | 수업 노출 범위·공개 권리 검토 및 채널별 별도 승인. |

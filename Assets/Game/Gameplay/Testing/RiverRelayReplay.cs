@@ -150,6 +150,8 @@ namespace TwinEdge.Gameplay
             var character = player.GetComponent<GameplayCharacter>();
             yield return match.Walk(dock);
             yield return match.Barrier(returning ? "upper-boarding" : "lower-boarding");
+            if (returning && match.RequestsTrailerCut("trailer-solo-rafts"))
+                yield return match.WaitForTrailerRecorder("trailer-solo-rafts");
             int index = returning ? (match.Host ? 1 : 2) : 0;
             for (int attempt = 1; ; attempt++)
             {

@@ -4,6 +4,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using TwinEdge.Levels;
 using TwinEdge.Presentation;
 using Unity.Netcode;
@@ -36,6 +37,7 @@ namespace TwinEdge.Gameplay
         internal bool FirstGemAttempt => Scenario == "Full1" ? !TakesHall : UndergroundLane == 0;
 
         string Partner => Host ? "client" : "host";
+        string TrailerNickname => trailerAlias == null ? null : "Player " + trailerAlias;
         string polePlan, returnPlan, stage, isolatedLink;
         bool screenshots, failed;
         Gamepad gamepad;
@@ -48,8 +50,34 @@ namespace TwinEdge.Gameplay
         ProfilerRecorder gcBytes, drawCalls;
         readonly V3DeveloperLink link = new();
         StreamWriter frameLog;
+        StreamWriter trailerClock;
+        StreamWriter trailerSignalClock;
+        StreamWriter trailerCameraClock;
+        StreamWriter trailerAudioClock;
+        StreamWriter trailerCapeClock;
+        readonly Dictionary<GameplayCharacter, byte> trailerCapeAssignments = new();
+        MaterialPropertyBlock trailerCapeProperties;
+        int trailerFps;
+        long trailerQpcFrequency;
+        string trailerAlias;
+        uint? observedGemRevision;
+        uint? observedActionRevision;
+        FoundationPhase? observedPhase;
+        int trailerSignalStage = -1;
+        int trailerSignalCount = -1;
+        int trailerSignalRevision = -1;
+        internal bool TrailerCapePreview { get; private set; }
+        string[] trailerCuts = Array.Empty<string>();
         readonly FrameTiming[] frameTiming = new FrameTiming[1];
         ValleyConfigV3 valley;
+
+        [DllImport("kernel32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        static extern bool QueryPerformanceCounter(out long value);
+
+        [DllImport("kernel32.dll")]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        static extern bool QueryPerformanceFrequency(out long value);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install()
@@ -62,8 +90,15 @@ namespace TwinEdge.Gameplay
             string back = Arg(args, "-returnPlan");
             string link = Arg(args, "-fullMatchLink");
             string scenario = Arg(args, "-fullScenario") ?? "Full1";
+            string trailerCap = Arg(args, "-trailerProbeFps");
+            string trailerName = Arg(args, "-trailerProbeAlias");
+            bool trailerProbe = args.Contains("-trailerProbeFps") || args.Contains("-trailerProbeAlias");
+            bool trailerCapePreview = args.Contains("-trailerCapePreview");
+            string trailerCutList = Arg(args, "-trailerCuts");
             if (role is not ("host" or "client") || string.IsNullOrWhiteSpace(output) ||
                 scenario is not ("Full1" or "Full2") ||
+                (!trailerProbe && (trailerCapePreview || trailerCutList != null || link is ("trailerCorridor" or "trailerResult" or "trailerLaunch" or "trailerCavern" or "trailerContest"))) ||
+                (trailerProbe && (link == null || trailerCap is not ("30" or "60") || trailerName is not ("A" or "B"))) ||
                 !Path.IsPathFullyQualified(output) || (link != "mountainEntry" && (!File.Exists(pole) || !File.Exists(back))))
             {
                 Debug.LogError("Use -fullMatchRelay host|client, -fullMatchEvidence <absolute directory>, -mountainPolePlan <plan>, and -returnPlan <plan>.");
@@ -79,6 +114,11 @@ namespace TwinEdge.Gameplay
             replay.returnPlan = back;
             replay.isolatedLink = link;
             replay.screenshots = args.Contains("-fullMatchScreenshots");
+            replay.trailerFps = trailerProbe ? int.Parse(trailerCap) : 0;
+            replay.trailerAlias = trailerProbe ? trailerName : null;
+            replay.TrailerCapePreview = trailerCapePreview;
+            if (trailerCutList != null)
+                replay.trailerCuts = trailerCutList.Split(',', StringSplitOptions.RemoveEmptyEntries);
         }
 
         static string Arg(string[] args, string key)
@@ -90,7 +130,32 @@ namespace TwinEdge.Gameplay
         IEnumerator Start()
         {
             Application.runInBackground = true;
-            if (FullIntegration || isolatedLink == "finish") LocalGraphicsSettings.ApplyFullReplayGraphics();
+            if (trailerFps != 0)
+            {
+                if ((Application.platform is not (RuntimePlatform.WindowsPlayer or RuntimePlatform.WindowsEditor)) ||
+                    !QueryPerformanceFrequency(out trailerQpcFrequency) || trailerQpcFrequency <= 0)
+                    throw new InvalidOperationException("The trailer probe requires Windows QPC.");
+                QualitySettings.vSyncCount = 0;
+                Application.targetFrameRate = trailerFps;
+                trailerClock = new StreamWriter(Evidence("trailer-observations.csv")) { AutoFlush = true };
+                trailerClock.WriteLine("alias,observer,reason,stage,qpcTicks,qpcFrequency,unityFrame,ngoServerTime,phase,actionRevision,gemState,gemRevision,gemOwnerSlot,winnerSlot,slot0Cape,slot1Cape");
+                trailerCameraClock = new StreamWriter(Evidence("trailer-camera-observations.csv")) { AutoFlush = true };
+                trailerCameraClock.WriteLine("alias,marker,qpcTicks,qpcFrequency,unityFrame,x,y,z,qx,qy,qz,qw,verticalFov");
+                if (RequestsTrailerCut("trailer-castle-signal"))
+                {
+                    trailerSignalClock = new StreamWriter(Evidence("trailer-signal-observations.csv")) { AutoFlush = true };
+                    trailerSignalClock.WriteLine("alias,observer,event,puzzleStage,signalLength,senderRevision,qpcTicks,qpcFrequency,unityFrame,ngoServerTime");
+                }
+                trailerAudioClock = new StreamWriter(Evidence("trailer-audio-observations.csv")) { AutoFlush = true };
+                trailerAudioClock.WriteLine("cue,qpcTicks,qpcFrequency,unityFrame");
+                if (TrailerCapePreview)
+                {
+                    trailerCapeClock = new StreamWriter(Evidence("trailer-cape-preview.csv")) { AutoFlush = true };
+                    trailerCapeClock.WriteLine("slot,actor,serverCape,displayCape,qpcTicks,qpcFrequency");
+                    trailerCapeProperties = new MaterialPropertyBlock();
+                }
+            }
+            else if (FullIntegration || isolatedLink == "finish") LocalGraphicsSettings.ApplyFullReplayGraphics();
             else Application.targetFrameRate = 60;
             Application.logMessageReceived += ObserveLog;
             InputSystem.settings = Instantiate(InputSystem.settings);
@@ -106,6 +171,14 @@ namespace TwinEdge.Gameplay
                 $"{SystemInfo.graphicsDeviceType} {SystemInfo.graphicsDeviceName} | {Screen.width}x{Screen.height} | " +
                 $"scenario={Scenario} quality={LocalGraphicsSettings.Quality} cap={Application.targetFrameRate} " +
                 $"vsync={QualitySettings.vSyncCount}\n");
+            if (trailerFps != 0)
+            {
+                var pipeline = GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+                var buses = Enum.GetValues(typeof(TwinEdge.Audio.AudioService.VolumeBus)).Cast<TwinEdge.Audio.AudioService.VolumeBus>();
+                string volumes = string.Join(",", buses.Select(bus => $"{bus}={TwinEdge.Audio.AudioService.GetVolumePercent(bus)}"));
+                File.WriteAllText(Evidence("trailer-local-settings.txt"), FormattableString.Invariant(
+                    $"renderScale={pipeline?.renderScale:R} ssao={LocalGraphicsSettings.Ssao} volume={volumes}\n"));
+            }
             var finishObject = default(GameObject);
             yield return Until(() => (finishObject = GameObject.Find("V3 Summit Finish")) != null, "level loaded", 90);
             var finish = finishObject.GetComponent<BoxCollider>();
@@ -115,7 +188,7 @@ namespace TwinEdge.Gameplay
             string roomFile = Path.Combine(Output, "room.txt");
             if (Host)
             {
-                var task = bootstrap.sessions.CreateRoomAsync();
+                var task = bootstrap.sessions.CreateRoomAsync(TrailerNickname);
                 yield return Until(() => task.IsCompleted, "Relay create request completed", 90);
                 Require(bootstrap.sessions.HasSession && Game.Phase == FoundationPhase.WaitingForPlayers,
                     "Host relay lobby is waiting for the second player");
@@ -125,7 +198,7 @@ namespace TwinEdge.Gameplay
             else
             {
                 yield return Until(() => File.Exists(roomFile), "Host published room code", 105);
-                var task = bootstrap.sessions.JoinRoomAsync(File.ReadAllText(roomFile));
+                var task = bootstrap.sessions.JoinRoomAsync(File.ReadAllText(roomFile), TrailerNickname);
                 yield return Until(() => task.IsCompleted, "Relay join request completed", 90);
                 Require(bootstrap.sessions.HasSession, "Client joined Relay");
             }
@@ -308,6 +381,107 @@ namespace TwinEdge.Gameplay
         {
             stage = label;
             Record("begin");
+            RecordTrailerObservation("stage");
+            RecordTrailerCameraPose(label);
+        }
+
+        internal IEnumerator WaitForTrailerRecorder(string label, bool bothPeers = true)
+        {
+            if (bothPeers) yield return Barrier(label);
+            else File.WriteAllText(Evidence(label + "-ready.txt"), State());
+            yield return Until(() => File.Exists(Path.Combine(Output, label + "-recording.txt")),
+                "external trailer gate recorder ready", 60);
+            RecordTrailerCameraPose(label);
+        }
+
+        void RecordTrailerCameraPose(string label)
+        {
+            if (trailerCameraClock == null) return;
+            var camera = Camera.main;
+            if (!camera || !QueryPerformanceCounter(out long qpc)) return;
+            var position = camera.transform.position;
+            var rotation = camera.transform.rotation;
+            trailerCameraClock.WriteLine(FormattableString.Invariant(
+                $"{trailerAlias},{label},{qpc},{trailerQpcFrequency},{Time.frameCount},{position.x:R},{position.y:R},{position.z:R},{rotation.x:R},{rotation.y:R},{rotation.z:R},{rotation.w:R},{camera.fieldOfView:R}"));
+        }
+
+        internal bool RequestsTrailerCut(string label) => Array.IndexOf(trailerCuts, label) >= 0;
+
+        internal IEnumerator WaitForRequestedTrailerCut(string label)
+        {
+            if (RequestsTrailerCut(label)) yield return WaitForTrailerRecorder(label);
+        }
+
+        void LateUpdate()
+        {
+            if (trailerClock == null || !Manager || !Manager.IsListening || !Game) return;
+            if (TrailerCapePreview) PreviewTrailerCapes();
+            if (trailerSignalClock != null)
+            {
+                var castle = CastleGameplay.Current;
+                if (castle && castle.IsSpawned && castle.Stage == 0) RecordTrailerSignal(castle, "replicated-observation");
+            }
+            var gem = GemOwnership.Current;
+            if (observedPhase == Game.Phase && observedActionRevision == Game.ActionRevision &&
+                observedGemRevision == gem?.Revision) return;
+            RecordTrailerObservation("replicated-state");
+        }
+
+        internal void RecordTrailerSignal(CastleGameplay castle, string eventName)
+        {
+            if (trailerSignalClock == null || castle.Stage != 0) return;
+            int stage = castle.Stage;
+            int count = CastleGameplay.SignalLength(castle.Signal);
+            int revision = castle.RoomProgress(CastleRole.A).Revision;
+            if (eventName == "replicated-observation")
+            {
+                if (trailerSignalStage == stage && trailerSignalCount == count && trailerSignalRevision == revision) return;
+                trailerSignalStage = stage;
+                trailerSignalCount = count;
+                trailerSignalRevision = revision;
+            }
+            if (!QueryPerformanceCounter(out long ticks)) throw new InvalidOperationException("Windows QPC failed.");
+            trailerSignalClock.WriteLine(FormattableString.Invariant(
+                $"{trailerAlias},{Role},{eventName},{stage},{count},{revision},{ticks},{trailerQpcFrequency},{Time.frameCount},{Manager.ServerTime.Time:R}"));
+        }
+
+        void PreviewTrailerCapes()
+        {
+            int localSlot = Host ? 0 : 1;
+            foreach (var obj in Manager.SpawnManager.SpawnedObjectsList)
+            {
+                if (!obj.IsPlayerObject || !obj.TryGetComponent(out GameplayCharacter actor) ||
+                    actor.LobbySlot is not (0 or 1) || actor.CapeColorIndex >= GameplayCharacter.CapeColorCount ||
+                    !actor.CapeRenderer) continue;
+                if (trailerCapeAssignments.TryGetValue(actor, out byte previous) && previous == actor.CapeColorIndex) continue;
+                bool isA = (actor.LobbySlot == localSlot) == (trailerAlias == "A");
+                byte displayCape = isA ? (byte)0 : (byte)3;
+                GameplayCharacter.ApplyCapeAppearance(actor.CapeRenderer, trailerCapeProperties, displayCape);
+                trailerCapeAssignments[actor] = actor.CapeColorIndex;
+                if (QueryPerformanceCounter(out long ticks))
+                    trailerCapeClock.WriteLine($"{actor.LobbySlot},{(isA ? "A" : "B")},{actor.CapeColorIndex},{displayCape},{ticks},{trailerQpcFrequency}");
+            }
+        }
+
+        void RecordTrailerObservation(string reason)
+        {
+            if (trailerClock == null || !Manager || !Manager.IsListening || !Game) return;
+            if (!QueryPerformanceCounter(out long ticks)) throw new InvalidOperationException("Windows QPC failed.");
+            var gem = GemOwnership.Current;
+            observedPhase = Game.Phase;
+            observedActionRevision = Game.ActionRevision;
+            observedGemRevision = gem?.Revision;
+            int slot0Cape = -1, slot1Cape = -1, gemSlot = -1, winnerSlot = -1;
+            foreach (var obj in Manager.SpawnManager.SpawnedObjectsList)
+            {
+                if (!obj.IsPlayerObject || !obj.TryGetComponent(out GameplayCharacter actor)) continue;
+                if (actor.LobbySlot == 0) slot0Cape = actor.CapeColorIndex;
+                if (actor.LobbySlot == 1) slot1Cape = actor.CapeColorIndex;
+                if (gem != null && gem.State == GemState.Carried && gem.Owner == actor.OwnerClientId) gemSlot = actor.LobbySlot;
+                if (Game.HasWinner && Game.WinnerClientId == actor.OwnerClientId) winnerSlot = actor.LobbySlot;
+            }
+            trailerClock.WriteLine(FormattableString.Invariant(
+                $"{trailerAlias},{Role},{reason},{stage},{ticks},{trailerQpcFrequency},{Time.frameCount},{Manager.ServerTime.Time:R},{observedPhase},{observedActionRevision},{gem?.State},{observedGemRevision},{gemSlot},{winnerSlot},{slot0Cape},{slot1Cape}"));
         }
 
         T CreateDriver<T>() where T : MonoBehaviour
@@ -344,6 +518,31 @@ namespace TwinEdge.Gameplay
 
         IEnumerator ReplayLink(BoxCollider finish)
         {
+            if (isolatedLink == "trailerCorridor")
+            {
+                yield return CreateDriver<CastleRelayReplay>().ReplayFromGate(this, returnStations: true);
+                yield break;
+            }
+            if (isolatedLink == "trailerCavern")
+            {
+                yield return CreateDriver<CastleRelayReplay>().ReplayFromGate(this, cavernStation: true);
+                yield break;
+            }
+            if (isolatedLink == "trailerResult")
+            {
+                yield return ReplayTrailerResult(finish);
+                yield break;
+            }
+            if (isolatedLink == "trailerLaunch")
+            {
+                yield return ReplayTrailerLaunch();
+                yield break;
+            }
+            if (isolatedLink == "trailerContest")
+            {
+                yield return ReplayTrailerContest(finish);
+                yield break;
+            }
             int slot = Host ? 0 : 1;
             var river = RiverGameplay.Current;
             var bridge = BridgeGameplay.Current;
@@ -438,14 +637,18 @@ namespace TwinEdge.Gameplay
                     var riverReplay = CreateDriver<RiverRelayReplay>();
                     yield return Segment("isolated-river-outbound", riverReplay.ReplayCrossing(this, false));
                     var gem = GemOwnership.Current;
+                    bool soloRafts = RequestsTrailerCut("trailer-solo-rafts");
                     if (Host)
                     {
                         Require(Game.AdvanceFoundation(FoundationPhase.SealPending), "isolated downstream seal setup");
-                        gem.UnlockServer(Player.transform.position + Vector3.forward * .7f + Vector3.up * .65f);
+                        Vector3 pickupFeet = soloRafts
+                            ? Manager.ConnectedClientsList.Single(client => client.ClientId != Player.OwnerClientId).PlayerObject.transform.position
+                            : Player.transform.position;
+                        gem.UnlockServer(pickupFeet + Vector3.forward * .7f + Vector3.up * .65f);
                     }
                     yield return Until(() => gem.State == GemState.Available, "isolated dock gem available");
                     yield return Barrier("isolated-dock-gem");
-                    if (Host) yield return Tap(Key.E);
+                    if (Host != soloRafts) yield return Tap(Key.E);
                     yield return Until(() => Game.Phase == FoundationPhase.Return && Game.AcceptsGameplay,
                         "E pickup starts downstream fixture");
                     yield return Segment("isolated-river-return", riverReplay.ReplayCrossing(this, true));
@@ -454,22 +657,174 @@ namespace TwinEdge.Gameplay
             }
         }
 
+        IEnumerator ReplayTrailerResult(BoxCollider finish)
+        {
+            // Same isolated pickup eligibility as the existing network result station.
+            var marker = FindObjectsByType<LevelMarker>(FindObjectsSortMode.None)
+                .Single(item => item.id == "Mountain.V3.ReturnFinish");
+            var station = marker.transform.position + Vector3.forward * 8.9f;
+            var side = Vector3.right * (Host ? -1.1f : 1.1f);
+            Player.PlaceAtOwner(V3GameplayBootstrap.SafeGround(station + side), Quaternion.Euler(0, 180, 0));
+            yield return Barrier("trailer-result-placement");
+            var gem = GemOwnership.Current;
+            if (Host)
+            {
+                Require(Game.AdvanceFoundation(FoundationPhase.SealPending), "trailer result fixture seal precondition");
+                gem.UnlockServer(V3GameplayBootstrap.SafeGround(station) + Vector3.up * .65f);
+            }
+            yield return Until(() => gem.State == GemState.Available, "trailer result fixture gem available");
+            MarkStage("trailer-result-prepared");
+            yield return WaitForTrailerRecorder("trailer-result");
+            if (Host) yield return Tap(Key.E);
+            yield return Until(() => Game.Phase == FoundationPhase.Return && Game.AcceptsGameplay &&
+                gem.State == GemState.Carried, "real E pickup opened Return at the fixture");
+            yield return new WaitForSecondsRealtime(5);
+            if (Host)
+            {
+                yield return Walk(finish.bounds.center, .45f, false,
+                    () => finish.bounds.Contains(Player.transform.position + Vector3.up * .3f));
+            }
+            yield return Until(() => Game.Phase == FoundationPhase.Finished && Game.HasWinner,
+                "server approved grounded summit finish");
+            Require(Game.WinnerClientId == gem.Owner && Game.WinnerClientId == NetworkManager.ServerClientId,
+                "trailer result winner is the verified host carrier");
+            MarkStage("trailer-result-confirmed");
+        }
+
+        IEnumerator ReplayTrailerLaunch()
+        {
+            var entry = MountainReturnRelaySmoke.ReplayEntry(returnPlan);
+            var start = entry + (Host ? Vector3.right * 4 : Vector3.zero);
+            Player.PlaceAtOwner(V3GameplayBootstrap.SafeGround(start), Quaternion.identity);
+            yield return Barrier("trailer-launch-placement");
+            var gem = GemOwnership.Current;
+            if (Host)
+            {
+                Require(Game.AdvanceFoundation(FoundationPhase.SealPending), "isolated launch seal setup");
+                gem.UnlockServer(entry + Vector3.forward * .7f + Vector3.up * .65f);
+            }
+            yield return Until(() => gem.State == GemState.Available, "isolated launch pickup eligibility");
+            if (!Host) yield return Tap(Key.E);
+            ulong carrier = Host ? Manager.ConnectedClientsIds.Single(id => id != Player.OwnerClientId) : Player.OwnerClientId;
+            yield return Until(() => Game.Phase == FoundationPhase.Return && Game.AcceptsGameplay &&
+                gem.State == GemState.Carried && gem.Owner == carrier,
+                "ordinary B pickup releases the isolated launch input");
+            yield return WaitForTrailerRecorder("trailer-mountain-launch");
+            if (!Host) yield return CreateDriver<MountainReturnRelaySmoke>().ReplayFromSummit(this, returnPlan, firstLegOnly: true);
+            yield return Barrier("trailer-mountain-launch-landed");
+            MarkStage("trailer-mountain-launch-landed");
+        }
+
+        IEnumerator ReplayTrailerContest(BoxCollider finish)
+        {
+            const string strike = "trailer-pvp-strike";
+            const string resist = "trailer-pvp-resist";
+            const string toss = "trailer-pvp-throw";
+            bool resistance = RequestsTrailerCut(resist);
+            bool throwTake = RequestsTrailerCut(toss);
+            string requested = strike;
+            if (resistance) requested = resist;
+            if (throwTake) requested = toss;
+
+            var other = Manager.SpawnManager.SpawnedObjectsList.Single(item =>
+                item.IsPlayerObject && item.OwnerClientId != Player.OwnerClientId).GetComponent<GameplayCharacter>();
+            var carrier = Host ? Player.GetComponent<GameplayCharacter>() : other;
+            var rival = Host ? other : Player.GetComponent<GameplayCharacter>();
+            var arena = V3GameplayBootstrap.SafeGround(finish.transform.position + Vector3.forward * 11);
+            var station = V3GameplayBootstrap.SafeGround(arena + Vector3.right * (Host ? -.825f : .825f));
+            Player.PlaceAtOwner(station, Quaternion.Euler(0, Host ? 90 : -90, 0));
+            yield return Barrier("trailer-contest-placed");
+
+            var gem = GemOwnership.Current;
+            if (Host)
+            {
+                Require(Game.AdvanceFoundation(FoundationPhase.SealPending), "isolated contest gem eligibility");
+                gem.UnlockServer(arena + Vector3.up * .65f);
+            }
+            yield return Until(() => gem.State == GemState.Available, "isolated contest gem available");
+            if (Host) yield return Tap(Key.E);
+            yield return Until(() => gem.State == GemState.Carried && gem.Owner == carrier.OwnerClientId &&
+                Game.Phase == FoundationPhase.Return && Game.AcceptsGameplay, "normal A pickup and Return entry");
+
+            if (requested == strike) yield return WaitForTrailerRecorder(strike);
+            if (!Host)
+            {
+                var mouse = InputSystem.AddDevice<Mouse>();
+                try
+                {
+                    InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
+                    yield return new WaitForSeconds(.08f);
+                    InputSystem.QueueStateEvent(mouse, new MouseState());
+                    yield return null;
+                }
+                finally { InputSystem.RemoveDevice(mouse); }
+            }
+            yield return Until(() => carrier.ControlledUntilForTest > 0 && gem.State == GemState.Dropped,
+                "B's normal strike damaged A and dropped the held gem");
+            MarkStage("trailer-pvp-dropped");
+            if (requested == strike)
+            {
+                yield return new WaitForSeconds(2);
+                if (!Host) yield return Tap(Key.E);
+                yield return Until(() => gem.State == GemState.Carried && gem.Owner == rival.OwnerClientId,
+                    "B acquired the actual dropped gem with E");
+                MarkStage("trailer-pvp-b-pickup");
+                yield break;
+            }
+
+            yield return Until(() => Manager.ServerTime.Time > carrier.ControlledUntilForTest && carrier.HasGround(),
+                "A recovered from ordinary hit");
+            yield return Walk(station, .16f, false);
+            yield return WaitForTrailerRecorder(requested);
+            if (!Host) yield return Tap(Key.F);
+            yield return Until(() => rival.HeldForTest == carrier.OwnerClientId && carrier.HolderForTest == rival.OwnerClientId,
+                "normal grab replicated on both peers");
+            MarkStage("trailer-pvp-grab");
+            if (resistance)
+            {
+                yield return new WaitForSeconds(.4f);
+                if (Host)
+                    for (int i = 0; i < 8; i++) yield return Tap(Key.F);
+            }
+            else
+            {
+                yield return Until(() => rival.ChargeForTest >= .6f, "normal throw charge");
+                if (!Host) yield return Tap(Key.F);
+            }
+            yield return Until(() => rival.HeldForTest == ulong.MaxValue && carrier.HolderForTest == ulong.MaxValue,
+                "normal grab release replicated");
+            MarkStage(resistance ? "trailer-pvp-resist-released" : "trailer-pvp-throw-released");
+        }
+
         IEnumerator ReplayIsolatedFinish(BoxCollider finish)
         {
             var bridge = CreateDriver<BridgeRelaySmoke>();
             yield return Segment("isolated-bridge-outbound", bridge.ReplayOutbound(this));
             stage = "isolated-gem-setup";
             var gem = GemOwnership.Current;
+            bool carryWithB = RequestsTrailerCut("trailer-bridge-collapse");
             if (Host)
             {
                 Require(Game.AdvanceFoundation(FoundationPhase.SealPending), "isolated seal setup");
-                gem.UnlockServer(Player.transform.position + Vector3.forward * .8f + Vector3.up * .65f);
-                yield return new WaitForSeconds(.25f);
+                Vector3 pickupFeet = carryWithB
+                    ? Manager.ConnectedClientsList.Single(client => client.ClientId != Player.OwnerClientId).PlayerObject.transform.position
+                    : Player.transform.position;
+                gem.UnlockServer(pickupFeet + Vector3.forward * .8f + Vector3.up * .65f);
+                if (!carryWithB)
+                {
+                    yield return new WaitForSeconds(.25f);
+                    yield return Tap(Key.E);
+                }
+            }
+            if (!Host && carryWithB)
+            {
+                yield return Until(() => gem.State == GemState.Available, "isolated bridge pickup eligibility");
                 yield return Tap(Key.E);
             }
             yield return Until(() => Game.Phase == FoundationPhase.Return && gem.State == GemState.Carried,
                 "E took the fixture gem at Canyon");
             yield return Until(() => Game.AcceptsGameplay, "Return presentation releases play");
+            if (carryWithB) yield return WaitForTrailerRecorder("trailer-bridge-collapse");
             yield return ReplayBridgeReturn(bridge, "isolated-bridge-return");
             yield return ReplayFinish(finish);
         }
@@ -702,6 +1057,10 @@ namespace TwinEdge.Gameplay
             started = false;
             File.WriteAllText(Evidence("isolated-link-pass.txt"), State());
             yield return Barrier("isolated-pass");
+            if (trailerFps != 0 && Game.Phase == FoundationPhase.Finished)
+                yield return new WaitForSecondsRealtime(26);
+            else if (isolatedLink is "trailerLaunch" or "trailerContest")
+                yield return new WaitForSecondsRealtime(15);
             Application.Quit(0);
         }
 
@@ -736,6 +1095,14 @@ namespace TwinEdge.Gameplay
 
         void ObserveLog(string message, string stack, LogType type)
         {
+            const string audioPrefix = "AUDIO_PLAY ";
+            if (trailerAudioClock != null && message.StartsWith(audioPrefix, StringComparison.Ordinal))
+            {
+                int stop = message.IndexOf(' ', audioPrefix.Length);
+                if (stop > audioPrefix.Length && QueryPerformanceCounter(out long ticks))
+                    trailerAudioClock.WriteLine(FormattableString.Invariant(
+                        $"{message.Substring(audioPrefix.Length, stop - audioPrefix.Length)},{ticks},{trailerQpcFrequency},{Time.frameCount}"));
+            }
             if (failed || type is not (LogType.Exception or LogType.Assert)) return;
             failed = true;
             if (Keyboard != null) Keys();
@@ -754,6 +1121,16 @@ namespace TwinEdge.Gameplay
         {
             Application.logMessageReceived -= ObserveLog;
             frameLog?.Dispose();
+            trailerClock?.Dispose();
+            trailerSignalClock?.Dispose();
+            trailerCameraClock?.Dispose();
+            trailerAudioClock?.Dispose();
+            trailerCapeClock?.Dispose();
+            foreach (var actor in trailerCapeAssignments.Keys)
+            {
+                if (actor && actor.CapeRenderer)
+                    GameplayCharacter.ApplyCapeAppearance(actor.CapeRenderer, trailerCapeProperties, actor.CapeColorIndex);
+            }
             gcBytes.Dispose();
             drawCalls.Dispose();
         }

@@ -13,6 +13,20 @@
   "height": 1080,
   "fps": 30,
   "aspectRatio": "16:9",
+  "liveSourcePolicy": {
+    "dimensions": [
+      [1920, 1080],
+      [1600, 900],
+      [1280, 720]
+    ],
+    "resampleToMaster": "lanczos",
+    "recordSourceDimensions": true,
+    "validateActualEditRange": true,
+    "interpolateMotion": false,
+    "compositeCompanionDimensions": [
+      [640, 360]
+    ]
+  },
   "container": "mp4",
   "video": {
     "codec": "h264",
@@ -52,22 +66,22 @@
     "pole": {
       "provenance": "saved",
       "reference": "Mountain.V3.Start; runtime 32m 양끝 그립",
-      "poseStatus": "UNRESOLVED"
+      "poseStatus": "CAPTURE_VIEW_VERIFIED"
     },
     "poleRoute": {
       "provenance": "mixed",
       "reference": "Mountain.V3.Peak_01~27; MountainPolePlan에서 유효 교대 접점 선택",
-      "poseStatus": "UNRESOLVED"
+      "poseStatus": "CAPTURE_VIEW_VERIFIED"
     },
     "timber": {
       "provenance": "saved",
       "reference": "Mountain.V3.Final + Valley.V3.TimberSupply",
-      "poseStatus": "UNRESOLVED"
+      "poseStatus": "CAPTURE_VIEW_VERIFIED"
     },
     "bridge": {
       "provenance": "mixed",
       "reference": "Valley.V3.BridgeEntrance / Valley.V3.OppositeCliff + BridgePlankV3.socket",
-      "poseStatus": "UNRESOLVED"
+      "poseStatus": "CAPTURE_VIEW_VERIFIED"
     },
     "canyon": {
       "provenance": "saved",
@@ -77,7 +91,7 @@
     "river": {
       "provenance": "mixed",
       "reference": "Valley.V3.LowerBoarding / Valley.V3.LowerCombinedRaft + RiverGameplay 좌석·장애물",
-      "poseStatus": "UNRESOLVED"
+      "poseStatus": "CAPTURE_VIEW_VERIFIED"
     },
     "castleFront": {
       "provenance": "saved",
@@ -87,67 +101,67 @@
     "castleRooms": {
       "provenance": "mixed",
       "reference": "CastleInterior / FortressConfig.rooms / CastleGameplay 송신·수신 Station",
-      "poseStatus": "UNRESOLVED"
+      "poseStatus": "CAPTURE_VIEW_VERIFIED"
     },
     "castlePads": {
       "provenance": "runtime",
       "reference": "CastleGameplay.Action.Pad와 서버 진행 및 상판 pose",
-      "poseStatus": "UNRESOLVED"
+      "poseStatus": "CAPTURE_VIEW_VERIFIED"
     },
     "castleDoor": {
       "provenance": "mixed",
       "reference": "UndergroundAccess + CastleGameplay.DeveloperDoor(slot) / 실제 키패드 Station",
-      "poseStatus": "UNRESOLVED"
+      "poseStatus": "CAPTURE_VIEW_VERIFIED"
     },
     "cavernStart": {
       "provenance": "mixed",
       "reference": "UndergroundCavern / Cavern entry deck surfaces + UndergroundGameplay A0/B0",
-      "poseStatus": "UNRESOLVED"
+      "poseStatus": "CAPTURE_VIEW_VERIFIED"
     },
     "cavernLanes": {
       "provenance": "mixed",
       "reference": "UndergroundCavern + UndergroundGameplay 승인 발판 그룹",
-      "poseStatus": "UNRESOLVED"
+      "poseStatus": "CAPTURE_VIEW_VERIFIED"
     },
     "seal": {
       "provenance": "mixed",
       "reference": "JointSealLanding / SealInteractionA / SealInteractionB + 승인된 gem pose",
-      "poseStatus": "UNRESOLVED"
+      "poseStatus": "CAPTURE_VIEW_VERIFIED"
     },
     "hall": {
       "provenance": "mixed",
       "reference": "Trap Corridor V3 (isolated) 저장 루트 + TrapCorridorLayoutV3.tiles 및 서버 발동 revision",
-      "poseStatus": "UNRESOLVED"
+      "poseStatus": "CAPTURE_VIEW_VERIFIED"
     },
     "sewer": {
       "provenance": "mixed",
       "reference": "Stone Sewer V3 (isolated) / Sewer entry / Sewer endpoint + CastleGameplay 문양 Station",
-      "poseStatus": "UNRESOLVED"
+      "poseStatus": "CAPTURE_VIEW_VERIFIED"
     },
     "contest": {
       "provenance": "runtime",
       "reference": "남쪽 합류→실제 PvP 허용 평지; production zone 조회와 contestRegions 참고",
-      "poseStatus": "UNRESOLVED"
+      "poseStatus": "CAPTURE_VIEW_VERIFIED"
     },
     "solo": {
       "provenance": "mixed",
       "reference": "Valley.V3.UpperBoarding / Valley.V3.UpperIndividualRaft-1 / Valley.V3.UpperIndividualRaft1 + RiverGameplay",
-      "poseStatus": "UNRESOLVED"
+      "poseStatus": "CAPTURE_VIEW_VERIFIED"
     },
     "bridgeReturn": {
       "provenance": "mixed",
       "reference": "BridgeGameplay.DeveloperReturnApproach(slot) + 실제 불안정 BridgePlankV3 ID",
-      "poseStatus": "UNRESOLVED"
+      "poseStatus": "CAPTURE_VIEW_VERIFIED"
     },
     "launch": {
       "provenance": "mixed",
       "reference": "Mountain.V3.Final + 실제 초록 예측 링의 지원 봉우리",
-      "poseStatus": "UNRESOLVED"
+      "poseStatus": "CAPTURE_VIEW_VERIFIED"
     },
     "finish": {
       "provenance": "mixed",
       "reference": "Mountain.V3.ReturnFinish / Mountain.V3.TrailEntrance + 서버 결과",
-      "poseStatus": "UNRESOLVED"
+      "poseStatus": "CAPTURE_VIEW_VERIFIED"
     },
     "none": {
       "provenance": "editorial",
@@ -525,7 +539,7 @@
         "verticalFovDegrees": 60,
         "movement": "A 후방→그립 접근 시 짧은 마우스 팬",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "가까운 끝 E로 잡기",
@@ -620,7 +634,7 @@
         "verticalFovDegrees": 60,
         "movement": "A 후방→회전 궤적을 수평 팬",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "유효 지지에서 Pivot 이동",
@@ -715,7 +729,7 @@
         "verticalFovDegrees": 60,
         "movement": "B의 착지 방향→지면과 두 손",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "지지 유지 후 E 역할 교대에 참여",
@@ -808,7 +822,7 @@
         "verticalFovDegrees": 60,
         "movement": "새 회전 담당 A 방향→마우스로 목표 능선 쪽을 보여 줌",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "교대 뒤 회전·고도 조절",
@@ -901,7 +915,7 @@
         "verticalFovDegrees": 60,
         "movement": "A 후방 사선→이동 축 옆을 보도록 팬",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "목재 한쪽을 들고 이동",
@@ -994,7 +1008,7 @@
         "verticalFovDegrees": 60,
         "movement": "A 어깨 뒤→소켓과 널빤지",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "설치 범위에서 E 승인 유도",
@@ -1087,7 +1101,7 @@
         "verticalFovDegrees": 60,
         "movement": "B 후방→A와 반대 절벽",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "앞에서 완성 다리 횡단",
@@ -1269,7 +1283,7 @@
         "verticalFovDegrees": 60,
         "movement": "A 탑승 카메라→옆 사선에서 두 노·장애물",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "탑승 후 W로 노젓기",
@@ -1452,7 +1466,7 @@
         "verticalFovDegrees": 60,
         "movement": "A 후방→빈 방의 경계와 역할 HUD",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "빈 A방으로 진입",
@@ -1546,7 +1560,7 @@
         "verticalFovDegrees": 65,
         "movement": "왼쪽 A 송신기→버튼",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "정답 문양 중 한 항목을 유효 E로 송신",
@@ -1703,7 +1717,7 @@
         "verticalFovDegrees": 58,
         "movement": "B 어깨 뒤→발판 상판",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "A방에서 대응 입력 진행",
@@ -1796,7 +1810,7 @@
         "verticalFovDegrees": 65,
         "movement": "B 눈 높이→키패드 uGUI→열린 문",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "먼저 정상 번호 승인, 문 앞에서 대기 후 통과",
@@ -1890,7 +1904,7 @@
         "verticalFovDegrees": 60,
         "movement": "B 뒤→A0/B0와 첫 스위치",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "A0에 올라 A 경로 선택 후 A0 스위치",
@@ -1983,7 +1997,7 @@
         "verticalFovDegrees": 60,
         "movement": "B 뒤→A가 연 경로의 발판과 용암",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "승인 스위치 위치에 남아 있음",
@@ -2076,7 +2090,7 @@
         "verticalFovDegrees": 60,
         "movement": "A 후방→B의 스위치 방향→A 착지점",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "B가 활성화한 다음 그룹을 점프",
@@ -2169,7 +2183,7 @@
         "verticalFovDegrees": 58,
         "movement": "A 등 뒤 정지→두 봉인 자리",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "자기 지점 E 후 범위 유지",
@@ -2264,7 +2278,7 @@
         "verticalFovDegrees": 58,
         "movement": "A 고정 어깨 너머→제단 VFX",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "자리에 머물고 해제 후 보석 쪽을 향함",
@@ -2359,7 +2373,7 @@
         "verticalFovDegrees": 52,
         "movement": "A가 접근한 어깨 뒤→보석과 손 근처",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "유효 거리에서 첫 E로 소유권 획득",
@@ -2455,7 +2469,7 @@
         "verticalFovDegrees": 60,
         "movement": "A 후방→전조 바닥과 붉은 활성면",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "분기 후 전조 타일 옆 정상 바닥으로 회피",
@@ -2551,7 +2565,7 @@
         "verticalFovDegrees": 60,
         "movement": "활성 화염 옆 A 사선 후방→진행 방향",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "전조 밖 옆 칸 질주",
@@ -2647,7 +2661,7 @@
         "verticalFovDegrees": 60,
         "movement": "A 사선 후방→저장 발사구와 타일 옆 길",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "궤적을 옆으로 피해 지나감",
@@ -2741,7 +2755,7 @@
         "verticalFovDegrees": 60,
         "movement": "A 후방 위쪽→머리 위 낙하체와 바닥 위험",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "낙하 범위를 피해 이동",
@@ -2835,7 +2849,7 @@
         "verticalFovDegrees": 60,
         "movement": "A 후방 살짝 아래로 팬→사라진 지원과 옆 정상 타일",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "지원 상실 직전 옆 안전 타일로 이동",
@@ -2913,7 +2927,7 @@
       "startFrame": 2340,
       "endFrameExclusive": 2400,
       "durationFrames": 60,
-      "purpose": "보석 소유의 취약함을 실제 피해로 증명",
+      "purpose": "실제 충격 링과 넉백을 보여주고, 별도 일반 피해 승인으로 보석 소유의 취약함을 표현",
       "captureClass": "LIVE_GAMEPLAY",
       "zone": "회랑 충격 타일",
       "scenes": [
@@ -2924,19 +2938,19 @@
       "camera": {
         "type": "Third-person Gameplay + Fast Action Cut",
         "start": "A 후방",
-        "end": "충격판·보석의 안전 드롭",
+        "end": "충격 링·밀려난 A",
         "lookTarget": "발 주변",
         "verticalFovDegrees": 60,
-        "movement": "A 후방→충격판·보석의 안전 드롭",
+        "movement": "A 후방→충격 링·밀려난 A",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
-        "A": "보석을 든 채 실제 충격 피해→보석 상실",
+        "A": "보석을 든 채 실제 충격 넉백; 별도 정상 일반 함정 피격에서 보석 드롭",
         "B": "하수도 쪽 화면 밖"
       },
       "phase": "Return",
-      "mechanicState": "실제 피해/충격 및 gem revision, 유효 안전 표면",
+      "mechanicState": "충격 타일·epoch·activation revision; 별도 일반 피해 및 gem drop revision",
       "input": "A WASD; 개발 무적 끔",
       "developerSetup": {
         "reuse": "corridorDamage 참고 / 정상 회랑",
@@ -2956,7 +2970,7 @@
         "requiredWorldFx": true
       },
       "audio": {
-        "sfx": "충격·피격·GemDrop",
+        "sfx": "실제 충격음; 별도 연결 원본의 피격음·GemDrop",
         "audioSource": "capturePcm",
         "sourceKey": "SH28_MAIN",
         "gainDb": 0,
@@ -2991,9 +3005,9 @@
         },
         "composite": null
       },
-      "success": "피격과 내려놓인 보석이 같은 승인에서 보임",
-      "fallback": "다른 1회 승인 회랑 피해로 안전 드롭; 충격은 앞 인서트 재배정",
-      "risk": "보호·세 번째 피격은 다른 경로",
+      "success": "충격 링과 A의 넉백이 보임. 연결 원본에서 정상 일반 피해 승인과 그로 인한 드롭을 관측",
+      "fallback": "다른 실제 충격 타일을 재촬영. 같은 60f 슬롯에서 별도 일반 피해 연결 원본을 후속 편집 검토",
+      "risk": "충격과 보석 드롭 사이에 인과를 만들지 않음. 보호·세 번째 피격·붕괴는 별도 경로",
       "unresolvedRequirementIds": [
         "R03",
         "R05",
@@ -3023,7 +3037,7 @@
         "verticalFovDegrees": 60,
         "movement": "A 후방→회피 각에서 회전 축과 옆 지지",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "보호 해제 후 E 재획득 기록을 확보하고, 화면에서는 칼날 회피",
@@ -3117,7 +3131,7 @@
         "verticalFovDegrees": 65,
         "movement": "B 눈높이→문양 마지막 입력과 철문",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "회랑 합류 방향으로 화면 밖",
@@ -3211,7 +3225,7 @@
         "verticalFovDegrees": 58,
         "movement": "B 후방→석조 아치 소실점",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "회랑 출구 쪽 화면 밖",
@@ -3305,7 +3319,7 @@
         "verticalFovDegrees": 60,
         "movement": "B 어깨 뒤→정면 A와 지면",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "보석 소지로 접근, 타격 후 보석을 놓침",
@@ -3399,7 +3413,7 @@
         "verticalFovDegrees": 60,
         "movement": "A 잡힌 카메라→상대와 저항 HUD",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "잡힌 뒤 F 연타로 실제 저항 성공",
@@ -3493,7 +3507,7 @@
         "verticalFovDegrees": 60,
         "movement": "B 보유자 높이 카메라→A 던져지는 방향",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "두 번째 잡기에 들렸다가 던져짐",
@@ -3587,7 +3601,7 @@
         "verticalFovDegrees": 54,
         "movement": "B 어깨 뒤→보석 바닥 위치, 획득 후 진행 방향",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "정상 자세 회복 후 추격 방향으로 돌아섬",
@@ -3681,7 +3695,7 @@
         "verticalFovDegrees": 60,
         "movement": "B 후방→장애물 옆으로 진행",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "다른 개인 선체로 같은 강 하류 방향",
@@ -3774,7 +3788,7 @@
         "verticalFovDegrees": 60,
         "movement": "B 후방 살짝 하향→주황 판과 빈 틈",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "뒤쪽 안전 판자, 붕괴 진입 대기",
@@ -3867,7 +3881,7 @@
         "verticalFovDegrees": 60,
         "movement": "B 후방→초록 링과 공중 실루엣, 시점은 생산 착지 추적",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "다른 지원면에 있어 화면 밖 또는 후방",
@@ -3962,7 +3976,7 @@
         "verticalFovDegrees": 60,
         "movement": "B 뒤→네 표식 사이",
         "easing": "player",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "보석 없는 추격자, 선 밖으로 유지",
@@ -4057,7 +4071,7 @@
         "verticalFovDegrees": null,
         "movement": "생산 결과 카메라 고정→승자 카드",
         "easing": "linear",
-        "poseStatus": "OWNER_POSE_PENDING"
+        "poseStatus": "OWNER_VIEW_VERIFIED"
       },
       "actors": {
         "A": "같은 경기의 패자",
@@ -4494,7 +4508,8 @@
     {
       "id": "R03",
       "ownerTask": "V3-TRAILER-03",
-      "status": "UNRESOLVED",
+      "status": "RESOLVED",
+      "resolution": "Verified owner framing, gameplay support and crop for the bound live inputs. Later replays include sampled world camera poses. Early accepted takes carry visual framing evidence and identify the missing numeric pose trace.",
       "description": "owner 시점과 카메라 시작·끝 자세, 실제 지지·기믹 접근 및 안전 트림 확정",
       "anchorIds": [
         "pole",
@@ -4520,7 +4535,8 @@
     {
       "id": "R04",
       "ownerTask": "V3-TRAILER-03",
-      "status": "UNRESOLVED",
+      "status": "RESOLVED",
+      "resolution": "Verified planned sequential alternative: A and B observe the same Castle stage 1 send revision 2 in one match. The 90-frame local binding records both original PTS/QPC clocks and puzzle masks. See Docs/Marketing/TrailerGameplayCapture.md.",
       "description": "같은 성채 승인 dual source 동기·crop 및 입력 UI/암호 가림",
       "anchorIds": [
         "castleRooms",
@@ -4530,7 +4546,8 @@
     {
       "id": "R05",
       "ownerTask": "V3-TRAILER-03",
-      "status": "UNRESOLVED",
+      "status": "RESOLVED",
+      "resolution": "Verified all seven production corridor hazards, actual sewer glyph and traversal, and PvP ownership changes. The shock contact retains the gem. The separate ordinary arrow hit, drop and E recovery share the same take with their own event and source times.",
       "description": "신규 회랑 7종 타일/revision·붉은 표시·실제 피해와 재획득·활성 경로/하수도 좌표",
       "anchorIds": [
         "hall",
@@ -4548,8 +4565,9 @@
     {
       "id": "R07",
       "ownerTask": "V3-TRAILER-03",
-      "status": "UNRESOLVED",
-      "description": "창 녹화 30fps·WASAPI 싱크·1080p/동반 피어 부하 및 모든 트림 길이 실측",
+      "status": "RESOLVED",
+      "resolution": "Verified the 900p D3D11 BitBlt/GDI/AMF and 48 kHz WASAPI process-audio gate, all bound trims, actual PTS, waveform sync and SHA-256 hashes. The approved SH14 sequential pair uses one shared process PCM and the same-event clock map.",
+      "description": "1080p·900p·720p 원본의 실제 30fps 창 녹화와 동반 피어 부하, WASAPI 효과음 싱크 및 모든 채택 트림 길이 실측",
       "anchorIds": []
     },
     {

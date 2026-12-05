@@ -16,7 +16,7 @@ namespace TwinEdge.Gameplay
 
         bool UndergroundRoleChecks => Array.IndexOf(Environment.GetCommandLineArgs(), "-undergroundRoleChecks") >= 0;
 
-        IEnumerator RunCavernProbe()
+        IEnumerator RunCavernProbe(bool trailer = false)
         {
             var cave = UndergroundGameplay.Current;
             Require(cave != null && cave.IsBound, "saved underground gameplay bound");
@@ -44,6 +44,7 @@ namespace TwinEdge.Gameplay
                 yield break;
             }
             yield return TraverseUnderground(cave, isolated: true);
+            if (trailer) yield break;
             File.WriteAllText(Path.Combine(output, role + "-cavern-pass.txt"), "PASS isolated cavern route");
             yield return Rendezvous("cavern-finished");
             yield return new WaitForSeconds(1);
@@ -121,18 +122,23 @@ namespace TwinEdge.Gameplay
                         yield return CaptureHeading($"stair-descent-{i}-east", 90);
                     }
                 }
-                yield return Walk(40, 240);
+                float entranceX = 40;
+                if (fullMatch?.RequestsTrailerCut("trailer-underground-role") == true) entranceX += host ? -.85f : .85f;
+                yield return Walk(entranceX, 240);
             }
             Require(Mathf.Abs(player.transform.position.y - cave.Entry.y) < 1, "physical descent reaches the lava start");
             fullMatch?.Capture("cavern-entry");
             Capture("cavern-entry");
             CaptureView("cavern-overview", cave.Entry + new Vector3(-8, 6, 1), cave.Entry + new Vector3(-12, -4, -55));
             undergroundLane = fullMatch?.FullIntegration == true ? fullMatch.UndergroundLane : ChosenUndergroundLane;
+            if (fullMatch != null) yield return fullMatch.WaitForRequestedTrailerCut("trailer-underground-role");
             if (UndergroundRoleChecks) yield return CheckUndergroundRoleSelection(cave);
             else yield return Split(cave, undergroundLane);
             yield return ExpectUndergroundRoles(cave, undergroundLane);
             yield return Rendezvous("at-start");
             Debug.Log($"UNDERGROUND_ASSIGNMENT slot={slot} castle={castle.RoleForSlot(slot)} underground={cave.RoleForSlot(slot)}");
+            if (fullMatch?.RequestsTrailerCut("trailer-underground-role") == true)
+                fullMatch.MarkStage("trailer-underground-role-confirmed");
 
             if ((!isolated && fullMatch == null) || UndergroundRoleChecks) yield return CheckLavaExpiry(cave);
 
@@ -140,6 +146,10 @@ namespace TwinEdge.Gameplay
             {
                 int index = round;
                 int receiver = index % 2 == 0 ? 1 : 0;
+                if (index == 0 && fullMatch != null)
+                    yield return fullMatch.WaitForRequestedTrailerCut("trailer-underground-first");
+                if (index == 1 && fullMatch != null)
+                    yield return fullMatch.WaitForRequestedTrailerCut("trailer-underground-second");
                 double deadline;
                 if (undergroundLane != receiver)
                 {

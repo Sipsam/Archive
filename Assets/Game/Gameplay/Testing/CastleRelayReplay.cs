@@ -111,7 +111,7 @@ namespace TwinEdge.Gameplay
             Application.Quit();
         }
 
-        internal IEnumerator ReplayFromGate(FullMatchRelayReplay match, bool walkOnly = false)
+        internal IEnumerator ReplayFromGate(FullMatchRelayReplay match, bool walkOnly = false, bool returnStations = false, bool cavernStation = false)
         {
             fullMatch = match;
             host = match.Host;
@@ -123,7 +123,9 @@ namespace TwinEdge.Gameplay
             castle = CastleGameplay.Current;
             lane = match.FullIntegration ? match.CastleLane : ChosenLane(host);
             yield return BindPlayer();
-            yield return ReplayCourse(walkOnly);
+            if (cavernStation) yield return RunCavernProbe(trailer: true);
+            else if (returnStations) yield return ReplayFromReturnStations();
+            else yield return ReplayCourse(walkOnly);
         }
 
         static int ChosenLane(bool isHost) =>
@@ -133,6 +135,7 @@ namespace TwinEdge.Gameplay
         {
             yield return TraverseGate(false);
             Capture("gate-entry");
+            if (fullMatch != null) yield return fullMatch.WaitForRequestedTrailerCut("trailer-castle-role");
             if (roleChecks) yield return CheckRoleSelection();
             else
             {
@@ -143,6 +146,8 @@ namespace TwinEdge.Gameplay
             }
             yield return Wait(() => castle.RoleForSlot(slot) == PuzzleRole, $"approved physical room {PuzzleRole}");
             Debug.Log($"CASTLE_ASSIGNMENT slot={slot} castle={castle.RoleForSlot(slot)}");
+            if (fullMatch?.RequestsTrailerCut("trailer-castle-role") == true)
+                fullMatch.MarkStage("trailer-castle-role-confirmed");
             Require(player.IsGrounded, "grounded beyond the first puzzle arch");
 
             for (int stage = 0; stage < 4; stage++)
@@ -165,6 +170,8 @@ namespace TwinEdge.Gameplay
                 }
 
                 int code;
+                if (stage == 0 && fullMatch != null)
+                    yield return fullMatch.WaitForRequestedTrailerCut("trailer-castle-signal");
                 if (lane == stage % 2)
                 {
                     yield return UseAndConfirm(Station(CastleGameplay.Action.ReadHint, lane, stage),
@@ -188,6 +195,8 @@ namespace TwinEdge.Gameplay
                 else
                 {
                     yield return Walk(lane == 0 ? 4 : -4, plan.center.y);
+                    if (stage == 0 && fullMatch?.RequestsTrailerCut("trailer-castle-signal") == true)
+                        Camera.main.GetComponent<ThirdPersonCamera>().FaceSpawn(Quaternion.Euler(0, lane == 0 ? 270 : 90, 0));
                     Require(castle.LocalHint(stage) == 0, $"no private hint for stage {stage + 1}");
                     yield return Wait(() => CastleGameplay.SignalLength(castle.Signal) == 3, $"partner wall message at stage {stage + 1}", 30);
                     code = castle.Signal;
@@ -195,6 +204,8 @@ namespace TwinEdge.Gameplay
                 if (stage == 0 && roleChecks) yield return CheckLockedWrongRoom();
                 Capture($"stage-{stage + 1}-signal");
                 if (stage == 0) fullMatch?.Capture("castle-wall-signal");
+                if (stage == 0 && fullMatch?.RequestsTrailerCut("trailer-castle-signal") == true)
+                    fullMatch.MarkStage($"trailer-castle-signal-observed-revision-{castle.RoomProgress(CastleRole.A).Revision}");
 
                 if (stage < 2 && fullMatch == null)
                 {
@@ -224,6 +235,8 @@ namespace TwinEdge.Gameplay
                     yield return CaptureDoorPad("door-pad-reset", first);
                 }
 
+                if (stage == 0 && fullMatch != null)
+                    yield return fullMatch.WaitForRequestedTrailerCut("trailer-castle-pad");
                 for (int i = 0; i < 3; i++)
                 {
                     int glyph = ((code >> (i * 2)) & 3) - 1;
@@ -232,6 +245,8 @@ namespace TwinEdge.Gameplay
                     int oldRevision = Puzzle.Revision;
                     yield return UseAndConfirm(pad, () => castle.Stage > stage || Puzzle.Revision > oldRevision,
                         $"accepted symbol {i + 1} of stage {stage + 1}");
+                    if (i == 0 && stage == 0 && fullMatch?.RequestsTrailerCut("trailer-castle-pad") == true)
+                        fullMatch.MarkStage($"trailer-castle-pad-observed-revision-{Puzzle.Revision}");
                     if (i == 0 && stage == 0 && fullMatch == null)
                     {
                         yield return Wait(() => PadIsPressed(pad), "server-approved glyph lowers the rendered cap");
@@ -273,7 +288,12 @@ namespace TwinEdge.Gameplay
             else yield return ReadNumber();
             yield return UseAndConfirm(Station(CastleGameplay.Action.Keypad, lane, 4),
                 () => castle.KeypadForLocal == PuzzleRole, "local keypad opened");
-            if (fullMatch?.FullIntegration == true) yield return SubmitFullReplayKeypad();
+            if (fullMatch?.RequestsTrailerCut("trailer-castle-keypad") == true)
+            {
+                yield return fullMatch.WaitForTrailerRecorder("trailer-castle-keypad");
+                yield return SubmitFullReplayKeypad();
+            }
+            else if (fullMatch?.FullIntegration == true) yield return SubmitFullReplayKeypad();
             else if (keypadOnly) yield return CheckKeypad();
             else
             {
@@ -617,6 +637,8 @@ namespace TwinEdge.Gameplay
         {
             for (int i = 0; i < glyphs.Length; i++)
             {
+                if (i == glyphs.Length - 1 && fullMatch?.RequestsTrailerCut("trailer-sewer-final-glyph") == true)
+                    yield return fullMatch.WaitForTrailerRecorder("trailer-sewer-final-glyph", bothPeers: false);
                 var pad = Station(CastleGameplay.Action.SewerPad, -1, 4, glyphs[i]);
                 int revision = castle.Progress(slot).Revision;
                 yield return UseAndConfirm(pad, () => castle.Progress(slot).Revision != revision, $"sewer input {i + 1}/12");
@@ -650,9 +672,15 @@ namespace TwinEdge.Gameplay
         IEnumerator Use(CastleStation station)
         {
             Vector3 p = station.transform.position - castle.World(0, 0, 0);
+            bool trailerSignal = station.Kind == CastleGameplay.Action.Signal && station.Stage == 0 &&
+                fullMatch?.RequestsTrailerCut("trailer-castle-signal") == true;
+            if (trailerSignal) p.x += Mathf.Sign(p.x) * 1.35f;
             yield return Walk(p.x, p.z);
+            if (trailerSignal)
+                Camera.main.GetComponent<ThirdPersonCamera>().FaceSpawn(Quaternion.Euler(0, p.x > 0 ? 270 : 90, 0));
             yield return Wait(() => player.GetComponent<PlayerInteraction>().CurrentTarget is CastleStation candidate && candidate == station,
                 $"E target {station.Kind} {station.Value}", 4);
+            if (trailerSignal) fullMatch.RecordTrailerSignal(castle, "E-input");
             SetKeys(Key.E);
             yield return new WaitForSeconds(.13f);
             SetKeys();

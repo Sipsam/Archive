@@ -39,7 +39,7 @@ namespace TwinEdge.Gameplay
             Debug.Log("TRAP07 FIXTURE placement finished before the physical basement crossing");
             yield return Walk(host ? 2.3f : -2.3f, 241.5f);
             yield return CheckReturnBoundary(V3GameplayBootstrap.Current.Corridor.Layout);
-            yield return TraverseCommissionedReturn();
+            yield return TraverseCommissionedReturn(focusedReturn: true);
             yield return TraverseGate(true);
             Capture("gate-exit");
             yield return TraverseProductionDockLink();
@@ -154,7 +154,7 @@ namespace TwinEdge.Gameplay
             }
         }
 
-        IEnumerator TraverseCommissionedReturn()
+        IEnumerator TraverseCommissionedReturn(bool focusedReturn = false)
         {
             var bootstrap = V3GameplayBootstrap.Current;
             var corridor = bootstrap.Corridor;
@@ -164,7 +164,8 @@ namespace TwinEdge.Gameplay
             var merge = layout.merge.position;
             var turn = layout.courtyardInterface.position;
             bool full = fullMatch?.FullIntegration == true;
-            bool hall = full ? fullMatch.TakesHall :
+            bool trailerSewer = fullMatch?.RequestsTrailerCut("trailer-sewer-final-glyph") == true && !focusedReturn;
+            bool hall = trailerSewer || focusedReturn && fullMatch != null ? host : full ? fullMatch.TakesHall :
                 fullMatch == null && (host || Environment.GetCommandLineArgs().Contains("-castleBothHall"));
             fullMatch?.MarkStage(hall ? "castle-return-hall-approach" : "castle-return-sewer-approach");
             float lane = host ? -1.1f : 1.1f;
@@ -182,6 +183,7 @@ namespace TwinEdge.Gameplay
             float glyphSeconds = 0;
             int deaths = character.RespawnCount.Value;
             var route = new CorridorRouteMeasurement(player.transform.position);
+            if (focusedReturn && fullMatch != null) yield return fullMatch.WaitForTrailerRecorder("trailer-corridor");
             StartCoroutine(MeasureCorridorRoute(route));
             if (hall)
             {
@@ -192,7 +194,8 @@ namespace TwinEdge.Gameplay
             else
             {
                 float sewerX = sewer.channel.center.x + (host ? -2.35f : 2.35f);
-                if (full || (fullMatch != null ? host : !host))
+                bool solves = full || (fullMatch != null && !focusedReturn && !trailerSewer ? host : !host);
+                if (solves)
                 {
                     if (fullMatch == null && Environment.GetCommandLineArgs().Contains("-castleReturnStations"))
                     {
@@ -219,6 +222,8 @@ namespace TwinEdge.Gameplay
                 }
                 yield return Wait(() => castle.SewerOpen && sewer.gates.All(gate => !gate.gameObject.activeInHierarchy),
                     "shared glyph solution opens both production gates", 190);
+                if (fullMatch?.RequestsTrailerCut("trailer-sewer-movement") == true)
+                    yield return fullMatch.WaitForTrailerRecorder("trailer-sewer-movement", bothPeers: false);
                 Capture("production-sewer-unlocked");
                 fullMatch?.MarkStage("castle-return-wet-sewer");
                 SetCorridorProbeSegment("production-sewer");
@@ -343,7 +348,18 @@ namespace TwinEdge.Gameplay
             var first = new int[layout.tiles.Length];
             var neighbors = new int[4];
             var gem = GemOwnership.Current;
-            bool recoverGem = fullMatch?.FullIntegration == true && gem.Owner == player.OwnerClientId;
+            bool trailerShock = fullMatch?.RequestsTrailerCut("trailer-corridor-shock") == true;
+            bool recoverGem = (fullMatch?.FullIntegration == true || trailerShock) && gem.Owner == player.OwnerClientId;
+            int priorShockApprovals = corridor.ShockApprovals;
+            CorridorTrapActivation shock = default;
+            CorridorTrapActivation approvedShock = default;
+            void ObserveTrailerShock(CorridorTrapEvent contact)
+            {
+                if (contact.Slot == slot && contact.EventKind == CorridorTrapEventKind.Shock &&
+                    corridor.ShockApprovals > priorShockApprovals && approvedShock.Revision == 0)
+                    approvedShock = contact.Activation;
+            }
+            if (trailerShock) corridor.Detected += ObserveTrailerShock;
             while (player.transform.position.z > exit.z + 1.25f || recoverGem && gem.CanAcquire)
             {
                 Require(Time.realtimeSinceStartup < deadline, $"active hall timed out at {player.transform.position:F2}", log: false);
@@ -362,6 +378,16 @@ namespace TwinEdge.Gameplay
                 }
                 bool retrieving = recoverGem && gem.CanAcquire;
                 var gemPosition = gem.Position;
+                if (trailerShock && approvedShock.Revision != 0)
+                {
+                    trailerShock = false;
+                    SteerWorld(Vector3.zero);
+                    SetKeys();
+                    Debug.Log($"TRAILER CORRIDOR SHOCK tile={approvedShock.TileId} epoch={approvedShock.Epoch} revision={approvedShock.Revision}");
+                    fullMatch.MarkStage("trailer-corridor-shock-approved");
+                    yield return new WaitForSeconds(.38f);
+                    continue;
+                }
                 if (retrieving && Vector3.Distance(gemPosition, feet) < 1.5f)
                 {
                     SteerWorld(Vector3.zero);
@@ -379,17 +405,50 @@ namespace TwinEdge.Gameplay
                 bool leaveHall = !retrieving && feet.z <= exit.z + 6.1f && Mathf.Abs(feet.x - exit.x) < 2.85f;
                 var destination = leaveHall ? exit + new Vector3(lane, 0, -2) :
                     retrieving && current == goal ? gemPosition : layout.tiles[target].worldCenter;
+                if (trailerShock && !retrieving && TryTrailerShockDestination(corridor, feet, ref shock, out var shockPoint))
+                    destination = shockPoint;
                 Vector3 direction = destination - feet;
                 direction.y = 0;
                 SteerWorld(Vector3.ClampMagnitude(direction / .55f, 1));
                 SetKeys(direction.magnitude > 1.1f ? new[] { Key.LeftShift } : Array.Empty<Key>());
                 yield return null;
             }
+            corridor.Detected -= ObserveTrailerShock;
             SteerWorld(Vector3.zero);
             SetKeys();
             yield return WalkCorridorPoint(exit + new Vector3(lane, 0, -2));
             yield return WalkCorridorPoint(layout.merge.position + new Vector3(.35f, 0, lane));
             yield return WalkCorridorPoint(layout.merge.position + new Vector3(-2, 0, lane));
+        }
+
+        bool TryTrailerShockDestination(CorridorTrapController corridor, Vector3 feet,
+            ref CorridorTrapActivation selected, out Vector3 destination)
+        {
+            var tiles = corridor.Layout.tiles;
+            double now = game.MatchServerTime;
+            if (selected.Revision != 0 && selected.ActiveEnd > now &&
+                corridor.DeveloperActivation(selected.TileId - 1).Revision == selected.Revision)
+            {
+                destination = tiles[selected.TileId - 1].worldCenter;
+                return true;
+            }
+            selected = default;
+            destination = default;
+            float nearest = 8f;
+            for (int index = 0; index < tiles.Length; index++)
+            {
+                var tile = tiles[index];
+                var activation = corridor.DeveloperActivation(index);
+                if (activation.Kind != CorridorTrapKind.Shock || activation.Revision == 0 || tile.obstacle ||
+                    !tile.floorSupport.enabled || activation.ActiveStart - now > 1.55 || activation.ActiveEnd - now < .32)
+                    continue;
+                float distance = Vector3.Distance(feet, tile.worldCenter);
+                if (distance >= nearest || activation.ActiveEnd - now < distance / 7f + .12) continue;
+                nearest = distance;
+                destination = tile.worldCenter;
+                selected = activation;
+            }
+            return selected.Revision != 0;
         }
 
         static int HallTile(TrapCorridorLayoutV3 layout, Vector3 point)

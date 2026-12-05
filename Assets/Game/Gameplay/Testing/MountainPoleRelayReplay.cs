@@ -131,6 +131,7 @@ namespace TwinEdge.Gameplay {
    var grip=host?pole.Snapshot.a:pole.Snapshot.b;
    yield return match.Walk(grip,.09f,false);
    yield return match.Barrier("pole-grips-in-reach");
+   if(match.TrailerCapePreview)yield return match.WaitForTrailerRecorder("trailer-first-pole");
    match.Capture("mountain-first-grip");
    if(!host)yield return Until(()=>pole.Snapshot.phase==PolePhase.OneAttached,"Host grip",30);
    yield return match.Tap(UnityEngine.InputSystem.Key.E);
@@ -142,9 +143,19 @@ namespace TwinEdge.Gameplay {
   }
   IEnumerator WalkPoleRoute(NetworkObject player){
    swaps=0;ulong local=player.OwnerClientId, firstPivot=pole.Snapshot.Pivot, firstOrbit=pole.Snapshot.Orbit;
+   bool recordedTrailerRotation=false;
    BoxCollider landingObstruction=null;
    for(int i=0;i<plan.actions.Count;i++){
-    var action=plan.actions[i];float deadline=Time.realtimeSinceStartup+60;bool done=false;float stableSince=-1, diagnosticAt=Time.realtimeSinceStartup+3;
+    var action=plan.actions[i];
+    if(fullMatch!=null&&swaps==0&&action.kind=="Rotate"){
+     if(!recordedTrailerRotation&&Mathf.Abs(action.pitch)>=10&&fullMatch.RequestsTrailerCut("trailer-pole-rotate")){
+      yield return fullMatch.WaitForTrailerRecorder("trailer-pole-rotate");
+      recordedTrailerRotation=true;
+     }
+     if(i+1<plan.actions.Count&&plan.actions[i+1].kind=="Swap")
+      yield return fullMatch.WaitForRequestedTrailerCut("trailer-pole-swap");
+    }
+    float deadline=Time.realtimeSinceStartup+60;bool done=false;float stableSince=-1, diagnosticAt=Time.realtimeSinceStartup+3;
     if(fullMatch==null&&swaps==0&&action.kind=="Rotate"&&i+1<plan.actions.Count&&plan.actions[i+1].kind=="Swap")
     {
      // Only the final shaft span meets this collider. The real mountain supplies all footing.
@@ -205,6 +216,8 @@ namespace TwinEdge.Gameplay {
      yield return null;
     }
     steering=Vector2.zero;if(fullMatch!=null)fullMatch.SteerPole(Vector2.zero);File.AppendAllText(output+"/"+prefix+"-states.jsonl",i+" "+JsonUtility.ToJson(pole.Snapshot)+"\n");Check(done,"Action "+i+" "+action.kind+" expected yaw="+action.yaw+" pitch="+action.pitch+" actual="+JsonUtility.ToJson(pole.Snapshot));
+    if(action.kind=="Swap"&&swaps==0&&fullMatch?.RequestsTrailerCut("trailer-pole-swap")==true)
+     fullMatch.MarkStage("trailer-pole-first-swap-approved");
     if(action.kind=="Complete"){
      if(fullMatch!=null)fullMatch.Capture("mountain-both-final");
      else {
