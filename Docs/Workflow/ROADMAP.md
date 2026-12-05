@@ -63,6 +63,16 @@ Use this page for ordering and dependencies. [CURRENT_TASK](CURRENT_TASK.md) hol
 | V3-INTEGRATION | Final integration and release candidate | `COMPLETED` | Saved world and mountain combination, both full secure Relay matches, four Windows edition pairs, server authority, ordinary Player smoke and focused regressions passed. | [Results, evidence and limits](../Playtest/FinalIntegration.md). |
 | V3-RELEASE | Twin Edge 1.0.0 Windows distribution | `COMPLETED` | Verified normal and Developer Windows ZIPs from `9f7629df3533e3719c0f23968669eb922c05bba3`. Four D3D11 DTLS Relay pairs, permission checks, ZIP extraction and launch passed. Retired superseded local distributions. | [Final distribution, hashes and limits](../Playtest/FinalRelease.md). Team-internal scope. Public release and separate-PC human validation remain deferred. |
 
+## Independent trailer production
+
+| ID | Task | State | Dependencies and completion |
+| --- | --- | --- | --- |
+| V3-TRAILER-01 | Pre-production | `COMPLETED` | Production source and saved world audited. 110-second [brief](../Marketing/TrailerCreativeBrief.md), [storyboard](../Marketing/TrailerStoryboard.md), [capture and editing contract](../Marketing/TrailerCapturePlan.md), [rights record](../Marketing/TrailerRights.md) and [frame manifest](../../Tools/Marketing/TrailerManifest.json). Closure follows the remote verification rule in CURRENT_TASK. |
+| V3-TRAILER-02 | Automated cinematic capture | `PLANNED` | Requires 01 and an explicit start. Resolve offline camera and actor poses and confirm short D3D11 tests, readback and color. |
+| V3-TRAILER-03 | Gameplay footage capture | `PLANNED` | Requires 01 and the capture/receipt conventions from 02. Confirm live timing, production approvals, split screen and per-shot takes. |
+| V3-TRAILER-04 | Automatic editing and audio | `PLANNED` | Requires approved cinematic/live takes, accepted sync and cleared source audio. Bind the frame manifest and automate the cut and mix. |
+| V3-TRAILER-05 | Final rendering and review | `PLANNED` | Requires 04, rights and privacy review for the intended audience, and master playback verification. Public distribution requires separate authorization. |
+
 Historical local evidence references identify the files used at the time. V3-WORKSPACE-CLEANUP retired the earlier artifacts under the [local retention policy](../../AGENTS.md#evidence-and-assets).
 
 Start the next development task only on user request.

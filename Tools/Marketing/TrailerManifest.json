@@ -1,0 +1,4612 @@
+{
+  "manifestVersion": 1,
+  "trailerTitle": "Twin Edge — Official Gameplay Trailer",
+  "baseline": {
+    "intakeMain": "f7b2df815fcd6184b938816f10ffaef07f405a51",
+    "productionBuildSource": "9f7629df3533e3719c0f23968669eb922c05bba3"
+  },
+  "targetDurationSeconds": 110,
+  "minimumDurationSeconds": 90,
+  "maximumDurationSeconds": 120,
+  "durationFrames": 3300,
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "aspectRatio": "16:9",
+  "container": "mp4",
+  "video": {
+    "codec": "h264",
+    "pixelFormat": "yuv420p",
+    "color": "SDR BT.709",
+    "range": "limited",
+    "scan": "progressive"
+  },
+  "audio": {
+    "codec": "aac",
+    "channels": 2,
+    "sampleRateHz": 48000,
+    "targetIntegratedLufs": -16,
+    "integratedToleranceLu": 1,
+    "maxDecodedTruePeakDbtp": -1,
+    "preEncodeTruePeakDbtp": -1.5
+  },
+  "language": "ko-KR",
+  "gameTitle": "TWIN EDGE",
+  "team": "양날의검",
+  "narration": false,
+  "scenes": {
+    "level": "Assets/Game/Level/Scenes/LevelBlockoutV3.unity",
+    "gameplay": "Assets/Game/Gameplay/Scenes/V3Gameplay.unity"
+  },
+  "anchors": {
+    "ridge": {
+      "provenance": "saved",
+      "reference": "Mountain_ConnectedGeology / ConnectedRidgeline; 공식 Mountain Perspective bounds·FrameMountain",
+      "poseStatus": "UNRESOLVED"
+    },
+    "spawn": {
+      "provenance": "saved",
+      "reference": "Mountain.V3.InitialSpawn + Mountain.V3.TrailEntrance; 두 slot spawn pose",
+      "poseStatus": "UNRESOLVED"
+    },
+    "pole": {
+      "provenance": "saved",
+      "reference": "Mountain.V3.Start; runtime 32m 양끝 그립",
+      "poseStatus": "UNRESOLVED"
+    },
+    "poleRoute": {
+      "provenance": "mixed",
+      "reference": "Mountain.V3.Peak_01~27; MountainPolePlan에서 유효 교대 접점 선택",
+      "poseStatus": "UNRESOLVED"
+    },
+    "timber": {
+      "provenance": "saved",
+      "reference": "Mountain.V3.Final + Valley.V3.TimberSupply",
+      "poseStatus": "UNRESOLVED"
+    },
+    "bridge": {
+      "provenance": "mixed",
+      "reference": "Valley.V3.BridgeEntrance / Valley.V3.OppositeCliff + BridgePlankV3.socket",
+      "poseStatus": "UNRESOLVED"
+    },
+    "canyon": {
+      "provenance": "saved",
+      "reference": "Canyon Stone Stairway / Valley.V3.LowerCheckpoint; 공식 Canyon Perspective",
+      "poseStatus": "UNRESOLVED"
+    },
+    "river": {
+      "provenance": "mixed",
+      "reference": "Valley.V3.LowerBoarding / Valley.V3.LowerCombinedRaft + RiverGameplay 좌석·장애물",
+      "poseStatus": "UNRESOLVED"
+    },
+    "castleFront": {
+      "provenance": "saved",
+      "reference": "CastleExterior / CastleApproach; 공식 Castle Perspective",
+      "poseStatus": "UNRESOLVED"
+    },
+    "castleRooms": {
+      "provenance": "mixed",
+      "reference": "CastleInterior / FortressConfig.rooms / CastleGameplay 송신·수신 Station",
+      "poseStatus": "UNRESOLVED"
+    },
+    "castlePads": {
+      "provenance": "runtime",
+      "reference": "CastleGameplay.Action.Pad와 서버 진행 및 상판 pose",
+      "poseStatus": "UNRESOLVED"
+    },
+    "castleDoor": {
+      "provenance": "mixed",
+      "reference": "UndergroundAccess + CastleGameplay.DeveloperDoor(slot) / 실제 키패드 Station",
+      "poseStatus": "UNRESOLVED"
+    },
+    "cavernStart": {
+      "provenance": "mixed",
+      "reference": "UndergroundCavern / Cavern entry deck surfaces + UndergroundGameplay A0/B0",
+      "poseStatus": "UNRESOLVED"
+    },
+    "cavernLanes": {
+      "provenance": "mixed",
+      "reference": "UndergroundCavern + UndergroundGameplay 승인 발판 그룹",
+      "poseStatus": "UNRESOLVED"
+    },
+    "seal": {
+      "provenance": "mixed",
+      "reference": "JointSealLanding / SealInteractionA / SealInteractionB + 승인된 gem pose",
+      "poseStatus": "UNRESOLVED"
+    },
+    "hall": {
+      "provenance": "mixed",
+      "reference": "Trap Corridor V3 (isolated) 저장 루트 + TrapCorridorLayoutV3.tiles 및 서버 발동 revision",
+      "poseStatus": "UNRESOLVED"
+    },
+    "sewer": {
+      "provenance": "mixed",
+      "reference": "Stone Sewer V3 (isolated) / Sewer entry / Sewer endpoint + CastleGameplay 문양 Station",
+      "poseStatus": "UNRESOLVED"
+    },
+    "contest": {
+      "provenance": "runtime",
+      "reference": "남쪽 합류→실제 PvP 허용 평지; production zone 조회와 contestRegions 참고",
+      "poseStatus": "UNRESOLVED"
+    },
+    "solo": {
+      "provenance": "mixed",
+      "reference": "Valley.V3.UpperBoarding / Valley.V3.UpperIndividualRaft-1 / Valley.V3.UpperIndividualRaft1 + RiverGameplay",
+      "poseStatus": "UNRESOLVED"
+    },
+    "bridgeReturn": {
+      "provenance": "mixed",
+      "reference": "BridgeGameplay.DeveloperReturnApproach(slot) + 실제 불안정 BridgePlankV3 ID",
+      "poseStatus": "UNRESOLVED"
+    },
+    "launch": {
+      "provenance": "mixed",
+      "reference": "Mountain.V3.Final + 실제 초록 예측 링의 지원 봉우리",
+      "poseStatus": "UNRESOLVED"
+    },
+    "finish": {
+      "provenance": "mixed",
+      "reference": "Mountain.V3.ReturnFinish / Mountain.V3.TrailEntrance + 서버 결과",
+      "poseStatus": "UNRESOLVED"
+    },
+    "none": {
+      "provenance": "editorial",
+      "reference": "1920×1080 합성 좌표",
+      "poseStatus": "EDITORIAL"
+    }
+  },
+  "sequences": [
+    {
+      "id": "SEQ01",
+      "key": "Opening",
+      "name": "산악과 두 동료",
+      "intent": "깊은 골에서 두 인물로 규모를 좁힌다.",
+      "startFrame": 0,
+      "endFrameExclusive": 240,
+      "shotIds": [
+        "SH01",
+        "SH02"
+      ]
+    },
+    {
+      "id": "SEQ02",
+      "key": "Pole",
+      "name": "막대 협동",
+      "intent": "한쪽의 착지가 다른 쪽의 역할을 바꾼다.",
+      "startFrame": 240,
+      "endFrameExclusive": 660,
+      "shotIds": [
+        "SH03",
+        "SH04",
+        "SH05",
+        "SH06"
+      ]
+    },
+    {
+      "id": "SEQ03",
+      "key": "Timber",
+      "name": "목재와 다리",
+      "intent": "반복 노동을 두 사람의 첫 횡단으로 보상한다.",
+      "startFrame": 660,
+      "endFrameExclusive": 960,
+      "shotIds": [
+        "SH07",
+        "SH08",
+        "SH09"
+      ]
+    },
+    {
+      "id": "SEQ04",
+      "key": "Explore",
+      "name": "협곡·공동 뗏목·성채",
+      "intent": "같은 방향으로 젓는 두 사람의 시선을 성채로 넘긴다.",
+      "startFrame": 960,
+      "endFrameExclusive": 1230,
+      "shotIds": [
+        "SH10",
+        "SH11",
+        "SH12"
+      ]
+    },
+    {
+      "id": "SEQ05",
+      "key": "Castle",
+      "name": "성채 A/B",
+      "intent": "한 방의 신호가 다른 방의 답이 된다.",
+      "startFrame": 1230,
+      "endFrameExclusive": 1530,
+      "shotIds": [
+        "SH13",
+        "SH14",
+        "SH15",
+        "SH16"
+      ]
+    },
+    {
+      "id": "SEQ06",
+      "key": "Underground",
+      "name": "지하 A0/B0",
+      "intent": "상대가 열어 준 발판에 뛰어든다.",
+      "startFrame": 1530,
+      "endFrameExclusive": 1860,
+      "shotIds": [
+        "SH17",
+        "SH18",
+        "SH19"
+      ]
+    },
+    {
+      "id": "SEQ07",
+      "key": "Turn",
+      "name": "봉인과 최초 보석",
+      "intent": "둘의 공동 행동을 한 명의 소유권으로 반전한다.",
+      "startFrame": 1860,
+      "endFrameExclusive": 2100,
+      "shotIds": [
+        "SH20",
+        "SH21",
+        "SH22"
+      ]
+    },
+    {
+      "id": "SEQ08",
+      "key": "Traps",
+      "name": "신규 복로 회랑",
+      "intent": "보석 소유자의 선택이 위험으로 이어진다.",
+      "startFrame": 2100,
+      "endFrameExclusive": 2460,
+      "shotIds": [
+        "SH23",
+        "SH24",
+        "SH25",
+        "SH26",
+        "SH27",
+        "SH28",
+        "SH29"
+      ]
+    },
+    {
+      "id": "SEQ09",
+      "key": "Sewer",
+      "name": "하수도 우회",
+      "intent": "다른 플레이어가 왕로에서 남긴 문양을 이용한다.",
+      "startFrame": 2460,
+      "endFrameExclusive": 2640,
+      "shotIds": [
+        "SH30",
+        "SH31"
+      ]
+    },
+    {
+      "id": "SEQ10",
+      "key": "Contest",
+      "name": "PvP와 보석 탈취",
+      "intent": "합류한 두 사람이 서로를 겨누고 소유자가 바뀐다.",
+      "startFrame": 2640,
+      "endFrameExclusive": 2940,
+      "shotIds": [
+        "SH32",
+        "SH33",
+        "SH34",
+        "SH35"
+      ]
+    },
+    {
+      "id": "SEQ11",
+      "key": "Climax",
+      "name": "개인 뗏목·붕괴 다리·산악·결승",
+      "intent": "B의 결승 진입까지 속도를 높인 후 실제 결과를 보여 준다.",
+      "startFrame": 2940,
+      "endFrameExclusive": 3180,
+      "shotIds": [
+        "SH36",
+        "SH37",
+        "SH38",
+        "SH39",
+        "SH40"
+      ]
+    },
+    {
+      "id": "SEQ12",
+      "key": "End",
+      "name": "타이틀",
+      "intent": "승패가 읽힌 뒤 작품명과 팀을 남긴다.",
+      "startFrame": 3180,
+      "endFrameExclusive": 3300,
+      "shotIds": [
+        "SH41"
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "SH01",
+      "sequenceId": "SEQ01",
+      "sequenceOrder": 1,
+      "startFrame": 0,
+      "endFrameExclusive": 120,
+      "durationFrames": 120,
+      "purpose": "골의 깊이와 실제 산악 외관을 한 화면에 각인",
+      "captureClass": "CINEMATIC_STATIC",
+      "zone": "산악",
+      "scenes": [
+        "level"
+      ],
+      "anchorId": "ridge",
+      "camera": {
+        "type": "Establishing Wide + Crane",
+        "start": "공식 Mountain 원경 기준 위쪽",
+        "end": "능선 전경 쪽으로 상승",
+        "lookTarget": "골과 지평선",
+        "verticalFovDegrees": 44,
+        "movement": "공식 Mountain 원경 기준 위쪽→능선 전경 쪽으로 상승",
+        "easing": "easeInOut",
+        "poseStatus": "WORLD_POSE_PENDING"
+      },
+      "actors": {
+        "A": "화면 밖",
+        "B": "화면 밖"
+      },
+      "phase": "None",
+      "mechanicState": "저장 지형·FinalPolish·원경 유지",
+      "input": "없음",
+      "developerSetup": {
+        "reuse": "공식 Mountain 카메라 참조",
+        "allowedPreparation": "오프라인 저장 레벨; 실시간 온라인 실행 없음"
+      },
+      "capture": {
+        "peer": null,
+        "sourceFps": 30,
+        "minSourceFrames": 180,
+        "preHandleFrames": 30,
+        "postHandleFrames": 30,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "off",
+        "nameplates": "숨김",
+        "requiredWorldFx": false
+      },
+      "audio": {
+        "sfx": "산악 바람",
+        "audioSource": "approvedAssetBed",
+        "sourceKey": null,
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M01"
+        ]
+      },
+      "textCueIds": [
+        "TXT01"
+      ],
+      "edit": {
+        "targetDurationFrames": 120,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH01_MAIN",
+            "sourceFile": null,
+            "inFrame": 30,
+            "outFrameExclusive": 150,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "fadeFromBlack",
+          "durationFrames": 12,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "등성이 2개 층과 골의 분리가 보임",
+      "fallback": "산기슭 고정 와이드",
+      "risk": "원경 컬링·안개 경계",
+      "unresolvedRequirementIds": [
+        "R01"
+      ]
+    },
+    {
+      "id": "SH02",
+      "sequenceId": "SEQ01",
+      "sequenceOrder": 2,
+      "startFrame": 120,
+      "endFrameExclusive": 240,
+      "durationFrames": 120,
+      "purpose": "두 망토를 같은 방향에 놓아 공동 목표를 소개",
+      "captureClass": "CINEMATIC_STAGED",
+      "zone": "산길 입구",
+      "scenes": [
+        "level"
+      ],
+      "anchorId": "spawn",
+      "camera": {
+        "type": "Slow Dolly In + Low Angle",
+        "start": "입구의 뒷쪽 넓은 샷",
+        "end": "두 망토 사이를 향해 낮게 전진",
+        "lookTarget": "가슴 높이 중점",
+        "verticalFovDegrees": 38,
+        "movement": "입구의 뒷쪽 넓은 샷→두 망토 사이를 향해 낮게 전진",
+        "easing": "easeInOut",
+        "poseStatus": "WORLD_POSE_PENDING"
+      },
+      "actors": {
+        "A": "입구 좌측에서 기존 걷기 후 정지",
+        "B": "입구 우측에서 같은 방향으로 걷고 정지"
+      },
+      "phase": "None",
+      "mechanicState": "기존 팀 리그와 서로 다른 실제 망토색",
+      "input": "없음; 기존 걷기 클립 샘플",
+      "developerSetup": {
+        "reuse": "산기슭 스폰 포즈 참조",
+        "allowedPreparation": "오프라인 저장 레벨; 실시간 온라인 실행 없음"
+      },
+      "capture": {
+        "peer": null,
+        "sourceFps": 60,
+        "minSourceFrames": 240,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "off",
+        "nameplates": "숨김",
+        "requiredWorldFx": false
+      },
+      "audio": {
+        "sfx": "실제 발걸음 계열·산악 바람",
+        "audioSource": "approvedAssetBed",
+        "sourceKey": null,
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M01",
+          "M02"
+        ]
+      },
+      "textCueIds": [
+        "TXT01"
+      ],
+      "edit": {
+        "targetDurationFrames": 120,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH02_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 180,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 2
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "두 실루엣과 목표 방향이 함께 읽힘",
+      "fallback": "같은 입구의 기존 idle 두 명을 고정 촬영",
+      "risk": "지면 미끄러짐·보폭; 60샘플/초에서만 0.5배",
+      "unresolvedRequirementIds": [
+        "R01",
+        "R02"
+      ]
+    },
+    {
+      "id": "SH03",
+      "sequenceId": "SEQ02",
+      "sequenceOrder": 3,
+      "startFrame": 240,
+      "endFrameExclusive": 330,
+      "durationFrames": 90,
+      "purpose": "양 끝의 사람이 있어야 출발 가능한 규칙을 보여 줌",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "막대 시작",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "pole",
+      "camera": {
+        "type": "Third-person Gameplay",
+        "start": "A 후방",
+        "end": "그립 접근 시 짧은 마우스 팬",
+        "lookTarget": "막대 양 끝",
+        "verticalFovDegrees": 60,
+        "movement": "A 후방→그립 접근 시 짧은 마우스 팬",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "가까운 끝 E로 잡기",
+        "B": "반대편 끝 E로 잡기"
+      },
+      "phase": "Outbound",
+      "mechanicState": "32m 막대 양쪽 승인",
+      "input": "마우스/WASD/E×각 1",
+      "developerSetup": {
+        "reuse": "mountainFromSpawn",
+        "allowedPreparation": "산기슭 정상 Ready·Start 또는 실제 막대 시험 지점. 교대 성공은 기존 입력으로 승인"
+      },
+      "capture": {
+        "peer": "A",
+        "sourceFps": 30,
+        "minSourceFrames": 210,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "full",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "그립·천 마찰",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH03_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M02"
+        ]
+      },
+      "textCueIds": [
+        "TXT02"
+      ],
+      "edit": {
+        "targetDurationFrames": 90,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH03_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 150,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "둘의 승인 및 첫 그립 포즈가 보임",
+      "fallback": "양 끝 결합이 유지된 실제 출발 구간",
+      "risk": "양 끝 동시 프레이밍",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH04",
+      "sequenceId": "SEQ02",
+      "sequenceOrder": 4,
+      "startFrame": 330,
+      "endFrameExclusive": 450,
+      "durationFrames": 120,
+      "purpose": "한 사람이 축을 맡고 다른 사람이 간격을 넘기는 모습을 보여 줌",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "능선 착지 구간",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "poleRoute",
+      "camera": {
+        "type": "Third-person Gameplay + Tracking",
+        "start": "A 후방",
+        "end": "회전 궤적을 수평 팬",
+        "lookTarget": "B의 이동 끝점",
+        "verticalFovDegrees": 60,
+        "movement": "A 후방→회전 궤적을 수평 팬",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "유효 지지에서 Pivot 이동",
+        "B": "카메라 기준 A/D 회전·W/S로 높이 조절"
+      },
+      "phase": "Outbound",
+      "mechanicState": "양 끝 그립 유지, 이동 캡슐 검사",
+      "input": "A WASD; B A/D 및 W/S",
+      "developerSetup": {
+        "reuse": "mountain",
+        "allowedPreparation": "산기슭 정상 Ready·Start 또는 실제 막대 시험 지점. 교대 성공은 기존 입력으로 승인"
+      },
+      "capture": {
+        "peer": "A",
+        "sourceFps": 30,
+        "minSourceFrames": 240,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "full",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "바람·그립",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH04_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M02"
+        ]
+      },
+      "textCueIds": [
+        "TXT02"
+      ],
+      "edit": {
+        "targetDurationFrames": 120,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH04_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 180,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "막대 회전과 고도 변화가 한 테이크에 보임",
+      "fallback": "같은 회전 동작의 B 시점",
+      "risk": "막대가 지형에 일부 교차하고 피사체를 가릴 수 있음",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH05",
+      "sequenceId": "SEQ02",
+      "sequenceOrder": 5,
+      "startFrame": 450,
+      "endFrameExclusive": 540,
+      "durationFrames": 90,
+      "purpose": "상대 접지가 새로운 역할을 여는 순간을 증명",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "인접 봉우리",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "poleRoute",
+      "camera": {
+        "type": "Third-person Gameplay",
+        "start": "B의 착지 방향",
+        "end": "지면과 두 손",
+        "lookTarget": "안정된 접촉",
+        "verticalFovDegrees": 60,
+        "movement": "B의 착지 방향→지면과 두 손",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "지지 유지 후 E 역할 교대에 참여",
+        "B": "회전 하강→안정 착지 후 유효 E"
+      },
+      "phase": "Outbound",
+      "mechanicState": "다른 봉우리 지지 및 교대 승인",
+      "input": "A/B 운용 중 조작 후 Driver의 유효 E",
+      "developerSetup": {
+        "reuse": "mountainExchange",
+        "allowedPreparation": "산기슭 정상 Ready·Start 또는 실제 막대 시험 지점. 교대 성공은 기존 입력으로 승인"
+      },
+      "capture": {
+        "peer": "B",
+        "sourceFps": 30,
+        "minSourceFrames": 210,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "full",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "착지·교대",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH05_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M02"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 90,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH05_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 150,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "B의 접촉과 실제 역할 표시 변화 확보",
+      "fallback": "A 시점의 동일 승인; HUD 교대 표시 유지",
+      "risk": "접촉 직전 소유자·원격 샘플 차이",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH06",
+      "sequenceId": "SEQ02",
+      "sequenceOrder": 6,
+      "startFrame": 540,
+      "endFrameExclusive": 660,
+      "durationFrames": 120,
+      "purpose": "시점 방향을 유지하면서 바뀐 역할로 전진",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "다음 봉우리",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "poleRoute",
+      "camera": {
+        "type": "Third-person Gameplay + Pan",
+        "start": "새 회전 담당 A 방향",
+        "end": "마우스로 목표 능선 쪽을 보여 줌",
+        "lookTarget": "두 봉우리",
+        "verticalFovDegrees": 60,
+        "movement": "새 회전 담당 A 방향→마우스로 목표 능선 쪽을 보여 줌",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "교대 뒤 회전·고도 조절",
+        "B": "새 Pivot으로 지지면에서 이동"
+      },
+      "phase": "Outbound",
+      "mechanicState": "교대 이후 첫 왕복이 아닌 새 전진",
+      "input": "A A/D·W/S; B WASD",
+      "developerSetup": {
+        "reuse": "mountainExchange",
+        "allowedPreparation": "산기슭 정상 Ready·Start 또는 실제 막대 시험 지점. 교대 성공은 기존 입력으로 승인"
+      },
+      "capture": {
+        "peer": "B",
+        "sourceFps": 30,
+        "minSourceFrames": 240,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "full",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "바람·막대 접촉",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH06_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M02"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 120,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH06_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 180,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "역할 교환 이후 B가 지지 이동, A가 회전",
+      "fallback": "기록된 교대 뒤 실제 자세 유지와 다음 착지",
+      "risk": "교대 전 촬영분을 역재생하지 않음",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH07",
+      "sequenceId": "SEQ03",
+      "sequenceOrder": 7,
+      "startFrame": 660,
+      "endFrameExclusive": 750,
+      "durationFrames": 90,
+      "purpose": "두 사람이 같은 하중을 옮기는 동작을 보여 줌",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "정상 목재 공급",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "timber",
+      "camera": {
+        "type": "Third-person Gameplay + Side Tracking",
+        "start": "A 후방 사선",
+        "end": "이동 축 옆을 보도록 팬",
+        "lookTarget": "목재 전체",
+        "verticalFovDegrees": 60,
+        "movement": "A 후방 사선→이동 축 옆을 보도록 팬",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "목재 한쪽을 들고 이동",
+        "B": "반대쪽을 들어 방향을 맞춤"
+      },
+      "phase": "Outbound",
+      "mechanicState": "양쪽 목재 운반 승인",
+      "input": "E/E, 같은 방향 WASD; 필요 시 Shift",
+      "developerSetup": {
+        "reuse": "bridge",
+        "allowedPreparation": "Big Summit 배치 가능; 13회 실제 조립 이력 확보"
+      },
+      "capture": {
+        "peer": "A",
+        "sourceFps": 30,
+        "minSourceFrames": 210,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "full",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "TimberCreak·발걸음",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH07_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M02"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 90,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH07_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 150,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "두 그립과 전진이 유지됨",
+      "fallback": "운반 시작과 짧은 공동 이동",
+      "risk": "재설정 순간 또는 목재 가림",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH08",
+      "sequenceId": "SEQ03",
+      "sequenceOrder": 8,
+      "startFrame": 750,
+      "endFrameExclusive": 840,
+      "durationFrames": 90,
+      "purpose": "목재 한 장의 노동이 완성으로 이어짐을 보여 줌",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "다리 설치점",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "bridge",
+      "camera": {
+        "type": "Third-person Gameplay + Fast Action Cut",
+        "start": "A 어깨 뒤",
+        "end": "소켓과 널빤지",
+        "lookTarget": "설치 지점",
+        "verticalFovDegrees": 60,
+        "movement": "A 어깨 뒤→소켓과 널빤지",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "설치 범위에서 E 승인 유도",
+        "B": "다른 끝 지지, 시험 입력 순서 준수"
+      },
+      "phase": "Outbound",
+      "mechanicState": "실제 설치 카운트의 마지막 1회, 앞 12회 승인 기록",
+      "input": "공동 이동→유효 E",
+      "developerSetup": {
+        "reuse": "bridge",
+        "allowedPreparation": "Big Summit 배치 가능; 13회 실제 조립 이력 확보"
+      },
+      "capture": {
+        "peer": "A",
+        "sourceFps": 30,
+        "minSourceFrames": 210,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "full",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "TimberImpact",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH08_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M02"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 90,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH08_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 150,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "설치 직후 지지면과 진행 증가가 보임",
+      "fallback": "중간 설치 1회와 별도 완료 테이크",
+      "risk": "13회와 렌더링 판자 수를 혼동하지 않음",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH09",
+      "sequenceId": "SEQ03",
+      "sequenceOrder": 9,
+      "startFrame": 840,
+      "endFrameExclusive": 960,
+      "durationFrames": 120,
+      "purpose": "완성된 다리를 둘이 건너며 앞선 조작에 보상",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "완성 다리",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "bridge",
+      "camera": {
+        "type": "Third-person Gameplay + Tracking",
+        "start": "B 후방",
+        "end": "A와 반대 절벽",
+        "lookTarget": "이동 방향",
+        "verticalFovDegrees": 60,
+        "movement": "B 후방→A와 반대 절벽",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "앞에서 완성 다리 횡단",
+        "B": "따라 건넘"
+      },
+      "phase": "Outbound",
+      "mechanicState": "13회 승인 완료; 실제 지지면",
+      "input": "WASD",
+      "developerSetup": {
+        "reuse": "bridge",
+        "allowedPreparation": "Big Summit 배치 가능; 13회 실제 조립 이력 확보"
+      },
+      "capture": {
+        "peer": "B",
+        "sourceFps": 30,
+        "minSourceFrames": 240,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "full",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "목재 발소리·바람",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH09_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M02"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 120,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH09_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 180,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "양쪽 정상 지지, 목적지 방향 일치",
+      "fallback": "다리 끝 구간의 실제 공동 횡단",
+      "risk": "직후 장면 방향을 반대로 연결하지 않음",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH10",
+      "sequenceId": "SEQ04",
+      "sequenceOrder": 10,
+      "startFrame": 960,
+      "endFrameExclusive": 1050,
+      "durationFrames": 90,
+      "purpose": "협곡을 다리와 강을 잇는 연속 지형으로 읽게 함",
+      "captureClass": "CINEMATIC_STATIC",
+      "zone": "협곡 직선 계단",
+      "scenes": [
+        "level"
+      ],
+      "anchorId": "canyon",
+      "camera": {
+        "type": "Establishing Wide + Crane + Dolly Out",
+        "start": "공식 Canyon 상단 프레이밍",
+        "end": "계단 하단과 부두를 함께 드러내도록 뒤로 상승",
+        "lookTarget": "계단·강·부두",
+        "verticalFovDegrees": 42,
+        "movement": "공식 Canyon 상단 프레이밍→계단 하단과 부두를 함께 드러내도록 뒤로 상승",
+        "easing": "easeInOut",
+        "poseStatus": "WORLD_POSE_PENDING"
+      },
+      "actors": {
+        "A": "화면 밖",
+        "B": "화면 밖"
+      },
+      "phase": "None",
+      "mechanicState": "저장 난간과 계단·수면",
+      "input": "없음",
+      "developerSetup": {
+        "reuse": "공식 Canyon 프레이밍",
+        "allowedPreparation": "오프라인 저장 레벨; 실시간 온라인 실행 없음"
+      },
+      "capture": {
+        "peer": null,
+        "sourceFps": 30,
+        "minSourceFrames": 150,
+        "preHandleFrames": 30,
+        "postHandleFrames": 30,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "off",
+        "nameplates": "숨김",
+        "requiredWorldFx": false
+      },
+      "audio": {
+        "sfx": "협곡 바람→물 J컷",
+        "audioSource": "approvedAssetBed",
+        "sourceKey": null,
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M02"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 90,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH10_MAIN",
+            "sourceFile": null,
+            "inFrame": 30,
+            "outFrameExclusive": 120,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCutWithAudioJCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "계단부터 강까지 하행 방향이 읽힘",
+      "fallback": "정지 계단 부감",
+      "risk": "벽과 카메라 사이 여유",
+      "unresolvedRequirementIds": [
+        "R01"
+      ]
+    },
+    {
+      "id": "SH11",
+      "sequenceId": "SEQ04",
+      "sequenceOrder": 11,
+      "startFrame": 1050,
+      "endFrameExclusive": 1140,
+      "durationFrames": 90,
+      "purpose": "연결 선체에서 두 사람이 함께 물을 가르는 장면",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "강 하류 출발→상류",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "river",
+      "camera": {
+        "type": "Third-person Gameplay + Side Tracking",
+        "start": "A 탑승 카메라",
+        "end": "옆 사선에서 두 노·장애물",
+        "lookTarget": "공동 선체",
+        "verticalFovDegrees": 60,
+        "movement": "A 탑승 카메라→옆 사선에서 두 노·장애물",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "탑승 후 W로 노젓기",
+        "B": "탑승 후 W; 장애물 회피 경로에 맞춰 입력"
+      },
+      "phase": "Outbound",
+      "mechanicState": "연결 선체, 양쪽 좌석, 상류 방향",
+      "input": "E/E→W/S, 필요 시 Shift",
+      "developerSetup": {
+        "reuse": "river",
+        "allowedPreparation": "강 하류 부두 시작 배치 가능; 공동 탑승 및 노 젓기는 실제 입력"
+      },
+      "capture": {
+        "peer": "A",
+        "sourceFps": 30,
+        "minSourceFrames": 210,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "full",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "RaftStroke·물",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH11_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M02"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 90,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH11_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 150,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCutWithAudioJCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "두 명이 같은 선체에서 젓고 실제 장애물을 지나감",
+      "fallback": "하류 출발에서 공동 스트로크 2회",
+      "risk": "수면 반짝임·UI 가림",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH12",
+      "sequenceId": "SEQ04",
+      "sequenceOrder": 12,
+      "startFrame": 1140,
+      "endFrameExclusive": 1230,
+      "durationFrames": 90,
+      "purpose": "탐험의 목적지를 밝히고 실내로 시선을 유도",
+      "captureClass": "CINEMATIC_STATIC",
+      "zone": "성채 외관",
+      "scenes": [
+        "level"
+      ],
+      "anchorId": "castleFront",
+      "camera": {
+        "type": "Slow Dolly In + Orbit",
+        "start": "공식 Castle 외부 사선",
+        "end": "정문 축 앞으로 완만하게 호를 그리며 전진",
+        "lookTarget": "keep과 정문",
+        "verticalFovDegrees": 38,
+        "movement": "공식 Castle 외부 사선→정문 축 앞으로 완만하게 호를 그리며 전진",
+        "easing": "easeInOut",
+        "poseStatus": "WORLD_POSE_PENDING"
+      },
+      "actors": {
+        "A": "화면 밖",
+        "B": "화면 밖"
+      },
+      "phase": "None",
+      "mechanicState": "기존 외관·광원",
+      "input": "없음",
+      "developerSetup": {
+        "reuse": "공식 Castle 프레이밍",
+        "allowedPreparation": "오프라인 저장 레벨; 실시간 온라인 실행 없음"
+      },
+      "capture": {
+        "peer": null,
+        "sourceFps": 30,
+        "minSourceFrames": 150,
+        "preHandleFrames": 30,
+        "postHandleFrames": 30,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "off",
+        "nameplates": "숨김",
+        "requiredWorldFx": false
+      },
+      "audio": {
+        "sfx": "강 꼬리→성채 외부 환경음",
+        "audioSource": "approvedAssetBed",
+        "sourceKey": null,
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M02",
+          "M03"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 90,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH12_MAIN",
+            "sourceFile": null,
+            "inFrame": 30,
+            "outFrameExclusive": 120,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCutWithAudioLCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "지형에서 실제 정문 방향으로 이어짐",
+      "fallback": "정문 외부 고정 와이드",
+      "risk": "벽을 통과하는 직선 경로 방지",
+      "unresolvedRequirementIds": [
+        "R01"
+      ]
+    },
+    {
+      "id": "SH13",
+      "sequenceId": "SEQ05",
+      "sequenceOrder": 13,
+      "startFrame": 1230,
+      "endFrameExclusive": 1290,
+      "durationFrames": 60,
+      "purpose": "두 사람이 서로 다른 방을 선택하는 행동을 소개",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "성채 A1/B1",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "castleRooms",
+      "camera": {
+        "type": "Third-person Gameplay",
+        "start": "A 후방",
+        "end": "빈 방의 경계와 역할 HUD",
+        "lookTarget": "A1 진입",
+        "verticalFovDegrees": 60,
+        "movement": "A 후방→빈 방의 경계와 역할 HUD",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "빈 A방으로 진입",
+        "B": "별도 B방으로 진입"
+      },
+      "phase": "Outbound",
+      "mechanicState": "첫 유효 퍼즐 조작 전 빈 역할 승인",
+      "input": "WASD, 역할 선택은 경계 통과",
+      "developerSetup": {
+        "reuse": "castleUnderground",
+        "allowedPreparation": "성채 정문 접근 배치 가능; 역할·문양·번호·개방 자체는 정상 진행"
+      },
+      "capture": {
+        "peer": "A",
+        "sourceFps": 30,
+        "minSourceFrames": 180,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "full",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "실내 발걸음",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH13_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M03"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 60,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH13_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 120,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "내 역할 또는 양쪽 역할 확인",
+      "fallback": "두 역할 선택 직후 유효 방 진입",
+      "risk": "길게 방 탐색하면 2초에 의미가 안 읽힘",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R04",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH14",
+      "sequenceId": "SEQ05",
+      "sequenceOrder": 14,
+      "startFrame": 1290,
+      "endFrameExclusive": 1380,
+      "durationFrames": 90,
+      "purpose": "한 플레이어의 입력이 상대 방 정보가 되는 인과를 한 화면에 표시",
+      "captureClass": "COMPOSITE",
+      "zone": "성채 A/B 양쪽 방",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "castleRooms",
+      "camera": {
+        "type": "Split Screen + First-person Gameplay",
+        "start": "왼쪽 A 송신기",
+        "end": "버튼",
+        "lookTarget": "오른쪽 B 수신부→문양",
+        "verticalFovDegrees": 65,
+        "movement": "왼쪽 A 송신기→버튼",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "정답 문양 중 한 항목을 유효 E로 송신",
+        "B": "같은 승인으로 바뀐 수신 문양 확인"
+      },
+      "phase": "Outbound",
+      "mechanicState": "동일 경기·라운드·revision, A/B 확정",
+      "input": "양쪽 V 사전 적용; A E; B 마우스",
+      "developerSetup": {
+        "reuse": "castleUnderground",
+        "allowedPreparation": "성채 정문 접근 배치 가능; 역할·문양·번호·개방 자체는 정상 진행"
+      },
+      "capture": {
+        "peer": "A+B",
+        "sourceFps": 30,
+        "minSourceFrames": 270,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": 1302
+      },
+      "visuals": {
+        "hud": "puzzle split",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "송신 입력자 큐·방 잔향",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH14_A",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M03"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 90,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH14_A",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 150,
+            "trimStatus": "PLANNED"
+          },
+          {
+            "sourceKey": "SH14_B",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 150,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "compositePanel",
+        "scale": "1920x1080Canvas",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": {
+          "layout": "sideBySide",
+          "sourceKeys": [
+            "SH14_A",
+            "SH14_B"
+          ],
+          "sourceCropPx": [
+            [
+              480,
+              0,
+              960,
+              1080
+            ],
+            [
+              480,
+              0,
+              960,
+              1080
+            ]
+          ],
+          "destinationsPx": [
+            [
+              0,
+              0,
+              960,
+              1080
+            ],
+            [
+              960,
+              0,
+              960,
+              1080
+            ]
+          ],
+          "syncEvent": "same match alias + room round + glyph approval revision",
+          "presentationOffsetFrames": 12,
+          "maxResidualSyncErrorFrames": 1,
+          "primaryAudioSourceKey": "SH14_A",
+          "panelLabels": [
+            {
+              "text": "A · 송신",
+              "centerPx": [
+                480,
+                96
+              ],
+              "fontSizePx": 34
+            },
+            {
+              "text": "B · 수신",
+              "centerPx": [
+                1440,
+                96
+              ],
+              "fontSizePx": 34
+            }
+          ]
+        }
+      },
+      "success": "실제 승인 한 건의 양쪽 신호가 대응",
+      "fallback": "두 같은 승인 클립을 좌우 대신 순차 컷으로 90f 구성",
+      "risk": "좌우 타임스탬프·crop·정답 노출",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R04",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH15",
+      "sequenceId": "SEQ05",
+      "sequenceOrder": 15,
+      "startFrame": 1380,
+      "endFrameExclusive": 1440,
+      "durationFrames": 60,
+      "purpose": "송신 정보가 물리 퍼즐 승인으로 이어짐을 보여 줌",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "성채 대문 발판",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "castlePads",
+      "camera": {
+        "type": "Over-the-shoulder + Third-person Gameplay",
+        "start": "B 어깨 뒤",
+        "end": "발판 상판",
+        "lookTarget": "문양과 내려가는 판",
+        "verticalFovDegrees": 58,
+        "movement": "B 어깨 뒤→발판 상판",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "A방에서 대응 입력 진행",
+        "B": "B방 유효 문양 발판 입력"
+      },
+      "phase": "Outbound",
+      "mechanicState": "성채 실제 승인 발판; 4단계 전체는 촬영 기록",
+      "input": "WASD로 발판 상호작용 거리 확보→유효 E",
+      "developerSetup": {
+        "reuse": "castleUnderground",
+        "allowedPreparation": "성채 정문 접근 배치 가능; 역할·문양·번호·개방 자체는 정상 진행"
+      },
+      "capture": {
+        "peer": "B",
+        "sourceFps": 30,
+        "minSourceFrames": 180,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "full",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "승인음·석재",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH15_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M03"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 60,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH15_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 120,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "상판 변화와 실제 승인 확인",
+      "fallback": "다른 단계의 동일 발판 승인",
+      "risk": "정답 전체가 보이는 연속 편집 배제",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH16",
+      "sequenceId": "SEQ05",
+      "sequenceOrder": 16,
+      "startFrame": 1440,
+      "endFrameExclusive": 1530,
+      "durationFrames": 90,
+      "purpose": "실제 플레이 UI와 공동 통과 조건을 짧게 확정",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "성채 키패드·지하문",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "castleDoor",
+      "camera": {
+        "type": "First-person Gameplay",
+        "start": "B 눈 높이",
+        "end": "키패드 uGUI",
+        "lookTarget": "입력 마지막 승인",
+        "verticalFovDegrees": 65,
+        "movement": "B 눈 높이→키패드 uGUI→열린 문",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "먼저 정상 번호 승인, 문 앞에서 대기 후 통과",
+        "B": "E로 키패드 열고 실제 UI 입력/확정 후 전진"
+      },
+      "phase": "Outbound",
+      "mechanicState": "양쪽 네 자리 승인 후 실제 개방; 이전 캐슬 4단계 완료",
+      "input": "V 사전 적용, E, 실제 uGUI 숫자·확정, W",
+      "developerSetup": {
+        "reuse": "castleKeypad / castleUnderground",
+        "allowedPreparation": "성채 정문 접근 배치 가능; 역할·문양·번호·개방 자체는 정상 진행"
+      },
+      "capture": {
+        "peer": "B",
+        "sourceFps": 30,
+        "minSourceFrames": 210,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "keypad",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "입력 완료·석문음",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH16_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M03"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 90,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH16_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 150,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "전체 암호 공개 없이 승인과 문 이동 보임",
+      "fallback": "승인 전 마지막 입력 대신 성공 상태와 실제 문 개방",
+      "risk": "모달 종료 프레임 이동 금지, 정답 가림",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R04",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH17",
+      "sequenceId": "SEQ06",
+      "sequenceOrder": 17,
+      "startFrame": 1530,
+      "endFrameExclusive": 1620,
+      "durationFrames": 90,
+      "purpose": "성채에서 했던 선택과 별개의 지하 라인을 소개",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "지하 시작 발판",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "cavernStart",
+      "camera": {
+        "type": "Third-person Gameplay",
+        "start": "B 뒤",
+        "end": "A0/B0와 첫 스위치",
+        "lookTarget": "낮은 천장 안쪽",
+        "verticalFovDegrees": 60,
+        "movement": "B 뒤→A0/B0와 첫 스위치",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "A0에 올라 A 경로 선택 후 A0 스위치",
+        "B": "B0에 올라 B 경로 승인, 첫 활성 레인 방향 정렬"
+      },
+      "phase": "Outbound",
+      "mechanicState": "지하 독립 역할·첫 승인; 시작점 공동 진입",
+      "input": "WASD/필요 시 Space, A E",
+      "developerSetup": {
+        "reuse": "cavernRoles / transition",
+        "allowedPreparation": "지하 시작 배치 또는 실제 성채 통과; 봉인 해금/복로 준비 프리셋을 SH20–22 성공 판정에 사용하지 않음"
+      },
+      "capture": {
+        "peer": "B",
+        "sourceFps": 30,
+        "minSourceFrames": 210,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "full",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "스위치·동굴 물방울",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH17_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M03"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 90,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH17_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 150,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "성채 배정과 독립된 시작 발판 및 첫 활성",
+      "fallback": "실제 A0 승인과 B측 첫 활성 관측",
+      "risk": "기존 발판 상태가 로딩 직후 미복제",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH18",
+      "sequenceId": "SEQ06",
+      "sequenceOrder": 18,
+      "startFrame": 1620,
+      "endFrameExclusive": 1710,
+      "durationFrames": 90,
+      "purpose": "A가 만든 길을 B가 뛰는 장면을 보여 줌",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "지하 상대 발판",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "cavernLanes",
+      "camera": {
+        "type": "Third-person Gameplay + Tracking",
+        "start": "B 뒤",
+        "end": "A가 연 경로의 발판과 용암",
+        "lookTarget": "B 접지",
+        "verticalFovDegrees": 60,
+        "movement": "B 뒤→A가 연 경로의 발판과 용암",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "승인 스위치 위치에 남아 있음",
+        "B": "B쪽 활성 발판에 Space로 착지"
+      },
+      "phase": "Outbound",
+      "mechanicState": "직전 A 승인, 25초 내 상대 그룹 유효",
+      "input": "B WASD/Space",
+      "developerSetup": {
+        "reuse": "transition",
+        "allowedPreparation": "지하 시작 배치 또는 실제 성채 통과; 봉인 해금/복로 준비 프리셋을 SH20–22 성공 판정에 사용하지 않음"
+      },
+      "capture": {
+        "peer": "B",
+        "sourceFps": 30,
+        "minSourceFrames": 210,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "full",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "발판·점프·착지·용암",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH18_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M03"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 90,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH18_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 150,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "꺼진 주변 발판과 활성 지지 구분",
+      "fallback": "같은 교대의 더 짧은 실제 접지",
+      "risk": "카메라가 투사체 및 용암을 가림",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH19",
+      "sequenceId": "SEQ06",
+      "sequenceOrder": 19,
+      "startFrame": 1710,
+      "endFrameExclusive": 1860,
+      "durationFrames": 150,
+      "purpose": "역관계와 용암 위험을 동시에 보여 줌",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "지하 중후반 교대",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "cavernLanes",
+      "camera": {
+        "type": "Third-person Gameplay + Fast Action Cut",
+        "start": "A 후방",
+        "end": "B의 스위치 방향",
+        "lookTarget": "활성 발판과 실제 함정",
+        "verticalFovDegrees": 60,
+        "movement": "A 후방→B의 스위치 방향→A 착지점",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "B가 활성화한 다음 그룹을 점프",
+        "B": "자기 스위치에서 E, 상대 착지 대기"
+      },
+      "phase": "Outbound",
+      "mechanicState": "생산 순서대로 승인된 교대; 함정 원래 주기",
+      "input": "B E; A WASD/Space",
+      "developerSetup": {
+        "reuse": "transition / cavernHazards",
+        "allowedPreparation": "지하 시작 배치 또는 실제 성채 통과; 봉인 해금/복로 준비 프리셋을 SH20–22 성공 판정에 사용하지 않음"
+      },
+      "capture": {
+        "peer": "A",
+        "sourceFps": 30,
+        "minSourceFrames": 270,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "full",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "스위치·점프·실제 용암/화염",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH19_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M03"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 150,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH19_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 210,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "A 접지와 반대 역할의 인과가 보임",
+      "fallback": "맑은 시야의 다른 실제 교대",
+      "risk": "함정 샷이 교대 인과보다 앞서지 않게 편집",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH20",
+      "sequenceId": "SEQ07",
+      "sequenceOrder": 20,
+      "startFrame": 1860,
+      "endFrameExclusive": 1950,
+      "durationFrames": 90,
+      "purpose": "두 사람의 동시 참여가 필요한 최종 협동을 보여 줌",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "제단 양쪽 봉인 지점",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "seal",
+      "camera": {
+        "type": "Third-person Gameplay",
+        "start": "A 등 뒤 정지",
+        "end": "두 봉인 자리",
+        "lookTarget": "봉인 중심",
+        "verticalFovDegrees": 58,
+        "movement": "A 등 뒤 정지→두 봉인 자리",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "자기 지점 E 후 범위 유지",
+        "B": "반대 지점 E 후 범위 유지"
+      },
+      "phase": "SealPending",
+      "mechanicState": "양쪽 제단 도착 및 SealPending 진입 승인 후, 둘 다 봉인 범위에 2.5초 유지",
+      "input": "E/E, 유지 중 추가 입력 없음",
+      "developerSetup": {
+        "reuse": "transition",
+        "allowedPreparation": "지하 시작 배치 또는 실제 성채 통과; 봉인 해금/복로 준비 프리셋을 SH20–22 성공 판정에 사용하지 않음"
+      },
+      "capture": {
+        "peer": "A",
+        "sourceFps": 30,
+        "minSourceFrames": 270,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "transition HUD",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "양측 발걸음·봉인 직전 잔향",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH20_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M03"
+        ]
+      },
+      "textCueIds": [
+        "TXT03"
+      ],
+      "edit": {
+        "targetDurationFrames": 90,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH20_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 150,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "2.5초 유지가 90f 안에서 누락 없이 관측됨",
+      "fallback": "같은 정상 양쪽 참여의 B 시점",
+      "risk": "피어별 로컬 표시 시작 다름",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH21",
+      "sequenceId": "SEQ07",
+      "sequenceOrder": 21,
+      "startFrame": 1950,
+      "endFrameExclusive": 2010,
+      "durationFrames": 60,
+      "purpose": "봉인 해제의 보상과 긴장감을 전달",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "제단 봉인 해제",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "seal",
+      "camera": {
+        "type": "Third-person Gameplay",
+        "start": "A 고정 어깨 너머",
+        "end": "제단 VFX",
+        "lookTarget": "실제 봉인 종료",
+        "verticalFovDegrees": 58,
+        "movement": "A 고정 어깨 너머→제단 VFX",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "자리에 머물고 해제 후 보석 쪽을 향함",
+        "B": "반대 지점에서 제단을 봄"
+      },
+      "phase": "SealPending (봉인 연출 중)",
+      "mechanicState": "Unsealed와 1.5초 연출; 실제 잠금·해제",
+      "input": "해제 전 입력 대기; 허용 후 마우스",
+      "developerSetup": {
+        "reuse": "transition",
+        "allowedPreparation": "지하 시작 배치 또는 실제 성채 통과; 봉인 해금/복로 준비 프리셋을 SH20–22 성공 판정에 사용하지 않음"
+      },
+      "capture": {
+        "peer": "A",
+        "sourceFps": 30,
+        "minSourceFrames": 240,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "transition HUD",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "승인 봉인 큐·잔향",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH21_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M03"
+        ]
+      },
+      "textCueIds": [
+        "TXT03"
+      ],
+      "edit": {
+        "targetDurationFrames": 60,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH21_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 120,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "정상 봉인 배너, 해제 VFX와 보석 접근 가능 상태가 이어짐",
+      "fallback": "B 고정 시점의 동일 승인",
+      "risk": "검은 레벨에서 발광 클리핑",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH22",
+      "sequenceId": "SEQ07",
+      "sequenceOrder": 22,
+      "startFrame": 2010,
+      "endFrameExclusive": 2100,
+      "durationFrames": 90,
+      "purpose": "한 번의 승인으로 공동 목표가 개인 목표로 바뀜",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "보석 제단",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "seal",
+      "camera": {
+        "type": "Third-person Gameplay + Close-up",
+        "start": "A가 접근한 어깨 뒤",
+        "end": "보석과 손 근처",
+        "lookTarget": "화면 중앙 보석",
+        "verticalFovDegrees": 52,
+        "movement": "A가 접근한 어깨 뒤→보석과 손 근처",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "유효 거리에서 첫 E로 소유권 획득",
+        "B": "다른 봉인 자리에서 보며 입력 대기"
+      },
+      "phase": "SealPending→Return (봉인 연출 종료 후 E)",
+      "mechanicState": "첫 pickup revision, 서버 Return과 2초 연출",
+      "input": "A E 한 번, 둘 다 연출 종료까지 대기",
+      "developerSetup": {
+        "reuse": "transition",
+        "allowedPreparation": "지하 시작 배치 또는 실제 성채 통과; 봉인 해금/복로 준비 프리셋을 SH20–22 성공 판정에 사용하지 않음"
+      },
+      "capture": {
+        "peer": "A",
+        "sourceFps": 30,
+        "minSourceFrames": 270,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": 2016
+      },
+      "visuals": {
+        "hud": "transition HUD",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "실제 GemPickup 1회; 음악 멈춤",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH22_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M04",
+          "M05"
+        ]
+      },
+      "textCueIds": [
+        "TXT04"
+      ],
+      "edit": {
+        "targetDurationFrames": 90,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH22_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 150,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCutSyncEvent",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "로컬 최초 획득 VFX 시작이 f2016, 복로 배너 및 소유 표시 확보",
+      "fallback": "동일 첫 E를 반대쪽 피어에서 재촬영하되 f2016 재정렬",
+      "risk": "서버 시간과 첫 표시 차이·연출 중 입력 차단",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH23",
+      "sequenceId": "SEQ08",
+      "sequenceOrder": 23,
+      "startFrame": 2100,
+      "endFrameExclusive": 2160,
+      "durationFrames": 60,
+      "purpose": "복로 선택의 위험을 붉은 표시와 첫 가시로 가르침",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "회랑 가시 타일",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "hall",
+      "camera": {
+        "type": "Third-person Gameplay",
+        "start": "A 후방",
+        "end": "전조 바닥과 붉은 활성면",
+        "lookTarget": "가시",
+        "verticalFovDegrees": 60,
+        "movement": "A 후방→전조 바닥과 붉은 활성면",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "분기 후 전조 타일 옆 정상 바닥으로 회피",
+        "B": "하수도 분기 쪽으로 이탈"
+      },
+      "phase": "Return",
+      "mechanicState": "활성 복로 소켓, 적법하게 예약된 가시",
+      "input": "A WASD, 회피 시 Space",
+      "developerSetup": {
+        "reuse": "castleUnderground / corridorMechanics 참고",
+        "allowedPreparation": "실제 최초 E 뒤 생산 분기. 격리 진단으로 앵글만 탐색; 촬영은 정상 밀도·공유 맵, 강제 발동 시 별도 시험 표기 후 실사용 승인 필요"
+      },
+      "capture": {
+        "peer": "A",
+        "sourceFps": 30,
+        "minSourceFrames": 180,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "hazard HUD",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "가시 전조·발동",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH23_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M05"
+        ]
+      },
+      "textCueIds": [
+        "TXT04"
+      ],
+      "edit": {
+        "targetDurationFrames": 60,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH23_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 120,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "전조→붉은 표시→실제 가시가 한 화면에 보임",
+      "fallback": "동일 가시의 다른 유효 타일",
+      "risk": "좁은 구간 내 전조·발동 확보용 원본 핸들",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R05",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH24",
+      "sequenceId": "SEQ08",
+      "sequenceOrder": 24,
+      "startFrame": 2160,
+      "endFrameExclusive": 2205,
+      "durationFrames": 45,
+      "purpose": "회피 동작에 불의 높이와 타악을 맞춤",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "회랑 화염 타일",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "hall",
+      "camera": {
+        "type": "Third-person Gameplay + Fast Action Cut",
+        "start": "활성 화염 옆 A 사선 후방",
+        "end": "진행 방향",
+        "lookTarget": "화염 중심",
+        "verticalFovDegrees": 60,
+        "movement": "활성 화염 옆 A 사선 후방→진행 방향",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "전조 밖 옆 칸 질주",
+        "B": "하수도 경로로 화면 밖"
+      },
+      "phase": "Return",
+      "mechanicState": "활성 화염과 위험 footprint",
+      "input": "WASD/Shift",
+      "developerSetup": {
+        "reuse": "castleUnderground / corridorMechanics 참고",
+        "allowedPreparation": "실제 최초 E 뒤 생산 분기. 격리 진단으로 앵글만 탐색; 촬영은 정상 밀도·공유 맵, 강제 발동 시 별도 시험 표기 후 실사용 승인 필요"
+      },
+      "capture": {
+        "peer": "A",
+        "sourceFps": 30,
+        "minSourceFrames": 165,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "hazard HUD",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "화염 발동",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH24_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M05"
+        ]
+      },
+      "textCueIds": [
+        "TXT04"
+      ],
+      "edit": {
+        "targetDurationFrames": 45,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH24_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 105,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "붉은 표식과 실제 화염 분리",
+      "fallback": "가시 다음의 다른 적법 화염",
+      "risk": "장식 불씨 때문에 위험 표시가 묻힘",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R05",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH25",
+      "sequenceId": "SEQ08",
+      "sequenceOrder": 25,
+      "startFrame": 2205,
+      "endFrameExclusive": 2250,
+      "durationFrames": 45,
+      "purpose": "발사구와 실제 투사체로 다른 위험 축을 제시",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "회랑 화살 타일",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "hall",
+      "camera": {
+        "type": "Third-person Gameplay + Fast Action Cut",
+        "start": "A 사선 후방",
+        "end": "저장 발사구와 타일 옆 길",
+        "lookTarget": "실제 화살",
+        "verticalFovDegrees": 60,
+        "movement": "A 사선 후방→저장 발사구와 타일 옆 길",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "궤적을 옆으로 피해 지나감",
+        "B": "하수도 쪽 화면 밖"
+      },
+      "phase": "Return",
+      "mechanicState": "승인 화살 발사 revision과 저장 앵커",
+      "input": "WASD",
+      "developerSetup": {
+        "reuse": "castleUnderground / corridorMechanics 참고",
+        "allowedPreparation": "실제 최초 E 뒤 생산 분기. 격리 진단으로 앵글만 탐색; 촬영은 정상 밀도·공유 맵, 강제 발동 시 별도 시험 표기 후 실사용 승인 필요"
+      },
+      "capture": {
+        "peer": "A",
+        "sourceFps": 30,
+        "minSourceFrames": 165,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "hazard HUD",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "발사구·화살음",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH25_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M05"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 45,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH25_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 105,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "실제 발사와 옆 칸 회피가 연속",
+      "fallback": "동일 활 세트의 다음 정상 발사",
+      "risk": "짧은 화살 노출과 모션 블러",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R05",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH26",
+      "sequenceId": "SEQ08",
+      "sequenceOrder": 26,
+      "startFrame": 2250,
+      "endFrameExclusive": 2295,
+      "durationFrames": 45,
+      "purpose": "시선을 위로 바꿔 낙하 위험을 보여 줌",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "회랑 낙하 타일",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "hall",
+      "camera": {
+        "type": "Third-person Gameplay + Fast Action Cut",
+        "start": "A 후방 위쪽",
+        "end": "머리 위 낙하체와 바닥 위험",
+        "lookTarget": "수직축",
+        "verticalFovDegrees": 60,
+        "movement": "A 후방 위쪽→머리 위 낙하체와 바닥 위험",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "낙하 범위를 피해 이동",
+        "B": "하수도 쪽 화면 밖"
+      },
+      "phase": "Return",
+      "mechanicState": "낙하 승인·시각 동기",
+      "input": "WASD",
+      "developerSetup": {
+        "reuse": "castleUnderground / corridorMechanics 참고",
+        "allowedPreparation": "실제 최초 E 뒤 생산 분기. 격리 진단으로 앵글만 탐색; 촬영은 정상 밀도·공유 맵, 강제 발동 시 별도 시험 표기 후 실사용 승인 필요"
+      },
+      "capture": {
+        "peer": "A",
+        "sourceFps": 30,
+        "minSourceFrames": 165,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "hazard HUD",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "낙하 충격",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH26_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M05"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 45,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH26_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 105,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "낙하체와 착점이 읽힘",
+      "fallback": "같은 함정의 옆 행",
+      "risk": "천장 클리핑",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R05",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH27",
+      "sequenceId": "SEQ08",
+      "sequenceOrder": 27,
+      "startFrame": 2295,
+      "endFrameExclusive": 2340,
+      "durationFrames": 45,
+      "purpose": "공간 자체가 사라지는 위험을 보여 줌",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "회랑 붕괴 타일",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "hall",
+      "camera": {
+        "type": "Third-person Gameplay + Fast Action Cut",
+        "start": "A 후방 살짝 아래로 팬",
+        "end": "사라진 지원과 옆 정상 타일",
+        "lookTarget": "발밑",
+        "verticalFovDegrees": 60,
+        "movement": "A 후방 살짝 아래로 팬→사라진 지원과 옆 정상 타일",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "지원 상실 직전 옆 안전 타일로 이동",
+        "B": "하수도 쪽 화면 밖"
+      },
+      "phase": "Return",
+      "mechanicState": "승인 지원 제거, 별도 다리 붕괴와 구별",
+      "input": "A WASD; 필요 시 Space",
+      "developerSetup": {
+        "reuse": "castleUnderground / corridorMechanics 참고",
+        "allowedPreparation": "실제 최초 E 뒤 생산 분기. 격리 진단으로 앵글만 탐색; 촬영은 정상 밀도·공유 맵, 강제 발동 시 별도 시험 표기 후 실사용 승인 필요"
+      },
+      "capture": {
+        "peer": "A",
+        "sourceFps": 30,
+        "minSourceFrames": 165,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "hazard HUD",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "바닥 붕괴",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH27_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M05"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 45,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH27_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 105,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "발판의 물리적 제거와 무너지지 않은 옆 타일",
+      "fallback": "실제 붕괴를 옆 칸에서 관측",
+      "risk": "갭을 다른 지형과 혼동",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R05",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH28",
+      "sequenceId": "SEQ08",
+      "sequenceOrder": 28,
+      "startFrame": 2340,
+      "endFrameExclusive": 2400,
+      "durationFrames": 60,
+      "purpose": "보석 소유의 취약함을 실제 피해로 증명",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "회랑 충격 타일",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "hall",
+      "camera": {
+        "type": "Third-person Gameplay + Fast Action Cut",
+        "start": "A 후방",
+        "end": "충격판·보석의 안전 드롭",
+        "lookTarget": "발 주변",
+        "verticalFovDegrees": 60,
+        "movement": "A 후방→충격판·보석의 안전 드롭",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "보석을 든 채 실제 충격 피해→보석 상실",
+        "B": "하수도 쪽 화면 밖"
+      },
+      "phase": "Return",
+      "mechanicState": "실제 피해/충격 및 gem revision, 유효 안전 표면",
+      "input": "A WASD; 개발 무적 끔",
+      "developerSetup": {
+        "reuse": "corridorDamage 참고 / 정상 회랑",
+        "allowedPreparation": "실제 최초 E 뒤 생산 분기. 격리 진단으로 앵글만 탐색; 촬영은 정상 밀도·공유 맵, 강제 발동 시 별도 시험 표기 후 실사용 승인 필요"
+      },
+      "capture": {
+        "peer": "A",
+        "sourceFps": 30,
+        "minSourceFrames": 180,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "hazard HUD",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "충격·피격·GemDrop",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH28_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M05"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 60,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH28_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 120,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "피격과 내려놓인 보석이 같은 승인에서 보임",
+      "fallback": "다른 1회 승인 회랑 피해로 안전 드롭; 충격은 앞 인서트 재배정",
+      "risk": "보호·세 번째 피격은 다른 경로",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R05",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH29",
+      "sequenceId": "SEQ08",
+      "sequenceOrder": 29,
+      "startFrame": 2400,
+      "endFrameExclusive": 2460,
+      "durationFrames": 60,
+      "purpose": "회전 운동을 마무리 박자로 써 다른 경로로 전환",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "회랑 회전 칼날",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "hall",
+      "camera": {
+        "type": "Third-person Gameplay + Fast Action Cut",
+        "start": "A 후방",
+        "end": "회피 각에서 회전 축과 옆 지지",
+        "lookTarget": "칼날",
+        "verticalFovDegrees": 60,
+        "movement": "A 후방→회피 각에서 회전 축과 옆 지지",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "보호 해제 후 E 재획득 기록을 확보하고, 화면에서는 칼날 회피",
+        "B": "하수도 쪽 화면 밖"
+      },
+      "phase": "Return",
+      "mechanicState": "실제 회전 칼날; A가 합류 전 보석 재획득",
+      "input": "유효 E, 이후 WASD로 칼날 범위 회피",
+      "developerSetup": {
+        "reuse": "castleUnderground / corridorMechanics 참고",
+        "allowedPreparation": "실제 최초 E 뒤 생산 분기. 격리 진단으로 앵글만 탐색; 촬영은 정상 밀도·공유 맵, 강제 발동 시 별도 시험 표기 후 실사용 승인 필요"
+      },
+      "capture": {
+        "peer": "A",
+        "sourceFps": 30,
+        "minSourceFrames": 180,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "hazard HUD",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "칼날·착지",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH29_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M05"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 60,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH29_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 120,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "활성 칼날과 A의 회피; 보석 연속성은 로그로 확인",
+      "fallback": "다른 실제 회전 칼날의 가시 범위에서 회피",
+      "risk": "재획득과 칼날을 한 원본에 강제하지 않음",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R05",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH30",
+      "sequenceId": "SEQ09",
+      "sequenceOrder": 30,
+      "startFrame": 2460,
+      "endFrameExclusive": 2550,
+      "durationFrames": 90,
+      "purpose": "왕로에서 얻은 문양이 복로 경로 선택에 쓰임을 보여 줌",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "하수도 문양·철문",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "sewer",
+      "camera": {
+        "type": "First-person Gameplay + Close-up",
+        "start": "B 눈높이",
+        "end": "문양 마지막 입력과 철문",
+        "lookTarget": "유효 문턱",
+        "verticalFovDegrees": 65,
+        "movement": "B 눈높이→문양 마지막 입력과 철문",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "회랑 합류 방향으로 화면 밖",
+        "B": "기록된 12개 문양 중 마지막 승인 입력 후 철문을 확인"
+      },
+      "phase": "Return",
+      "mechanicState": "왕로 정답 이력과 공유 해금, 정상 문 Collider",
+      "input": "V 사전 적용, E 입력, 마우스 팬",
+      "developerSetup": {
+        "reuse": "castleUnderground / corridorSewer 참고",
+        "allowedPreparation": "실제 최초 E 뒤 생산 분기. 격리 진단으로 앵글만 탐색; 촬영은 정상 밀도·공유 맵, 강제 발동 시 별도 시험 표기 후 실사용 승인 필요"
+      },
+      "capture": {
+        "peer": "B",
+        "sourceFps": 30,
+        "minSourceFrames": 210,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "puzzle HUD",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "올바른 입력·철문",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH30_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M05"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 90,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH30_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 150,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCutWithAudioJCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "녹색 승인과 실제 문 개방; 전체 답 비노출",
+      "fallback": "마지막 입력 뒤 개방만 별도 B 테이크",
+      "risk": "문 열림과 패널 사이 시야 제약",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R05",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH31",
+      "sequenceId": "SEQ09",
+      "sequenceOrder": 31,
+      "startFrame": 2550,
+      "endFrameExclusive": 2640,
+      "durationFrames": 90,
+      "purpose": "아치와 수로로 회랑과 공간·음향을 대비",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "직선 하수도",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "sewer",
+      "camera": {
+        "type": "Third-person Gameplay + Tracking",
+        "start": "B 후방",
+        "end": "석조 아치 소실점",
+        "lookTarget": "중앙 물길 및 건조 턱",
+        "verticalFovDegrees": 58,
+        "movement": "B 후방→석조 아치 소실점",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "회랑 출구 쪽 화면 밖",
+        "B": "건조 가장자리→중앙 수로로 이동 후 합류 방향"
+      },
+      "phase": "Return",
+      "mechanicState": "문 개방, 실제 습윤 감속과 건조 높이",
+      "input": "WASD",
+      "developerSetup": {
+        "reuse": "castleUnderground / corridorSewer 참고",
+        "allowedPreparation": "실제 최초 E 뒤 생산 분기. 격리 진단으로 앵글만 탐색; 촬영은 정상 밀도·공유 맵, 강제 발동 시 별도 시험 표기 후 실사용 승인 필요"
+      },
+      "capture": {
+        "peer": "B",
+        "sourceFps": 30,
+        "minSourceFrames": 210,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "full",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "물·SewerDrips·발걸음",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH31_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M05"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 90,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH31_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 150,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "아치와 마른 턱·젖은 수로가 한 화면에 구별",
+      "fallback": "B 1인칭으로 실제 수로 진입",
+      "risk": "4.4m 리브 아래 카메라 압축",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R05",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH32",
+      "sequenceId": "SEQ10",
+      "sequenceOrder": 32,
+      "startFrame": 2640,
+      "endFrameExclusive": 2700,
+      "durationFrames": 60,
+      "purpose": "상대가 직접 보석을 떨어뜨릴 수 있음을 보여 줌",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "성채 남쪽 합류 이후",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "contest",
+      "camera": {
+        "type": "Third-person Gameplay + Fast Action Cut",
+        "start": "B 어깨 뒤",
+        "end": "정면 A와 지면",
+        "lookTarget": "타격 접점",
+        "verticalFovDegrees": 60,
+        "movement": "B 어깨 뒤→정면 A와 지면",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "보석 소지로 접근, 타격 후 보석을 놓침",
+        "B": "정면에서 왼쪽 클릭으로 실제 타격"
+      },
+      "phase": "Return",
+      "mechanicState": "승인 PvP 구역, 보호 만료, 타격과 드롭 revision",
+      "input": "B 마우스 및 좌클릭; A 이동",
+      "developerSetup": {
+        "reuse": "contest / contestRegions",
+        "allowedPreparation": "실제 복로 보석 소유 및 보호 만료. 해당 합류 이후 PvP 진행; 개발 지급·무적·무한 스태미나 사용 금지"
+      },
+      "capture": {
+        "peer": "B",
+        "sourceFps": 30,
+        "minSourceFrames": 180,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "full",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "공격·피격·드롭",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH32_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M05"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 60,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH32_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 120,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "같은 타격으로 A 보석이 떨어짐",
+      "fallback": "실제 다른 허용 평지에서 동일 공격→드롭",
+      "risk": "문턱 차폐 또는 보호 시간",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R05",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH33",
+      "sequenceId": "SEQ10",
+      "sequenceOrder": 33,
+      "startFrame": 2700,
+      "endFrameExclusive": 2760,
+      "durationFrames": 60,
+      "purpose": "잡힌 플레이어도 저항할 수 있음을 보여 줌",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "합류 이후 PvP 평지",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "contest",
+      "camera": {
+        "type": "Third-person Gameplay",
+        "start": "A 잡힌 카메라",
+        "end": "상대와 저항 HUD",
+        "lookTarget": "해제 자세",
+        "verticalFovDegrees": 60,
+        "movement": "A 잡힌 카메라→상대와 저항 HUD",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "잡힌 뒤 F 연타로 실제 저항 성공",
+        "B": "보석이 바닥인 상태로 A를 F로 잡음"
+      },
+      "phase": "Return",
+      "mechanicState": "실제 잡기·저항 승인, 필요시 컷 사이 시간 생략",
+      "input": "B F; A F 연타",
+      "developerSetup": {
+        "reuse": "contest / contestLifecycle",
+        "allowedPreparation": "실제 복로 보석 소유 및 보호 만료. 해당 합류 이후 PvP 진행; 개발 지급·무적·무한 스태미나 사용 금지"
+      },
+      "capture": {
+        "peer": "A",
+        "sourceFps": 30,
+        "minSourceFrames": 180,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "combat HUD",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "그립·저항",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH33_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M05"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 60,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH33_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 120,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "저항 UI와 해제가 일치",
+      "fallback": "B 시점의 승인 저항 해제",
+      "risk": "A 카메라의 잡힘 강제 3인칭",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R05",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH34",
+      "sequenceId": "SEQ10",
+      "sequenceOrder": 34,
+      "startFrame": 2760,
+      "endFrameExclusive": 2820,
+      "durationFrames": 60,
+      "purpose": "잡기에서 실제 던지기로 이어지는 다른 선택을 보여 줌",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "합류 이후 PvP 평지",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "contest",
+      "camera": {
+        "type": "Third-person Gameplay",
+        "start": "B 보유자 높이 카메라",
+        "end": "A 던져지는 방향",
+        "lookTarget": "착지 면",
+        "verticalFovDegrees": 60,
+        "movement": "B 보유자 높이 카메라→A 던져지는 방향",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "두 번째 잡기에 들렸다가 던져짐",
+        "B": "3초 쿨다운 뒤 다시 잡아 F로 던짐"
+      },
+      "phase": "Return",
+      "mechanicState": "B 무보석, 정상 쿨다운과 스태미나, 실제 던지기 승인",
+      "input": "B F→유효 유지→F",
+      "developerSetup": {
+        "reuse": "contest",
+        "allowedPreparation": "실제 복로 보석 소유 및 보호 만료. 해당 합류 이후 PvP 진행; 개발 지급·무적·무한 스태미나 사용 금지"
+      },
+      "capture": {
+        "peer": "B",
+        "sourceFps": 30,
+        "minSourceFrames": 180,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "combat HUD",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "기합·던지기·착지",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH34_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M05"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 60,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH34_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 120,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "실제 잡힘에서 방출까지 확보",
+      "fallback": "같은 B가 쿨다운 후 실제 잡기와 던지기를 성공한 별도 테이크",
+      "risk": "쿨다운을 컷으로 압축하되 실제 상태 유지",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R05",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH35",
+      "sequenceId": "SEQ10",
+      "sequenceOrder": 35,
+      "startFrame": 2820,
+      "endFrameExclusive": 2940,
+      "durationFrames": 120,
+      "purpose": "B가 소유권을 얻고 추격 방향을 역전",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "합류 이후 보석 위치",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "contest",
+      "camera": {
+        "type": "Third-person Gameplay + Close-up",
+        "start": "B 어깨 뒤",
+        "end": "보석 바닥 위치, 획득 후 진행 방향",
+        "lookTarget": "타이틀 중심",
+        "verticalFovDegrees": 54,
+        "movement": "B 어깨 뒤→보석 바닥 위치, 획득 후 진행 방향",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "정상 자세 회복 후 추격 방향으로 돌아섬",
+        "B": "실제 드롭 보석에 접근해 E"
+      },
+      "phase": "Return",
+      "mechanicState": "보석이 실제 지지면에 존재, B 소유 revision",
+      "input": "WASD/E",
+      "developerSetup": {
+        "reuse": "contest",
+        "allowedPreparation": "실제 복로 보석 소유 및 보호 만료. 해당 합류 이후 PvP 진행; 개발 지급·무적·무한 스태미나 사용 금지"
+      },
+      "capture": {
+        "peer": "B",
+        "sourceFps": 30,
+        "minSourceFrames": 240,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "full",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "GemPickup·추격 발걸음",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH35_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M05"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 120,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH35_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 180,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "B 재획득 HUD와 이후 망토 연속성",
+      "fallback": "B가 실제 같은 PvP 드롭 보석을 줍는 별도 테이크",
+      "risk": "개발 지급본을 이 컷에 사용 금지",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R05",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH36",
+      "sequenceId": "SEQ11",
+      "sequenceOrder": 36,
+      "startFrame": 2940,
+      "endFrameExclusive": 3000,
+      "durationFrames": 60,
+      "purpose": "같은 강을 이제 별도 선체로 내려가는 대비",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "개인 뗏목 하류 주행",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "solo",
+      "camera": {
+        "type": "Third-person Gameplay + Fast Action Cut",
+        "start": "B 후방",
+        "end": "장애물 옆으로 진행",
+        "lookTarget": "A의 별도 선체",
+        "verticalFovDegrees": 60,
+        "movement": "B 후방→장애물 옆으로 진행",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "다른 개인 선체로 같은 강 하류 방향",
+        "B": "W/S·A/D로 조향하고 장애물 회피, 유효 충돌 피드백 1회 후보"
+      },
+      "phase": "Return",
+      "mechanicState": "개인 좌석, 복로 유속; 실제 충돌 타임스탬프",
+      "input": "E/E 사전 탑승; W/S,A/D",
+      "developerSetup": {
+        "reuse": "riverRecovery / riverDownstream",
+        "allowedPreparation": "관련 구간 배치와 앞 구간 정상 이력 재사용 가능. 결과는 실제 보석 소유 및 정상 결승 승인"
+      },
+      "capture": {
+        "peer": "B",
+        "sourceFps": 30,
+        "minSourceFrames": 180,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "full",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "노·물·실제 선체 충격",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH36_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M05"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 60,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH36_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 120,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "개인 선체 2개 또는 A 별도 선체 확인; 충돌 컷은 주황 피드백 동반",
+      "fallback": "정상 조향으로 장애물만 회피하는 개인 뗏목 샷",
+      "risk": "2초 내 충돌과 회피 강제 금지",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH37",
+      "sequenceId": "SEQ11",
+      "sequenceOrder": 37,
+      "startFrame": 3000,
+      "endFrameExclusive": 3045,
+      "durationFrames": 45,
+      "purpose": "왕로에 만든 다리가 복로에는 점프 장애물이 됨",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "복로 다리",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "bridgeReturn",
+      "camera": {
+        "type": "Third-person Gameplay + Fast Action Cut",
+        "start": "B 후방 살짝 하향",
+        "end": "주황 판과 빈 틈",
+        "lookTarget": "점프 착지",
+        "verticalFovDegrees": 60,
+        "movement": "B 후방 살짝 하향→주황 판과 빈 틈",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "뒤쪽 안전 판자, 붕괴 진입 대기",
+        "B": "0.65초 전조 뒤 실제 빈칸을 Space 또는 Shift+Space로 건넘"
+      },
+      "phase": "Return",
+      "mechanicState": "실제 3칸 근접 경고 및 지속 붕괴 상태",
+      "input": "W/Space 또는 Shift+Space",
+      "developerSetup": {
+        "reuse": "bridge with BridgeHazardRoute / full 참고",
+        "allowedPreparation": "관련 구간 배치와 앞 구간 정상 이력 재사용 가능. 결과는 실제 보석 소유 및 정상 결승 승인"
+      },
+      "capture": {
+        "peer": "B",
+        "sourceFps": 30,
+        "minSourceFrames": 225,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "hazard HUD",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "다리 전조·붕괴·착지",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH37_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M05"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 45,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH37_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 105,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "전조·붕괴·점프 순서; 주황 경고~접촉 시간 온전",
+      "fallback": "같은 실제 붕괴에서 전조가 시작된 시점부터 더 넓은 B 시점으로 재테이크; 45f에 인과가 안 들어가면 SH36/SH37 경계를 당겨 후속 편집 승인",
+      "risk": "붕괴 타이밍과 점프 착지 프레임",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH38",
+      "sequenceId": "SEQ11",
+      "sequenceOrder": 38,
+      "startFrame": 3045,
+      "endFrameExclusive": 3105,
+      "durationFrames": 60,
+      "purpose": "도약과 착지 예측으로 산악의 방향을 역전",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "Big Summit 복로 발사",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "launch",
+      "camera": {
+        "type": "Third-person Gameplay + Fast Action Cut",
+        "start": "B 후방",
+        "end": "초록 링과 공중 실루엣, 시점은 생산 착지 추적",
+        "lookTarget": "타이틀 중심",
+        "verticalFovDegrees": 60,
+        "movement": "B 후방→초록 링과 공중 실루엣, 시점은 생산 착지 추적",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "다른 지원면에 있어 화면 밖 또는 후방",
+        "B": "R 충전, W/S 고도 조절, R 해제로 발사"
+      },
+      "phase": "Return",
+      "mechanicState": "실제 발사 가능 봉우리와 지지 예측",
+      "input": "마우스 yaw, R hold, W/S, R release",
+      "developerSetup": {
+        "reuse": "returnInput / return",
+        "allowedPreparation": "관련 구간 배치와 앞 구간 정상 이력 재사용 가능. 결과는 실제 보석 소유 및 정상 결승 승인"
+      },
+      "capture": {
+        "peer": "B",
+        "sourceFps": 30,
+        "minSourceFrames": 180,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "hazard HUD",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "충전·발사",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH38_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M05"
+        ]
+      },
+      "textCueIds": [
+        "TXT05"
+      ],
+      "edit": {
+        "targetDurationFrames": 60,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH38_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 120,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "유효 링과 발사의 인과, 발사 직후 피사체 가시",
+      "fallback": "다른 승인 발사에서 실제 초록 링과 도약",
+      "risk": "시야·원경·1.5~2초 충전 일부 생략",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH39",
+      "sequenceId": "SEQ11",
+      "sequenceOrder": 39,
+      "startFrame": 3105,
+      "endFrameExclusive": 3135,
+      "durationFrames": 30,
+      "purpose": "보석과 실제 결승 조건을 같은 진행 흐름에서 확인",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "산길 결승",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "finish",
+      "camera": {
+        "type": "Third-person Gameplay",
+        "start": "B 뒤",
+        "end": "네 표식 사이",
+        "lookTarget": "실제 결승 구역",
+        "verticalFovDegrees": 60,
+        "movement": "B 뒤→네 표식 사이",
+        "easing": "player",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "보석 없는 추격자, 선 밖으로 유지",
+        "B": "보석을 소지한 채 0.35초 지지 상태 유지"
+      },
+      "phase": "Return→Finished",
+      "mechanicState": "실제 결승 승인, 이후 같은 테이크 결과",
+      "input": "WASD 뒤 정상 지지 유지",
+      "developerSetup": {
+        "reuse": "finish / full 참고",
+        "allowedPreparation": "관련 구간 배치와 앞 구간 정상 이력 재사용 가능. 결과는 실제 보석 소유 및 정상 결승 승인"
+      },
+      "capture": {
+        "peer": "B",
+        "sourceFps": 30,
+        "minSourceFrames": 150,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "result lead",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "승리 승인 직전 발걸음",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH39_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M05"
+        ]
+      },
+      "textCueIds": [
+        "TXT05"
+      ],
+      "edit": {
+        "targetDurationFrames": 30,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH39_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 90,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "B가 표식 안에 들어가고 서버 승자 확정",
+      "fallback": "다른 정상 결승 테이크로 결과 슬롯까지 같이 교체",
+      "risk": "입장과 결과 페이드 사이 프레임 수",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH40",
+      "sequenceId": "SEQ11",
+      "sequenceOrder": 40,
+      "startFrame": 3135,
+      "endFrameExclusive": 3180,
+      "durationFrames": 45,
+      "purpose": "실제 서버 승리를 플레이어 화면으로 보여 줌",
+      "captureClass": "LIVE_GAMEPLAY",
+      "zone": "결과 HUD",
+      "scenes": [
+        "gameplay",
+        "level"
+      ],
+      "anchorId": "finish",
+      "camera": {
+        "type": "Third-person Gameplay + 실제 결과 UI",
+        "start": "생산 결과 카메라 고정",
+        "end": "승자 카드",
+        "lookTarget": "망토와 승리 문구",
+        "verticalFovDegrees": null,
+        "movement": "생산 결과 카메라 고정→승자 카드",
+        "easing": "linear",
+        "poseStatus": "OWNER_POSE_PENDING"
+      },
+      "actors": {
+        "A": "같은 경기의 패자",
+        "B": "직전 승인과 같은 B 승자, 결과 애니메이션 관측"
+      },
+      "phase": "Finished",
+      "mechanicState": "동일 match·winner 슬롯과 정지 타이머",
+      "input": "없음; 재경기·Esc 금지",
+      "developerSetup": {
+        "reuse": "finish / full 참고",
+        "allowedPreparation": "관련 구간 배치와 앞 구간 정상 이력 재사용 가능. 결과는 실제 보석 소유 및 정상 결승 승인"
+      },
+      "capture": {
+        "peer": "B",
+        "sourceFps": 30,
+        "minSourceFrames": 225,
+        "preHandleFrames": 60,
+        "postHandleFrames": 60,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "result",
+        "nameplates": "현행 생산 표시 가능; 가명만 사용, 기술 메타데이터 제거",
+        "requiredWorldFx": true
+      },
+      "audio": {
+        "sfx": "실제 Win 효과음",
+        "audioSource": "capturePcm",
+        "sourceKey": "SH40_MAIN",
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M05"
+        ]
+      },
+      "textCueIds": [],
+      "edit": {
+        "targetDurationFrames": 45,
+        "sourceSegments": [
+          {
+            "sourceKey": "SH40_MAIN",
+            "sourceFile": null,
+            "inFrame": 60,
+            "outFrameExclusive": 105,
+            "trimStatus": "PLANNED"
+          }
+        ],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "서버 결과 카드와 승리 자세를 45f 안에서 읽음",
+      "fallback": "같은 승인에서 페이드 후 안정된 결과 프레임으로 시작",
+      "risk": "실제 닉네임·시험 표식 검수",
+      "unresolvedRequirementIds": [
+        "R03",
+        "R07"
+      ]
+    },
+    {
+      "id": "SH41",
+      "sequenceId": "SEQ12",
+      "sequenceOrder": 41,
+      "startFrame": 3180,
+      "endFrameExclusive": 3300,
+      "durationFrames": 120,
+      "purpose": "게임명과 팀을 종지 위에 남김",
+      "captureClass": "TITLE_CARD",
+      "zone": "편집 카드",
+      "scenes": [],
+      "anchorId": "none",
+      "camera": {
+        "type": "Title Card",
+        "start": "화면 중앙 고정",
+        "end": "화면 중앙 고정",
+        "lookTarget": "TWIN EDGE 워드마크와 양날의검 크레딧",
+        "verticalFovDegrees": null,
+        "movement": "화면 중앙 고정",
+        "easing": "linear",
+        "poseStatus": "EDITORIAL"
+      },
+      "actors": {
+        "A": "해당 없음",
+        "B": "해당 없음"
+      },
+      "phase": "None",
+      "mechanicState": "권리 확인된 활자; 차콜 배경",
+      "input": "없음",
+      "developerSetup": {
+        "reuse": "Noto Sans KR 로컬 원본",
+        "allowedPreparation": "없음"
+      },
+      "capture": {
+        "peer": null,
+        "sourceFps": 30,
+        "minSourceFrames": 0,
+        "preHandleFrames": 0,
+        "postHandleFrames": 0,
+        "eventTargetFrame": null
+      },
+      "visuals": {
+        "hud": "off",
+        "nameplates": "숨김",
+        "requiredWorldFx": false
+      },
+      "audio": {
+        "sfx": "짧은 음악 종지",
+        "audioSource": "none",
+        "sourceKey": null,
+        "gainDb": 0,
+        "fadeInFrames": 2,
+        "fadeOutFrames": 3,
+        "musicCueIds": [
+          "M06"
+        ]
+      },
+      "textCueIds": [
+        "TITLE",
+        "TEAM",
+        "TAG"
+      ],
+      "edit": {
+        "targetDurationFrames": 120,
+        "sourceSegments": [],
+        "playbackSpeed": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "crop": "fullContent",
+        "scale": "1920x1080",
+        "transition": {
+          "kind": "hardCut",
+          "durationFrames": 0,
+          "overlapFrames": 0
+        },
+        "composite": null
+      },
+      "success": "타이틀 가독성 및 f3299까지 프레임 유지",
+      "fallback": "같은 레이아웃의 텍스트 카드",
+      "risk": "검증되지 않은 이미지 로고 미사용",
+      "unresolvedRequirementIds": []
+    }
+  ],
+  "textStyle": {
+    "fontAsset": "Assets/Game/UI/Fonts/NotoSansKR-Regular.otf",
+    "safeAreaPx": [
+      96,
+      54,
+      1728,
+      972
+    ],
+    "fill": "#F2EBDD",
+    "shadow": "#11100F",
+    "cardFill": "#171614"
+  },
+  "textCues": [
+    {
+      "id": "TXT01",
+      "text": "하나의 목표.",
+      "startFrame": 60,
+      "endFrameExclusive": 195,
+      "centerPx": [
+        960,
+        850
+      ],
+      "fontSizePx": 56,
+      "fadeInFrames": 8,
+      "fadeOutFrames": 8,
+      "animation": "opacityLinear",
+      "variant": "copy"
+    },
+    {
+      "id": "TXT02",
+      "text": "서로를 믿어라.",
+      "startFrame": 269,
+      "endFrameExclusive": 382,
+      "centerPx": [
+        960,
+        840
+      ],
+      "fontSizePx": 58,
+      "fadeInFrames": 6,
+      "fadeOutFrames": 8,
+      "animation": "opacityLinear",
+      "variant": "copy"
+    },
+    {
+      "id": "TXT03",
+      "text": "하지만 보석을 손에 넣는 순간.",
+      "startFrame": 1868,
+      "endFrameExclusive": 2000,
+      "centerPx": [
+        960,
+        855
+      ],
+      "fontSizePx": 53,
+      "fadeInFrames": 6,
+      "fadeOutFrames": 6,
+      "animation": "opacityLinear",
+      "variant": "copy"
+    },
+    {
+      "id": "TXT04",
+      "text": "모든 것이 달라진다.",
+      "startFrame": 2085,
+      "endFrameExclusive": 2199,
+      "centerPx": [
+        960,
+        830
+      ],
+      "fontSizePx": 64,
+      "fadeInFrames": 3,
+      "fadeOutFrames": 6,
+      "animation": "opacityLinear",
+      "variant": "copy"
+    },
+    {
+      "id": "TXT05",
+      "text": "단 한 명의 승자.",
+      "startFrame": 3060,
+      "endFrameExclusive": 3129,
+      "centerPx": [
+        960,
+        178
+      ],
+      "fontSizePx": 61,
+      "fadeInFrames": 4,
+      "fadeOutFrames": 5,
+      "animation": "opacityLinear",
+      "variant": "copy"
+    },
+    {
+      "id": "TITLE",
+      "text": "TWIN EDGE",
+      "startFrame": 3180,
+      "endFrameExclusive": 3300,
+      "centerPx": [
+        960,
+        466
+      ],
+      "fontSizePx": 120,
+      "fadeInFrames": 8,
+      "fadeOutFrames": 0,
+      "animation": "opacityLinear",
+      "variant": "both"
+    },
+    {
+      "id": "TEAM",
+      "text": "양날의검",
+      "startFrame": 3192,
+      "endFrameExclusive": 3300,
+      "centerPx": [
+        960,
+        617
+      ],
+      "fontSizePx": 46,
+      "fadeInFrames": 8,
+      "fadeOutFrames": 0,
+      "animation": "opacityLinear",
+      "variant": "both"
+    },
+    {
+      "id": "TAG",
+      "text": "협동과 경쟁, 그 양날의 검.",
+      "startFrame": 3204,
+      "endFrameExclusive": 3300,
+      "centerPx": [
+        960,
+        710
+      ],
+      "fontSizePx": 39,
+      "fadeInFrames": 8,
+      "fadeOutFrames": 0,
+      "animation": "opacityLinear",
+      "variant": "copy"
+    }
+  ],
+  "audioCues": [
+    {
+      "id": "M01",
+      "bus": "music",
+      "startFrame": 0,
+      "endFrameExclusive": 240,
+      "candidateAsset": "Assets/Game/Audio/CourseClips/AncientMysteries.ogg",
+      "sourceIn": null,
+      "sourceOut": null,
+      "gainDb": -4,
+      "fadeInFrames": 30,
+      "fadeOutFrames": 30,
+      "intent": "저역 환경음 위에 천천히 진입",
+      "status": "AUDITION_PENDING",
+      "playbackMode": "singleExcerpt"
+    },
+    {
+      "id": "M02",
+      "bus": "music",
+      "startFrame": 210,
+      "endFrameExclusive": 1230,
+      "candidateAsset": "Assets/Game/Audio/CourseClips/SunsetWalk.ogg",
+      "sourceIn": null,
+      "sourceOut": null,
+      "gainDb": 0,
+      "fadeInFrames": 30,
+      "fadeOutFrames": 18,
+      "intent": "막대·목재·노젓기를 가리지 않는 탐험 리듬",
+      "status": "AUDITION_PENDING",
+      "playbackMode": "singleExcerpt"
+    },
+    {
+      "id": "M03",
+      "bus": "music",
+      "startFrame": 1212,
+      "endFrameExclusive": 2009,
+      "candidateAsset": "Assets/Game/Audio/CourseClips/WhispersInTheFog.ogg",
+      "sourceIn": null,
+      "sourceOut": null,
+      "gainDb": -2,
+      "fadeInFrames": 18,
+      "fadeOutFrames": 10,
+      "intent": "성채 잔향에서 지하 긴장으로 이어짐",
+      "status": "AUDITION_PENDING",
+      "playbackMode": "auditionedLoop",
+      "loop": {
+        "candidateSourceDurationSeconds": 15.36,
+        "minimumPasses": 2,
+        "joinCrossfadeFramesRange": [
+          6,
+          12
+        ],
+        "sourceLoopIn": null,
+        "sourceLoopOut": null
+      }
+    },
+    {
+      "id": "M04",
+      "bus": "music",
+      "startFrame": 2016,
+      "endFrameExclusive": 2064,
+      "candidateAsset": null,
+      "sourceIn": null,
+      "sourceOut": null,
+      "gainDb": 0,
+      "fadeInFrames": 0,
+      "fadeOutFrames": 0,
+      "intent": "의도적인 음악 휴지; 실제 GemPickup/잔향 유지",
+      "status": "DESIGNED_SILENCE",
+      "playbackMode": "silence"
+    },
+    {
+      "id": "M05",
+      "bus": "music",
+      "startFrame": 2064,
+      "endFrameExclusive": 3180,
+      "candidateAsset": "Assets/Game/Audio/CourseClips/DeterminedPursuit.ogg",
+      "sourceIn": null,
+      "sourceOut": null,
+      "gainDb": 0,
+      "fadeInFrames": 10,
+      "fadeOutFrames": 12,
+      "intent": "복로 전환 후 반복 리듬과 클라이맥스; 결과의 Win SFX 아래 덕킹",
+      "status": "AUDITION_PENDING",
+      "playbackMode": "singleExcerpt"
+    },
+    {
+      "id": "M06",
+      "bus": "music",
+      "startFrame": 3180,
+      "endFrameExclusive": 3300,
+      "candidateAsset": "Assets/Game/Audio/CourseClips/SunsetPlains.ogg",
+      "sourceIn": null,
+      "sourceOut": null,
+      "gainDb": -4,
+      "fadeInFrames": 4,
+      "fadeOutFrames": 20,
+      "intent": "짧은 종지 후보; 보유 곡의 승인 가능한 컷 지점으로 결정",
+      "status": "AUDITION_PENDING",
+      "playbackMode": "singleExcerpt"
+    }
+  ],
+  "captureSettings": {
+    "unity": "6000.3.27f1",
+    "graphicsApi": "D3D11",
+    "urp": "17.3.0",
+    "frameRange": "start-inclusive/end-exclusive",
+    "sourceRoot": "Marketing/Footage",
+    "sourcePathState": "UNRESOLVED_UNTIL_ACCEPTED_TAKE",
+    "workingVideoCodec": "h264 or lossless image sequence",
+    "audioIntermediate": "PCM WAV 48kHz stereo",
+    "cinematic": "offlineFrameSampling",
+    "live": "realtimeWindowCapture",
+    "maxLiveCapturePeersPerPC": 1,
+    "splitMaxResidualSyncErrorFrames": 1,
+    "transitionEvents": {
+      "firstPickupFrame": 2016,
+      "musicFullySilentStartFrame": 2009,
+      "competitionMusicStartFrame": 2064
+    },
+    "maxAvSyncErrorMs": 33.34
+  },
+  "unresolvedRequirements": [
+    {
+      "id": "R01",
+      "ownerTask": "V3-TRAILER-02",
+      "status": "UNRESOLVED",
+      "description": "저장 월드 카메라 path·actor pose·근평면·광원/안개 검토",
+      "anchorIds": [
+        "ridge",
+        "spawn",
+        "canyon",
+        "castleFront"
+      ]
+    },
+    {
+      "id": "R02",
+      "ownerTask": "V3-TRAILER-02",
+      "status": "UNRESOLVED",
+      "description": "팀 리그 걷기 클립, 실제 망토색, 지지면 보폭, RT/readback 성능과 색 검증",
+      "anchorIds": [
+        "spawn"
+      ]
+    },
+    {
+      "id": "R03",
+      "ownerTask": "V3-TRAILER-03",
+      "status": "UNRESOLVED",
+      "description": "owner 시점과 카메라 시작·끝 자세, 실제 지지·기믹 접근 및 안전 트림 확정",
+      "anchorIds": [
+        "pole",
+        "poleRoute",
+        "timber",
+        "bridge",
+        "river",
+        "castleRooms",
+        "castlePads",
+        "castleDoor",
+        "cavernStart",
+        "cavernLanes",
+        "seal",
+        "hall",
+        "sewer",
+        "contest",
+        "solo",
+        "bridgeReturn",
+        "launch",
+        "finish"
+      ]
+    },
+    {
+      "id": "R04",
+      "ownerTask": "V3-TRAILER-03",
+      "status": "UNRESOLVED",
+      "description": "같은 성채 승인 dual source 동기·crop 및 입력 UI/암호 가림",
+      "anchorIds": [
+        "castleRooms",
+        "castleDoor"
+      ]
+    },
+    {
+      "id": "R05",
+      "ownerTask": "V3-TRAILER-03",
+      "status": "UNRESOLVED",
+      "description": "신규 회랑 7종 타일/revision·붉은 표시·실제 피해와 재획득·활성 경로/하수도 좌표",
+      "anchorIds": [
+        "hall",
+        "sewer",
+        "contest"
+      ]
+    },
+    {
+      "id": "R06",
+      "ownerTask": "V3-TRAILER-04",
+      "status": "UNRESOLVED",
+      "description": "BGM 청취 선별·음원 source in/out·BPM·최종 색 변환·라이선스 및 저작자 검토",
+      "anchorIds": []
+    },
+    {
+      "id": "R07",
+      "ownerTask": "V3-TRAILER-03",
+      "status": "UNRESOLVED",
+      "description": "창 녹화 30fps·WASAPI 싱크·1080p/동반 피어 부하 및 모든 트림 길이 실측",
+      "anchorIds": []
+    },
+    {
+      "id": "R08",
+      "ownerTask": "V3-TRAILER-05",
+      "status": "UNRESOLVED",
+      "description": "모델·팀·텍스처 공개 권리와 업로드 별도 승인; 수업 배포 범위 확인",
+      "anchorIds": []
+    }
+  ],
+  "audioBridges": [
+    {
+      "id": "AB01",
+      "type": "jCut",
+      "fromShotId": "SH10",
+      "toShotId": "SH09",
+      "startFrame": 954,
+      "endFrameExclusive": 960,
+      "durationFrames": 6,
+      "bus": "ambience"
+    },
+    {
+      "id": "AB02",
+      "type": "jCut",
+      "fromShotId": "SH11",
+      "toShotId": "SH10",
+      "startFrame": 1044,
+      "endFrameExclusive": 1050,
+      "durationFrames": 6,
+      "bus": "ambience"
+    },
+    {
+      "id": "AB03",
+      "type": "lCut",
+      "fromShotId": "SH11",
+      "toShotId": "SH12",
+      "startFrame": 1140,
+      "endFrameExclusive": 1148,
+      "durationFrames": 8,
+      "bus": "ambience"
+    },
+    {
+      "id": "AB04",
+      "type": "jCut",
+      "fromShotId": "SH30",
+      "toShotId": "SH29",
+      "startFrame": 2454,
+      "endFrameExclusive": 2460,
+      "durationFrames": 6,
+      "bus": "ambience"
+    }
+  ]
+}
