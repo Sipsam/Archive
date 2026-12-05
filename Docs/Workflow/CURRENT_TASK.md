@@ -1,17 +1,16 @@
-# Twin Edge V3-TRAILER-04-R1
+# Twin Edge V3-TRAILER-CINEMATIC-01
 
-**Complex** | **Checkpoint** `READY_TO_COMMIT` | **Intake base** `a28fc889c1e4b65e7e3e7767d42627056b34071f`
+**Complex** | **Checkpoint** `READY_TO_COMMIT` | **Intake base** `14f9346d1cc09a5106373b3caf49a1caf4d4d450`
 
 | Work | Worker and domains | State | Evidence and next action |
 | --- | --- | --- | --- |
-| Source intake and editorial audit | Explore, Plan · Marketing, Cinematics | `COMPLETED` | Actual remote matched. Verified approved source media/PCM and protected inventory, reviewed source handle sheets, and documented all 41 original slots. |
-| R1 cut and mix | Implement · Editing, Audio, Art Direction | `COMPLETED` | 40 cuts, 3,000 frames, f1611 pickup. First render showed partial HUD in wide crops. Revised the wide framing and gave the prologue pole action both players when the source framed them. |
-| Review and close | Validate, Review, Finalize | `COMPLETED` | Final decode, PTS, loudness, reference frames, privacy framing and 604 protected hashes passed. Stage only the R1 tools and shared docs, commit, push, and compare full live main. This checkpoint closes when the hashes match. Team viewing and listening remain pending. |
+| Source and media audit | Explore · Cinematic Direction, Animation, Rendering, Gameplay, Audio | `COMPLETED` | Both local masters fully decoded. Compared ordered frame samples and event windows against approved source takes and PCM receipts. R1 SHA-256 matched. |
+| Direction and capture design | Plan, Implement · Cinematic Direction, Art Direction, Animation, Rendering, Gameplay, Audio | `COMPLETED` | Four Marketing docs and concept manifest specify 110-second story, isolated production design, and seven-shot 18-second test. New actor and camera marks and new observation timing remain unresolved for 02. |
+| Verify and close | Validate, Review, Finalize | `COMPLETED` | L0 local links, source and package bindings, 540f and 864,000 samples/channel, source trims/approval timing, 608 protected files and two pre-existing untracked files checked. Stage exact seven paths, check staged diff and remote ancestry, commit and compare live main after push. |
 
-The final media hashes are in [Validation Summary](../Playtest/ValidationSummary.md#v3-trailer-04-r1--연출-개선-review-master). The masters and comparison evidence are Git-ignored. Official screenshot publication is skipped for the trailer-only edit.
+[V3-TRAILER-CINEMATIC-01 direction](../Marketing/CinematicCreativeDirection.md) records the audit coverage and limits. Local evidence under Git-ignored `Docs/Development/Trailer/V4/` includes the two probe JSONs, review sheets, `intake.json` and validation scripts. Protected media, both v1.0.0 distributions and ZIPs, and the official images remain in their ignored locations. Production Assets, Packages and ProjectSettings are untouched. V3-TRAILER-04-R1 closed at the verified base.
 
-The untracked design PDF and replay log predate intake. Preserve both.
-The previous V3-TRAILER-04 checkpoint closed at the verified shared base. R1 local evidence goes to ignored `Marketing/Working/Trailer04R1/`.
+Validation scope is documentation and existing media. New Unity rendering, Relay tests, music audition and concept authoring belong to 02. Official screenshot publication is skipped for the design task. This checkpoint closes when the staged design commit matches live main. No automatic resume into 02. The full trailer requires explicit user approval after viewing the actual concept MP4.
 
 ## State and handoff
 

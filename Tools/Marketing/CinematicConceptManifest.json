@@ -1,0 +1,538 @@
+{
+  "schemaVersion": 1,
+  "task": "V3-TRAILER-CINEMATIC-02",
+  "designTask": "V3-TRAILER-CINEMATIC-01",
+  "baseline": "14f9346d1cc09a5106373b3caf49a1caf4d4d450",
+  "status": "design_only",
+  "timebase": "zero-based, inclusive first and exclusive last; all transitions within slots",
+  "delivery": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "frames": 540,
+    "seconds": 18,
+    "container": "MP4",
+    "codec": "H.264 SDR BT.709 limited yuv420p",
+    "audio": "AAC stereo",
+    "sampleRate": 48000,
+    "pcmSamplesPerChannel": 864000
+  },
+  "boundMedia": "verified locally via Marketing/Working/Trailer04R1/EditBindings.json and SourceVerification.json",
+  "gate": {
+    "next": "USER-CREATIVE-APPROVAL",
+    "requires": [
+      "technically verified concept MP4",
+      "user viewing and explicit creative approval"
+    ],
+    "fullProduction": "V3-TRAILER-CINEMATIC-03"
+  },
+  "audio": {
+    "musicSilenceFrames": [
+      300,
+      390
+    ],
+    "cueIns": "unresolved pending actual audition",
+    "rights": "Docs/Marketing/TrailerRights.md"
+  },
+  "anchors": {
+    "mountainRidge": {
+      "status": "unresolved",
+      "source": "LevelBlockoutV3 / Mountain_ConnectedGeology / Peak_11",
+      "knownReferenceWorldPosition": [
+        29,
+        154.4,
+        -15
+      ],
+      "resolve": [
+        "near rock",
+        "camera poses",
+        "collision and view clearance"
+      ]
+    },
+    "travelersMarks": {
+      "status": "unresolved",
+      "source": "LevelBlockoutV3 / InitialSpawn and TrailEntrance",
+      "knownReferenceWorldPosition": [
+        -46,
+        76,
+        -366
+      ],
+      "resolve": [
+        "both support marks",
+        "camera poses",
+        "cape mapping"
+      ]
+    },
+    "poleSide": {
+      "status": "unresolved",
+      "source": "StartShelf_A/B and CooperativePole.Snapshot",
+      "resolve": [
+        "actual support and pole reach",
+        "outside camera poses",
+        "approved event clock",
+        "actor slots and capes"
+      ]
+    },
+    "altarGem": {
+      "status": "unresolved",
+      "source": "JointSealLanding and UndergroundGameplay.Layout / FortressConfigV3",
+      "derivedReferenceWorldPosition": [
+        64,
+        6,
+        2197
+      ],
+      "gemHeightOffset": 1.45,
+      "resolve": [
+        "gem visual center",
+        "actor ground marks",
+        "camera and light poses",
+        "match to pickup frame"
+      ]
+    },
+    "pickupSource": {
+      "status": "approved_source",
+      "source": "SH22_MAIN",
+      "resolve": [
+        "output trim PTS and PCM verification"
+      ]
+    },
+    "shockSource": {
+      "status": "approved_source",
+      "source": "SH28_MAIN",
+      "resolve": [
+        "output trim PTS and PCM verification"
+      ]
+    },
+    "titleRidge": {
+      "status": "unresolved",
+      "source": "P01 resolved mountain plate direction",
+      "resolve": [
+        "final camera pose",
+        "title contrast and placement"
+      ]
+    }
+  },
+  "shots": [
+    {
+      "id": "P01",
+      "first": 0,
+      "last": 81,
+      "type": "offline_staged",
+      "anchor": "mountainRidge",
+      "camera": {
+        "move": "smoothstep crane and reveal",
+        "start": "beside near rock with valley partly occluded",
+        "end": "above rock with full valley and target ridge",
+        "verticalFovDegrees": [
+          44,
+          44
+        ],
+        "look": [
+          "valley below Peak_11",
+          "Peak_11"
+        ],
+        "focus": "deep scene"
+      },
+      "actors": [],
+      "lighting": {
+        "key": "saved sky",
+        "fog": "optional offline comparison",
+        "dof": "off"
+      },
+      "audio": {
+        "ambience": "MountainWind.ogg",
+        "music": "none at entrance"
+      },
+      "event": {
+        "kind": "none",
+        "authority": "staged landscape"
+      },
+      "cut": "ridge diagonal to travelers' shared sightline",
+      "fallback": "resolve a new foreground mark on the validated SH01 corridor",
+      "durationFrames": 81,
+      "durationSeconds": 2.7,
+      "unresolved": [
+        "near rock",
+        "camera poses",
+        "collision and view clearance"
+      ]
+    },
+    {
+      "id": "P02",
+      "first": 81,
+      "last": 150,
+      "type": "offline_staged",
+      "anchor": "travelersMarks",
+      "camera": {
+        "move": "short lateral rise to rear three-quarter",
+        "start": "near side of leading cape",
+        "end": "both capes and goal ridge separated",
+        "verticalFovDegrees": [
+          38,
+          42
+        ],
+        "look": [
+          "actor midpoint",
+          "trail and visible ridge"
+        ],
+        "focus": "both actors and readable ridge"
+      },
+      "actors": [
+        {
+          "role": "A",
+          "pose": "production Idle, leading grounded mark, facing trail"
+        },
+        {
+          "role": "B",
+          "pose": "production Idle with phase offset, half-step staggered, facing same trail"
+        }
+      ],
+      "lighting": {
+        "key": "saved sky",
+        "rim": "one warm backlight, weak fill only if needed",
+        "dof": "off"
+      },
+      "audio": {
+        "ambience": "MountainWind.ogg",
+        "music": "SunsetWalk.ogg candidate",
+        "foley": "no footsteps for fixed Idle"
+      },
+      "event": {
+        "kind": "none",
+        "authority": "staged visual-only rig"
+      },
+      "cut": "same direction into the rising end of pole",
+      "fallback": "fixed three-quarter at resolved dual supports",
+      "durationFrames": 69,
+      "durationSeconds": 2.3,
+      "unresolved": [
+        "both support marks",
+        "camera poses",
+        "cape mapping"
+      ]
+    },
+    {
+      "id": "P03",
+      "first": 150,
+      "last": 240,
+      "type": "live_observation",
+      "anchor": "poleSide",
+      "camera": {
+        "move": "outside side track with eased two-target framing",
+        "start": "open side of grounded pivot and raised end",
+        "end": "same side with landing support visible",
+        "verticalFovDegrees": [
+          48,
+          52
+        ],
+        "look": [
+          "pole endpoint midpoint",
+          "endpoint midpoint and landing support"
+        ],
+        "focus": "both endpoints and support"
+      },
+      "actors": [
+        {
+          "role": "pivot",
+          "pose": "actual support and procedural pole grip"
+        },
+        {
+          "role": "orbit",
+          "pose": "actual rise, grip and landing AirPose"
+        }
+      ],
+      "lighting": {
+        "key": "production environment",
+        "dof": "off",
+        "addedShadows": "off"
+      },
+      "audio": {
+        "field": "new process WASAPI PCM",
+        "cues": [
+          "PoleContact"
+        ],
+        "music": "duck SunsetWalk.ogg candidate near contact"
+      },
+      "event": {
+        "kind": "pole_landing",
+        "authority": "normal Relay server",
+        "expected": [
+          "Rotating",
+          "Landed"
+        ],
+        "required": "same take, both players and full pole visible, both peer snapshot revisions, support and PoleContact",
+        "status": "unresolved"
+      },
+      "cut": "contact gives way to altar hush",
+      "fallback": "fixed outside wide, then new observed timber carry if needed; normal POV is review-only",
+      "durationFrames": 90,
+      "durationSeconds": 3,
+      "unresolved": [
+        "actual support and pole reach",
+        "outside camera poses",
+        "approved event clock",
+        "actor slots and capes"
+      ]
+    },
+    {
+      "id": "P04",
+      "first": 240,
+      "last": 312,
+      "type": "offline_staged",
+      "anchor": "altarGem",
+      "camera": {
+        "move": "15–25 degree short arc",
+        "start": "low three-quarter at altar lip",
+        "end": "gem and actor edges aligned to P05",
+        "verticalFovDegrees": [
+          28,
+          34
+        ],
+        "look": [
+          "gem mesh center",
+          "gem and actor midpoint"
+        ],
+        "focus": "gem then two actors if DOF wins A/B"
+      },
+      "actors": [
+        {
+          "role": "A",
+          "pose": "production Idle, supported beside altar, body toward gem"
+        },
+        {
+          "role": "B",
+          "pose": "production Idle on other side, body toward gem"
+        }
+      ],
+      "lighting": {
+        "key": "one localized ivory sidelight",
+        "fill": "existing cavern",
+        "dof": "off versus Gaussian A/B",
+        "bloom": "only after HDR/color/visibility test"
+      },
+      "audio": {
+        "ambience": "altar bed from verified clean handle or registered asset, no pickup cue",
+        "music": "fade to silence by f300"
+      },
+      "event": {
+        "kind": "gem_available_visual",
+        "authority": "staged insert with actual asset after the seal is open",
+        "approvalEvent": false
+      },
+      "cut": "match gem screen position into approved owner POV",
+      "fallback": "gem-only insert, DOF off",
+      "durationFrames": 72,
+      "durationSeconds": 2.4,
+      "unresolved": [
+        "gem visual center",
+        "actor ground marks",
+        "camera and light poses",
+        "match to pickup frame"
+      ]
+    },
+    {
+      "id": "P05",
+      "first": 312,
+      "last": 390,
+      "type": "existing_gameplay",
+      "anchor": "pickupSource",
+      "camera": {
+        "move": "approved owner camera",
+        "start": "source f171, gem on altar",
+        "end": "source f248 candidate, owner and partner in frame",
+        "verticalFovDegrees": null,
+        "look": [
+          "original camera axis"
+        ],
+        "focus": "original approved game presentation",
+        "lensStatus": "original source unchanged, numeric calibration unresolved"
+      },
+      "actors": [
+        {
+          "role": "A",
+          "pose": "actual first recipient and Return presentation"
+        },
+        {
+          "role": "B",
+          "pose": "actual partner present near the altar"
+        }
+      ],
+      "lighting": {
+        "key": "original game render",
+        "grade": "match P04 without obscuring Return banner"
+      },
+      "audio": {
+        "field": "approved field.wav through source PTS and PCM map",
+        "cues": [
+          "GemPickup"
+        ],
+        "music": "silence",
+        "targetPickupSample": 509240,
+        "offsetSamples": 440
+      },
+      "event": {
+        "kind": "first_gem_pickup",
+        "authority": "normal Relay server, historical approved source",
+        "sourceFrame": 177,
+        "masterFrame": 318,
+        "expected": [
+          "Available",
+          "Carried",
+          "Return"
+        ]
+      },
+      "binding": {
+        "sourceKey": "SH22_MAIN",
+        "takeId": "adaptive-preview-seal-900",
+        "media": "Marketing/Footage/SH20/adaptive-preview-seal-900/SH20_MAIN.mkv",
+        "pcm": "Marketing/Footage/SH20/adaptive-preview-seal-900/field.wav",
+        "approvedSourceFrames": [
+          171,
+          261
+        ],
+        "candidateSourceFrames": [
+          171,
+          249
+        ],
+        "approvedPcmSamples": [
+          304615,
+          448999
+        ],
+        "clock": "approved R1 binding, recompute trimmed PCM end and event-aligned PTS"
+      },
+      "cut": "hold new ownership before cutting to distinct danger example",
+      "fallback": "rebind within approved handle or recapture actual first pickup",
+      "durationFrames": 78,
+      "durationSeconds": 2.6,
+      "unresolved": [
+        "output trim PTS and PCM verification"
+      ]
+    },
+    {
+      "id": "P06",
+      "first": 390,
+      "last": 450,
+      "type": "existing_gameplay",
+      "anchor": "shockSource",
+      "camera": {
+        "move": "approved owner camera",
+        "start": "source f263, approach warning",
+        "end": "source f322, after knockback",
+        "verticalFovDegrees": null,
+        "look": [
+          "original camera axis"
+        ],
+        "focus": "preserve warning, ring and carrier",
+        "lensStatus": "original source unchanged, numeric calibration unresolved"
+      },
+      "actors": [
+        {
+          "role": "A",
+          "pose": "actual carrier and reaction to knockback"
+        }
+      ],
+      "lighting": {
+        "key": "original corridor",
+        "grade": "preserve red boundary and blue shock ring"
+      },
+      "audio": {
+        "field": "approved field.wav through source PTS and PCM map",
+        "cues": [
+          "CorridorShockActive"
+        ],
+        "music": "DeterminedPursuit.ogg candidate from f390"
+      },
+      "event": {
+        "kind": "shock_knockback",
+        "authority": "normal Relay server, historical approved source",
+        "sourceFrame": 292,
+        "masterFrame": 419,
+        "tile": 64,
+        "epoch": 1,
+        "revision": 11,
+        "gemRevision": 2,
+        "expected": [
+          "warning",
+          "ring",
+          "knockback",
+          "same gem owner"
+        ],
+        "gemDrop": false
+      },
+      "binding": {
+        "sourceKey": "SH28_MAIN",
+        "takeId": "adaptive-corridor-shock-0202",
+        "media": "Marketing/Footage/SH28/adaptive-corridor-shock-0202/SH28_MAIN.mkv",
+        "pcm": "Marketing/Footage/SH28/adaptive-corridor-shock-0202/field.wav",
+        "approvedSourceFrames": [
+          263,
+          323
+        ],
+        "candidateSourceFrames": [
+          263,
+          323
+        ],
+        "approvedPcmSamples": [
+          461379,
+          557373
+        ],
+        "clock": "approved R1 binding"
+      },
+      "cut": "hard cut at end of action to still mountain title",
+      "fallback": "replace with another approved active hazard and revise event metadata",
+      "durationFrames": 60,
+      "durationSeconds": 2,
+      "unresolved": [
+        "output trim PTS and PCM verification"
+      ]
+    },
+    {
+      "id": "P07",
+      "first": 450,
+      "last": 540,
+      "type": "offline_staged",
+      "anchor": "titleRidge",
+      "camera": {
+        "move": "fixed",
+        "start": "P01 end or nearby ridge position with quiet center",
+        "end": "same pose",
+        "verticalFovDegrees": [
+          44,
+          44
+        ],
+        "look": [
+          "ridge silhouette"
+        ],
+        "focus": "landscape plate"
+      },
+      "actors": [],
+      "lighting": {
+        "key": "stored sky and restrained charcoal title plate",
+        "dof": "off"
+      },
+      "audio": {
+        "music": "short edited resolution from same cue or audition SunsetPlains.ogg",
+        "finish": "fade audio tail only"
+      },
+      "event": {
+        "kind": "none",
+        "authority": "staged landscape and title"
+      },
+      "graphics": {
+        "title": "TWIN EDGE",
+        "team": "양날의검",
+        "font": "Assets/Game/UI/Fonts/NotoSansKR-Regular.otf",
+        "titleSizePxCandidate": 136,
+        "settledAtFrame": 458
+      },
+      "cut": "last frame holds the title",
+      "fallback": "approved actual mountain plate after composition review",
+      "durationFrames": 90,
+      "durationSeconds": 3,
+      "unresolved": [
+        "final camera pose",
+        "title contrast and placement"
+      ]
+    }
+  ]
+}
