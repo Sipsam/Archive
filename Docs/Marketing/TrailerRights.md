@@ -11,7 +11,7 @@
 | 자체 제작 합성음 | `SewerDrips.wav`는 Twin Edge 제작 기록에 따라 합성한 드립이다. AudioCredits에서 프로젝트 제작을 확인했다. | SH31 및 오디오 J컷 후보. 팀의 영상 이용 동의 범위 확인. [제작 기록](../../Assets/Game/Audio/AudioCredits.txt) |
 | Noto Sans KR | 실제 추적 중인 `NotoSansKR-Regular.otf` 및 OFL 1.1 저장 고지. 화면으로 래스터화한 제목·자막에 사용한다. | 카드와 카피 전체. 폰트 파일 자체를 편집 패키지에 복제하는 경우 기존 저작권·OFL 고지와 폰트 배포 조건 적용. [저장 폰트](../../Assets/Game/UI/Fonts/NotoSansKR-Regular.otf) · [OFL 전문](../../Assets/Game/UI/Fonts/OFL.txt) |
 | 브랜드 | 승인 UI의 영문 `TWIN EDGE`, 팀명 `양날의검`. 카드에는 위 폰트로 조판한다. | SH41. 팀명 및 로고 파일 사용 시 팀 승인과 정확한 버전 기록. 기존 이미지 로고 사용 여부는 선택 사항이다. [Presentation Design](../GameDesign/PresentationDesign.md) |
-| BGM | AudioCredits에 Ancient Mysteries — sperrylion, Sunset Walk — KiluaBoy, Whispers in the Fog — Ruhinre, Determined Pursuit — Emma_MA, Sunset Plains — Yoiyami가 각각 CC0로 등록돼 있다. 별도 신규 홍보곡은 정해지지 않았다. | M01–M06 후보. 원본 URL, 크레딧, 파일 해시, 실제 편집 인·아웃을 청취 승인 후 남긴다. 외부 후보가 필요하면 영상 동기화, 편집, 공개 플랫폼·지역·수익화·크레딧 및 Content ID 조건을 증빙한 음원만 넣는다. 이번 작업의 구매와 신규 음원 다운로드는 0건이다. [기존 크레딧](../../Assets/Game/Audio/AudioCredits.txt) |
+| BGM | 기존 CC0 1.0 음원 다섯 곡과 음악 휴지를 내부 검토본에 사용했다. 아래 원본 파일 해시와 48kHz 환산 트림을 기록했다. | 기술 편집 완료. 팀 청취와 영상 전체 공개 승인은 대기 상태다. 신규 음원 구매와 다운로드는 0건이다. [기존 크레딧](../../Assets/Game/Audio/AudioCredits.txt) |
 
 ## 영상·음원 출처 기록
 
@@ -21,4 +21,21 @@ V3-TRAILER-03은 HWND 기반 GDI, WGC와 프로세스 단위 WASAPI를 시험했
 
 라이브 영수증의 `GAME-SFX`는 생산 `CoreAudioCues`·`V3CourseAudio`의 실제 현장 PCM 사용을 가리킨다. 실제 WAV에서 목재 운반·설치음, 뗏목 노젓기, 공동 봉인·보석 획득, PvP 타격·잡기·저항·던지기, 결승 승리음을 대조했다. Music은 0%다. 쇼트별 WAV와 보정 인점은 로컬 영수증을 사용한다. SH14의 B측 주변 문양과 SH16 숫자·하단 안내는 로컬 바인딩의 좌표로 가린다. 공개 전 이 가림과 하단 개발 표시를 재생으로 확인하고 실제 효과·환경음의 권리를 검토한다.
 
-후속 편집은 쇼트 ID 또는 큐 ID마다 실제 입력의 이름, Git blob 또는 SHA-256, 테이크/사용 프레임, 저작자, 원본 URI, 라이선스 증거와 확인일, 편집·가공, 허용 범위와 승인 담당자의 확인을 남긴다. 둘 이상이 참조하는 텍스처나 음원은 한 권리 레코드를 공유한다. 확인 대기 입력이 남은 공개본은 배포 승인 대상으로 올리기 전에 각 항목을 해결하거나, 승인된 동일 게임 콘텐츠의 대체 쇼트로 교체해 다시 감사한다. 라이브 화면의 닉네임과 두 분할 피어 출력에도 동일 절차를 적용하고 가명 외 개인정보, 방 코드, 인증 정보, 로컬 경로와 진단 문구는 최종 영상·오디오·메타데이터에서 검수한다.
+## V3-TRAILER-04 실제 음악과 환경음
+
+파일은 `Assets/Game/Audio/CourseClips/` 기준이다. 소스 범위는 리샘플 뒤 48kHz의 [인점, 아웃점)이다. 2026-12-06에 기존 크레딧과 아래 제공자 게시물의 저작자 및 CC0 1.0 표시를 대조했다. 이 표시가 확인된 음원의 편집·영상 동기화 근거는 CC0 고지다. 기존 Player 권리 감사는 출처 확인에 사용했다. 팀 검토본 전체의 승인 범위는 현재 비공개 팀 검토다. [CC0 1.0 전문](../../Assets/Game/Audio/CC0-1.0.txt)
+
+| 큐 | 실제 파일 · SHA-256 | 원본 길이 · 형식 | 소스 샘플 · 믹스 | 저자 및 제공자 |
+| --- | --- | --- | --- | --- |
+| M01 | `AncientMysteries.ogg` · `E8A782947D62C528200E2D4D0CA74DDC7BC618B53976CD026DF15B0B03CB815B` | 120.00초 · 44.1kHz stereo | [0,384000), −10dB, 페이드 | sperrylion (Sperry Lion, LLC). [OpenGameArt](https://opengameart.org/content/ancient-mysteries) |
+| M02 | `SunsetWalk.ogg` · `6F3FD590CA62AD67EBA4D6739DACA99588F49D7519B85A57AB2B2CC1547E7944` | 76.80초 · 44.1kHz stereo | [96000,1728000), −6dB, M01과 30f 및 M03과 18f 중첩 | KiluaBoy. [OpenGameArt](https://opengameart.org/content/sunset-walk-ambient-quiet-sweet-loop) |
+| M03 | `WhispersInTheFog.ogg` · `DD8CCD52A02ABDBD82AB92690CB6990EDC846F15E58FE935155E0C1044FDEE5B` | 15.36초 · 44.1kHz stereo | [33600,680800) × 2, 12f 교차 페이드, −8dB | Ruhinre. [OpenGameArt](https://opengameart.org/content/whispers-in-the-fog) |
+| M04 | 설계된 휴지 | 해당 없음 | 음악 전체 휴지 [2009,2064). 실제 픽업과 제단 현장음 유지. | Twin Edge 편집 |
+| M05 | `DeterminedPursuit.ogg` · `C71669F639E4BAFC5E57C06FFE972140420E07DC99B9F4D6A25A9A88038F55B4` | 108.00초 · 44.1kHz stereo | [0,1785600), −6dB 및 경쟁 구간 덕킹 | Emma_MA. [OpenGameArt](https://opengameart.org/node/70268) |
+| M06 | `SunsetPlains.ogg` · `5271E5DCBE82861FC7FFF8F08BB630DEDCE80852DD243A371D7A3CA52C134C50` | 90.00초 · 48kHz stereo | [120000,312000), −10dB, 끝 20f 페이드 | Yoiyami. [OpenGameArt](https://opengameart.org/content/sunset-plains) |
+| SH01–02 | `MountainWind.ogg` · `239F632902DE4F222CE8A268A01865F3B05232EE1DCCF73649595AFA72FB9A9E` | 48kHz stereo | [48000,432000), −4dB, 페이드 | Thimras. [OpenGameArt](https://opengameart.org/content/park-ambiences) |
+| AB01·SH10 | `CanyonWind.ogg` · `91A2737B5C80C3E2947C5E4ECF6F9AD840F2EBCB3E5845920FE7037761BFFBF6` | 48kHz stereo | [24000,177600), −4dB, 협곡 선행음 | SketchMan3, JaggedStone 원본. [OpenGameArt](https://opengameart.org/content/wind-whoosh-loop) |
+| AB02·AB03 | `RiverNature.ogg` · `93681169E433E620945067229DA62BF896ACF2F95EF6C91FBD93F79D67B0F3B6` | 48kHz stereo | [240000,254400) 및 [254400,272000), −9dB, 뗏목 입·출구의 환경음 | Thimras. [OpenGameArt](https://opengameart.org/content/park-ambiences) |
+| SH12 | `CastleBirds.ogg` · `75C81CA7A0FBFBAAFFD004260155B8A3E8B7F0D17321B0DFB34F71E4827E3577` | 48kHz stereo | [48000,192000), −5dB, 페이드 | Thimras. [OpenGameArt](https://opengameart.org/content/park-ambiences) |
+
+35개 라이브 쇼트의 실제 효과음과 게임 환경음은 Twin Edge WASAPI 복합 PCM이다. 각 쇼트의 파일 경로·SHA-256·권리 ID와 영상·PCM 인아웃은 로컬 `Marketing/Working/Trailer04/EditBindings.json`, 실제 사용 샘플·게인·오프셋은 `AudioAssembly.json`에 있다. 생산 사운드는 `CoreAudioCues`·`V3CourseAudio`와 저장된 음원 고지를 통해 추적한다. 여기에는 artisticdude의 CC0 RPG Sound Pack(픽업·드롭·봉인·PvP·함정·문·승리), Independent.nu의 목재음, ezwa와 qubodup의 물소리, qubodup의 발사음, Twin Edge의 하수도 드립이 포함된다. 실제 믹스에는 테이크 안의 런타임 가공, 샘플 타임라인 맞춤, 짧은 에지 페이드와 전체 레벨 보정이 적용된다. 팀 영상 이용 동의와 외부 공개에 필요한 시각 자산·개인정보의 전체 검토는 R08에 남아 있다. [게임 음원별 크레딧](../../Assets/Game/Audio/AudioCredits.txt) · [촬영과 실제 이벤트](TrailerGameplayCapture.md)

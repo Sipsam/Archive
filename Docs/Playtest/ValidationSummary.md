@@ -2,6 +2,19 @@
 
 V3-WORKSPACE-CLEANUP에서 이전 로컬 빌드, 배포 ZIP, 공식 이미지, 게시 영수증 및 원시 검증 자료를 정리했다. 아래의 이전 로컬 경로와 파일명은 당시 검증의 출처를 나타낸다. 공유 결과와 테스트 범위는 해당 시점의 기록이다.
 
+## V3-TRAILER-04 · 전체 Review Master
+
+기준 `4d8a8f33651874793a68a0b6d6b65fd53c7ce101`. Windows 11과 FFmpeg/ffprobe 9.1에서 시네마틱 4개와 37개 라이브 소스 키의 영수증·SHA-256, 41개 슬롯과 실제 PCM 바인딩을 검증했다. 각 검토본은 1920×1080, 30/1 CFR, 3300f, 110.000초, H.264 High CRF 19, SDR BT.709 limited, AAC 48kHz stereo다. 두 영상에서 전체 디코드 오류가 없었고, 모든 디코드 프레임을 쇼트 렌더와 대조했다. 시작 페이드 밖의 예상치 못한 검정 프레임은 검출되지 않았다.
+
+| 내부 검토본 | 크기(바이트) | SHA-256 |
+| --- | ---: | --- |
+| `TwinEdge-Trailer-Review-1080p.mp4` | 75,987,425 | `87065B6FCE87366C59F11F11B9E872E7EED0929040C9E8F77F960385AEBDA654` |
+| `TwinEdge-Trailer-Clean-Review-1080p.mp4` | 75,865,860 | `1FA07B8D7A5A9AE0ACB73A0AED248F0DCA012F9F02924F9306EDC2D2101308C1` |
+
+두 검토본의 디코드 PCM SHA-256이 일치했다. AAC 프라이밍 1024샘플과 끝 패딩 768샘플을 제외한 디코드 길이는 채널당 5,280,000샘플이다. 최종 믹스 인코딩 전 −1.79 dBTP, AAC 디코드 −16.01 LUFS-I 및 −1.64 dBTP를 측정했다. 첫 보석은 실제 원본 f177에서 마스터 f2016으로 배치했고, f2015와 f2016의 소유 표시 변화를 확인했다. 실제 픽업 PCM은 현장음 stem에서 샘플 3226041로 대조됐다(시각 기준 +9.19ms, 상관 0.9254). 음악 stem은 [2009,2064)에 무음이고 f2064부터 경쟁 음악이 들어온다. M03의 12f 루프 연결 전·중·후 RMS는 −24.35, −25.27, −23.39 dBFS였다.
+
+41개 대표 프레임, 모든 쇼트 경계, SH14 B측 전체 54프레임, SH16 가림, 한글 카피와 f3299 카드, SH22·SH28 및 PvP·결승의 대표 프레임을 검토했다. SH14 B측에서 Development Build 글자가 게이지 하단과 겹쳐 가림에 일부 포함된다. 기존 배포 506개 파일(두 ZIP 포함), 공식 스크린샷 39개, 시네마틱 4개 파일의 작업 전후 SHA-256이 일치했다. 출력은 Git 무시 경로 `Marketing/Output/`, 바인딩·가림 시트·필터 및 검사 기록은 Git 무시 경로 `Marketing/Working/Trailer04/`에 있다. 팀의 전체 재생·청취와 공개 개인정보·영상 권리 검수는 V3-TRAILER-05에 남았다. Unity 실행, Player 재빌드와 공식 스크린샷 재생성은 이번 편집 범위에서 제외했다. [재현 및 범위](../Marketing/TrailerEditingSystem.md) · [음원 출처와 승인 범위](../Marketing/TrailerRights.md)
+
 ## V3-TRAILER-03 · 실제 게임플레이 촬영
 
 **적응형 대표 Gate 검증.** Windows 11 빌드 26300, Unity 6000.3.27f1, Ryzen 7 4700U, AMD Radeon D3D11의 같은 PC Relay 두 피어에서 시험했다. 초기 1080p WGC의 반복 공백 이후 900p·100%·SSAO Off·30fps·BitBlt, HWND gdigrab/AMD AMF를 선택했다. 산악, 공동 뗏목, 활성 회랑, 결과 원본은 29.88–29.96fps이고 지정 검수 구간에서 66.7ms 이상 공백 및 인접 동일 디코드 프레임이 0개였다. WASAPI 48kHz 스테레오 PCM의 보석 획득과 승리음은 실제 화면과 각각 대조했다. 별도 편집 바인딩에서 오디오를 3,033샘플 앞당기면 두 사건의 잔차가 약 1.6ms다. 이 결과의 검증 범위는 대표 표본이며 제작 테이크는 개별 승인한다. [실측, 빌드 출처 및 검증 범위](../Marketing/TrailerGameplayCapture.md)

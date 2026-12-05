@@ -1,22 +1,16 @@
-# Twin Edge V3-TRAILER-03
+# Twin Edge V3-TRAILER-04
 
-**Complex** | **Checkpoint** `READY_TO_COMMIT` | **Intake base** `7710f4d58f1b176946310e7ee3f7855d8558195b`
+**Complex** | **Checkpoint** `READY_TO_COMMIT` | **Intake base** `4d8a8f33651874793a68a0b6d6b65fd53c7ce101`
 
 | Work | Worker and domains | State | Evidence and next action |
 | --- | --- | --- | --- |
-| TRAILER03-A · tooling and performance gate | Explore, Implement, Diagnose, Validate · Capture, Rendering, Audio, Network | `COMPLETED` | The 900p/30 BitBlt profiles covered mountain, raft, active corridor and results. Decoded edit ranges had no 66.7 ms gaps, and the two matched result cues have an explicit per-take sample alignment. |
-| TRAILER03-B · mountain, bridge and raft | Implement, Validate · Gameplay, Marketing | `COMPLETED` | SH03–09 and SH11 are bound. SH04 shows A as the pivot while B descends from the rotation. SH05 and SH06 share B's actual support contact, the revision 4 role HUD and next lift. |
-| TRAILER03-C · Castle and underground | Implement, Validate · Gameplay, Network, Marketing | `COMPLETED` | SH13 and SH15–19 are bound. Both SH14 sources show the same stage 1 sender revision 2 and are bound to the planned 90-frame sequential edit with glyph masks. The cavern sources start from the isolated setup and use actual role choice, switches, jumps and landings. |
-| TRAILER03-D · seal and corridor | Implement, Validate · Gameplay, Network, Marketing | `COMPLETED` | SH20–29 are bound. Local first gem frame f177 is bound to master f2016. SH28 includes the natural shock (tile 64, epoch 1, revision 11) and an alternate that follows the same match's later independent arrow damage, drop and actual E recovery. |
-| TRAILER03-E · sewer, PvP and finish | Implement, Validate · Gameplay, Network, Marketing | `COMPLETED` | SH30–40 are bound. The reframed SH30 shows the actual green final glyph and passage through the open portcullis. SH32 and SH35 carry the same real A → dropped → B ownership. SH39–40 share a verified B finish. |
-| TRAILER03-F · media, events and continuity | Validate, Review · Marketing, Audio | `COMPLETED` | 37 verified keys across all 35 live slots and both SH14 inputs. Decoded range, media hashes, QPC/PTS, real event audio, A/B appearance and color/tag parity were checked. Team playback and public privacy/rights review remain pending. |
-| TRAILER03-G · shared records and finalization | Finalize · Workflow | `IN_PROGRESS` | Stage the verified tools, Development-only replay sources and shared records. Commit, push normally and verify the complete local hash against actual remote main. Official screenshots remain preserved. Treat this checkpoint as closed when those hashes match. |
+| Intake and conform | Explore, Plan, Implement · Marketing, Video Editing | `COMPLETED` | Local and actual remote main matched at intake. The four cinematic receipts and 37 live source keys cover the 41 fixed slots. Verified binding is in ignored `Marketing/Working/Trailer04/EditBindings.json`. |
+| Render, mix and review | Implement, Diagnose, Validate, Review · Video Editing, Audio | `COMPLETED` | Both 3300-frame releases for team review passed full decode and sample checks. AAC endpoints account for priming and padding. Reviewed SH14 B frame-by-frame after extending the late mask, and verified f2016 and the real pickup PCM. See the ignored `MasterValidation.json`, `AudioAssembly.json` and frame sheets in `Marketing/Working/Trailer04/`. |
+| Rights and handoff | Review, Finalize · Marketing, Workflow | `IN_PROGRESS` | R06 technical edit and source rights recorded. Stage only the new tools and shared docs, commit, push and compare the full local hash against live main. Treat the checkpoint as closed once the hashes match. Team playback and external review remain queued for V3-TRAILER-05. |
 
-- The V3-TRAILER-02 closure reconciled with live main at intake. The 545 previous release and screenshot hashes matched, and the four cinematic receipts were revalidated. Evidence is ignored under `Docs/Development/Trailer/V3/`.
-- The untracked design PDF and replay log predate intake. Preserve both. Keep approved builds, ZIPs, screenshots and cinematic sources untouched.
-- The final comparison matched all 545 protected Player, ZIP and screenshot paths. `AdaptiveEditInputs.json` in ignored V3 evidence records 41 slots with four verified cinematic inputs, 35 verified live shots and both SH14 source keys. The title card is the downstream slot. The active build is isolated under `Builds/V3TrailerGameplayCapture/`.
-- The largest residual at a measured screen/PCM event was 27.014 ms. The first pickup pins to f2016. The rehearsals are separate Relay matches. Some older takes preserve the measured visual pose in the image and lack a numerical camera trace. Team playback, final privacy and rights review, and any final render remain downstream. [Measurements and source](../Marketing/TrailerGameplayCapture.md)
-- Evidence in ignored `Docs/Development/Trailer/V3/` includes `adaptive-accepted-hashes.json`, `adaptive-preserved-after.json`, `adaptive-cinematic-revalidation.json` and `corridor-shock-build-inputs.json`. `Marketing/Footage/` retains receipts and original videos. Unsuccessful and superseded candidates remain local. Neither V3-TRAILER-04 nor V3-TRAILER-05 was started.
+- The 545 prior protected distribution and screenshot hashes matched at intake. The final comparison verified all 549 distribution, screenshot and cinematic hashes. Keep the ignored `preserved-before.json` and `preserved-after.json` receipts for handoff.
+- The untracked design PDF and replay log predate intake. Preserve both. Unity, game production source, saved scenes and official screenshots are outside this work.
+- Shared changes are limited to editing tools and associated marketing and workflow records. The two ignored `Marketing/Output/` masters and validation hashes are listed in [Validation Summary](../Playtest/ValidationSummary.md#v3-trailer-04--전체-review-master).
 
 ## State and handoff
 

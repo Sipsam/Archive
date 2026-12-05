@@ -6,6 +6,15 @@
     "productionBuildSource": "9f7629df3533e3719c0f23968669eb922c05bba3"
   },
   "targetDurationSeconds": 110,
+  "reviewEdit": {
+    "taskId": "V3-TRAILER-04",
+    "acceptedInputs": "Docs/Development/Trailer/V3/AdaptiveEditInputs.json",
+    "settings": "Tools/Marketing/TrailerEditSettings.json",
+    "bindingOutput": "Marketing/Working/Trailer04/EditBindings.json",
+    "sourceTimeUnitForAudioCues": "seconds",
+    "audience": "TEAM_INTERNAL",
+    "teamPlaybackAndListening": "PENDING"
+  },
   "minimumDurationSeconds": 90,
   "maximumDurationSeconds": 120,
   "durationFrames": 3300,
@@ -4366,13 +4375,13 @@
       "startFrame": 0,
       "endFrameExclusive": 240,
       "candidateAsset": "Assets/Game/Audio/CourseClips/AncientMysteries.ogg",
-      "sourceIn": null,
-      "sourceOut": null,
+      "sourceIn": 0,
+      "sourceOut": 8,
       "gainDb": -4,
       "fadeInFrames": 30,
       "fadeOutFrames": 30,
       "intent": "저역 환경음 위에 천천히 진입",
-      "status": "AUDITION_PENDING",
+      "status": "BOUND_INTERNAL_REVIEW",
       "playbackMode": "singleExcerpt"
     },
     {
@@ -4381,13 +4390,13 @@
       "startFrame": 210,
       "endFrameExclusive": 1230,
       "candidateAsset": "Assets/Game/Audio/CourseClips/SunsetWalk.ogg",
-      "sourceIn": null,
-      "sourceOut": null,
+      "sourceIn": 2,
+      "sourceOut": 36,
       "gainDb": 0,
       "fadeInFrames": 30,
       "fadeOutFrames": 18,
       "intent": "막대·목재·노젓기를 가리지 않는 탐험 리듬",
-      "status": "AUDITION_PENDING",
+      "status": "BOUND_INTERNAL_REVIEW",
       "playbackMode": "singleExcerpt"
     },
     {
@@ -4396,14 +4405,14 @@
       "startFrame": 1212,
       "endFrameExclusive": 2009,
       "candidateAsset": "Assets/Game/Audio/CourseClips/WhispersInTheFog.ogg",
-      "sourceIn": null,
-      "sourceOut": null,
+      "sourceIn": 0.7,
+      "sourceOut": 14.1833333333,
       "gainDb": -2,
       "fadeInFrames": 18,
       "fadeOutFrames": 10,
       "intent": "성채 잔향에서 지하 긴장으로 이어짐",
-      "status": "AUDITION_PENDING",
-      "playbackMode": "auditionedLoop",
+      "status": "BOUND_INTERNAL_REVIEW",
+      "playbackMode": "crossfadedLoop",
       "loop": {
         "candidateSourceDurationSeconds": 15.36,
         "minimumPasses": 2,
@@ -4411,8 +4420,9 @@
           6,
           12
         ],
-        "sourceLoopIn": null,
-        "sourceLoopOut": null
+        "sourceLoopIn": 0.7,
+        "sourceLoopOut": 14.1833333333,
+        "joinCrossfadeFrames": 12
       }
     },
     {
@@ -4436,13 +4446,13 @@
       "startFrame": 2064,
       "endFrameExclusive": 3180,
       "candidateAsset": "Assets/Game/Audio/CourseClips/DeterminedPursuit.ogg",
-      "sourceIn": null,
-      "sourceOut": null,
+      "sourceIn": 0,
+      "sourceOut": 37.2,
       "gainDb": 0,
       "fadeInFrames": 10,
       "fadeOutFrames": 12,
       "intent": "복로 전환 후 반복 리듬과 클라이맥스; 결과의 Win SFX 아래 덕킹",
-      "status": "AUDITION_PENDING",
+      "status": "BOUND_INTERNAL_REVIEW",
       "playbackMode": "singleExcerpt"
     },
     {
@@ -4451,13 +4461,13 @@
       "startFrame": 3180,
       "endFrameExclusive": 3300,
       "candidateAsset": "Assets/Game/Audio/CourseClips/SunsetPlains.ogg",
-      "sourceIn": null,
-      "sourceOut": null,
+      "sourceIn": 2.5,
+      "sourceOut": 6.5,
       "gainDb": -4,
       "fadeInFrames": 4,
       "fadeOutFrames": 20,
       "intent": "짧은 종지 후보; 보유 곡의 승인 가능한 컷 지점으로 결정",
-      "status": "AUDITION_PENDING",
+      "status": "BOUND_INTERNAL_REVIEW",
       "playbackMode": "singleExcerpt"
     }
   ],
@@ -4558,7 +4568,8 @@
     {
       "id": "R06",
       "ownerTask": "V3-TRAILER-04",
-      "status": "UNRESOLVED",
+      "status": "RESOLVED",
+      "resolution": "Internal technical edit and verified CC0 music binding completed. Source cuts, repeat and mix were measured. Team listening and R08 public approval remain pending. See Docs/Marketing/TrailerEditingSystem.md and TrailerRights.md.",
       "description": "BGM 청취 선별·음원 source in/out·BPM·최종 색 변환·라이선스 및 저작자 검토",
       "anchorIds": []
     },
