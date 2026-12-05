@@ -1,16 +1,17 @@
-# Twin Edge V3-TRAILER-04
+# Twin Edge V3-TRAILER-04-R1
 
-**Complex** | **Checkpoint** `READY_TO_COMMIT` | **Intake base** `4d8a8f33651874793a68a0b6d6b65fd53c7ce101`
+**Complex** | **Checkpoint** `READY_TO_COMMIT` | **Intake base** `a28fc889c1e4b65e7e3e7767d42627056b34071f`
 
 | Work | Worker and domains | State | Evidence and next action |
 | --- | --- | --- | --- |
-| Intake and conform | Explore, Plan, Implement · Marketing, Video Editing | `COMPLETED` | Local and actual remote main matched at intake. The four cinematic receipts and 37 live source keys cover the 41 fixed slots. Verified binding is in ignored `Marketing/Working/Trailer04/EditBindings.json`. |
-| Render, mix and review | Implement, Diagnose, Validate, Review · Video Editing, Audio | `COMPLETED` | Both 3300-frame releases for team review passed full decode and sample checks. AAC endpoints account for priming and padding. Reviewed SH14 B frame-by-frame after extending the late mask, and verified f2016 and the real pickup PCM. See the ignored `MasterValidation.json`, `AudioAssembly.json` and frame sheets in `Marketing/Working/Trailer04/`. |
-| Rights and handoff | Review, Finalize · Marketing, Workflow | `IN_PROGRESS` | R06 technical edit and source rights recorded. Stage only the new tools and shared docs, commit, push and compare the full local hash against live main. Treat the checkpoint as closed once the hashes match. Team playback and external review remain queued for V3-TRAILER-05. |
+| Source intake and editorial audit | Explore, Plan · Marketing, Cinematics | `COMPLETED` | Actual remote matched. Verified approved source media/PCM and protected inventory, reviewed source handle sheets, and documented all 41 original slots. |
+| R1 cut and mix | Implement · Editing, Audio, Art Direction | `COMPLETED` | 40 cuts, 3,000 frames, f1611 pickup. First render showed partial HUD in wide crops. Revised the wide framing and gave the prologue pole action both players when the source framed them. |
+| Review and close | Validate, Review, Finalize | `COMPLETED` | Final decode, PTS, loudness, reference frames, privacy framing and 604 protected hashes passed. Stage only the R1 tools and shared docs, commit, push, and compare full live main. This checkpoint closes when the hashes match. Team viewing and listening remain pending. |
 
-- The 545 prior protected distribution and screenshot hashes matched at intake. The final comparison verified all 549 distribution, screenshot and cinematic hashes. Keep the ignored `preserved-before.json` and `preserved-after.json` receipts for handoff.
-- The untracked design PDF and replay log predate intake. Preserve both. Unity, game production source, saved scenes and official screenshots are outside this work.
-- Shared changes are limited to editing tools and associated marketing and workflow records. The two ignored `Marketing/Output/` masters and validation hashes are listed in [Validation Summary](../Playtest/ValidationSummary.md#v3-trailer-04--전체-review-master).
+The final media hashes are in [Validation Summary](../Playtest/ValidationSummary.md#v3-trailer-04-r1--연출-개선-review-master). The masters and comparison evidence are Git-ignored. Official screenshot publication is skipped for the trailer-only edit.
+
+The untracked design PDF and replay log predate intake. Preserve both.
+The previous V3-TRAILER-04 checkpoint closed at the verified shared base. R1 local evidence goes to ignored `Marketing/Working/Trailer04R1/`.
 
 ## State and handoff
 

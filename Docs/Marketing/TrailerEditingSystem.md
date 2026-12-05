@@ -37,3 +37,19 @@ Windows PowerShell에서 프로젝트 루트 기준으로 실행한다. 제작�
 - AB01은 CanyonWind, AB02·AB03은 순수 RiverNature를 사용한다. SH01–02는 MountainWind, SH12는 CastleBirds를 사용한다. AB04는 사건음을 앞 쇼트로 이동시키지 않도록 보류했다. 실제 SFX는 테이크 PCM에 유지한다. 출처와 구간은 [권리 기록](TrailerRights.md)에 있다.
 - M03은 48kHz 환산 [33600,680800) 구간을 두 번 사용하고 19200샘플(12f)을 교차 페이드한다. 6·9·12f 후보 중 12f에서 교차 페이드 구간의 인접 샘플 최대 차이가 가장 작았다. 음악은 [2009,2064)에 샘플 단위로 비우고 f2064부터 다시 시작한다. M05는 함정·PvP·붕괴·발사 및 결승 구간에서 음악만 낮춘다. 두 패스 loudnorm으로 마스터링하고 AAC 192kb/s 인코딩 뒤 디코드 측정을 수행한다.
 - 검증기는 두 영상의 디코드 프레임을 쇼트별 원본 렌더와 대조하고, CFR PTS, 검정 프레임, 색 태그와 스트림 규격, PCM 샘플 수, AAC 프라이밍·끝 패킷, 동일 디코드 오디오, 루드니스 및 음악 휴지를 확인한다. `Review-Shots.png`, `Review-Shot-Boundaries.png`, `Review-Events.png`, `Review-SH14-B-Privacy.png`, 카피 비교, 음원별 파형·스펙트럼과 M03 연결 창을 팀 검토에 사용한다.
+
+## V3-TRAILER-04-R1 재현
+
+Windows PowerShell, Python 3.11 이상 및 기존 FFmpeg/ffprobe를 사용한다. v1 바인딩이 없으면 기존 `Build-TrailerEdit.ps1`로 복원한다. R1은 기존 바인딩을 읽고 승인 영상·PCM 해시와 영수증을 대조한다. 변경된 트림은 실제 패킷 PTS를 읽으며, 긴 프레임 공백이 있거나 PCM 범위를 벗어난 트림을 거부한다. 기존 미디어와 v1 마스터는 원래 경로에 보관한다.
+
+```powershell
+python Tools/Marketing/Build-TrailerR1Bindings.py
+& Tools/Marketing/Render-Trailer.ps1 -R1
+& Tools/Marketing/Validate-TrailerEdit.ps1 -R1 -CaptureReview
+python Tools/Marketing/Compare-TrailerR1.py
+```
+
+- 원본·컷·크롭·색보정·음악과 카피를 `TrailerManifest-R1.json`에서 지정한다. 생성한 `EditBindings.json`, `RenderManifest.json`, `EditSettings.json`과 원본 해시 증거는 Git 무시 경로 `Marketing/Working/Trailer04R1/`에 있다.
+- 기존 PTS 정규화, BT.709 변환, x264와 AAC 조립을 공유한다. R1은 원본 크롭과 제한된 색 보정 후 최종 인코딩한다. 입력·그래프·인코더·폰트가 같은 기존 쇼트는 SHA-256을 대조해 재사용한다. Review와 Clean에서 카피 차이가 있는 쇼트만 별도 인코딩한다.
+- PCM 오프셋, 픽업 핀, 48kHz 2패스 loudnorm을 유지하고 음원별 게인과 덕킹을 새 타임라인에 맞춘다. 두 영상에 동일 AAC 스트림을 쓴다. 첫 보석 f1611의 화면 샘플은 2,577,600, 현장 픽업은 2,578,040이다. 음악을 비운 범위는 [2,566,400, 2,654,400)이다.
+- `Comparison/`의 짝 이미지와 영상은 내부 검토용이다. 비교 MP4에서 V1과 R1 믹스를 오디오 트랙으로 선택할 수 있다. 이벤트 CSV는 영수증의 원본 파형 매치와 R1의 CFR·PCM 조립에서 산출한 타임라인 계산값이다. [편집 검토](TrailerCreativeReview.md) · [검증 기록](../Playtest/ValidationSummary.md)

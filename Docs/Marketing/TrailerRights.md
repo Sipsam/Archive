@@ -39,3 +39,9 @@ V3-TRAILER-03은 HWND 기반 GDI, WGC와 프로세스 단위 WASAPI를 시험했
 | SH12 | `CastleBirds.ogg` · `75C81CA7A0FBFBAAFFD004260155B8A3E8B7F0D17321B0DFB34F71E4827E3577` | 48kHz stereo | [48000,192000), −5dB, 페이드 | Thimras. [OpenGameArt](https://opengameart.org/content/park-ambiences) |
 
 35개 라이브 쇼트의 실제 효과음과 게임 환경음은 Twin Edge WASAPI 복합 PCM이다. 각 쇼트의 파일 경로·SHA-256·권리 ID와 영상·PCM 인아웃은 로컬 `Marketing/Working/Trailer04/EditBindings.json`, 실제 사용 샘플·게인·오프셋은 `AudioAssembly.json`에 있다. 생산 사운드는 `CoreAudioCues`·`V3CourseAudio`와 저장된 음원 고지를 통해 추적한다. 여기에는 artisticdude의 CC0 RPG Sound Pack(픽업·드롭·봉인·PvP·함정·문·승리), Independent.nu의 목재음, ezwa와 qubodup의 물소리, qubodup의 발사음, Twin Edge의 하수도 드립이 포함된다. 실제 믹스에는 테이크 안의 런타임 가공, 샘플 타임라인 맞춤, 짧은 에지 페이드와 전체 레벨 보정이 적용된다. 팀 영상 이용 동의와 외부 공개에 필요한 시각 자산·개인정보의 전체 검토는 R08에 남아 있다. [게임 음원별 크레딧](../../Assets/Game/Audio/AudioCredits.txt) · [촬영과 실제 이벤트](TrailerGameplayCapture.md)
+
+## V3-TRAILER-04-R1 사용 범위
+
+같은 승인 원본, 게임 현장 PCM, CC0 다섯 곡과 환경음을 재사용했다. Whispers in the Fog의 연속 발췌는 한 번 사용한다. 트림과 음악 큐는 R1 명세 및 로컬 `AudioAssembly.json`에 있다. Noto Sans KR OFL 서체로 프로젝트명·팀명을 조판하고 승인된 SH01 실제 영상을 카드 뒤에 사용한다. 외부 로고·폰트·음원·생성형 장면은 추가하지 않았다.
+
+SH14 대신 실제 성채 역할·발판 승인·문 개방을 사용하고 SH16은 숫자 모달이 닫힌 프레임부터 편집한다. 비교 자료에는 가림을 적용한 v1 출력이 포함된다. 기존 일부 문양과 전체 자산 권리 때문에 비교 자료도 비공개 팀 검토 범위에 속한다. 사람 전체 재생·청취, 자산별 외부 이용 확인, 팀 공개 동의와 공개 실행은 대기 중이다. [편집 검토](TrailerCreativeReview.md)

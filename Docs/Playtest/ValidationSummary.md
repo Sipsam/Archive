@@ -2,6 +2,22 @@
 
 V3-WORKSPACE-CLEANUP에서 이전 로컬 빌드, 배포 ZIP, 공식 이미지, 게시 영수증 및 원시 검증 자료를 정리했다. 아래의 이전 로컬 경로와 파일명은 당시 검증의 출처를 나타낸다. 공유 결과와 테스트 범위는 해당 시점의 기록이다.
 
+
+## V3-TRAILER-04-R1 · 연출 개선 Review Master
+
+기준 `a28fc889c1e4b65e7e3e7767d42627056b34071f`, Windows와 FFmpeg/ffprobe 9.1. 기존 영상과 PCM만 사용해 40컷, 3,000프레임, 100.000초의 별도 내부 검토본 두 개를 제작했다. 1920×1080, 16:9, 30/1 CFR, H.264 High, yuv420p, SDR BT.709 limited, AAC stereo 48kHz다.
+
+| 내부 검토본 | 바이트 | SHA-256 |
+| --- | ---: | --- |
+| `TwinEdge-Trailer-Review-R1-1080p.mp4` | 75,345,135 | `EAD221E91B80642A2D753748D57B476963163DC6342E0E454BA5EEC6A8D13EE8` |
+| `TwinEdge-Trailer-Clean-Review-R1-1080p.mp4` | 75,164,790 | `747BC6B384C66FA5248ECD2549A9F86CEC2FEA6A7AECFE3A3D38051FFFAD2C86` |
+
+- 두 출력의 디코드 오류와 예상치 못한 검정 프레임은 0개다. 3,000개 영상 PTS와 디코드 프레임을 해당 쇼트 렌더에 대조했다. 저변화 감지 구간에는 막대의 지지 대기, 카메라 이동이 적은 다리 통과, 봉인 유지 및 승리 UI가 포함됐다. 두 파일 모두 완전히 동일한 연속 화면은 최대 2프레임이었다.
+- 디코드 PCM은 두 출력에서 동일하며 채널당 4,800,000샘플이다. 인코딩 전 −15.93 LUFS-I 및 −1.79 dBTP, AAC 디코드 −15.96 LUFS-I 및 −1.72 dBTP. 최초 보석 원본 f177은 마스터 f1611에 배치했다. 실제 픽업은 시각 기준 +440샘플 (+9.17ms)이고 음악을 비운 [f1604, f1659) 안에 있다. SH20–22의 현장음 stem을 새 위치로 옮긴 뒤 v1의 동일 구간과 해시 일치를 확인했다.
+- 비교 프레임에서 프롤로그의 붉은 함정, 막대 양끝의 두 플레이어, 성채에서 가림 없이 보이는 실제 발판 승인과 개방, PvP의 두 캐릭터와 드롭 배너, 시험 시간 없이 읽히는 승리 및 Player B를 확인했다. 성채 송수신 보드와 키패드 입력은 R1에서 생략했다. 카드의 한글 팀명과 Review 태그라인을 확인했다. [편집 검토](../Marketing/TrailerCreativeReview.md)
+- 최종 v1.0.0 일반·Developer 배포와 두 ZIP, 공식 스크린샷, 두 v1 검토본, 승인 영상·PCM을 포함한 고유 604개 보호 파일의 SHA-256이 일치했다. Unity, Player 재빌드, 공식 스크린샷 재촬영 또는 새 배포는 수행하지 않았다.
+- 승인 원본과 출력은 각각 Git 무시 경로 `Marketing/Footage/` 및 `Marketing/Output/`에 있다. 바인딩, A/V 계산, 비교 이미지·클립, 쇼트 경계, 파형·스펙트럼, 해시와 검사 기록은 Git 무시 경로 `Marketing/Working/Trailer04R1/`에 있다. 팀의 전체 시청·청취와 외부 공개 권리 검토는 대기 상태다. [재현](../Marketing/TrailerEditingSystem.md) · [권리](../Marketing/TrailerRights.md)
+
 ## V3-TRAILER-04 · 전체 Review Master
 
 기준 `4d8a8f33651874793a68a0b6d6b65fd53c7ce101`. Windows 11과 FFmpeg/ffprobe 9.1에서 시네마틱 4개와 37개 라이브 소스 키의 영수증·SHA-256, 41개 슬롯과 실제 PCM 바인딩을 검증했다. 각 검토본은 1920×1080, 30/1 CFR, 3300f, 110.000초, H.264 High CRF 19, SDR BT.709 limited, AAC 48kHz stereo다. 두 영상에서 전체 디코드 오류가 없었고, 모든 디코드 프레임을 쇼트 렌더와 대조했다. 시작 페이드 밖의 예상치 못한 검정 프레임은 검출되지 않았다.

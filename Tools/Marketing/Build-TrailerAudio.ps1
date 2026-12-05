@@ -1,17 +1,25 @@
 [CmdletBinding()]
 param(
-    [string]$Working = 'Marketing/Working/Trailer04',
+    [switch]$R1,
+    [string]$Working,
     [string]$Ffmpeg = 'ffmpeg',
     [string]$Ffprobe = 'ffprobe'
 )
 
 . "$PSScriptRoot/TrailerEdit.Common.ps1"
 
-$manifest = Read-EditJson "$PSScriptRoot/TrailerManifest.json"
-$settings = Read-EditJson "$PSScriptRoot/TrailerEditSettings.json"
+if (-not $Working) {
+    $Working = if ($R1) { 'Marketing/Working/Trailer04R1' } else { 'Marketing/Working/Trailer04' }
+}
+$manifestPath = if ($R1) { "$Working/RenderManifest.json" } else { "$PSScriptRoot/TrailerManifest.json" }
+$settingsPath = if ($R1) { "$Working/EditSettings.json" } else { "$PSScriptRoot/TrailerEditSettings.json" }
+
+$manifest = Read-EditJson $manifestPath
+$settings = Read-EditJson $settingsPath
 $bindings = Read-EditJson "$Working/EditBindings.json"
-$total = 5280000
 $perFrame = 1600
+$total = $manifest.durationFrames * $perFrame
+$silenceFrames = if ($R1) { $manifest.musicSilenceFrames } else { @(2009,2064) }
 $audioFormat = 'aresample=48000,aformat=sample_fmts=flt:channel_layouts=stereo'
 $ffArgs = @('-nostdin','-v','error','-xerror','-y','-filter_complex_threads','2')
 $assembly = @()
@@ -59,7 +67,7 @@ $fieldFiles = foreach ($binding in $bindings) {
     $samples = $binding.durationFrames * $perFrame
     $path = "$Working/$id.field.wav"
     $s = $binding.inputs | Select-Object -First 1
-    if (-not $s.pcmPath) {
+    if (-not $s.pcmPath -or $binding.silent) {
         Invoke-EditTool $Ffmpeg ($ffArgs + @('-f','lavfi','-i','anullsrc=r=48000:cl=stereo',
             '-af',"atrim=end_sample=$samples",'-c:a','pcm_f32le',$path))
     } else {
@@ -145,9 +153,10 @@ $music = foreach ($cue in $manifest.audioCues | Where-Object candidateAsset) {
     }
     if ($out -gt ([double]$stream.duration*48000)) { throw "Music range exceeds $asset." }
     $graph += ",$fades,volume=${gain}dB"
-    if ($id -eq 'M05') {
+    $ducks = if ($R1) { $settings.musicDucks } elseif ($id -eq 'M05') { $settings.pursuitDucks }
+    if ($ducks) {
         $ramp = '0.133333333'
-        foreach ($duck in $settings.pursuitDucks) {
+        foreach ($duck in $ducks) {
             $a = Format-EditNumber (($duck.start-$cue.startFrame)/30)
             $b = Format-EditNumber (($duck.end-$cue.startFrame)/30)
             $amplitude = Format-EditNumber (1-[Math]::Pow(10,$duck.db/20))
@@ -184,7 +193,7 @@ $aac = "$Working/Trailer-Mix-AAC.m4a"
 Invoke-EditTool $Ffmpeg ($ffArgs + @('-i',$mastered,'-c:a','aac','-b:a','192k','-ar','48000','-ac','2',$aac))
 $decoded = Measure-Loudness $aac "$Working/loudness-decoded.log"
 Write-EditJson "$Working/AudioAssembly.json" @{
-    field = $assembly; music = $musicEvidence; pickup = $pickup; musicSilenceSamples = @((2009*$perFrame),(2064*$perFrame))
+    field = $assembly; music = $musicEvidence; pickup = $pickup; musicSilenceSamples = @($silenceFrames | ForEach-Object { $_*$perFrame })
     samplesPerChannel = $total; premasterMeasurement = $pre; masteringFilter = $normalization
     preEncodeMeasurement = $preEncode; decodedMeasurement = $decoded
 }
