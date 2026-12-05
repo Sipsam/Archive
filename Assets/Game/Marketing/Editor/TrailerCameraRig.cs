@@ -214,7 +214,13 @@ namespace TwinEdge.Marketing.Editor
                         throw new InvalidOperationException("Missing walkable saved support for actor " + i + " at " + placement);
                     supports[i] = hit;
                     var visual = visuals[i] = Object.Instantiate(source.gameObject, container.transform, false);
-                    visual.transform.SetPositionAndRotation(hit.point, direction);
+                    var facing = direction;
+                    if (settings["facePoint"] is JArray target)
+                    {
+                        var delta = new Vector3((float)target[0], hit.point.y, (float)target[2]) - hit.point;
+                        facing = Quaternion.LookRotation(delta);
+                    }
+                    visual.transform.SetPositionAndRotation(hit.point, facing);
                     foreach (var component in visual.GetComponentsInChildren<Component>(true))
                         if (component is MonoBehaviour || component is Collider || component is Rigidbody ||
                             component is AudioSource || component is AudioListener || component is Camera)

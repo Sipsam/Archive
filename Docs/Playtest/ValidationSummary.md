@@ -1,5 +1,10 @@
 # V3 검증 요약
 
+## V3-TRAILER-CINEMATIC-02
+
+The internal 18.000-second H.264 BT.709 concept passed full decode, all 540 video timestamps, 864000 decoded stereo samples per channel, picture/event review and AAC loudness at -16.1 LUFS-I / -1.4 dBTP. Unity 6000.3.27f1 D3D11 supplied staged frames and a separate Development Player supplied the two-peer secure Relay landing at f221. Selected 900p observation trim [103,193) has zero long gaps and adjacent duplicates. Checked live WASAPI contact, camera restoration, approved first pickup f318 and shock f419, title f450/458/539, decoded A/V correlation and the protected inventory. The user viewing and listening gate is open. Final integration and public distribution have separate scope. [Capture record and local evidence paths](../Marketing/CinematicConceptCaptureRecord.md)
+
+
 V3-WORKSPACE-CLEANUP에서 이전 로컬 빌드, 배포 ZIP, 공식 이미지, 게시 영수증 및 원시 검증 자료를 정리했다. 아래의 이전 로컬 경로와 파일명은 당시 검증의 출처를 나타낸다. 공유 결과와 테스트 범위는 해당 시점의 기록이다.
 
 

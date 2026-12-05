@@ -58,3 +58,9 @@ V3-TRAILER-CINEMATIC-01의 소스 기준은 `14f9346d1cc09a5106373b3caf49a1caf4d
 실기 Ryzen 7 4700U / AMD Radeon iGPU / OS 인식 7,968,391,168바이트(약 7.42GiB), 빌드 메모리 부족 이력. 종전 단일 Editor의 720 PNG는 1.78GiB, peak working set 1.74GiB, private 2.52GiB였다. 단일 1080p RGB24 배열은 약 5.93MiB, 같은 사양 540f 전체를 원시 저장하면 약 3.13GiB다. 18f 프리뷰부터 시작하고 한 번에 한 테이크만 렌더/인코딩한다. 새로운 빌드가 필요하면 촬영 한정 후보만 격리하고 활성 앱과 Library를 보존한다. 이전 두 피어 1080p WGC 실측 사례는 12.37–22.28fps였다. 900p AMF 결과와 이전 1080p 오프라인 결과는 새로운 렌즈·후처리/라이브 기능의 성능 보증 범위 밖이다. [하드웨어 및 라이브 측정](TrailerGameplayCapture.md) · [오프라인 실측](TrailerCaptureSystem.md)
 
 새 take 영수증에 capture type, source/build/asset hashes, 앵커와 실제 Pose, 그래픽, 망토, gameplay authority, phase/revision, PTS/QPC와 PCM, 권리 ID 및 승인 범위를 저장한다. L0는 현재 설계의 참조와 타임라인, 변경 격리까지 다룬다. 02에서 프레임·경고·색·오디오와 실제 카메라/Actor 격리 증거를 채운다.
+
+## 콘셉트 촬영 구현
+
+촬영 전용 Development Player는 기존 두 참가자 중 하나에서 `-cinematicPole wide|track|oblique`와 기존 `-fullMatchEvidence` 폴더를 함께 받는다. 산악 리허설의 `trailer-first-pole` 준비 뒤 정상 결합과 이동을 진행하고, `-trailerCuts trailer-pole-swap`의 촬영 대기점에서 카메라를 켠다. 시작 시점의 실제 막대 평면으로 측면 축을 정한다. 고정 와이드는 그 시점의 중점을 유지하고, 추적 구도는 매 LateUpdate에 양 끝점 중점을 평가한다. 원래 카메라의 표시만 160×90 RT로 돌린다. 별도 Untagged URP Base Camera가 창을 렌더한다. 기존 리스너와 owner 시점은 계속 작동한다. 표시 중인 Overlay Canvas의 enabled 값만 임시 변경한다. `observer.tsv`에는 Win32 QPC, 렌더 프레임, phase/revision/지지면, 카메라 회전과 양 끝점의 투영이 남는다. 리허설 중 `observer-stop` 파일로 원래 출력과 Canvas를 복구할 수 있다.
+
+오프라인 진입점은 `TwinEdge.Marketing.Editor.CinematicConceptCapture.Capture`이다. Unity 6000.3.27f1을 `-batchmode -force-d3d11 -quit`로 열고 프로젝트 경로와 executeMethod를 지정한다. 기본 요청은 콘셉트 manifest의 offlineCapture이며, 후보는 환경변수 `TWIN_EDGE_CONCEPT_REQUEST`로 별도 경로를 받는다. 프리뷰는 시작·중간·끝 실제 프레임이다. 본 촬영은 P01·P02·P04를 30Hz로 샘플링하고 정지한 P07은 한 장을 렌더한다. 기존 RGB24 PNG readback, 저장 씬 복구 및 Idle 샘플러를 사용한다. P04는 저장 지지면과 FortressConfig 좌표에서 생산 Model 피팅을 호출한다. 실제 런타임에서 비활성인 예약 블록을 임시로 숨기고 open 상태의 제단·보석만 표시한다. [촬영 기록](CinematicConceptCaptureRecord.md)

@@ -45,3 +45,7 @@ V3-TRAILER-03은 HWND 기반 GDI, WGC와 프로세스 단위 WASAPI를 시험했
 같은 승인 원본, 게임 현장 PCM, CC0 다섯 곡과 환경음을 재사용했다. Whispers in the Fog의 연속 발췌는 한 번 사용한다. 트림과 음악 큐는 R1 명세 및 로컬 `AudioAssembly.json`에 있다. Noto Sans KR OFL 서체로 프로젝트명·팀명을 조판하고 승인된 SH01 실제 영상을 카드 뒤에 사용한다. 외부 로고·폰트·음원·생성형 장면은 추가하지 않았다.
 
 SH14 대신 실제 성채 역할·발판 승인·문 개방을 사용하고 SH16은 숫자 모달이 닫힌 프레임부터 편집한다. 비교 자료에는 가림을 적용한 v1 출력이 포함된다. 기존 일부 문양과 전체 자산 권리 때문에 비교 자료도 비공개 팀 검토 범위에 속한다. 사람 전체 재생·청취, 자산별 외부 이용 확인, 팀 공개 동의와 공개 실행은 대기 중이다. [편집 검토](TrailerCreativeReview.md)
+
+## 02 콘셉트의 내부 사용
+
+`MountainWind.ogg`, `SunsetWalk.ogg`, `DeterminedPursuit.ogg`에 더해 P04에 JaggedStone의 `Cavern.ogg`를 사용한다. 로컬 게임 클립 SHA-256은 `FB85171E08630121870F380BD93945B91F721D3177799184233B65718E504992`이다. 이 네 클립의 CC0 출처는 게임 배포 크레딧과 같다. P03은 신규 두 피어 세션의 게임 PCM, P05·P06은 기존 승인 소스의 PCM을 사용한다. 새 타이틀은 팀명과 Noto Sans KR/OFL 조판이다. 산악, 배우, 제단, 망토 및 보석은 팀 게임에서 렌더한 내부 검토 자산이다. [게임 크레딧](../../Assets/Game/Audio/AudioCredits.txt) · [촬영 기록](CinematicConceptCaptureRecord.md)

@@ -3,7 +3,7 @@
   "task": "V3-TRAILER-CINEMATIC-02",
   "designTask": "V3-TRAILER-CINEMATIC-01",
   "baseline": "14f9346d1cc09a5106373b3caf49a1caf4d4d450",
-  "status": "design_only",
+  "status": "technical_pass_user_creative_approval_pending",
   "timebase": "zero-based, inclusive first and exclusive last; all transitions within slots",
   "delivery": {
     "width": 1920,
@@ -17,7 +17,7 @@
     "sampleRate": 48000,
     "pcmSamplesPerChannel": 864000
   },
-  "boundMedia": "verified locally via Marketing/Working/Trailer04R1/EditBindings.json and SourceVerification.json",
+  "boundMedia": "Approved gameplay-bindings.json and concept-oblique-01/CaptureManifest.json; see CinematicConceptCaptureRecord.md",
   "gate": {
     "next": "USER-CREATIVE-APPROVAL",
     "requires": [
@@ -31,50 +31,151 @@
       300,
       390
     ],
-    "cueIns": "unresolved pending actual audition",
-    "rights": "Docs/Marketing/TrailerRights.md"
+    "cueIns": {
+      "MountainWind": [
+        0,
+        153,
+        1
+      ],
+      "SunsetWalk": [
+        81,
+        300,
+        3
+      ],
+      "Cavern": [
+        240,
+        312,
+        1
+      ],
+      "DeterminedPursuit": [
+        390,
+        540,
+        6
+      ]
+    },
+    "rights": "Docs/Marketing/TrailerRights.md",
+    "cueInUnits": "[first master frame, exclusive last master frame, source start seconds]"
   },
   "anchors": {
     "mountainRidge": {
-      "status": "unresolved",
+      "status": "verified",
       "source": "LevelBlockoutV3 / Mountain_ConnectedGeology / Peak_11",
       "knownReferenceWorldPosition": [
         29,
         154.4,
         -15
       ],
-      "resolve": [
-        "near rock",
-        "camera poses",
-        "collision and view clearance"
+      "cameraKeys": [
+        {
+          "frame": 0,
+          "position": [
+            -57.0,
+            139.5,
+            -144.0
+          ],
+          "look": [
+            29.0000019,
+            147.4,
+            -15.0000038
+          ],
+          "fov": 44.0
+        },
+        {
+          "frame": 40,
+          "position": [
+            -51.5,
+            156.5,
+            -139.5
+          ],
+          "look": [
+            29.0000019,
+            150.9,
+            -15.0000038
+          ],
+          "fov": 44.0
+        },
+        {
+          "frame": 80,
+          "position": [
+            -46.0,
+            173.5,
+            -135.0
+          ],
+          "look": [
+            29.0000019,
+            154.4,
+            -15.0000038
+          ],
+          "fov": 44.0
+        }
       ]
     },
     "travelersMarks": {
-      "status": "unresolved",
-      "source": "LevelBlockoutV3 / InitialSpawn and TrailEntrance",
-      "knownReferenceWorldPosition": [
-        -46,
-        76,
-        -366
+      "status": "verified",
+      "source": "Peak_08 support, facing Peak_11",
+      "cameraKeys": [
+        {
+          "frame": 0,
+          "position": [
+            -18.4639816,
+            150.15,
+            -46.74682
+          ],
+          "look": [
+            -18.0935612,
+            150.15,
+            -41.4901276
+          ],
+          "fov": 40.0
+        },
+        {
+          "frame": 34,
+          "position": [
+            -18.9991837,
+            150.389984,
+            -46.56025
+          ],
+          "look": [
+            -18.0935612,
+            150.15,
+            -41.4901276
+          ],
+          "fov": 40.0
+        },
+        {
+          "frame": 68,
+          "position": [
+            -19.5343857,
+            150.62999,
+            -46.3736763
+          ],
+          "look": [
+            -18.0935612,
+            150.15,
+            -41.4901276
+          ],
+          "fov": 40.0
+        }
       ],
-      "resolve": [
-        "both support marks",
-        "camera poses",
-        "cape mapping"
+      "actorFeetMarks": [
+        [
+          -18.68024,
+          149.0,
+          -40.936676
+        ],
+        [
+          -17.5068817,
+          149.0,
+          -42.04358
+        ]
       ]
     },
     "poleSide": {
-      "status": "unresolved",
-      "source": "StartShelf_A/B and CooperativePole.Snapshot",
-      "resolve": [
-        "actual support and pole reach",
-        "outside camera poses",
-        "approved event clock",
-        "actor slots and capes"
-      ]
+      "status": "verified",
+      "source": "Normal mountain replay, oblique01 client, actual pivot and orbit endpoints"
     },
     "altarGem": {
-      "status": "unresolved",
+      "status": "verified",
       "source": "JointSealLanding and UndergroundGameplay.Layout / FortressConfigV3",
       "derivedReferenceWorldPosition": [
         64,
@@ -82,33 +183,94 @@
         2197
       ],
       "gemHeightOffset": 1.45,
-      "resolve": [
-        "gem visual center",
-        "actor ground marks",
-        "camera and light poses",
-        "match to pickup frame"
+      "cameraKeys": [
+        {
+          "frame": 0,
+          "position": [
+            61.8,
+            7.93,
+            2190.6
+          ],
+          "look": [
+            64.0,
+            7.45,
+            2197.0
+          ],
+          "fov": 34.0
+        },
+        {
+          "frame": 36,
+          "position": [
+            60.9129372,
+            7.93,
+            2190.97754
+          ],
+          "look": [
+            64.0,
+            7.45,
+            2197.0
+          ],
+          "fov": 34.0
+        },
+        {
+          "frame": 71,
+          "position": [
+            60.12117,
+            7.93,
+            2191.45435
+          ],
+          "look": [
+            64.0,
+            7.45,
+            2197.0
+          ],
+          "fov": 34.0
+        }
+      ],
+      "actorFeetMarks": [
+        [
+          62.35,
+          6.0,
+          2197.23
+        ],
+        [
+          65.65,
+          6.0,
+          2197.71
+        ]
+      ],
+      "gemCenter": [
+        64,
+        7.45,
+        2197
       ]
     },
     "pickupSource": {
-      "status": "approved_source",
-      "source": "SH22_MAIN",
-      "resolve": [
-        "output trim PTS and PCM verification"
-      ]
+      "status": "verified",
+      "source": "SH22_MAIN"
     },
     "shockSource": {
-      "status": "approved_source",
-      "source": "SH28_MAIN",
-      "resolve": [
-        "output trim PTS and PCM verification"
-      ]
+      "status": "verified",
+      "source": "SH28_MAIN"
     },
     "titleRidge": {
-      "status": "unresolved",
+      "status": "verified",
       "source": "P01 resolved mountain plate direction",
-      "resolve": [
-        "final camera pose",
-        "title contrast and placement"
+      "cameraKeys": [
+        {
+          "frame": 0,
+          "position": [
+            -46.0,
+            173.5,
+            -135.0
+          ],
+          "look": [
+            29.0000019,
+            154.4,
+            -15.0000038
+          ],
+          "fov": 44.0
+        }
       ]
     }
   },
@@ -150,12 +312,7 @@
       "cut": "ridge diagonal to travelers' shared sightline",
       "fallback": "resolve a new foreground mark on the validated SH01 corridor",
       "durationFrames": 81,
-      "durationSeconds": 2.7,
-      "unresolved": [
-        "near rock",
-        "camera poses",
-        "collision and view clearance"
-      ]
+      "durationSeconds": 2.7
     },
     {
       "id": "P02",
@@ -164,7 +321,7 @@
       "type": "offline_staged",
       "anchor": "travelersMarks",
       "camera": {
-        "move": "short lateral rise to rear three-quarter",
+        "move": "lateral rear-side track",
         "start": "near side of leading cape",
         "end": "both capes and goal ridge separated",
         "verticalFovDegrees": [
@@ -204,12 +361,7 @@
       "cut": "same direction into the rising end of pole",
       "fallback": "fixed three-quarter at resolved dual supports",
       "durationFrames": 69,
-      "durationSeconds": 2.3,
-      "unresolved": [
-        "both support marks",
-        "camera poses",
-        "cape mapping"
-      ]
+      "durationSeconds": 2.3
     },
     {
       "id": "P03",
@@ -261,18 +413,16 @@
           "Landed"
         ],
         "required": "same take, both players and full pole visible, both peer snapshot revisions, support and PoleContact",
-        "status": "unresolved"
+        "status": "verified",
+        "sourceFrame": 174,
+        "masterFrame": 221,
+        "surface": "Peak_02",
+        "revision": 3
       },
       "cut": "contact gives way to altar hush",
       "fallback": "fixed outside wide, then new observed timber carry if needed; normal POV is review-only",
       "durationFrames": 90,
-      "durationSeconds": 3,
-      "unresolved": [
-        "actual support and pole reach",
-        "outside camera poses",
-        "approved event clock",
-        "actor slots and capes"
-      ]
+      "durationSeconds": 3
     },
     {
       "id": "P04",
@@ -307,7 +457,7 @@
       "lighting": {
         "key": "one localized ivory sidelight",
         "fill": "existing cavern",
-        "dof": "off versus Gaussian A/B",
+        "dof": "off",
         "bloom": "only after HDR/color/visibility test"
       },
       "audio": {
@@ -322,13 +472,7 @@
       "cut": "match gem screen position into approved owner POV",
       "fallback": "gem-only insert, DOF off",
       "durationFrames": 72,
-      "durationSeconds": 2.4,
-      "unresolved": [
-        "gem visual center",
-        "actor ground marks",
-        "camera and light poses",
-        "match to pickup frame"
-      ]
+      "durationSeconds": 2.4
     },
     {
       "id": "P05",
@@ -367,8 +511,8 @@
           "GemPickup"
         ],
         "music": "silence",
-        "targetPickupSample": 509240,
-        "offsetSamples": 440
+        "targetPickupSample": 509242,
+        "offsetSamples": 442
       },
       "event": {
         "kind": "first_gem_pickup",
@@ -398,15 +542,26 @@
           304615,
           448999
         ],
-        "clock": "approved R1 binding, recompute trimmed PCM end and event-aligned PTS"
+        "clock": "Decoded source PTS verified against approved bindings",
+        "verifiedSourceFrames": [
+          171,
+          249
+        ],
+        "verifiedPcmSamples": [
+          304615,
+          429416
+        ],
+        "ptsUs": [
+          5870000,
+          8470000
+        ],
+        "sha256": "BED7CD5FD3E3B3737983364F49324950A532DEB57C99504D7894C8D6E8D8F756",
+        "audioSha256": "029D0262F8E4BEDEE3D507B20DCC99B2BCD77A965A5B941AEEFE6933B3D1370A"
       },
       "cut": "hold new ownership before cutting to distinct danger example",
       "fallback": "rebind within approved handle or recapture actual first pickup",
       "durationFrames": 78,
-      "durationSeconds": 2.6,
-      "unresolved": [
-        "output trim PTS and PCM verification"
-      ]
+      "durationSeconds": 2.6
     },
     {
       "id": "P06",
@@ -476,15 +631,26 @@
           461379,
           557373
         ],
-        "clock": "approved R1 binding"
+        "clock": "Decoded source PTS verified against approved bindings",
+        "verifiedSourceFrames": [
+          263,
+          323
+        ],
+        "verifiedPcmSamples": [
+          461395,
+          557395
+        ],
+        "ptsUs": [
+          9172000,
+          11172000
+        ],
+        "sha256": "2686B21DD5407AE29CE46C07EDA2B24809FF2EDD04E13CF49332DBF3040C349E",
+        "audioSha256": "58CA67DD41545A9F0935026EC2371B40437F70E4E6289578F4BFEAE289BAC0C8"
       },
       "cut": "hard cut at end of action to still mountain title",
       "fallback": "replace with another approved active hazard and revise event metadata",
       "durationFrames": 60,
-      "durationSeconds": 2,
-      "unresolved": [
-        "output trim PTS and PCM verification"
-      ]
+      "durationSeconds": 2
     },
     {
       "id": "P07",
@@ -528,11 +694,96 @@
       "cut": "last frame holds the title",
       "fallback": "approved actual mountain plate after composition review",
       "durationFrames": 90,
-      "durationSeconds": 3,
-      "unresolved": [
-        "final camera pose",
-        "title contrast and placement"
-      ]
+      "durationSeconds": 3
     }
-  ]
+  ],
+  "intakeBase": "d2843b6f66c100ec7e5e920d3c5ff45ead61c597",
+  "offlineCapture": {
+    "directory": "Marketing/Working/CinematicConcept/frames",
+    "jobs": [
+      {
+        "id": "P01",
+        "name": "P01",
+        "variant": 2,
+        "preview": false
+      },
+      {
+        "id": "P02",
+        "name": "P02",
+        "variant": 1,
+        "preview": false
+      },
+      {
+        "id": "P04",
+        "name": "P04",
+        "variant": 0,
+        "preview": false
+      },
+      {
+        "id": "P07",
+        "name": "P07",
+        "variant": 2,
+        "preview": false
+      }
+    ]
+  },
+  "observationBinding": {
+    "frames": [
+      103,
+      193
+    ],
+    "media": "Marketing/Footage/P03/concept-oblique-01/P03_MAIN.mkv",
+    "pcm": "Marketing/Footage/P03/concept-oblique-01/field.wav",
+    "sha256": "250d8ad0a000ac8e2ada47dc3524dd784b92a96d8f683bb8a2c5e87235cebdb8",
+    "audioSha256": "b44df1914c40e01cb73291bc14bb9173376ecd77b4b81a252a5b44530cc07d71",
+    "pcmSamples": [
+      197225,
+      341302
+    ],
+    "landingFrame": 174,
+    "landing": {
+      "qpc": "3304429667157",
+      "frame": "5018",
+      "phase": "Landed",
+      "revision": "3",
+      "surface": "Peak_02",
+      "position": "(31.0615, 148.6352, -170.2636)",
+      "rotation": "(0.14496, -0.65566, 0.13030, 0.72947)",
+      "ownerRotation": "(-0.04213, 0.25915, 0.01131, 0.96485)",
+      "viewportA": "(0.1694, 0.2283, 27.2577)",
+      "viewportB": "(0.7484, 0.6469, 36.2764)"
+    },
+    "matched": {
+      "cue": "PoleContact",
+      "correlation": 0.9238,
+      "pitch": 0.8222,
+      "firstClipQpc100ns": 3304431054491,
+      "observedCueQpc100ns": 3304429650860,
+      "deviceDelayMs": 140.363,
+      "reference": "Assets\\Game\\Audio\\CourseClips\\TimberImpact.wav",
+      "wavSample": 310792,
+      "nearestObservedFrame": 174
+    },
+    "clockOffsetSamples": 6029,
+    "crop": [
+      1280,
+      720,
+      92,
+      132
+    ],
+    "camera": "Untagged Base, midpoint tracking, 24-degree oblique, 29m horizontal and 12m above midpoint, vertical FOV 48",
+    "buildSha256": "AC61EC96451C63619E7403A7F1FF960E22BBD9AC95DB9D4C84DF3C32751F7619",
+    "takeId": "concept-oblique-01"
+  },
+  "result": {
+    "file": "Marketing\\Output\\TwinEdge-Cinematic-Concept-18s-1080p.mp4",
+    "sha256": "3e3b14f87df9bfa5cb27a4de7432c222d17418780e185b0e6e71e67e9d0fda36",
+    "frames": 540,
+    "samples": 864000,
+    "seconds": 18,
+    "grid": "all PTS = frame / 30",
+    "lufsI": -16.1,
+    "decodedPeakDbtp": -1.4,
+    "blackFrames": 0
+  }
 }
