@@ -48,9 +48,11 @@ def preserve():
 
 specs = {
     "grips": ("mountain", "trailer-first-pole", "SH03", "host", 20),
+    "ascent": ("mountain", "trailer-pole-rotate", "SH04", "client", 19),
     "pivot": ("mountain", "trailer-pole-rotate", "SH04", "host", 20),
     "timber": ("summit", "trailer-first-timber", "SH07", "host", 22),
     "steps": ("mountainEntry", "normal-spawns", "SH03", "host", 25),
+    "hook-launch": ("trailerLaunch", "trailer-mountain-launch", "SH38", "client", 8),
     "launch": ("trailerLaunch", "trailer-mountain-launch", "SH38", "client", 22),
     "strike": ("trailerContest", "trailer-pvp-strike", "SH32", "client", 15),
     "collapse": ("finish", "trailer-bridge-collapse", "SH37", "client", 22),
@@ -168,6 +170,7 @@ with preserve() as key:
             wait_for(lambda: (out / (role + "-environment.txt")).is_file(), 50)
         for prelude in {
             "pivot": ["trailer-first-pole"],
+            "ascent": ["trailer-first-pole"],
             "collapse": ["trailer-first-timber"],
             "sewer": ["trailer-corridor"],
         }.get(mode, []):

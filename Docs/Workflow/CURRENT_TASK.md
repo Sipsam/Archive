@@ -1,10 +1,9 @@
-# Twin Edge V3-TRAILER-CINEMATIC-04-R1
+# Twin Edge V3-TRAILER-CINEMATIC-04-R2
 
-**Standard | READY_TO_COMMIT | Base** ad7a4ebcbaeaf41d4a8fe6a4e312f6b0a2c3b7a2. Prior CINEMATIC-04 verified on remote main.
+**Standard | READY_TO_COMMIT | Base** bdae21a8e0308489b5397c562138333fae38bff2 verified on remote main.
 
-- Six-second private hook assembled from TE-launch, native P03 landing and TE-turn. Both 96-second hashes match. Output, contact sheet, edit binding and validation receipt are under ignored Marketing/Output/OpeningHook. Assembly and scoped QC remain in ignored Marketing/Working/OpeningHook. [Edit and measured results](../Marketing/CinematicOpeningHook.md)
-- Source bindings, 180 presentation timestamps, 288000 decoded stereo sample frames, peak, event sync and protection hashes checked. Stage the renderer, edit binding and shared records. Verify normal push. User design PDF and replay log remain untracked.
-- Private review only. Await user playback, listening and creative approval before integration. TRAILER-05 requires a separate request.
+- Compared the 800x450 assembly against R1. Selected hook-r2-launch-02 and hook-r2-ascent-02, archived grip, travelers and ridge. New cameras restored after each take. First ascent clipped the helmet. Removed a long capture interval from the final ascent trim.
+- Final decode, 180 source-matched pictures, PTS grid, 288000 samples/channel, five AAC sync windows and 1724 protection hashes verified. R2 e3bd9caf5abe756cd9781ce659c6480827b43578e572e3a6c8afd83f9a68a289. Stage observer, capture/editor, pinned binding and shared records, then verify remote push. Private playback approval pending. Local cleanup of the temporary scripts-only Player and three capture scratch buffers was policy-blocked. Native video/PCM, clocks and manifests retained. Ignored evidence under Marketing/Working/OpeningHook-R2, Marketing/Working/Gameplay and Marketing/Output/OpeningHook. Preserve unrelated untracked files.
 
 ## State and handoff
 

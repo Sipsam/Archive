@@ -44,7 +44,8 @@ namespace TwinEdge.Marketing
                 "sewer" => "trailer-sewer-movement",
                 "strike" => "trailer-pvp-strike",
                 "collapse" => "trailer-bridge-collapse",
-                "launch" => "trailer-mountain-launch",
+                "launch" or "hook-launch" => "trailer-mountain-launch",
+                "ascent" => "trailer-pole-rotate",
                 "steps" => "normal-spawns",
                 _ => null
             };
@@ -127,14 +128,16 @@ namespace TwinEdge.Marketing
             var a = subject.transform.position;
             var b = partner.transform.position;
             bool pair = mode is "timber" or "raft" or "strike";
-            var focus = (pair ? (a + b) * .5f : a) + Vector3.up * (mode == "steps" ? .45f : .95f);
+            var focus = (pair ? (a + b) * .5f : a) + Vector3.up * (mode switch { "steps" => .45f, "ascent" => 1.55f, _ => .95f });
             float distance = mode switch
             {
-                "steps" => 3.5f, "launch" => 17, "collapse" => 10, "raft" => 8, "timber" => 8,
+                "hook-launch" => 9.5f, "ascent" => 8, "steps" => 3.5f, "launch" => 17, "collapse" => 10, "raft" => 8, "timber" => 8,
                 "strike" => 4, _ => 5
             };
-            float lift = mode switch { "launch" => 4, "collapse" => 3, "jump" => 1.7f, "corridor" => 1.8f, _ => .4f };
+            float lift = mode switch { "hook-launch" => 2.5f, "ascent" => 1.5f, "launch" => 4, "collapse" => 3, "jump" => 1.7f, "corridor" => 1.8f, _ => .4f };
             var direction = (side - Vector3.Cross(side, Vector3.up) * .4f).normalized;
+            if (mode == "hook-launch")
+                direction = (side * .75f + Vector3.Cross(side, Vector3.up)).normalized;
             var pos = focus + direction * distance + Vector3.up * lift;
             Ray sight = new Ray(focus, (pos - focus).normalized);
             if (Physics.Raycast(sight, out var hit, Vector3.Distance(focus, pos),

@@ -1,5 +1,9 @@
 # V3 검증 요약
 
+## V3-TRAILER-CINEMATIC-04-R2
+
+Standalone 6.000-second revision on base `bdae21a8e0308489b5397c562138333fae38bff2`. Two short D3D11 Relay observations supplied the rear launch and ascending pole endpoint. Final source comparison covered all five shots and 180 presentation timestamps. Full decode yielded 288000 stereo sample frames, zero black frames, -16.99 LUFS-I and -3.87 dBTP. R1 and both 96-second masters retained their hashes. Human viewing and listening are pending. [Cut ranges, comparison and local evidence](../Marketing/CinematicOpeningHook.md)
+
 ## V3-TRAILER-CINEMATIC-04-R1
 
 Standalone 6.000-second candidate from base `ad7a4ebcbaeaf41d4a8fe6a4e312f6b0a2c3b7a2`. Full decode passed at 180 CFR frames and 288000 stereo sample frames. AAC true peak measured -1.93 dBTP. Both 96-second hashes matched. Human playback and listening pending. [Edit, checksum and private evidence](../Marketing/CinematicOpeningHook.md)
