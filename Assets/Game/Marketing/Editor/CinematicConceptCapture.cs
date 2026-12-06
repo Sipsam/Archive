@@ -189,7 +189,7 @@ namespace TwinEdge.Marketing.Editor
             }
         }
 
-        static Transform Model(Transform parent,string name,Vector3 position,Vector3 size)
+        internal static Transform Model(Transform parent,string name,Vector3 position,Vector3 size)
         {
             var mount = new GameObject(name).transform;
             mount.SetParent(parent,false);

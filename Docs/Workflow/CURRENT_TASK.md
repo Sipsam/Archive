@@ -1,14 +1,13 @@
-# Twin Edge V3-TRAILER-CINEMATIC-02
+# Twin Edge V3-TRAILER-CINEMATIC-02-R1
 
-**Complex** | **Checkpoint** `READY_TO_COMMIT` | **Base** `d2843b6f66c100ec7e5e920d3c5ff45ead61c597`
+**Complex** | **USER-LOOK-APPROVAL / AWAITING_APPROVAL** | **Base** `2d6ba1ad2c56ccd27b10327b8b2af46701367b10`
 
 | Work | State | Evidence and next action |
 | --- | --- | --- |
-| Intake and preservation | COMPLETED | HEAD, tracking branch and live main matched at intake. Rechecked V4/intake.json before and after. All 608 protected files and the two pre-existing untracked originals match. |
-| Implement, diagnose and validate observation | COMPLETED | Separate Development build. First blocked window and host cue mismatch diagnosed. Compared track, wide and oblique. Selected landing-peer oblique f103..192, authenticated relay, Landed/Peak_02, matched contact, distinct camera poses and owner target restore. |
-| Direction, offline frames and master | COMPLETED | Selected real scene candidates, rendered 81+69+72 staged frames and held the new ridge title plate. Bound P05/P06 receipts, rendered and fully decoded the 540-frame / 864000-sample master. See [capture record](../Marketing/CinematicConceptCaptureRecord.md). |
-| Review and Git closure | READY_TO_COMMIT | Stage only capture sources, edit tools and shared records. Verify staged diff, push and compare live main. Media and evidence remain ignored. Existing screenshots preserved. No external release. |
-| USER-CREATIVE-APPROVAL | AWAITING_APPROVAL | Await user viewing of the actual concept. Full trailer production requires separate approval and authorization. |
+| Explore, implement and calibrate | COMPLETED | Saved terrain lip, rendered boot silhouette, both altar meshes and the tile 25 blade. Lighting and material overrides run only in the batch capture session. |
+| Scoped validation | COMPLETED | Two matching 12-plate runs and four decoded boards. Checked shadow, SSAO, local light, post and HDR separately. 1,645 protected hashes and 1,794 tracked production input hashes matched. [Look record](../Marketing/CinematicLookDevelopment.md). Raw evidence in `Docs/Development/Trailer/V6/final/`. |
+| Git integration | READY_TO_COMMIT | Verify exact staged source and shared docs, push and compare full live main hash. Existing untracked PDF and replay log belong to the user. Media, boards and raw evidence stay Git ignored. |
+| USER-LOOK-APPROVAL | AWAITING_APPROVAL | User chooses A, B or C from the actual stills. The later 5-10 second motion test requires that selection. Official screenshot and external publication skipped to preserve existing sets and internal-only review. |
 
 ## State and handoff
 

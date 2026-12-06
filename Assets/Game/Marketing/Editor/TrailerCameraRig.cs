@@ -188,6 +188,8 @@ namespace TwinEdge.Marketing.Editor
         readonly RaycastHit[] supports = new RaycastHit[2];
         readonly AnimationClip clip;
 
+        internal Transform RigContainer => container.transform;
+
         internal Vector3 Center => (visuals[0].transform.position + visuals[1].transform.position) * .5f;
         internal string[] Costumes => new[] { "Cape index 0", "Cape index 3" };
         internal object Info { get; }
@@ -255,7 +257,7 @@ namespace TwinEdge.Marketing.Editor
             }
         }
 
-        internal object Sample(double time, Camera camera)
+        internal object Sample(double time, Camera camera, bool allowLowerCrop = false)
         {
             var result = new object[2];
             for (int i = 0; i < 2; i++)
@@ -270,7 +272,7 @@ namespace TwinEdge.Marketing.Editor
                 {
                     var vp = camera.WorldToViewportPoint(bounds.center + Vector3.Scale(bounds.extents, new Vector3(x, y, z)));
                     if (vp.z <= camera.nearClipPlane || vp.z >= camera.farClipPlane ||
-                        vp.x < .015f || vp.x > .985f || vp.y < .015f || vp.y > .985f)
+                        vp.x < .015f || vp.x > .985f || (!allowLowerCrop && vp.y < .015f) || vp.y > .985f)
                         throw new InvalidOperationException($"Actor {i} leaves frame at t={time:F3}, viewport {vp}.");
                 }
                 var mid = bounds.center;

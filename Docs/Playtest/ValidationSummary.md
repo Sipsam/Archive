@@ -1,5 +1,9 @@
 # V3 검증 요약
 
+## V3-TRAILER-CINEMATIC-02-R1
+
+Two D3D11 Editor runs reproduced all twelve 1920x1080 stills byte-for-byte. Camera, corrected actor marks and Idle phases, gem and blade fixture matched across styles. Four comparison boards decoded. The production SDR readback showed changes in separate shadow, SSAO, point-light and post-processing controls. HDR toggle produced identical output. No live Relay, locomotion or public-release claim. The 1,645-file protected inventory and 1,794 tracked production inputs matched across verification. Media are ignored. Creative selection remains at USER-LOOK-APPROVAL. [Look record](../Marketing/CinematicLookDevelopment.md)
+
 ## V3-TRAILER-CINEMATIC-02
 
 The internal 18.000-second H.264 BT.709 concept passed full decode, all 540 video timestamps, 864000 decoded stereo samples per channel, picture/event review and AAC loudness at -16.1 LUFS-I / -1.4 dBTP. Unity 6000.3.27f1 D3D11 supplied staged frames and a separate Development Player supplied the two-peer secure Relay landing at f221. Selected 900p observation trim [103,193) has zero long gaps and adjacent duplicates. Checked live WASAPI contact, camera restoration, approved first pickup f318 and shock f419, title f450/458/539, decoded A/V correlation and the protected inventory. The user viewing and listening gate is open. Final integration and public distribution have separate scope. [Capture record and local evidence paths](../Marketing/CinematicConceptCaptureRecord.md)
