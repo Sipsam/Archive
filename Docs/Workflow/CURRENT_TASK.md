@@ -1,13 +1,11 @@
-# Twin Edge V3-TRAILER-CINEMATIC-02-R1
+# Twin Edge V3-TRAILER-CINEMATIC-02-R2
 
-**Complex** | **USER-LOOK-APPROVAL / AWAITING_APPROVAL** | **Base** `2d6ba1ad2c56ccd27b10327b8b2af46701367b10`
+**Complex | USER-LOOK-APPROVAL / AWAITING_APPROVAL | Base** 500da4d58baa7c39b27875dfbb90d7804a3121a1
 
-| Work | State | Evidence and next action |
-| --- | --- | --- |
-| Explore, implement and calibrate | COMPLETED | Saved terrain lip, rendered boot silhouette, both altar meshes and the tile 25 blade. Lighting and material overrides run only in the batch capture session. |
-| Scoped validation | COMPLETED | Two matching 12-plate runs and four decoded boards. Checked shadow, SSAO, local light, post and HDR separately. 1,645 protected hashes and 1,794 tracked production input hashes matched. [Look record](../Marketing/CinematicLookDevelopment.md). Raw evidence in `Docs/Development/Trailer/V6/final/`. |
-| Git integration | READY_TO_COMMIT | Verify exact staged source and shared docs, push and compare full live main hash. Existing untracked PDF and replay log belong to the user. Media, boards and raw evidence stay Git ignored. |
-| USER-LOOK-APPROVAL | AWAITING_APPROVAL | User chooses A, B or C from the actual stills. The later 5-10 second motion test requires that selection. Official screenshot and external publication skipped to preserve existing sets and internal-only review. |
+- COMPLETED. Three Unity previews, D02 Unity D3D11 and matched EEVEE/Cycles stills, independent Cycles beauty, production clip and pose checks. Six decoded 1080p deliveries. [Comparison and measured costs](../Marketing/CinematicEngineComparison.md).
+- COMPLETED. Protected 1,645 existing files, 1,794 production inputs and 16 R1 plates/boards. Logs and hash receipts in Docs/Development/Trailer/V7. Media and Blender workspace ignored.
+- READY_TO_COMMIT. Stage marketing-only Editor code, Blender tools/manifest and shared records. Verify live main and push. Preserve the untracked design PDF and replay log.
+- AWAITING_APPROVAL. User chooses style and renderer from the local images before any motion test. Full production, official screenshots and external release deferred.
 
 ## State and handoff
 

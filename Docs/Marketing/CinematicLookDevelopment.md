@@ -1,6 +1,8 @@
 ﻿# Twin Edge 촬영 룩 비교
 
-**V3-TRAILER-CINEMATIC-02-R1 · USER-LOOK-APPROVAL 대기**
+**V3-TRAILER-CINEMATIC-02-R1 · A/B/C 비교 기록**
+
+A/B/C는 승인되지 않은 선행 후보로 보존한다. 현재 선택 자료에는 보석 장면의 Unity D·EEVEE D·Cycles D 동일 구도와 독립 Beauty 프레임이 있다. [STYLE D 엔진 비교](CinematicEngineComparison.md)
 
 로컬의 `Marketing/Output/LookDevelopment/Compare-All-Styles.jpg`에서 행은 산악·제단·회랑, 열은 Baseline·A·B·C 순서다. 장면별 `Compare-Travellers.png`, `Compare-Gem.png`, `Compare-Corridor.png`는 같은 네 컷을 더 크게 보여준다. 각 원본 PNG는 1920×1080이다.
 

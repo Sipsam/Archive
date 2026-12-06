@@ -1,5 +1,9 @@
 # V3 검증 요약
 
+## V3-TRAILER-CINEMATIC-02-R2
+
+Unity D3D11 and Blender 4.5.17 LTS EEVEE and CPU Cycles rendered the D02 gem still. The independent Cycles beauty and both comparison boards complete six decoded 1920×1080 files. Reopening the .blend verified 21 mesh objects against exported vertices, floor contact and six 2K/4K texture inputs. FBX Idle and PickUp action slots evaluated at three phases. Windows exposed only the CPU to Cycles. Preserved 1,645 protected hashes, 1,794 production inputs and 16 R1 look artifacts. Local logs and receipts are under `Docs/Development/Trailer/V7/`. Motion, Relay, full production and publication have separate gates. [Images, costs and limits](../Marketing/CinematicEngineComparison.md)
+
 ## V3-TRAILER-CINEMATIC-02-R1
 
 Two D3D11 Editor runs reproduced all twelve 1920x1080 stills byte-for-byte. Camera, corrected actor marks and Idle phases, gem and blade fixture matched across styles. Four comparison boards decoded. The production SDR readback showed changes in separate shadow, SSAO, point-light and post-processing controls. HDR toggle produced identical output. No live Relay, locomotion or public-release claim. The 1,645-file protected inventory and 1,794 tracked production inputs matched across verification. Media are ignored. Creative selection remains at USER-LOOK-APPROVAL. [Look record](../Marketing/CinematicLookDevelopment.md)

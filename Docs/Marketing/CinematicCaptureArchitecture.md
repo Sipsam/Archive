@@ -76,3 +76,33 @@ python Tools/Marketing/Capture-CinematicLooks.py Docs/Development/Trailer/V6/new
 ```
 
 After Unity exits successfully, run `python Tools/Marketing/Compare-CinematicLooks.py Docs/Development/Trailer/V6/new-take Marketing/Output/LookDevelopment` from the repository root. The board builder checks camera, pose, corrected marks and subject state across all four versions before composing each comparison. The per-plate JSON records distinguish the sampled actor roots from their final grounded positions. [Look development](CinematicLookDevelopment.md)
+
+## Cross-engine gem stills
+
+Run from the repository root with the pinned Windows Editor and Blender 4.5.17 LTS. The following PowerShell uses a fresh ignored take to preserve reviewed renders. Unity opens the saved level in batch mode, samples the production actors, seats their soles, and writes the visible surfaces and camera to `stage.json`. The Blender builder reconstructs the static meshes and referenced materials and saves a matched D02 project. The beauty option reopens that project and changes the independent camera, second actor's mark and lighting for one render. The direct FBX/action and glTF probe runs separately.
+
+```powershell
+$unity = 'C:/Program Files/Unity/Hub/Editor/6000.3.27f1/Editor/Unity.exe'
+$blender = 'C:/Program Files/Blender Foundation/Blender 4.5/blender.exe'
+$take = Join-Path (Resolve-Path Marketing) ('Blender/Working/review-' + (Get-Date -Format yyyyMMdd-HHmmss))
+$env:TWIN_EDGE_GEM_WORK = $take
+$env:TWIN_EDGE_GEM_BLEND = Join-Path $take 'TwinEdge-Gem-Cinematic.blend'
+$env:TWIN_EDGE_GEM_OUTPUT = Join-Path $take 'renders'
+$method = 'TwinEdge.Marketing.Editor.GemEngineStudy.Capture'
+$script = 'Tools/Marketing/Blender/gem_study.py'
+$env:TWIN_EDGE_GEM_SHOT = ''
+New-Item -ItemType Directory -Path $take | Out-Null
+& $unity -batchmode -force-d3d11 -quit -projectPath (Get-Location).Path -executeMethod $method -logFile "$take/previews.log" | Out-Null
+if ($LASTEXITCODE) { throw 'Check previews.log' }
+$env:TWIN_EDGE_GEM_SHOT = 'D02'
+& $unity -batchmode -force-d3d11 -quit -projectPath (Get-Location).Path -executeMethod $method -logFile "$take/matched.log" | Out-Null
+if ($LASTEXITCODE) { throw 'Check matched.log' }
+& $blender -b --factory-startup --python-exit-code 1 -P Tools/Marketing/Blender/inspect_rig.py
+& $blender -b -t 6 --python-exit-code 1 -P $script -- --build D02
+& $blender -b $env:TWIN_EDGE_GEM_BLEND -t 6 --gpu-backend opengl --python-exit-code 1 -P $script -- --engine EEVEE
+& $blender -b $env:TWIN_EDGE_GEM_BLEND -t 6 --python-exit-code 1 -P $script -- --engine Cycles
+& $blender -b $env:TWIN_EDGE_GEM_BLEND -t 6 --python-exit-code 1 -P $script -- --engine Cycles --beauty
+python Tools/Marketing/Blender/review_boards.py
+```
+
+Use `--preview` for a 768×432 Blender plate and `--view Standard` for the color-control preview. Check each Blender exit code before using its output. The Windows board tool uses Pillow. Blender reads production textures from the checkout. Keep that checkout available when reopening the local .blend. The rig probe writes `environment.json` and the glTF round-trip to the local working directory. The original plates, limits, timings and rights are recorded in the study. [Engine comparison](CinematicEngineComparison.md)

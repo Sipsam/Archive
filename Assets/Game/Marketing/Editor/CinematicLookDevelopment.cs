@@ -268,7 +268,7 @@ namespace TwinEdge.Marketing.Editor
             return light;
         }
 
-        static object SeatActors(Transform container)
+        internal static object SeatActors(Transform container)
         {
 
             var results = new List<object>();
