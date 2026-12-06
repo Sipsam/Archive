@@ -1,8 +1,6 @@
-# Twin Edge V3-PRESENTATION-VIDEO-01
+# Twin Edge V3-PRESENTATION-VIDEO-02
 
-**Complex | READY_TO_COMMIT**. Base `fdce4dba05d12a8b88fbc98076e44c2f409c52a1` matched HEAD, origin/main and live main. A separate 110 s Korean course presentation uses verified gameplay/field audio. Explore, plan, assembly review, scoped decode and sync validation are complete. The first AAC exceeded the loudness target. After calibration and music ducking the final passed at −16.41 LUFS-I. [Submission, evidence, source limits and viewing gates](../Presentation/FinalProjectVideo.md).
-
-Stage only Presentation tools, document, ignore rule and workflow/validation records. MP4, contact sheet and receipt are local. Preserve unrelated untracked design PDF and replay log. Next Git step at this checkpoint is commit, normal push and full hash comparison. Human viewing/listening, classroom rights and LMS delivery belong to the user. No distribution or new capture scheduled.
+**Standard | READY_TO_COMMIT**. Base `b01242ce7419e8ee9b2704259b0f93c91debee32` matched live main. The separate 110 s R1 passed final decode, frame/sample counts, PTS, loudness and 14 sync anchors after music ducking. Reviewed chapter samples, caption scales and authentic ownership transitions. [Local R1, SHA, scope and four review artifacts](../Presentation/FinalProjectVideo.md#r1-수업-발표용-비교본). Original master, distributions and screenshots verified. Stage only the Presentation tools and shared workflow/validation docs. Next action at this checkpoint is normal commit, push and live hash comparison. Preserve unrelated untracked design PDF and replay log. Local presentation only. Human comparison and classroom playback pending.
 
 ## State and handoff
 

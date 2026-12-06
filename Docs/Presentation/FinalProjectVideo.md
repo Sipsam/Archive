@@ -4,6 +4,31 @@
 
 [제출용 MP4](../../Presentation/Output/TwinEdge-FinalProject-Gameplay-1080p.mp4) · [장면표](../../Presentation/Output/FinalProjectVideo-ContactSheet.jpg) · [로컬 검증 결과](../../Presentation/Output/FinalProjectVideo-Validation.json)
 
+## R1 수업 발표용 비교본
+
+[110초 R1 MP4](../../Presentation/Output/TwinEdge-FinalProject-Gameplay-R1-1080p.mp4) · [36컷 장면표](../../Presentation/Output/FinalProjectVideo-R1-ContactSheet.jpg) · [프레임별 타임라인 CSV](../../Presentation/Output/FinalProjectVideo-R1-Timeline.csv) · [같은 막대 장면의 자막 비교](../../Presentation/Output/FinalProjectVideo-R1-CaptionComparison.jpg) · [복호 검증 JSON](../../Presentation/Output/FinalProjectVideo-R1-Validation.json)
+
+| 장면 | 기존 영상 | R1 | 달라진 점 |
+| --- | --- | --- | --- |
+| 도입 | 0–9초 | 0–7초 | 막대 회전, 공동 운반, 타격 위에 게임명과 한 명의 승자라는 규칙을 얹었다. |
+| 막대 협동 | 9–22.33초 | 7–20초 | 지지하는 A와 상승하는 B, 착지와 다음 축 교대를 이어 보여준다. |
+| 목재와 뗏목 | 22.33–36.33초 | 20–30초 | 공동 운반과 설치를 연결하고 완성 다리 횡단과 동승으로 넘어간다. |
+| 성채와 지하 | 36.33–55.50초 | 30–46초 | 같은 승인 사건의 A 입력과 B 화면에서 켜지는 문양 하나를 차례로 보여준다. 이어지는 발판 승인과 문 개방은 별도 사례다. 지하에서는 스위치와 25초 제한을 먼저 보여준다. |
+| 공동 봉인과 획득 | 55.50–64.67초 | 46–55.17초 | 실제 2/2 참여에서 최초 E 획득까지 이어진다. A가 보석을 얻는 순간은 61.00초에서 51.50초로 옮겼다. 복로 배너가 먼저 읽히도록 설명을 늦췄다. |
+| 복로 선택 | 64.67–76.47초 | 55.17–70초 | 충격에 밀린 A가 보석을 유지하는 장면과 하수도 문 개방을 대비했다. 이후 같은 회랑 경기의 별도 화살 피해로 보석을 놓치고 A가 다시 줍는 순간을 추가했다. |
+| 경쟁과 역전 | 76.47–92.87초 | 70–92초 | 7.93초 동안 붕괴 다리에서 보석을 든 A와 B가 뛰는 모습을 한 컷에 담았다. 잡기 저항과 던지기 사례 뒤 85–92초에는 별도 대결의 원래 210프레임과 현장 PCM을 그대로 배치했다. B의 명중, A의 드롭, B의 E 재획득과 HUD가 이어진다. |
+| 복로 결승과 마무리 | 92.87–110초 | 92–110초 | 개인 뗏목, 붕괴 다리, 산악 발사 후 보석 소유자의 결승 진입과 B 승리 판정을 보여준다. 108.13초부터 엔드 카드다. |
+
+최초 획득에서 엔드 카드 직전까지의 경쟁 플레이가 46.00초에서 56.63초로 늘었다. 도입 뒤 첫 획득까지의 협동은 52.00초에서 44.50초로 줄었다. 정적 타이틀은 7.00초에서 1.87초, 게임 화면의 편집 자막은 88.83초에서 86.50초가 됐다. R1의 일반 플레이어 시점은 78.47초, 독립 관찰은 29.67초로 실제 플레이가 3,244프레임(98.3%)이다.
+
+기존 영상 29개·PCM 28개의 해시를 확인하고 기존 촬영분의 막대 관찰 테이크를 추가해 영상 30개·PCM 29개를 사용했다. 다리 원본 `adaptive-bridge-return-b-0043`의 복로 준비 이후에 A 소유와 두 인물의 이동을 확인했다. 이 컷은 두 사람이 나란히 달리고 뛰는 상황까지 보여준다. 한 경기에서 장거리 도주, 격차 축소, 탈취, 재추격까지 이어지는 사람 플레이 원본은 확인되지 않았다. 기존 검증 Driver와 촬영분으로 표현 가능한 범위에서 편집을 마쳤다. 신규 촬영과 게임 변경은 0건이다. [촬영 기록](../Marketing/TrailerGameplayCapture.md) · [R1 편집 명세](../../Tools/Presentation/FinalProjectVideo-R1-Manifest.json)
+
+Noto Sans KR로 주요 문장을 46px에서 60px, 키워드를 28px에서 36px로 키웠다. 협동의 금색과 경쟁의 옅은 청록색, 가장자리 그라데이션으로 실제 HUD와 편집 자막을 구분했다. 막대의 먼 쪽 인물과 복로 배너가 있는 컷은 자막을 오른쪽 아래로 옮겼다. 조립본 전체를 컷별로 표본 검토하고 1080p와 960×540, 480×270에서 대표 문구와 배치를 확인했다. 원본 HUD와 승리 화면의 편집 범위, 방 정보·시험 시간·개발자 표시는 화면 표본으로 점검했다. 강의실 프로젝터의 실측, 사람 청취와 첫 시청자의 재미 평가는 대기 중이다.
+
+R1은 75,404,166바이트, SHA-256 `35517c7140708c4ef3e04df4de68941299de33e4680e72dd3bb02a0269637ae0`이다. 1920×1080, H.264 High, yuv420p, SDR BT.709, 30fps CFR, 3,300프레임과 정상 PTS를 확인했다. AAC 스테레오 48kHz를 복호한 결과 채널당 5,280,000샘플, −16.55 LUFS-I, −3.19 dBTP였다. 전체 디코드 오류 및 예상 밖 검정 프레임은 0개였다. 회랑 발소리와 잡기·저항·던지기에서 음악을 낮춘 뒤 현장 PCM과 최종 AAC의 14개 파형 접점을 대조했다. 원본 화면 PTS 대비 차이는 −23.21~+24.21ms였다.
+
+촬영 PC에서 `python Tools/Presentation/Render-FinalProjectVideo.py --r1`으로 조립하고 검토한다. 검토한 조립본을 위 R1 MP4 경로로 복사한 뒤 `python Tools/Presentation/Review-FinalProjectVideo-R1.py`와 `python Tools/Presentation/Validate-FinalProjectVideo.py --r1`으로 검토 자료와 검증 결과를 재생성한다. 기존 제출본은 원래 해시를 유지한다. 공식 영상·NoText·썸네일의 납품 해시, 일반·Developer Player와 ZIP 및 공식 스크린샷 545개 파일을 기존 보존 기록과 대조했다. 영상과 검토 자료는 로컬 Git 무시 경로에 보관한다. 수업 제출 여부는 사용자 비교 후 결정한다.
+
 ## 편집과 원본
 
 아래 시각은 초 단위로 반올림했다. 편집 명세에는 반개방 프레임 구간, 원본의 PTS 단위와 입·출점, PCM 샘플 범위, 테이크, 해시 및 권리 ID가 있다. FPS 표기는 원본 스트림의 r_frame_rate다. 가변 간격으로 기록한 원본은 PTS에 맞춰 정상 속도 30fps로 재표본화했다. [프레임별 명세](../../Tools/Presentation/FinalProjectVideoManifest.json)

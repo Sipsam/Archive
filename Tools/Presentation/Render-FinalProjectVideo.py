@@ -19,10 +19,12 @@ spec = importlib.util.spec_from_file_location(
 trailer = importlib.util.module_from_spec(spec)
 sys.dont_write_bytecode = True
 spec.loader.exec_module(trailer)
-EDIT = json.loads(
-    Path("Tools/Presentation/FinalProjectVideoManifest.json").read_text("utf8")
+R1 = "--r1" in sys.argv
+MANIFEST = (
+    "FinalProjectVideo-R1-Manifest.json" if R1 else "FinalProjectVideoManifest.json"
 )
-WORK = Path("Docs/Development/Presentation/V1")
+EDIT = json.loads((Path("Tools/Presentation") / MANIFEST).read_text("utf8"))
+WORK = Path("Docs/Development/Presentation") / ("V2" if R1 else "V1")
 WORK.mkdir(parents=True, exist_ok=True)
 SHOTS = EDIT["shots"]
 
@@ -68,6 +70,41 @@ def graphic(shot, words, index):
                 "#CEE0E4",
                 "mm",
             )
+    elif words and R1:
+        # Keep the bottom inventory and top-centre event banners readable.
+        inset = shot.get("layout") == "inset"
+        title = shot["category"] == "TWIN EDGE"
+        lower = shot.get("captionPosition") == "lowerRight"
+        x = 720 if lower else 96
+        y = 449 if inset else 85
+        if lower:
+            y = 854
+            horizontal = np.clip((np.arange(1920) - 480) / 240, 0, 1)
+            vertical = np.minimum(
+                np.clip((np.arange(1080) - 690) / 154, 0, 1),
+                np.clip((1040 - np.arange(1080)) / 72, 0, 1),
+            )
+            im.putalpha(
+                Image.fromarray((202 * vertical[:, None] * horizontal).astype("uint8"))
+            )
+        elif not inset:
+            horizontal = np.clip((1460 - np.arange(1920)) / 480, 0, 1)
+            vertical = np.clip((355 - np.arange(1080)) / 180, 0, 1)
+            im.putalpha(
+                Image.fromarray((216 * vertical[:, None] * horizontal).astype("uint8"))
+            )
+        accent = "#FFCF81" if shot["masterFrames"][0] < 1545 else "#A7EAF1"
+        d.line((x, y + 1, x + 45, y + 1), fill=accent, width=5)
+        label(x + 64, y, shot["category"], 64 if title else 36, accent)
+        d.text(
+            (x, y + 86),
+            words,
+            font=ImageFont.truetype(EDIT["font"], 56 if inset else 60),
+            anchor="lm",
+            fill="#FFFFFF",
+            stroke_width=1,
+            stroke_fill="#FFFFFF",
+        )
     elif words:
         font = ImageFont.truetype(EDIT["font"], 46)
         w = max(260, round(d.textlength(words, font=font)) + 74)
@@ -91,7 +128,7 @@ def render(shot):
         args = ["-copyts", "-threads", "3", "-i", shot["input"]]
         pts = shot["sourcePts"][0]
         graph = f"[0:v]trim=start_pts={pts},setpts=PTS-STARTPTS,fps=30"
-        if shot["sourceKey"] == "SH14_B":
+        if shot["sourceKey"] == "SH14_B" and not R1:
             # The last receiver frames pan right. Limit the sharp region to the
             # approved center by then, keeping surrounding wall context defocused.
             graph += (
@@ -107,7 +144,14 @@ def render(shot):
             graph += ",fillborders=bottom=22:mode=smear"
         if shot["transfer"] == "iec61966-2-1":
             graph += ",zscale=transferin=iec61966-2-1:transfer=709:primariesin=709:primaries=709:matrixin=709:matrix=709"
-        graph += ",scale=1920:1080,setsar=1"
+        if shot.get("layout") == "inset":
+            width = 456 if shot["sourceKey"] == "SH14_B" else 1000
+            graph += (
+                f",scale={width}:-2,pad=1920:1080:1324-iw/2:(oh-ih)/2:"
+                "color=0x15242E,setsar=1"
+            )
+        else:
+            graph += ",scale=1920:1080,setsar=1"
         for index, (a, b, words) in enumerate(
             shot.get("cues", [[0, frames, shot["text"]]])
         ):

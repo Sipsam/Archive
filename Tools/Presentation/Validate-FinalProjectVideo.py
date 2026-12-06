@@ -14,11 +14,14 @@ ROOT = Path(__file__).resolve().parents[2]
 os.chdir(ROOT)
 common = runpy.run_path("Tools/Marketing/Validate-CinematicFinal.py")
 capture = common["capture"]
-EDIT = json.loads(
-    Path("Tools/Presentation/FinalProjectVideoManifest.json").read_text("utf8")
+R1 = "--r1" in sys.argv
+MANIFEST = (
+    "FinalProjectVideo-R1-Manifest.json" if R1 else "FinalProjectVideoManifest.json"
 )
+EDIT = json.loads((Path("Tools/Presentation") / MANIFEST).read_text("utf8"))
 OUT = Path("Presentation/Output")
-MASTER = OUT / "TwinEdge-FinalProject-Gameplay-1080p.mp4"
+SUFFIX = "-R1" if R1 else ""
+MASTER = OUT / f"TwinEdge-FinalProject-Gameplay{SUFFIX}-1080p.mp4"
 
 
 def probe(path, *args):
@@ -50,8 +53,20 @@ def mono(path):
 def sync(path):
     decoded = mono(path)
     anchors = []
+    keys = {"SH20_MAIN", "SH22_MAIN", "SH32_MAIN", "SH39_MAIN"}
+    if R1:
+        keys.update(
+            {
+                "SH08_MAIN",
+                "SH15_MAIN",
+                "SH17_MAIN",
+                "SH28_MAIN",
+                "SH33_MAIN",
+                "SH34_MAIN",
+            }
+        )
     for s in EDIT["shots"]:
-        if s["sourceKey"] not in {"SH20_MAIN", "SH22_MAIN", "SH32_MAIN", "SH39_MAIN"}:
+        if s["sourceKey"] not in keys:
             continue
         master = s["masterFrames"][0] / 30
         start, end = s["pcmSamples"]
@@ -95,7 +110,7 @@ def sync(path):
                     audioMinusSourceVisualMs=delta,
                 )
             )
-    assert len(anchors) == 5
+    assert len(anchors) == (14 if R1 else 5)
     return anchors
 
 
@@ -141,12 +156,39 @@ def validate(path):
         **levels,
         sync=sync(path),
     )
+    if R1:
+        report.update(
+            video={
+                key: v[key]
+                for key in (
+                    "codec_name",
+                    "profile",
+                    "width",
+                    "height",
+                    "pix_fmt",
+                    "avg_frame_rate",
+                    "color_space",
+                    "color_transfer",
+                    "color_primaries",
+                )
+            },
+            audio={
+                key: a[key] for key in ("codec_name", "sample_rate", "channel_layout")
+            },
+            gameplayFrames=sum(
+                end - start
+                for shot in EDIT["shots"]
+                if shot["captureClass"] != "card"
+                for start, end in [shot["masterFrames"]]
+            ),
+        )
     print(json.dumps(report, indent=2))
     if path.resolve() == MASTER.resolve():
-        (OUT / "FinalProjectVideo-Validation.json").write_text(
+        (OUT / f"FinalProjectVideo{SUFFIX}-Validation.json").write_text(
             json.dumps(report, indent=2) + "\n", "utf8"
         )
 
 
 if __name__ == "__main__":
-    validate(Path(sys.argv[1]) if len(sys.argv) > 1 else MASTER)
+    paths = [arg for arg in sys.argv[1:] if arg != "--r1"]
+    validate(Path(paths[0]) if paths else MASTER)
