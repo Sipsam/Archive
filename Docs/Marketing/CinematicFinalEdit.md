@@ -1,5 +1,7 @@
 # Twin Edge 시네마틱 내부 검토 마스터
 
+**최종 결정 (V3-TRAILER-05).** 사용자는 R1·R2와 비교해 두 여행자의 차분한 도입이 공동 목표·협동·보석 획득·경쟁의 흐름에 어울린다고 판단했다. 아래 96초 Review·Clean을 바이트 그대로 Official·NoText로 납품했다. 아래 검토 기록은 CINEMATIC-04 당시 결과다. [최종 파일과 승인 범위](FinalTrailer.md)
+
 두 여행자의 뒷모습에서 시작해 같은 능선을 바라본 뒤, 협동 막대와 다리를 거쳐 제단에 닿는다. 보석이 사라진 뒤 처음으로 두 사람의 목적이 갈린다. 마지막 장면은 실제 B의 승리와 5초간의 게임 타이틀이다. [Review MP4](../../Marketing/Output/TwinEdge-Cinematic-Trailer-Review-1080p.mp4) · [Clean MP4](../../Marketing/Output/TwinEdge-Cinematic-Trailer-Clean-Review-1080p.mp4)
 
 ## 편집 결정

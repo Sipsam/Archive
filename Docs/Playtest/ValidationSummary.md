@@ -1,5 +1,9 @@
 # V3 검증 요약
 
+## V3-TRAILER-05
+
+사용자 비교 후 기존 CINEMATIC-04 마스터를 최종 채택했다. 두 납품본의 파일 크기, SHA-256, 직접 바이트 대조와 ffprobe 스트림 검사를 통과했다. 96.000초·1080p·30fps·2,880프레임이다. 전체 디코드와 AAC 음향 계측은 동일 해시의 기존 검증을 인계했다. PNG의 실제 디코드, 1920×1080 sRGB, 축소 제목 가독성과 출처를 확인했다. 배포본·공식 이미지 545개 해시 보존. 삭제 정책 차단으로 회수 0바이트. 제작 종료, 별도 팀 청취와 수업·외부 배포 승인 대기. [파일별 SHA-256, 권리와 잔여 경로](../Marketing/FinalTrailer.md)
+
 ## V3-TRAILER-CINEMATIC-04-R2
 
 Standalone 6.000-second revision on base `bdae21a8e0308489b5397c562138333fae38bff2`. Two short D3D11 Relay observations supplied the rear launch and ascending pole endpoint. Final source comparison covered all five shots and 180 presentation timestamps. Full decode yielded 288000 stereo sample frames, zero black frames, -16.99 LUFS-I and -3.87 dBTP. R1 and both 96-second masters retained their hashes. Human viewing and listening are pending. [Cut ranges, comparison and local evidence](../Marketing/CinematicOpeningHook.md)

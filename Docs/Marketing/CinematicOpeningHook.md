@@ -1,5 +1,7 @@
 # Twin Edge 6초 오프닝 테스트
 
+**최종 편집 결정 (V3-TRAILER-05).** 사용자는 R1·R2를 96초 본편과 직접 비교한 뒤 기존의 차분한 오프닝을 선택했다. 두 테스트는 제작 및 검증을 완료했다. 최종 편집에서의 미채택은 창작 결정이다. 아래 기록과 비교 영상·설정은 보존한다. [최종 납품](FinalTrailer.md)
+
 복로의 R 발사와 왕로의 협동 착지를 예고 몽타주로 앞세웠다. 3초에 음악을 낮추고 두 여행자의 여정을 시작한다. [독립 MP4](../../Marketing/Output/OpeningHook/TwinEdge-OpeningHook-6s-1080p.mp4) · [프레임 비교](../../Marketing/Output/OpeningHook/OpeningHook-ContactSheet.jpg)
 
 | 마스터 [in, out) | 편집 원본 및 트림 | 화면과 소리 |

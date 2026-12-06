@@ -1,9 +1,8 @@
-# Twin Edge V3-TRAILER-CINEMATIC-04-R2
+# Twin Edge V3-TRAILER-05
 
-**Standard | READY_TO_COMMIT | Base** bdae21a8e0308489b5397c562138333fae38bff2 verified on remote main.
+**Standard | READY_TO_COMMIT**. Base `787c9d74ee33ee4e4fc0d67b75578c8c7030faf5` verified on remote main. Local production and delivery complete. User selected the 96-second cinematic cut. Both byte comparisons, probes, PNG decode, small-size review and 545 preservation hashes passed. [Delivery, evidence and limits](../Marketing/FinalTrailer.md)
 
-- Compared the 800x450 assembly against R1. Selected hook-r2-launch-02 and hook-r2-ascent-02, archived grip, travelers and ridge. New cameras restored after each take. First ascent clipped the helmet. Removed a long capture interval from the final ascent trim.
-- Final decode, 180 source-matched pictures, PTS grid, 288000 samples/channel, five AAC sync windows and 1724 protection hashes verified. R2 e3bd9caf5abe756cd9781ce659c6480827b43578e572e3a6c8afd83f9a68a289. Stage observer, capture/editor, pinned binding and shared records, then verify remote push. Private playback approval pending. Local cleanup of the temporary scripts-only Player and three capture scratch buffers was policy-blocked. Native video/PCM, clocks and manifests retained. Ignored evidence under Marketing/Working/OpeningHook-R2, Marketing/Working/Gameplay and Marketing/Output/OpeningHook. Preserve unrelated untracked files.
+Only seven shared records and the thumbnail recipe belong in this commit. Local media and V11 retention evidence are ignored. Automated policy rejected cleanup before execution, 0 bytes recovered. No deletion retry. Classroom, submission and public rights and separate team listening remain pending. Next Git step at this checkpoint is commit, push and verify live main. On resume check Git first. No further production or publication is scheduled. Preserve the unrelated untracked PDF and log.
 
 ## State and handoff
 
