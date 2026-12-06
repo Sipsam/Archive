@@ -57,3 +57,7 @@ R3의 8초 연출본은 동일 게임의 `Cavern.ogg`(JaggedStone), `WhispersInT
 테라스·제단·휴대 보석은 저장된 게임 씬과 모델, A/B는 생산 FBX·망토·벨트다. 순서와 카메라 연출을 위해 별도 작업본에서 포즈와 조명을 변경했다. 월드·캐릭터·지형 표면의 기존 권리 항목은 [엔진 비교](CinematicEngineComparison.md) 및 [자산별 해시](../../Tools/Marketing/Blender/GemStudy.json)를 따른다.
 
 독립 관찰과 재사용 POV의 음성 트랙은 해당 Player의 게임 출력이다. Blender 연출은 원본에서 무음이며 검토본에서만 기존 MountainWind, CanyonWind, Cavern 환경음을 얹었다. P03는 기존 음악이 섞인 영상의 소리를 버리고 별도 현장 PCM을 사용한다. SH22의 동기 획득음은 한 번 사용한다. Noto Sans KR(OFL) 브랜드 문구는 무자막 결정 배경과 분리해 보관한다. 음악 후보와 권리 원문은 기존 목록을 따른다. 이번 단계의 권리 범위는 내부 검토이며 팀의 외부 사용 확인과 창작 승인은 보류 상태다. [게임 오디오 크레딧](../../Assets/Game/Audio/AudioCredits.txt) · [촬영 Manifest](../../Tools/Marketing/CinematicProductionManifest.json)
+
+## CINEMATIC-04 내부 검토
+
+Sunset Walk(M02), Whispers in the Fog(M03), Determined Pursuit(M05)와 기존 CC0 환경음·게임 PCM을 사용한다. StepSoft는 두 배우의 실제 Walk 지지발 교대에 맞춘 Foley이며 coin3는 연출 획득 f1643에 한 번 배치했다. 음악·효과음 출처는 [게임 크레딧](../../Assets/Game/Audio/AudioCredits.txt)에 있다. 문구·게임명·팀명은 기존 Noto Sans KR/OFL이다. 외부 파생 자산과 팀 자산의 공개권, 수업 공유 범위는 사용자 검토 대기다. [내부 마스터](CinematicFinalEdit.md)

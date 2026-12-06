@@ -1,5 +1,9 @@
 # V3 검증 요약
 
+## V3-TRAILER-CINEMATIC-04
+
+Source base `89dea525217443438739510114057474b6ae6bcb`. Both internal MP4s decoded fully at 1920×1080 on a 30fps CFR grid. All 2,880 presentation timestamps and 39 edit ranges matched. Stereo decoded PCM matched across both versions at 4,608,000 samples per channel. Measured −15.61 LUFS-I, −1.91 dBTP after AAC and −15.58 LUFS-I, −2.13 dBTP before encoding. No unexpected black frames. The sole adjacent full-frame repeat is the held win card at f2666. Ten event-window correlations against the stem sum had zero additional samples of decode displacement. The registered pickup is editorial Foley at f1643. Actual SH22 evidence is preserved. Protected R3 inventory differs solely at the pre-existing CINEMATIC-03 observer. Full human viewing, listening and public rights approval are pending. [Checksums, timeline, comparison and delivery](../Marketing/CinematicFinalEdit.md)
+
 ## V3-TRAILER-CINEMATIC-03
 
 41 private selects total 3,300 frames at 30fps. Seven new Blender EEVEE shots, eleven native WGC/WASAPI Relay takes and earlier approved and staged sources cover all five acts. The review reels contain 5,280,000 stereo sample frames at 48kHz. Original/conformed hashes, all video frames, CFR edit PTS, cuts, matched field cues and reel audio length were checked. The stabilized victory card accounts for one adjacent repeat. All eleven observed trims passed duplicate/gap selection and reproduced both the 1080p video and WAV hashes from the original capture. Stored scenes reopened with all image files and both actor attachments. The maximum absolute sole-to-support gap across the measured poses was under 0.2 mm.

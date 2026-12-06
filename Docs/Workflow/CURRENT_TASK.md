@@ -1,11 +1,10 @@
-# Twin Edge V3-TRAILER-CINEMATIC-03
+# Twin Edge V3-TRAILER-CINEMATIC-04
 
-**Complex | source production validated · READY_TO_COMMIT | Base** 087ce7715098a2a63d35b0749076930e9e6b6479. STYLE D and mixed production were approved for this task. Individual creative approval is pending.
+**Complex | READY_TO_COMMIT | Base** 89dea525217443438739510114057474b6ae6bcb, prior 03 closure verified against actual remote main.
 
-- Production and review completed. 41 shots in 10 sequences, 3,300 selected frames. Seven new Blender scenes and eleven Relay WGC takes. Fixed exposed terrain, actor occlusion, carried pedestal and crystal, headroom and drift at concatenated audio joins. The final five local reels sum to 5,280,000 samples per channel. [Production and dailies](../Marketing/CinematicProduction.md)
-- Validated full decode, SHA, CFR edit frames, per-shot PCM and event evidence. All eleven new live conforms reproduce byte-for-byte. Reopened all seven scenes. A deliberate write failure revealed a diagnostic that ended the Relay test. Both the normal and failure paths in the corrected Development Player restored the live main camera/RT and HUD. Full-match integration remains deferred.
-- Evidence is under ignored `Docs/Development/Trailer/V9`, `Marketing/Blender`, `Marketing/Footage/TE-*`, `Marketing/Output/CinematicProduction` and `Marketing/Working/CinematicProduction`. The original release ZIPs and Players, official images and older review/PCM assets are preserved. The user-owned design PDF and replay log remain untracked.
-- Finalize the source, tools, manifest and shared records in one Conventional Commit. Verify local HEAD against actual remote main after normal push. The media are retained on the capture workstation. No external screenshot or trailer publication is authorized. CINEMATIC-04 and TRAILER-05 wait for a separate request.
+- Editorial, sound, private preview and both 96-second masters completed. Source, frame/PTS, 48 kHz stereo sample count, AAC identity, levels, shot boundaries and preservation checks passed. The final title, gem contact strip, comparison and shot sheet are in ignored `Marketing/Output/CinematicFinalReview`. [Deliverables and validation](../Marketing/CinematicFinalEdit.md)
+- Ignored `Marketing/Working/CinematicFinal` contains the stems, mix, assembly and full-decode receipt. `Docs/Development/Trailer/V10` holds intake, preview, stance-foot, sync and preservation evidence. Large capture sources, builds and official sets retained. User design PDF and replay log still untracked.
+- Stage only editorial scripts, manifest and shared records. Verify push by full hash. Private media remain on the workstation. External publication and official capture skipped under this internal-review task. Await user viewing and listening. TRAILER-05 requires a separate request.
 
 ## State and handoff
 
