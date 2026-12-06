@@ -1,5 +1,9 @@
 # V3 검증 요약
 
+## V3-TRAILER-CINEMATIC-02-R3
+
+The eight-second staged gem review decoded at 1920×1080 with 240 CFR frames and 384,000 samples per channel. The pickup cue aligned at f191 with zero measured sample offset. All 240 evaluated poses passed the sole, attachment, forearm/core and gem-state checks. Six matched 720p EEVEE/Cycles pairs and a 15fps animatic are available locally. All 3,462 protected hashes matched. Human viewing and listening remain at USER-CREATIVE-APPROVAL. The existing game distribution and official screenshot sets are preserved. [Motion evidence, costs and limits](../Marketing/CinematicMotionPrototype.md)
+
 ## V3-TRAILER-CINEMATIC-02-R2
 
 Unity D3D11 and Blender 4.5.17 LTS EEVEE and CPU Cycles rendered the D02 gem still. The independent Cycles beauty and both comparison boards complete six decoded 1920×1080 files. Reopening the .blend verified 21 mesh objects against exported vertices, floor contact and six 2K/4K texture inputs. FBX Idle and PickUp action slots evaluated at three phases. Windows exposed only the CPU to Cycles. Preserved 1,645 protected hashes, 1,794 production inputs and 16 R1 look artifacts. Local logs and receipts are under `Docs/Development/Trailer/V7/`. Motion, Relay, full production and publication have separate gates. [Images, costs and limits](../Marketing/CinematicEngineComparison.md)

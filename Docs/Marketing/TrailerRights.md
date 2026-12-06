@@ -48,4 +48,6 @@ SH14 대신 실제 성채 역할·발판 승인·문 개방을 사용하고 SH16
 
 ## 02 콘셉트의 내부 사용
 
+R3의 8초 연출본은 동일 게임의 `Cavern.ogg`(JaggedStone), `WhispersInTheFog.ogg`(Ruhinre), `coin3.wav`를 사용한다. 마지막 클립은 시네마틱 접점에 배치한 게임 효과음이다. 외부 공개 승인은 대기 중이다. [출처와 라이선스](../../Assets/Game/Audio/AudioCredits.txt) · [R3 큐와 검증 기록](CinematicMotionPrototype.md)
+
 `MountainWind.ogg`, `SunsetWalk.ogg`, `DeterminedPursuit.ogg`에 더해 P04에 JaggedStone의 `Cavern.ogg`를 사용한다. 로컬 게임 클립 SHA-256은 `FB85171E08630121870F380BD93945B91F721D3177799184233B65718E504992`이다. 이 네 클립의 CC0 출처는 게임 배포 크레딧과 같다. P03은 신규 두 피어 세션의 게임 PCM, P05·P06은 기존 승인 소스의 PCM을 사용한다. 새 타이틀은 팀명과 Noto Sans KR/OFL 조판이다. 산악, 배우, 제단, 망토 및 보석은 팀 게임에서 렌더한 내부 검토 자산이다. [게임 크레딧](../../Assets/Game/Audio/AudioCredits.txt) · [촬영 기록](CinematicConceptCaptureRecord.md)

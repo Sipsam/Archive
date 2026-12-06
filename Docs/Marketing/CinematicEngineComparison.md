@@ -62,4 +62,6 @@ Blender 4.5.17 LTS CLI의 FBX importer로 원본 CharacterArmature의 32개 뼈(
 
 ## 검증과 보존
 
+이후 R3에서 같은 동굴 무대와 실제 리그로 240프레임을 촬영했다. EEVEE 연속 렌더 측정과 같은 포즈·카메라의 Cycles 표본 6쌍은 [움직임 검토 기록](CinematicMotionPrototype.md)에 있다.
+
 보호 대상 1,645개, 생산 입력 1,794개, 별도 R1 비교 자료 16개의 SHA-256을 대조했다. Player 둘과 ZIP, 공식 스크린샷, Review/R1/Clean, 승인 원본·PCM, 기존 18초·룩 자료와 생산 설정을 보존했다. 이전 MP4는 1920×1080, 30fps, 540프레임이다. 무대와 로컬 장비 영수증은 `Marketing/Blender/Working/`, 실행 로그·측정값·파일 검사는 `Docs/Development/Trailer/V7/`에 있다. 렌더·.blend·원시 자료는 Git ignore 대상이다. 게임 전체 통합과 Relay 검사는 이번 정지 촬영 범위 밖이다. 공식 스크린샷 갱신과 외부 공개는 보류했다. [재현 명령](CinematicCaptureArchitecture.md)

@@ -1,11 +1,12 @@
-# Twin Edge V3-TRAILER-CINEMATIC-02-R2
+# Twin Edge V3-TRAILER-CINEMATIC-02-R3
 
-**Complex | USER-LOOK-APPROVAL / AWAITING_APPROVAL | Base** 500da4d58baa7c39b27875dfbb90d7804a3121a1
+**Complex | USER-CREATIVE-APPROVAL / AWAITING_APPROVAL | Base** 32448bfee18ebd338393c4398e8b6959d6e2f851 (live main verified).
 
-- COMPLETED. Three Unity previews, D02 Unity D3D11 and matched EEVEE/Cycles stills, independent Cycles beauty, production clip and pose checks. Six decoded 1080p deliveries. [Comparison and measured costs](../Marketing/CinematicEngineComparison.md).
-- COMPLETED. Protected 1,645 existing files, 1,794 production inputs and 16 R1 plates/boards. Logs and hash receipts in Docs/Development/Trailer/V7. Media and Blender workspace ignored.
-- READY_TO_COMMIT. Stage marketing-only Editor code, Blender tools/manifest and shared records. Verify live main and push. Preserve the untracked design PDF and replay log.
-- AWAITING_APPROVAL. User chooses style and renderer from the local images before any motion test. Full production, official screenshots and external release deferred.
+- Explore completed. R2 stage, rig probe, six stills and 3,462 protected hashes checked. Evidence in Docs/Development/Trailer/V8. Preserve untracked design PDF and replay log.
+- Implementation completed. Reopened the separate motion stage and measured all 240 poses. Corrected early hand penetration, performer-local lean axes and nine frames of right forearm/core overlap. Final geometry check found zero core overlaps and sub-millimetre hand contact on f190.
+- Validation completed. G02 camera clearance revised after the moving preview. Rig matrices, remaining cameras and lights matched. Both final videos decoded, matched plates aligned, pickup Foley offset was zero and all 3,462 preservation hashes matched. [Local media, performance and evidence](../Marketing/CinematicMotionPrototype.md).
+- READY_TO_COMMIT. Stage the five marketing scripts, motion receipt and shared records. Verify the live main hash after normal push. Keep R3 media and V8 evidence local.
+- AWAITING_APPROVAL. User watches and listens to the motion review. Full production, full Cycles animation and external publication require separate authorization. Official game screenshots remain the existing preserved set.
 
 ## State and handoff
 

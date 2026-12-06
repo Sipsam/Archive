@@ -106,3 +106,37 @@ python Tools/Marketing/Blender/review_boards.py
 ```
 
 Use `--preview` for a 768×432 Blender plate and `--view Standard` for the color-control preview. Check each Blender exit code before using its output. The Windows board tool uses Pillow. Blender reads production textures from the checkout. Keep that checkout available when reopening the local .blend. The rig probe writes `environment.json` and the glTF round-trip to the local working directory. The original plates, limits, timings and rights are recorded in the study. [Engine comparison](CinematicEngineComparison.md)
+
+## R3 움직임 테스트 재현
+
+프로젝트 루트에서 Blender 4.5.17, FFmpeg/FFprobe, Pillow·NumPy가 있는 Windows Python을 사용한다. 원본 장면은 앞 절의 D02 산출물이다. `build`는 새로운 Motion 장면으로 저장한다. 명령을 다시 실행하면 해당 단계의 R3 로컬 출력이 교체된다. 먼저 animatic을 재생해 연기와 컷을 검토한 뒤 review 단계로 진행한다. [연기·조명·검증 결과](CinematicMotionPrototype.md)
+
+```powershell
+$blender = 'C:/Program Files/Blender Foundation/Blender 4.5/blender.exe'
+$scripts = 'Tools/Marketing/Blender'
+$still = 'Marketing/Blender/Scenes/TwinEdge-Gem-Cinematic.blend'
+$motion = 'Marketing/Blender/Scenes/TwinEdge-Gem-Motion.blend'
+& $blender -b -t 6 --python-exit-code 1 -P "$scripts/audit_motion_actions.py"
+if ($LASTEXITCODE) { throw 'FBX audit failed' }
+& $blender -b $still -t 6 --python-exit-code 1 -P "$scripts/gem_motion.py" -- build
+if ($LASTEXITCODE) { throw 'Stage build failed' }
+& $blender -b $motion -t 6 --python-exit-code 1 -P "$scripts/check_motion.py"
+if ($LASTEXITCODE) { throw 'Rig check failed' }
+& $blender -b $motion -t 6 --python-exit-code 1 -P "$scripts/gem_motion.py" -- animatic
+if ($LASTEXITCODE) { throw 'Animatic render failed' }
+python -B "$scripts/edit_motion.py" animatic
+```
+
+```powershell
+foreach ($pass in 'sample720','review','plates','cycles') {
+    & $blender -b $motion -t 6 --python-exit-code 1 -P "$scripts/gem_motion.py" -- $pass
+    if ($LASTEXITCODE) { throw "Render failed at $pass" }
+}
+python -B "$scripts/edit_motion.py" review
+if ($LASTEXITCODE) { throw 'Review encode failed' }
+python -B "$scripts/edit_motion.py" boards
+if ($LASTEXITCODE) { throw 'Board assembly failed' }
+python -B "$scripts/validate_motion.py"
+```
+
+각 패스는 한 프로세스에서 프레임을 순서대로 렌더한다. `cycles`는 720p 대표 프레임 6개만 생성한다. `rig-frames.json`은 두 배우의 240프레임 평가 행렬, `source-actions.json`은 FBX 액션 17개의 실제 궤적, `delivery.json`은 미디어 타임스탬프 검사 결과와 원본·출력 해시를 담는다.
