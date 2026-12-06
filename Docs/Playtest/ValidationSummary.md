@@ -1,5 +1,9 @@
 # V3 검증 요약
 
+## V3-TRAILER-CINEMATIC-04-R1
+
+Standalone 6.000-second candidate from base `ad7a4ebcbaeaf41d4a8fe6a4e312f6b0a2c3b7a2`. Full decode passed at 180 CFR frames and 288000 stereo sample frames. AAC true peak measured -1.93 dBTP. Both 96-second hashes matched. Human playback and listening pending. [Edit, checksum and private evidence](../Marketing/CinematicOpeningHook.md)
+
 ## V3-TRAILER-CINEMATIC-04
 
 Source base `89dea525217443438739510114057474b6ae6bcb`. Both internal MP4s decoded fully at 1920×1080 on a 30fps CFR grid. All 2,880 presentation timestamps and 39 edit ranges matched. Stereo decoded PCM matched across both versions at 4,608,000 samples per channel. Measured −15.61 LUFS-I, −1.91 dBTP after AAC and −15.58 LUFS-I, −2.13 dBTP before encoding. No unexpected black frames. The sole adjacent full-frame repeat is the held win card at f2666. Ten event-window correlations against the stem sum had zero additional samples of decode displacement. The registered pickup is editorial Foley at f1643. Actual SH22 evidence is preserved. Protected R3 inventory differs solely at the pre-existing CINEMATIC-03 observer. Full human viewing, listening and public rights approval are pending. [Checksums, timeline, comparison and delivery](../Marketing/CinematicFinalEdit.md)

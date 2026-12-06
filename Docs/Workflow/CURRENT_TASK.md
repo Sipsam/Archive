@@ -1,10 +1,10 @@
-# Twin Edge V3-TRAILER-CINEMATIC-04
+# Twin Edge V3-TRAILER-CINEMATIC-04-R1
 
-**Complex | READY_TO_COMMIT | Base** 89dea525217443438739510114057474b6ae6bcb, prior 03 closure verified against actual remote main.
+**Standard | READY_TO_COMMIT | Base** ad7a4ebcbaeaf41d4a8fe6a4e312f6b0a2c3b7a2. Prior CINEMATIC-04 verified on remote main.
 
-- Editorial, sound, private preview and both 96-second masters completed. Source, frame/PTS, 48 kHz stereo sample count, AAC identity, levels, shot boundaries and preservation checks passed. The final title, gem contact strip, comparison and shot sheet are in ignored `Marketing/Output/CinematicFinalReview`. [Deliverables and validation](../Marketing/CinematicFinalEdit.md)
-- Ignored `Marketing/Working/CinematicFinal` contains the stems, mix, assembly and full-decode receipt. `Docs/Development/Trailer/V10` holds intake, preview, stance-foot, sync and preservation evidence. Large capture sources, builds and official sets retained. User design PDF and replay log still untracked.
-- Stage only editorial scripts, manifest and shared records. Verify push by full hash. Private media remain on the workstation. External publication and official capture skipped under this internal-review task. Await user viewing and listening. TRAILER-05 requires a separate request.
+- Six-second private hook assembled from TE-launch, native P03 landing and TE-turn. Both 96-second hashes match. Output, contact sheet, edit binding and validation receipt are under ignored Marketing/Output/OpeningHook. Assembly and scoped QC remain in ignored Marketing/Working/OpeningHook. [Edit and measured results](../Marketing/CinematicOpeningHook.md)
+- Source bindings, 180 presentation timestamps, 288000 decoded stereo sample frames, peak, event sync and protection hashes checked. Stage the renderer, edit binding and shared records. Verify normal push. User design PDF and replay log remain untracked.
+- Private review only. Await user playback, listening and creative approval before integration. TRAILER-05 requires a separate request.
 
 ## State and handoff
 

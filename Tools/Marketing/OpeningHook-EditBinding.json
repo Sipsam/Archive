@@ -1,0 +1,225 @@
+{
+  "task": "V3-TRAILER-CINEMATIC-04-R1",
+  "base": "ad7a4ebcbaeaf41d4a8fe6a4e312f6b0a2c3b7a2",
+  "shots": [
+    {
+      "shot": "H01",
+      "select": "TE-launch",
+      "take": "sequence-launch-01",
+      "media": "Marketing/Footage/TE-launch/sequence-launch-01/view.mp4",
+      "sha256": "87a1b34fdcce3030bfbd7a1de76c14c059912cc71f1bcb6eba7cef2e694d2ce0",
+      "frames": [
+        46,
+        91
+      ],
+      "master": [
+        0,
+        45
+      ],
+      "filter": "crop=1664:936:128:72",
+      "nativeBinding": "Marketing/Footage/TE-launch/sequence-launch-01/Take.json",
+      "nativeBindingSHA256": "ccbb777c92d558eb7379425c132372ff4d4f96762fb4037faf7419c115ce57ca",
+      "rights": [
+        "TEAM-WORLD",
+        "TEAM-CHARACTERS",
+        "GAME-SFX"
+      ],
+      "field": "Marketing/Footage/TE-launch/sequence-launch-01/field-trim.wav",
+      "fieldSHA256": "592ba166c2a641cbada05351082ef76dc66b94698055c2d76e3233f4a4fc74b6",
+      "fieldSamples": [
+        73600,
+        145600
+      ],
+      "nativePCM": "Marketing/Working/Gameplay/SH38/sequence-launch-01/field.wav",
+      "nativePCMSHA256": "1efe5798aa31c1878cded2483455e4124f6cb6df7cd34c8cd970cc91ad3f46c1",
+      "nativeConformSamples": [
+        81090,
+        298690
+      ],
+      "event": {
+        "name": "LaunchFire",
+        "masterFrame": 1,
+        "nativeQpc100ns": 3711013013383
+      },
+      "fieldGain": 2.2,
+      "timeBase": "1/15360",
+      "sourcePts": [
+        23552,
+        46592
+      ]
+    },
+    {
+      "shot": "H02",
+      "select": "TE-landing",
+      "take": "concept-oblique-01",
+      "media": "Marketing/Footage/P03/concept-oblique-01/P03_MAIN.mkv",
+      "sha256": "250d8ad0a000ac8e2ada47dc3524dd784b92a96d8f683bb8a2c5e87235cebdb8",
+      "frames": [
+        133,
+        178
+      ],
+      "master": [
+        45,
+        90
+      ],
+      "filter": "crop=1280:720:92:132",
+      "nativeBinding": "Marketing/Footage/P03/concept-oblique-01/CaptureManifest.json",
+      "nativeBindingSHA256": "11fdee7378cfc6e9d2282ea84aa1ed696875f7d341a881ac8a416c0ace38d6f2",
+      "rights": [
+        "TEAM-WORLD",
+        "TEAM-CHARACTERS",
+        "GAME-SFX"
+      ],
+      "field": "Marketing/Working/CinematicConcept/P03-field.wav",
+      "fieldSHA256": "ebe0ef47ae923fd2b233c236234149e22223c88db95cd712f41765b0334962c2",
+      "fieldSamples": [
+        48000,
+        120000
+      ],
+      "nativePCM": "Marketing/Footage/P03/concept-oblique-01/field.wav",
+      "nativePCMSHA256": "b44df1914c40e01cb73291bc14bb9173376ecd77b4b81a252a5b44530cc07d71",
+      "nativeConformSamples": [
+        197225,
+        341302
+      ],
+      "event": {
+        "name": "PoleContact",
+        "masterFrame": 86,
+        "nativeQpc100ns": 3304429650860
+      },
+      "fieldGain": 3.4,
+      "timeBase": "1/1000",
+      "sourcePts": [
+        4606,
+        6114
+      ]
+    },
+    {
+      "shot": "H03",
+      "select": "TE-turn",
+      "take": "travellers-production",
+      "media": "Marketing/Output/CinematicProduction/travellers.mp4",
+      "sha256": "9716f37f2d659c6700e2e991719c26a7717a819d07a517874649b68e9909652f",
+      "frames": [
+        28,
+        118
+      ],
+      "master": [
+        90,
+        180
+      ],
+      "filter": "eq=contrast=1.035:saturation=1.035",
+      "nativeBinding": "Marketing/Blender/Scenes/TwinEdge-Production-travellers.blend",
+      "nativeBindingSHA256": "e398178bfb25ad5d1bff2fd81fae1b6c94c75c17a7b3aa09a26b2bfa0410c90f",
+      "rights": [
+        "TEAM-WORLD",
+        "TEAM-CHARACTERS",
+        "GAME-SFX"
+      ],
+      "timeBase": "1/15360",
+      "sourcePts": [
+        14336,
+        60416
+      ]
+    }
+  ],
+  "music": {
+    "path": "Assets/Game/Audio/CourseClips/SunsetWalk.ogg",
+    "sha256": "6f3fd590ca62ad67eba4d6739daca99588f49d7519b85a57ab2b2cc1547e7944",
+    "rights": "M02 / CC0",
+    "startSample": 613920,
+    "gainEnvelopeFrames": [
+      [
+        0,
+        0.35
+      ],
+      [
+        40,
+        0.35
+      ],
+      [
+        55,
+        0.28
+      ],
+      [
+        80,
+        0.19
+      ],
+      [
+        90,
+        0.17
+      ],
+      [
+        116,
+        0.21
+      ],
+      [
+        179,
+        0.21
+      ]
+    ]
+  },
+  "travellerWind": {
+    "path": "Assets/Game/Audio/CourseClips/MountainWind.ogg",
+    "sha256": "239f632902de4f222ce8a268a01865f3b05232ee1dccf73649595afa72fb9a9e",
+    "gain": 0.18,
+    "rights": "GAME-SFX"
+  },
+  "walkFoley": {
+    "path": "Assets/Game/Audio/CourseClips/StepSoft.wav",
+    "sha256": "c924a69012ae8f0cbe8491e02891251bed1e5cbb6487f552e3f39fa0370996df",
+    "rights": "GAME-SFX",
+    "contacts": [
+      {
+        "actor": "A",
+        "foot": "L",
+        "masterFrame": 93
+      },
+      {
+        "actor": "A",
+        "foot": "R",
+        "masterFrame": 111
+      },
+      {
+        "actor": "A",
+        "foot": "L",
+        "masterFrame": 131
+      },
+      {
+        "actor": "A",
+        "foot": "R",
+        "masterFrame": 149
+      },
+      {
+        "actor": "A",
+        "foot": "L",
+        "masterFrame": 168
+      },
+      {
+        "actor": "B",
+        "foot": "L",
+        "masterFrame": 103
+      },
+      {
+        "actor": "B",
+        "foot": "R",
+        "masterFrame": 121
+      },
+      {
+        "actor": "B",
+        "foot": "L",
+        "masterFrame": 141
+      },
+      {
+        "actor": "B",
+        "foot": "R",
+        "masterFrame": 159
+      },
+      {
+        "actor": "B",
+        "foot": "L",
+        "masterFrame": 178
+      }
+    ]
+  }
+}
