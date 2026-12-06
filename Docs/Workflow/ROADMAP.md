@@ -85,6 +85,10 @@ Use this page for ordering and dependencies. [CURRENT_TASK](CURRENT_TASK.md) hol
 | V3-TRAILER-CINEMATIC-04-R2 | Dynamic six-second opening hook | `COMPLETED` | User compared R1 and R2 with the master. Both validated alternatives remain private comparison references. | [Editorial decision](../Marketing/CinematicOpeningHook.md) |
 | V3-TRAILER-05 | Final trailer review and local delivery | `COMPLETED` | Original 96-second opening selected. Official and NoText copies and a verified thumbnail delivered. Production closed. | [Final files, policy-blocked cleanup and pending classroom/public rights](../Marketing/FinalTrailer.md) |
 
+## Course submission
+
+V3-PRESENTATION-VIDEO-01 delivered a separate 110-second gameplay presentation. The original v1.0.0 players and official trailer remain available. Classroom permissions and audience playback are pending. [Local master and evidence](../Presentation/FinalProjectVideo.md)
+
 Historical local evidence references identify the files used at the time. V3-WORKSPACE-CLEANUP retired the earlier artifacts under the [local retention policy](../../AGENTS.md#evidence-and-assets).
 
 Start the next development task only on user request.
