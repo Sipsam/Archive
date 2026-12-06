@@ -1,12 +1,11 @@
-# Twin Edge V3-TRAILER-CINEMATIC-02-R3
+# Twin Edge V3-TRAILER-CINEMATIC-03
 
-**Complex | USER-CREATIVE-APPROVAL / AWAITING_APPROVAL | Base** 32448bfee18ebd338393c4398e8b6959d6e2f851 (live main verified).
+**Complex | source production validated · READY_TO_COMMIT | Base** 087ce7715098a2a63d35b0749076930e9e6b6479. STYLE D and mixed production were approved for this task. Individual creative approval is pending.
 
-- Explore completed. R2 stage, rig probe, six stills and 3,462 protected hashes checked. Evidence in Docs/Development/Trailer/V8. Preserve untracked design PDF and replay log.
-- Implementation completed. Reopened the separate motion stage and measured all 240 poses. Corrected early hand penetration, performer-local lean axes and nine frames of right forearm/core overlap. Final geometry check found zero core overlaps and sub-millimetre hand contact on f190.
-- Validation completed. G02 camera clearance revised after the moving preview. Rig matrices, remaining cameras and lights matched. Both final videos decoded, matched plates aligned, pickup Foley offset was zero and all 3,462 preservation hashes matched. [Local media, performance and evidence](../Marketing/CinematicMotionPrototype.md).
-- READY_TO_COMMIT. Stage the five marketing scripts, motion receipt and shared records. Verify the live main hash after normal push. Keep R3 media and V8 evidence local.
-- AWAITING_APPROVAL. User watches and listens to the motion review. Full production, full Cycles animation and external publication require separate authorization. Official game screenshots remain the existing preserved set.
+- Production and review completed. 41 shots in 10 sequences, 3,300 selected frames. Seven new Blender scenes and eleven Relay WGC takes. Fixed exposed terrain, actor occlusion, carried pedestal and crystal, headroom and drift at concatenated audio joins. The final five local reels sum to 5,280,000 samples per channel. [Production and dailies](../Marketing/CinematicProduction.md)
+- Validated full decode, SHA, CFR edit frames, per-shot PCM and event evidence. All eleven new live conforms reproduce byte-for-byte. Reopened all seven scenes. A deliberate write failure revealed a diagnostic that ended the Relay test. Both the normal and failure paths in the corrected Development Player restored the live main camera/RT and HUD. Full-match integration remains deferred.
+- Evidence is under ignored `Docs/Development/Trailer/V9`, `Marketing/Blender`, `Marketing/Footage/TE-*`, `Marketing/Output/CinematicProduction` and `Marketing/Working/CinematicProduction`. The original release ZIPs and Players, official images and older review/PCM assets are preserved. The user-owned design PDF and replay log remain untracked.
+- Finalize the source, tools, manifest and shared records in one Conventional Commit. Verify local HEAD against actual remote main after normal push. The media are retained on the capture workstation. No external screenshot or trailer publication is authorized. CINEMATIC-04 and TRAILER-05 wait for a separate request.
 
 ## State and handoff
 

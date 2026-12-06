@@ -51,3 +51,9 @@ SH14 대신 실제 성채 역할·발판 승인·문 개방을 사용하고 SH16
 R3의 8초 연출본은 동일 게임의 `Cavern.ogg`(JaggedStone), `WhispersInTheFog.ogg`(Ruhinre), `coin3.wav`를 사용한다. 마지막 클립은 시네마틱 접점에 배치한 게임 효과음이다. 외부 공개 승인은 대기 중이다. [출처와 라이선스](../../Assets/Game/Audio/AudioCredits.txt) · [R3 큐와 검증 기록](CinematicMotionPrototype.md)
 
 `MountainWind.ogg`, `SunsetWalk.ogg`, `DeterminedPursuit.ogg`에 더해 P04에 JaggedStone의 `Cavern.ogg`를 사용한다. 로컬 게임 클립 SHA-256은 `FB85171E08630121870F380BD93945B91F721D3177799184233B65718E504992`이다. 이 네 클립의 CC0 출처는 게임 배포 크레딧과 같다. P03은 신규 두 피어 세션의 게임 PCM, P05·P06은 기존 승인 소스의 PCM을 사용한다. 새 타이틀은 팀명과 Noto Sans KR/OFL 조판이다. 산악, 배우, 제단, 망토 및 보석은 팀 게임에서 렌더한 내부 검토 자산이다. [게임 크레딧](../../Assets/Game/Audio/AudioCredits.txt) · [촬영 기록](CinematicConceptCaptureRecord.md)
+
+## 본편 03 원본의 내부 사용
+
+테라스·제단·휴대 보석은 저장된 게임 씬과 모델, A/B는 생산 FBX·망토·벨트다. 순서와 카메라 연출을 위해 별도 작업본에서 포즈와 조명을 변경했다. 월드·캐릭터·지형 표면의 기존 권리 항목은 [엔진 비교](CinematicEngineComparison.md) 및 [자산별 해시](../../Tools/Marketing/Blender/GemStudy.json)를 따른다.
+
+독립 관찰과 재사용 POV의 음성 트랙은 해당 Player의 게임 출력이다. Blender 연출은 원본에서 무음이며 검토본에서만 기존 MountainWind, CanyonWind, Cavern 환경음을 얹었다. P03는 기존 음악이 섞인 영상의 소리를 버리고 별도 현장 PCM을 사용한다. SH22의 동기 획득음은 한 번 사용한다. Noto Sans KR(OFL) 브랜드 문구는 무자막 결정 배경과 분리해 보관한다. 음악 후보와 권리 원문은 기존 목록을 따른다. 이번 단계의 권리 범위는 내부 검토이며 팀의 외부 사용 확인과 창작 승인은 보류 상태다. [게임 오디오 크레딧](../../Assets/Game/Audio/AudioCredits.txt) · [촬영 Manifest](../../Tools/Marketing/CinematicProductionManifest.json)

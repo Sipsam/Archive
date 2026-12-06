@@ -140,3 +140,35 @@ python -B "$scripts/validate_motion.py"
 ```
 
 각 패스는 한 프로세스에서 프레임을 순서대로 렌더한다. `cycles`는 720p 대표 프레임 6개만 생성한다. `rig-frames.json`은 두 배우의 240프레임 평가 행렬, `source-actions.json`은 FBX 액션 17개의 실제 궤적, `delivery.json`은 미디어 타임스탬프 검사 결과와 원본·출력 해시를 담는다.
+
+## 본편 03 촬영과 재현
+
+저장 씬의 일부만 가져오는 Editor 배치 진입점은 `TwinEdge.Marketing.Editor.GemEngineStudy.ExportProductionRidge`다. R3의 기존 .blend와 이 결과로 테라스를 만들고, 같은 장면에서 기다리는 동료와 복로 추격을 파생한다. 제단 접근과 소유 상태는 R3 지하 장면에서 파생한다. 각 .blend는 원본과 같은 로컬 Scenes 폴더에 별도로 저장한다. 컷의 블록·15Hz 애니매틱·최종 PNG는 `Marketing/Blender/Working/Production/<shot>/` 아래에 있다. 각 패스는 한 프로세스 안에서 진행하고 완성된 프레임을 건너뛴다.
+
+```powershell
+$b = 'C:/Program Files/Blender Foundation/Blender 4.5/blender.exe'
+$s = 'Marketing/Blender/Scenes'
+$t = 'Tools/Marketing/Blender'
+& $b -b "$s/TwinEdge-Gem-Motion.blend" --python-exit-code 1 -P "$t/production_travellers.py"
+& $b -b "$s/TwinEdge-Production-Travellers.blend" --python-exit-code 1 -P "$t/production_trust.py"
+& $b -b "$s/TwinEdge-Production-Travellers.blend" --python-exit-code 1 -P "$t/production_pursuit.py"
+& $b -b "$s/TwinEdge-Gem-Motion.blend" --python-exit-code 1 -P "$t/production_approach.py"
+& $b -b "$s/TwinEdge-Production-Trust.blend" --python-exit-code 1 -P "$t/render_travellers.py" -- block
+```
+
+같은 쇼트를 `animatic`으로 이어서 확인하고, 통과한 시퀀스에서만 `final`을 사용한다. B의 획득 후 근접은 owner03 파일에서 `production_decision.py`로 장면을 만든 뒤 같은 세 패스를 쓴다. 소유 리버스와 타이틀은 R3 파일에서 `production_gem.py -- owner|title block|animatic|final`을 사용한다. 시작 프레임은 쇼트의 sceneFrameRange 또는 .blend에 있다. 최종 PNG를 sRGB→BT.709 전달함수로 변환해 H.264 4:2:0, 30fps로 인코딩한다.
+
+Development Player는 기존 Relay 드라이버, 인증, 장치별 오디오·WGC 도구를 사용한다. 관찰기는 untagged Base 카메라만 추가한다. owner 카메라는 기존 입력 회전으로 160×90 RT에 계속 렌더한다. 창 크기는 1280×720이며 실제 사건이 보이는 범위만 1080p로 크롭·확대한다. 일반 HUD overlay만 임시 비활성화하고 경고·접촉·상태 변경은 그대로 촬영한다. `Capture-CinematicObservation.py`의 테이크 이름은 매번 새 이름을 사용한다. 지역별 격리 준비와 기기 도구는 [실제 플레이 촬영](TrailerGameplayCapture.md)을 따른다.
+
+```powershell
+$env:TWIN_EDGE_V3_BUILD = 'Builds/V3CinematicProduction'
+$env:TWIN_EDGE_V3_BUILD_SOURCE = (git rev-parse HEAD)
+$unity = 'C:/Program Files/Unity/Hub/Editor/6000.3.27f1/Editor/Unity.exe'
+Start-Process $unity -ArgumentList '-batchmode -force-d3d11 -quit -projectPath D:/MyGame -executeMethod TwinEdge.Gameplay.Editor.GameplayFoundationSetup.BuildPlayer' -WindowStyle Hidden -Wait
+python -B Tools/Marketing/Capture-CinematicObservation.py timber sequence-timber-next
+python -B Tools/Marketing/Conform-CinematicObservation.py TE-carry Docs/Development/Trailer/V9/verify-carry
+python -B Tools/Marketing/Review-CinematicProduction.py
+python -B Tools/Marketing/Validate-CinematicProduction.py
+```
+
+각 Take.json의 QPC 범위와 WAV 샘플, 원본 크롭, 보정값으로 현장음을 동기화한다. 30fps 트림의 단위는 프레임당 1,600 스테레오 샘플 프레임이다. 검토본의 컷별 입력·게인은 Reels 영수증에 남긴다. 완성 검증은 원본을 다시 열어 파일 해시·디코드·PTS·범위·PCM과 5개 릴의 실제 컷 순서를 확인한다.

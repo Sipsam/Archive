@@ -12,7 +12,9 @@ namespace TwinEdge.Marketing
     [DefaultExecutionOrder(20000)]
     internal sealed class CinematicPoleObserver : MonoBehaviour
     {
-        string folder, mode;
+        string folder, mode, readyMarker;
+        GameplayCharacter subject, partner;
+        bool followsActors => readyMarker != null;
         Camera owner, lens;
         RenderTexture prior, small;
         readonly List<Canvas> overlays = new();
@@ -29,13 +31,30 @@ namespace TwinEdge.Marketing
             var args = Environment.GetCommandLineArgs();
             int flag = Array.IndexOf(args, "-cinematicPole");
             int evidence = Array.IndexOf(args, "-fullMatchEvidence");
+            int sequence = Array.IndexOf(args, "-cinematicShot");
+            if (sequence >= 0) flag = sequence;
             if (flag < 0 || flag + 1 >= args.Length || evidence < 0 || evidence + 1 >= args.Length) return;
             var mode = args[flag + 1];
-            if (mode != "wide" && mode != "track" && mode != "oblique") return;
+            string marker = sequence < 0 ? null : mode switch
+            {
+                "timber" => "trailer-first-timber",
+                "raft" => "lower-boarding",
+                "jump" => "trailer-underground-first",
+                "corridor" => "trailer-corridor",
+                "sewer" => "trailer-sewer-movement",
+                "strike" => "trailer-pvp-strike",
+                "collapse" => "trailer-bridge-collapse",
+                "launch" => "trailer-mountain-launch",
+                "steps" => "normal-spawns",
+                _ => null
+            };
+            if (sequence >= 0 && marker == null) return;
+            if (marker == null && mode != "wide" && mode != "track" && mode != "oblique") return;
             var go = new GameObject("Concept observation") { hideFlags = HideFlags.HideAndDontSave };
             DontDestroyOnLoad(go);
             var observer = go.AddComponent<CinematicPoleObserver>();
             observer.mode = mode;
+            observer.readyMarker = marker;
             observer.folder = args[evidence + 1];
         }
 
@@ -46,13 +65,41 @@ namespace TwinEdge.Marketing
             {
                 if (!armed)
                 {
-                    if (!pole || !Camera.main || !File.Exists(Path.Combine(folder, "host-trailer-pole-swap-ready.txt"))) return;
-                    Begin(pole);
+                    if (!Camera.main) return;
+                    if (followsActors)
+                    {
+                        if (!File.Exists(Path.Combine(folder, "host-" + readyMarker + "-ready.txt")) &&
+                            !File.Exists(Path.Combine(folder, "client-" + readyMarker + "-ready.txt"))) return;
+                        foreach (var actor in FindObjectsByType<GameplayCharacter>(FindObjectsSortMode.None))
+                        {
+                            if (!actor.IsSpawned) continue;
+                            if (actor.IsOwner) subject = actor;
+                            else partner = actor;
+                        }
+                        if (!subject || !partner) return;
+                        side = subject.transform.right;
+                    }
+                    else
+                    {
+                        if (!pole || !File.Exists(Path.Combine(folder, "host-trailer-pole-swap-ready.txt"))) return;
+                        var snapshot = pole.Snapshot;
+                        origin = (snapshot.a + snapshot.b) * .5f + Vector3.up;
+                        side = Vector3.Cross(snapshot.b - snapshot.a, Vector3.up).normalized;
+                        if (side.z < 0) side = -side;
+                    }
+                    Begin();
                 }
-                if (!pole || !pole.IsSpawned || !owner || Camera.main != owner ||
+                bool targetLost = followsActors ? !subject || !partner || !subject.IsSpawned || !partner.IsSpawned :
+                    !pole || !pole.IsSpawned;
+                if (targetLost || !owner || Camera.main != owner ||
                     File.Exists(Path.Combine(folder, "observer-stop")))
                 {
                     Destroy(gameObject);
+                    return;
+                }
+                if (followsActors)
+                {
+                    TrackActors();
                     return;
                 }
                 var s = pole.Snapshot;
@@ -68,20 +115,40 @@ namespace TwinEdge.Marketing
             }
             catch (Exception error)
             {
-                UnityEngine.Debug.LogException(error);
+                // A failed recorder must leave the live match and its input camera usable.
+                UnityEngine.Debug.LogWarning($"Cinematic observation stopped: {error}");
                 enabled = false;
                 Destroy(gameObject);
             }
         }
 
-        void Begin(CooperativePole pole)
+        void TrackActors()
+        {
+            var a = subject.transform.position;
+            var b = partner.transform.position;
+            bool pair = mode is "timber" or "raft" or "strike";
+            var focus = (pair ? (a + b) * .5f : a) + Vector3.up * (mode == "steps" ? .45f : .95f);
+            float distance = mode switch
+            {
+                "steps" => 3.5f, "launch" => 17, "collapse" => 10, "raft" => 8, "timber" => 8,
+                "strike" => 4, _ => 5
+            };
+            float lift = mode switch { "launch" => 4, "collapse" => 3, "jump" => 1.7f, "corridor" => 1.8f, _ => .4f };
+            var direction = (side - Vector3.Cross(side, Vector3.up) * .4f).normalized;
+            var pos = focus + direction * distance + Vector3.up * lift;
+            Ray sight = new Ray(focus, (pos - focus).normalized);
+            if (Physics.Raycast(sight, out var hit, Vector3.Distance(focus, pos),
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && !hit.transform.GetComponentInParent<GameplayCharacter>())
+                pos = sight.GetPoint(Mathf.Max(.35f, hit.distance - .2f));
+            lens.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(focus - pos));
+            QueryPerformanceCounter(out long counter);
+            poses.WriteLine(FormattableString.Invariant($"{counter}\t{Time.frameCount}\t{mode}\t{pos:F4}\t{lens.transform.rotation:F5}\t{owner.transform.rotation:F5}\t{a:F4}\t{b:F4}"));
+        }
+
+        void Begin()
         {
             owner = Camera.main;
             prior = owner.targetTexture;
-            var s = pole.Snapshot;
-            origin = (s.a + s.b) * .5f + Vector3.up;
-            side = Vector3.Cross(s.b - s.a, Vector3.up).normalized;
-            if (side.z < 0) side = -side;
             lens = gameObject.AddComponent<Camera>();
             lens.CopyFrom(owner);
             lens.targetTexture = null;
@@ -99,7 +166,7 @@ namespace TwinEdge.Marketing
                     canvas.enabled = false;
                 }
             poses = new StreamWriter(Path.Combine(folder, "observer.tsv")) { AutoFlush = true };
-            poses.WriteLine("qpc\tframe\tphase\trevision\tsurface\tposition\trotation\townerRotation\tviewportA\tviewportB");
+            poses.WriteLine(followsActors ? "qpc\tframe\tshot\tposition\trotation\townerRotation\tsubjectFeet\tpartnerFeet" : "qpc\tframe\tphase\trevision\tsurface\tposition\trotation\townerRotation\tviewportA\tviewportB");
             armed = true;
         }
 
@@ -111,7 +178,8 @@ namespace TwinEdge.Marketing
             if (small) { small.Release(); Destroy(small); }
             poses?.Dispose();
             poses = null;
-            if (armed) UnityEngine.Debug.Log($"Concept observation closed. Camera restored={owner && owner.targetTexture == prior}, overlays={overlays.Count}");
+            if (armed || owner)
+                UnityEngine.Debug.Log($"Concept observation closed. Camera restored={owner && owner.targetTexture == prior}, overlays={overlays.Count}, enabled={overlays.TrueForAll(c => !c || c.enabled)}, main={owner && Camera.main == owner}");
             armed = false;
         }
     }

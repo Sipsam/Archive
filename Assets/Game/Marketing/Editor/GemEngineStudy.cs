@@ -196,6 +196,63 @@ namespace TwinEdge.Marketing.Editor
                 surfaces=renderers.Select(r=>Surface(r,mark,actors.RigContainer)).ToArray()}));
         }
 
+        // Export the visible terrace and its facing ridge for the travelling two-shot.
+        public static void ExportProductionRidge()
+        {
+            if (!Application.isBatchMode) throw new InvalidOperationException("Use the batch editor.");
+            var scene = EditorSceneManager.OpenScene(Scene);
+            Physics.SyncTransforms();
+            var peaks = Roots<Transform>(scene).Where(t => t.name == "Peak_27" || t.name == "Peak_24")
+                .ToDictionary(t => t.name, t => t.position);
+            var basis = Quaternion.LookRotation(Vector3.ProjectOnPlane(peaks["Peak_24"] - peaks["Peak_27"], Vector3.up));
+            var lip = TrailerCameraRig.Support(peaks["Peak_27"] + basis * new Vector3(12, 0, 16), 35, 100);
+            if (!lip.collider || lip.normal.y < .999f) throw new InvalidOperationException("Terrace support changed.");
+            var mark = lip.point;
+            var r = Roots<MeshRenderer>(scene).Single(x => x.name == "Mountain_ConnectedGeology");
+            var mesh = r.GetComponent<MeshFilter>().sharedMesh;
+            var world = mesh.vertices.Select(v => r.transform.TransformPoint(v) - mark).ToArray();
+            var normal = mesh.normals;
+            var uv = mesh.uv;
+            var lookup = new Dictionary<int,int>();
+            var source = new List<int>();
+            var indices = new List<int[]>();
+            for (int slot = 0; slot < mesh.subMeshCount; ++slot)
+            {
+                var subset = new List<int>();
+                var tri = mesh.GetTriangles(slot);
+                for (int t = 0; t < tri.Length; t += 3)
+                {
+                    var local = Quaternion.Inverse(basis) * ((world[tri[t]] + world[tri[t+1]] + world[tri[t+2]]) / 3);
+                    // Three-quarter views face left of the walking axis. Retain the opposing
+                    // slopes intersecting the swept camera cone, including the far silhouette.
+                    var along = local.z * .90f - local.x * .436f;
+                    var across = local.z * .436f + local.x * .90f;
+                    if (along < -25 || along > 340 || Mathf.Abs(across) > 30 + Mathf.Max(0, along) * .84f) continue;
+                    for (int k = t; k < t + 3; ++k)
+                    {
+                        int original = tri[k];
+                        if (!lookup.TryGetValue(original, out int reduced))
+                        {
+                            reduced = source.Count;
+                            source.Add(original);
+                            lookup.Add(original, reduced);
+                        }
+                        subset.Add(reduced);
+                    }
+                }
+                indices.Add(subset.ToArray());
+            }
+            if (source.Count == 0 || source.Count == world.Length) throw new InvalidOperationException("Inspect ridge selection.");
+            var surface = new {path=PathOf(r.transform),actorSlot=-1,mesh=mesh.name,
+                source=AssetDatabase.GetAssetPath(mesh),mirrored=r.localToWorldMatrix.determinant<0,
+                vertices=source.Select(i=>V(world[i])),normals=source.Select(i=>V(r.localToWorldMatrix.inverse.transpose.MultiplyVector(normal[i]).normalized)),
+                uv=uv.Length == 0 ? Array.Empty<float[]>() : source.Select(i=>new[]{uv[i].x,uv[i].y}).ToArray(),indices, materials=r.sharedMaterials.Select(m=>MaterialData(r,m))};
+            var stage = new {scene=Scene, origin=V(mark), forward=V(basis*Vector3.forward), surfaces=new[]{surface}};
+            string output = "Marketing/Blender/Working/Production/ridge.json";
+            Directory.CreateDirectory(Path.GetDirectoryName(output));
+            File.WriteAllText(output, JsonConvert.SerializeObject(stage));
+        }
+
         // Structures hit by camera rays across the D02 plate, plus the adjoining shelves.
         static bool IsBackground(string name) => name is "JointSealLanding" or "Ceiling" or "BedrockAroundCavity"
             or "FacetedCavernWalls" or "LandingSurface" or "OppositeSwitch_A1" or "OppositeSwitch_A2" or "OppositeSwitch_B2";

@@ -1,5 +1,13 @@
 # V3 검증 요약
 
+## V3-TRAILER-CINEMATIC-03
+
+41 private selects total 3,300 frames at 30fps. Seven new Blender EEVEE shots, eleven native WGC/WASAPI Relay takes and earlier approved and staged sources cover all five acts. The review reels contain 5,280,000 stereo sample frames at 48kHz. Original/conformed hashes, all video frames, CFR edit PTS, cuts, matched field cues and reel audio length were checked. The stabilized victory card accounts for one adjacent repeat. All eleven observed trims passed duplicate/gap selection and reproduced both the 1080p video and WAV hashes from the original capture. Stored scenes reopened with all image files and both actor attachments. The maximum absolute sole-to-support gap across the measured poses was under 0.2 mm.
+
+Eight shooting sessions restored a live owner camera. Steps, strike and launch reached isolated-link completion before teardown. In a separate Development build, normal stop and an injected pose-writer failure both restored the prior RT, main camera and enabled overlay. Separate HWND captures show the independent view and the recovered owner HUD. The earlier build propagated the file exception to the Relay error listener. Its replacement logs a capture warning and permits play to continue. Eight capture-only sessions stopped after the action, producing the peer-disconnect diagnostic when the recorder closed its host. These sessions establish only the recorded event. Full-match, full-world and two-human runs remain deferred.
+
+The 3,462-entry protection inventory differed only in the requested observer code. All nine R3 motion hashes matched. Private dailies and BGRA/PNG, PCM and Blender originals are local. Individual creative approval, human viewing/listening, external rights clearance and publication remain open. [Sequence reels, resource costs and evidence](../Marketing/CinematicProduction.md) · [Source and take manifest](../../Tools/Marketing/CinematicProductionManifest.json)
+
 ## V3-TRAILER-CINEMATIC-02-R3
 
 The eight-second staged gem review decoded at 1920×1080 with 240 CFR frames and 384,000 samples per channel. The pickup cue aligned at f191 with zero measured sample offset. All 240 evaluated poses passed the sole, attachment, forearm/core and gem-state checks. Six matched 720p EEVEE/Cycles pairs and a 15fps animatic are available locally. All 3,462 protected hashes matched. Human viewing and listening remain at USER-CREATIVE-APPROVAL. The existing game distribution and official screenshot sets are preserved. [Motion evidence, costs and limits](../Marketing/CinematicMotionPrototype.md)

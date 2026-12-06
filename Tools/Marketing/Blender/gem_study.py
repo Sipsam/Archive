@@ -244,14 +244,15 @@ def render(args):
         view=args.view,device=scene.cycles.device if args.engine=="Cycles" else "OpenGL", source=bpy.data.filepath)))
 
 
-parser = argparse.ArgumentParser()
-parser.add_argument("--build", choices=["D01","D02","D03"])
-parser.add_argument("--engine", choices=["EEVEE","Cycles"])
-parser.add_argument("--view", default="AgX")
-parser.add_argument("--preview", action="store_true")
-parser.add_argument("--beauty", action="store_true")
-args = parser.parse_args(sys.argv[sys.argv.index("--")+1:])
-if args.build:
-    build(args.build)
-if args.engine:
-    render(args)
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--build", choices=["D01","D02","D03"])
+    parser.add_argument("--engine", choices=["EEVEE","Cycles"])
+    parser.add_argument("--view", default="AgX")
+    parser.add_argument("--preview", action="store_true")
+    parser.add_argument("--beauty", action="store_true")
+    args = parser.parse_args(sys.argv[sys.argv.index("--")+1:])
+    if args.build:
+        build(args.build)
+    if args.engine:
+        render(args)
