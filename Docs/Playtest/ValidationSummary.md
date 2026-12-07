@@ -1,5 +1,13 @@
 # V3 검증 요약
 
+## V3-PRESENTATION-AD-FUSION-01
+
+Windows / FFmpeg 9.1, source main `629bbbd`. Local teammate input was fully readable and decodable, 27,377,580 bytes, SHA-256 `9c65c8ece45fd2f58d0c569c9591f8c3c65200d62be477ed973b649b7b1b3c18`, 113.333333 s at 1280×720/24 Hz, H.264 Constrained Baseline, stereo AAC 44.1 kHz. The attachment has matching reported dimensions, duration and size; its independent digest was unavailable. Polished retained its expected hash and 96,660,878 bytes. The 27-shot frame EDL references original pictures and source PCM. The final encoded shot sheet was visually sampled for the split, game logo, captions, castle and lava action, ownership reversal and natural result UI. Source A's embedded transitions were trimmed before the final cut.
+
+Decoded master: 116.800 s, 94,165,314 bytes, SHA-256 `df92e7bae5d26cd5c6a0ed6056a06790cfeebc38f6a3aac4ea105a6f6c4d3f61`. 3504 frames at 1920×1080/30 CFR, SAR 1:1, High H.264, limited-range BT.709, yuv420p. Stereo AAC 48 kHz, 5,606,400 decoded samples per channel, −15.32 LUFS-I, −1.97 dBTP. Full decode, exact video PTS, contiguous audio packets, glyph checks and zero detected black frames. Frame comparison on every selected teammate frame (24→30 duplication) and the entire SH20 beat passed. Four decoded PCM correlation anchors in SH20, SH33 and SH34 measured 0 ms lag. The untagged teammate input was treated as HD BT.709. Color normalization was checked in coded luma to avoid different gray conversion defaults for tagged and untagged streams.
+
+The MP4 and JPG are private, ignored local review media. The frame timeline and measurements are tracked. The rights record and the user's continuous screening/listening remain open. No new capture, build, Relay match, official submission or external media publication. [Measurements](../../Presentation/Output/AdvertisementFusion-Validation.json) · [Timeline](../../Presentation/Output/AdvertisementFusion-Timeline.csv) · [Source and audio decisions](../Presentation/AdvertisementCreativeDirection.md#ad-fusion-01--팀원-영상과-실제-경기)
+
 ## V3-PRESENTATION-VIDEO-02
 
 R1은 110.000초 중 108.13초가 실제 플레이이며 51.50초에 첫 획득이 보인다. 전 프레임 PTS, 전체 디코드, 검정 화면, 채널당 5,280,000샘플 검사 통과. AAC −16.55 LUFS-I, −3.19 dBTP. 현장음 접점 14개의 영상 대비 차이 절댓값 최대 24.21ms. 1080p·540p·270p 시각 표본을 확인했다. 사람 시청·청취와 강의실 평가는 대기 중이다. [원본 보존, 한계 및 증거](../Presentation/FinalProjectVideo.md#r1-수업-발표용-비교본)

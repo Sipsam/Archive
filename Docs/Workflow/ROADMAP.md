@@ -97,6 +97,8 @@ AD-RESET-01 landed on main at `5ad507f` with the 23-shot board and six style fra
 
 AD-RESET-02B landed at f1d8e3a. After reviewing the complete cut, the user requested visual polish. AD-RESET-02C retains the soundtrack and six acts for private review. Classroom submission and external release await separate permissions.
 
+AD-RESET-02C was verified on main at `629bbbd`. V3-PRESENTATION-AD-FUSION-01 combines the teammate introduction with the original observation, Relay and human-match footage. The private master awaits the user's creative review and separate classroom authorization. [Fusion cut and frame bindings](../Presentation/AdvertisementCreativeDirection.md#ad-fusion-01--팀원-영상과-실제-경기)
+
 Historical local evidence references identify the files used at the time. V3-WORKSPACE-CLEANUP retired the earlier artifacts under the [local retention policy](../../AGENTS.md#evidence-and-assets).
 
 Start the next development task only on user request.

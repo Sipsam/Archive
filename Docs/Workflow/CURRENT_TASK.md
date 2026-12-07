@@ -1,6 +1,6 @@
-# Twin Edge V3-PRESENTATION-AD-RESET-02C
+# Twin Edge V3-PRESENTATION-AD-FUSION-01
 
-**Standard | READY_TO_COMMIT**. Base and live main f1d8e3a5e2d5c398297338d2b76c43458f57f6a4. Private 110-second Polished MP4 verified against original footage and the retained Reset AAC. Source sync, full decode, restored name regions and review sheets passed. [Measurements and limits](../Playtest/ValidationSummary.md#v3-presentation-ad-reset-02c--광고-시각-마감). Commit scoped production scripts, shared records and validation JSON, push and verify live main. MP4 and both JPGs stay local in Presentation/Output. Preserve unrelated untracked PDF and replay log. User review pending. No official capture, submission or external media publication.
+**Complex | READY_TO_COMMIT**. Base and verified live main `629bbbdc19a37423d53d7c8b3cd675cb6ffc8186`. Verified both local media inputs, reassembled from the frame EDL, reviewed the full assembly preview in samples and the finished shot sheet. The final audio is trimmed to the picture and ducks under the PvP PCM. The mux normalizes BT.709 signaling. Decoded checks passed. Commit scoped tools, timeline, measurements and shared notes, push and verify live main. Keep the private MP4 and JPG local. Preserve unrelated untracked PDF and replay log. User viewing, listening and rights review remain open. [Evidence](../Playtest/ValidationSummary.md#v3-presentation-ad-fusion-01)
 
 ## State and handoff
 

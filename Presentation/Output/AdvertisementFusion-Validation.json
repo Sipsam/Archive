@@ -1,0 +1,161 @@
+{
+  "file": "Presentation/Output/TwinEdge-GameplayAdvertisement-Fusion-1080p.mp4",
+  "bytes": 94165314,
+  "sha256": "df92e7bae5d26cd5c6a0ed6056a06790cfeebc38f6a3aac4ea105a6f6c4d3f61",
+  "durationSeconds": 116.8,
+  "frames": 3504,
+  "video": {
+    "codec_name": "h264",
+    "profile": "High",
+    "width": 1920,
+    "height": 1080,
+    "pix_fmt": "yuv420p",
+    "sample_aspect_ratio": "1:1",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "r_frame_rate": "30/1",
+    "avg_frame_rate": "30/1"
+  },
+  "audio": "AAC-LC stereo 48 kHz",
+  "samplesPerChannel": 5606400,
+  "videoPTS": "all frames on 30 Hz clock",
+  "audioPTS": "contiguous",
+  "decodeErrors": 0,
+  "blackFrames": 0,
+  "lufs": -15.32,
+  "truePeak": -1.97,
+  "sourcesSHA256": {
+    "Assets/Game/Audio/CourseClips/DeterminedPursuit.ogg": "c71669f639e4bafc5e57c06ffe972140420e07dc99b9f4d6a25a9a88038f55b4",
+    "Assets/Game/Audio/CourseClips/SunsetPlains.ogg": "5271e5dcbe82861fc7fff8f08bb630dedce80852dd243a371d7a3ca52c134c50",
+    "Assets/Game/Audio/CourseClips/SunsetWalk.ogg": "6f3fd590ca62ad67eba4d6739daca99588f49d7519b85a57ab2b2cc1547e7944",
+    "Marketing/Footage/SH20/adaptive-preview-seal-900/SH20_MAIN.mkv": "bed7cd5fd3e3b3737983364f49324950a532deb57c99504d7894c8d6e8d8f756",
+    "Marketing/Footage/SH20/adaptive-preview-seal-900/field.wav": "029d0262f8e4bedee3d507b20dcc99b2bcd77a965a5b941aeefe6933b3d1370a",
+    "Marketing/Footage/SH33/adaptive-pvp-resist-0119/SH33_MAIN.mkv": "186241780b3566d2578e1196a467ff49b5a9ee8651c88a5cb33cd4b77bed3903",
+    "Marketing/Footage/SH33/adaptive-pvp-resist-0119/field.wav": "343da4cee385de4e32957b4bad897b4ab45bae5758a81f44426a79a9458d139f",
+    "Marketing/Footage/SH34/adaptive-pvp-throw-0119/SH34_MAIN.mkv": "67299cafbb0bdf7a3535feafb6f233c05cbe4dd32d4e2547a12faf70483a3017",
+    "Marketing/Footage/SH34/adaptive-pvp-throw-0119/field.wav": "8418d1dd55c77fb607c4ec054ccd2eb12a927c9fb0e9556e4e1e3f5112609ad0",
+    "Marketing/Footage/TE-collapse/sequence-collapse-02/field-trim.wav": "603c5e82dc4ee2fe90d0f3e0c203c90fa162b8ca66650a122edf7cb8a5f7e868",
+    "Marketing/Footage/TE-collapse/sequence-collapse-02/view.mp4": "9e2945f0c11e8c95f821365d26b5a5d2db1e77f29036b28a486ecf22ca199d20",
+    "Marketing/Footage/TE-pivot/sequence-pivot-01/field-trim.wav": "b9b486a0a427299b34bd72192674bcea06235dca7de51d090f803087dd88d947",
+    "Marketing/Footage/TE-pivot/sequence-pivot-01/view.mp4": "be0f5377a366366075f8fd02a5e16195f55b0dc0440f5f612890d849589a5a6f",
+    "Marketing/Footage/TE-timber/sequence-timber-04/field-trim.wav": "28bd4ec01d0f373cd90c209d801abeee608fa4d99877f993bf95a0de7add453c",
+    "Marketing/Footage/TE-timber/sequence-timber-04/view.mp4": "60db3038d0d1e1efbbf46fa969e5b6cf58f3d9698a8be5828490cb4952c17824",
+    "Marketing/Output/CinematicProduction/title.mp4": "2e01c9e74f2a8cfa7eb56bcb61ef852be7c682175ad30e80763678107fb50a14",
+    "Marketing/RealPlayerGameplay.mp4": "813d0fe02dbebbcc185f01cbcbd041bec7eba41aeafda038dd68c3b3c51a2f70",
+    "SOURCE_A": "9c65c8ece45fd2f58d0c569c9591f8c3c65200d62be477ed973b649b7b1b3c18"
+  },
+  "sourceA": {
+    "bytes": 27377580,
+    "frames": 2720,
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "durationSeconds": 113.333333,
+    "colorTags": "unspecified",
+    "audio": "AAC stereo 44100 Hz"
+  },
+  "polishedSHA256": "6fc613798e201f7a13e52de698a473f495eeefee77a93142bd2fa9bb616d81f9",
+  "timelineSHA256": "9c4bffd542e4cb83b2ab2aeb143dd4c0cb72e84a0123163353e3c670b33b6c26",
+  "sourceAudioAlignment": [
+    {
+      "masterSeconds": 52.4,
+      "sourceSeconds": 4.044833333333333,
+      "lagMs": 0.0,
+      "correlation": 0.6137
+    },
+    {
+      "masterSeconds": 54.9,
+      "sourceSeconds": 6.544833333333333,
+      "lagMs": 0.0,
+      "correlation": 0.6683
+    },
+    {
+      "masterSeconds": 69.05000000000001,
+      "sourceSeconds": 2.6792708333333333,
+      "lagMs": 0.0,
+      "correlation": 0.796
+    },
+    {
+      "masterSeconds": 74.01666666666667,
+      "sourceSeconds": 4.219270833333333,
+      "lagMs": 0.0,
+      "correlation": 0.8259
+    }
+  ],
+  "sourcePictureAndCadenceChecks": [
+    {
+      "shot": "Original game landing",
+      "frames": 60,
+      "maxFrameLumaMAE": 0.337
+    },
+    {
+      "shot": "Rocky summit",
+      "frames": 60,
+      "maxFrameLumaMAE": 0.358
+    },
+    {
+      "shot": "River through the valley",
+      "frames": 60,
+      "maxFrameLumaMAE": 0.361
+    },
+    {
+      "shot": "Fortress approach",
+      "frames": 75,
+      "maxFrameLumaMAE": 0.41
+    },
+    {
+      "shot": "Two players / baked vertical split",
+      "frames": 105,
+      "maxFrameLumaMAE": 0.349
+    },
+    {
+      "shot": "Paddle together on one raft",
+      "frames": 180,
+      "maxFrameLumaMAE": 0.359
+    },
+    {
+      "shot": "Approach receiver and step on sigils",
+      "frames": 195,
+      "maxFrameLumaMAE": 0.416
+    },
+    {
+      "shot": "Underground switch and lava crossing",
+      "frames": 150,
+      "maxFrameLumaMAE": 0.46
+    },
+    {
+      "shot": "Tableau of both players at altar",
+      "frames": 48,
+      "maxFrameLumaMAE": 0.335
+    },
+    {
+      "shot": "Continuous joint seal, pickup and return",
+      "frames": 225,
+      "maxFrameLumaMAE": 0.65
+    },
+    {
+      "shot": "Trap corridor / yellow cape",
+      "frames": 135,
+      "maxFrameLumaMAE": 0.392
+    },
+    {
+      "shot": "Bridge run / teammate example",
+      "frames": 105,
+      "maxFrameLumaMAE": 0.363
+    },
+    {
+      "shot": "Mountain launch / teammate example",
+      "frames": 105,
+      "maxFrameLumaMAE": 0.346
+    },
+    {
+      "shot": "Original end card",
+      "frames": 117,
+      "maxFrameLumaMAE": 0.354
+    }
+  ],
+  "glyphs": "All headline and Korean copy passed installed font glyph check",
+  "review": "Sampled decoded picture; continuous human viewing/listening, creative approval and submission rights pending."
+}
