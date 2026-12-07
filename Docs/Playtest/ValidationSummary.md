@@ -1353,3 +1353,16 @@ Build hashes, native foreground observations and the post-push capture receipt a
 기준 `b15bbad`. Windows에서 AD-02 MP4와 사람 원본의 SHA-256을 기존 기록과 대조했다. 이전 편집 타임라인·Contact Sheet와 원본 표본을 검토했다. 새 [스토리보드](../Presentation/AdvertisementStoryboard.md)의 23개 쇼트는 빈틈이나 중복 없이 0–110초(30fps, 3,300프레임)를 덮는다. 영상 파일 12개의 위치, 재생 창 길이·범위, 관찰·Driver 동시음 경로와 후보 음악 3개의 권리표 해시를 확인했다.
 
 Windows FFmpeg와 Pillow로 실제 소스에서 여섯 장을 합성해 1920×1080 JPEG 디코드를 검사했다. 비교 판면의 31:07 빨강과 31:15 파랑, 같은 시각의 뗏목 분할, 실제 복로 HUD와 광고 활자의 분리를 보드에서 확인했다. 로컬 `Presentation/Working/AdvertisementReset/Advertisement-StyleBoard.jpg`는 2320×2110, SHA-256 `a61381068e95c230738abf0c3edadb1d2eecb5444477deade90451327fef8cb6`. 이미지와 조사 표본은 Git 무시, [재현 도구](../../Tools/Presentation/Build-AdvertisementStyleFrames.py)와 문서는 추적 대상이다. 신규 게임 캡처·빌드·광고 마스터 제작은 범위 밖이다. 음악의 실제 컷 적합성, 첫 관객의 이해와 창작 채택은 사용자 시사 대기다.
+
+## V3-PRESENTATION-AD-RESET-02A · 10초 모션 시사본 두 편
+
+기준 `5ad507fab364f2fbaa7b0d675cb159482e4f7e08`. Windows에서 프로젝트 루트의 `python Tools/Presentation/Render-AdvertisementMotionTests.py` 다음 `python Tools/Presentation/Validate-AdvertisementMotionTests.py`를 실행한다. 기존 로컬 원본, FFmpeg/ffprobe, Pillow, NumPy, SciPy, Impact와 프로젝트 Noto Sans KR을 사용한다. MP4 두 편과 16개 출력 프레임의 Contact Sheet는 로컬 `Presentation/Working/AdvertisementReset/MotionTests/`에 둔다. 편집·음향 소스와 해시, 출력 측정치는 같은 폴더의 [Bindings](../../Presentation/Working/AdvertisementReset/MotionTests/Advertisement-MotionTests-Bindings.json)와 [Validation](../../Presentation/Working/AdvertisementReset/MotionTests/Advertisement-MotionTests-Validation.json)을 추적한다.
+
+| 검토본 | 실제 그림과 음향 | 디코드 결과 |
+| --- | --- | --- |
+| Opening | 2.5초씩 독립 관찰 timber-04의 공동 운반 → 기존 Blender title의 보석 단독 인서트 → strike-01의 타격과 드롭 → raft-01의 공동 뗏목 위 게임명. 세 관찰 컷은 각각의 field-trim.wav를 쓴다. SunsetWalk 5.32초에서 열고 타격에서 반주를 낮춘다. 20ms 단위 RMS 상승으로 찾은 원곡 12.82초 악센트가 게임명 첫 프레임에 온다. | −17.35 LUFS-I, −1.43 dBTP. SHA-256 `5cdf09c9d63415b5aea50528b766c086817196300fdb1ee622dc1c670ba9b35f` |
+| TurningPoint | 같은 Relay Driver 시점 SH20, SH22 바인딩. 두 봉인 참여 HUD → 획득 전 실제 제단의 보석을 75프레임 정지 확대 → 해제 배너와 E 상호작용 → A 소유와 복로 배너. 0.88초부터 쓴 SunsetWalk는 해제 전에 사라진다. 같은 테이크의 field.wav에 기록된 봉인·획득음을 열고, 픽업 직후 마스터 230프레임에서 DeterminedPursuit 원곡 10.90초의 파형 상승으로 진입한다. | −17.29 LUFS-I, −5.07 dBTP. SHA-256 `f46356a8c24ca044458ad259964d6d6f7c9ef5a15ad078e84e08fb652206aec0` |
+
+각 10.000초, 1920×1080, 30fps CFR, 300프레임, H.264 yuv420p limited SDR BT.709, AAC 스테레오 48kHz. 전체 A/V 디코드 오류 및 검정 프레임 0, 채널당 디코드 PCM 480,000샘플. 모든 영상 프레임 PTS 및 오디오 패킷 연속성 검사 통과. 첫 믹스의 타격 상관계수 0.267을 확인해 반주를 낮췄다. 최종 타격·봉인·획득 파형 시차 모두 0ms(12kHz 상관 비교), 각각 r=0.7119, 0.9999, 0.9999. 완성본의 사건 화면 4개와 대응 원본의 8비트 휘도 평균 절대차 최대 0.239.
+
+AD-02의 시간 역행과 녹화 위 자막을 대신해 첫 화면부터 두 사람이 든 목재, 같은 보석을 떨어뜨리는 타격, 한 배에 탄 두 사람의 게임명으로 약속을 만든다. 시네마틱 보석과 서로 다른 관찰 테이크는 독립 컷이다. 전환부에서는 화면 아래에서 만난 적·청 선이 COMPETE에서 갈라진다. 영문·한글 활자와 실제 복로 배너를 1080p 및 448px 너비 표본에서 확인했다. 축소하면 E 안내와 참여 수치는 작고 제단의 기존 SEAL A/B 글자가 인물과 겹친다. 보석 정지 확대의 2.5초가 길게 느껴지는지, 소리를 들으며 처음 보는 사람이 경쟁 전환을 짚는지는 사용자 연속 시청·청취 대기다. 사람 경기의 혼합음은 사용하지 않았다. 시사본의 기술 검증을 마쳤으며 전체 110초 제작과 창작 채택은 사용자 검토 이후다. 게임 화면 변경, 새 촬영·빌드 및 공식 맵 캡처 게시 대상은 없다.

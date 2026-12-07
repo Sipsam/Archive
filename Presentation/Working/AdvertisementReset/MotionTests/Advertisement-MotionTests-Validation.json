@@ -1,0 +1,97 @@
+{
+  "Opening": {
+    "sha256": "5cdf09c9d63415b5aea50528b766c086817196300fdb1ee622dc1c670ba9b35f",
+    "durationSeconds": 10,
+    "video": {
+      "codec_name": "h264",
+      "width": 1920,
+      "height": 1080,
+      "color_space": "bt709",
+      "pix_fmt": "yuv420p",
+      "color_transfer": "bt709",
+      "color_primaries": "bt709",
+      "color_range": "tv",
+      "r_frame_rate": "30/1",
+      "avg_frame_rate": "30/1"
+    },
+    "frames": 300,
+    "audio": "AAC stereo 48 kHz",
+    "decodedSamplesPerChannel": 480000,
+    "blackFrames": 0,
+    "pts": "all CFR frames and contiguous audio packets verified",
+    "decodeErrors": 0,
+    "audioEventChecks": [
+      {
+        "masterSeconds": 5.5,
+        "sourceSeconds": 0.5,
+        "lagMs": 0.0,
+        "correlation": 0.7119
+      }
+    ],
+    "pictureEventChecks": [
+      {
+        "masterFrame": 168,
+        "sourceSeconds": 0.6,
+        "lumaMAE": 0.206
+      }
+    ],
+    "lufs": -17.35,
+    "truePeak": -1.43
+  },
+  "TurningPoint": {
+    "sha256": "f46356a8c24ca044458ad259964d6d6f7c9ef5a15ad078e84e08fb652206aec0",
+    "durationSeconds": 10,
+    "video": {
+      "codec_name": "h264",
+      "width": 1920,
+      "height": 1080,
+      "color_space": "bt709",
+      "pix_fmt": "yuv420p",
+      "color_transfer": "bt709",
+      "color_primaries": "bt709",
+      "color_range": "tv",
+      "r_frame_rate": "30/1",
+      "avg_frame_rate": "30/1"
+    },
+    "frames": 300,
+    "audio": "AAC stereo 48 kHz",
+    "decodedSamplesPerChannel": 480000,
+    "blackFrames": 0,
+    "pts": "all CFR frames and contiguous audio packets verified",
+    "decodeErrors": 0,
+    "audioEventChecks": [
+      {
+        "masterSeconds": 4.966666666666667,
+        "sourceSeconds": 4.044833333333333,
+        "lagMs": 0.0,
+        "correlation": 0.9999
+      },
+      {
+        "masterSeconds": 7.466666666666667,
+        "sourceSeconds": 6.544833333333333,
+        "lagMs": 0.0,
+        "correlation": 0.9999
+      }
+    ],
+    "pictureEventChecks": [
+      {
+        "masterFrame": 150,
+        "sourceSeconds": 3.6,
+        "lumaMAE": 0.18
+      },
+      {
+        "masterFrame": 224,
+        "sourceSeconds": 6.068,
+        "lumaMAE": 0.239
+      },
+      {
+        "masterFrame": 230,
+        "sourceSeconds": 6.268,
+        "lumaMAE": 0.22
+      }
+    ],
+    "lufs": -17.29,
+    "truePeak": -5.07
+  },
+  "humanContinuousPlaybackAndListening": "pending"
+}

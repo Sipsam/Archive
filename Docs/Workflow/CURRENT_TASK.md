@@ -1,6 +1,6 @@
-# Twin Edge V3-PRESENTATION-AD-RESET-01
+# Twin Edge V3-PRESENTATION-AD-RESET-02A
 
-**Standard | READY_TO_COMMIT**. Base and fetched main `b15bbad842e5949c66b9dd2fe4f88531a5a8f7a7`. The [direction](../Presentation/AdvertisementCreativeDirection.md), [23-shot storyboard](../Presentation/AdvertisementStoryboard.md) and still builder cover the requested design phase. Six 1080p stills and the board are local under ignored `Presentation/Working/AdvertisementReset/`. Source windows, master continuity, image dimensions and document paths checked. [Evidence and limits](../Playtest/ValidationSummary.md#v3-presentation-ad-reset-01). Commit scoped docs and builder, push and verify main. Full production awaits the user's board and storyboard review. Preserve the unrelated PDF and replay log.
+**Standard | READY_TO_COMMIT**. Base and fetched main `5ad507fab364f2fbaa7b0d675cb159482e4f7e08`. Two separate 300-frame private review reels passed full A/V decode, PTS, sample count, event alignment and visual sample checks. [Source and validation](../Playtest/ValidationSummary.md). The two MP4s and contact sheet stay local under ignored `Presentation/Working/AdvertisementReset/MotionTests/`. Track its Bindings and Validation JSON alongside the two presentation scripts and shared records. Preserve unrelated untracked PDF and replay log. Commit scoped files, push and verify live main. No new game capture or public media publication. User playback and listening gate creative adoption and the 110-second production.
 
 ## State and handoff
 
