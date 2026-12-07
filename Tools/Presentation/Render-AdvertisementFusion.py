@@ -77,7 +77,9 @@ def picture(s, index, teammate, preview):
     elif s["headline"]:
         inputs += ["-i", overlay(s, index)]
         graph += "[base];[1:v]scale=out_color_matrix=bt709,format=yuva420p[type];[base][type]overlay=0:952"
-        if kind == "REAL_PLAYER":
+        if s.get("footerFrames"):
+            graph += f":enable='lt(n,{int(s['footerFrames'])})'"
+        elif kind == "REAL_PLAYER":
             graph += ":enable='lt(t,2.8)'"
     if preview:
         graph += ",scale=768:432"

@@ -1,6 +1,6 @@
-# Twin Edge V3-PRESENTATION-AD-FUSION-01
+# Twin Edge V3-PRESENTATION-AD-FUSION-01 · opening and banner revision
 
-**Complex | READY_TO_COMMIT**. Base and verified live main `629bbbdc19a37423d53d7c8b3cd675cb6ffc8186`. Verified both local media inputs, reassembled from the frame EDL, reviewed the full assembly preview in samples and the finished shot sheet. The final audio is trimmed to the picture and ducks under the PvP PCM. The mux normalizes BT.709 signaling. Decoded checks passed. Commit scoped tools, timeline, measurements and shared notes, push and verify live main. Keep the private MP4 and JPG local. Preserve unrelated untracked PDF and replay log. User viewing, listening and rights review remain open. [Evidence](../Playtest/ValidationSummary.md#v3-presentation-ad-fusion-01)
+**Standard | READY_TO_COMMIT**. Verified live main and base `4d3ee87`. Previous cut and review artifacts retained privately under Presentation/Working/AdvertisementFusion/4d3ee87. Removed the 12–15 s pole insert and its field recording, extended the original title to 5 s, and placed timed Polished-style explanatory banners. The opening, old cut position, footer boundaries and victory HUD passed sampled inspection. Full decode, frame clock, audio sync and loudness passed. Commit the scoped edit and shared results, push and verify remote main. The MP4 and contact sheet remain private pending user review. [Evidence](../Playtest/ValidationSummary.md#v3-presentation-ad-fusion-01) Preserve unrelated untracked PDF and replay log.
 
 ## State and handoff
 

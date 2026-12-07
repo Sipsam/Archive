@@ -1,7 +1,7 @@
 {
   "file": "Presentation/Output/TwinEdge-GameplayAdvertisement-Fusion-1080p.mp4",
-  "bytes": 94165314,
-  "sha256": "df92e7bae5d26cd5c6a0ed6056a06790cfeebc38f6a3aac4ea105a6f6c4d3f61",
+  "bytes": 93692147,
+  "sha256": "6c8b82b24a00553b0337a5ef159f1770b643c6a8e962ff3636cfa4b16d8a9806",
   "durationSeconds": 116.8,
   "frames": 3504,
   "video": {
@@ -38,8 +38,6 @@
     "Marketing/Footage/SH34/adaptive-pvp-throw-0119/field.wav": "8418d1dd55c77fb607c4ec054ccd2eb12a927c9fb0e9556e4e1e3f5112609ad0",
     "Marketing/Footage/TE-collapse/sequence-collapse-02/field-trim.wav": "603c5e82dc4ee2fe90d0f3e0c203c90fa162b8ca66650a122edf7cb8a5f7e868",
     "Marketing/Footage/TE-collapse/sequence-collapse-02/view.mp4": "9e2945f0c11e8c95f821365d26b5a5d2db1e77f29036b28a486ecf22ca199d20",
-    "Marketing/Footage/TE-pivot/sequence-pivot-01/field-trim.wav": "b9b486a0a427299b34bd72192674bcea06235dca7de51d090f803087dd88d947",
-    "Marketing/Footage/TE-pivot/sequence-pivot-01/view.mp4": "be0f5377a366366075f8fd02a5e16195f55b0dc0440f5f612890d849589a5a6f",
     "Marketing/Footage/TE-timber/sequence-timber-04/field-trim.wav": "28bd4ec01d0f373cd90c209d801abeee608fa4d99877f993bf95a0de7add453c",
     "Marketing/Footage/TE-timber/sequence-timber-04/view.mp4": "60db3038d0d1e1efbbf46fa969e5b6cf58f3d9698a8be5828490cb4952c17824",
     "Marketing/Output/CinematicProduction/title.mp4": "2e01c9e74f2a8cfa7eb56bcb61ef852be7c682175ad30e80763678107fb50a14",
@@ -57,7 +55,7 @@
     "audio": "AAC stereo 44100 Hz"
   },
   "polishedSHA256": "6fc613798e201f7a13e52de698a473f495eeefee77a93142bd2fa9bb616d81f9",
-  "timelineSHA256": "9c4bffd542e4cb83b2ab2aeb143dd4c0cb72e84a0123163353e3c670b33b6c26",
+  "timelineSHA256": "9da88be57f8e516602c79da9a40958d73c4ef5c1131086a79e69e76bc52fe18d",
   "sourceAudioAlignment": [
     {
       "masterSeconds": 52.4,
@@ -75,7 +73,7 @@
       "masterSeconds": 69.05000000000001,
       "sourceSeconds": 2.6792708333333333,
       "lagMs": 0.0,
-      "correlation": 0.796
+      "correlation": 0.7962
     },
     {
       "masterSeconds": 74.01666666666667,
@@ -87,8 +85,8 @@
   "sourcePictureAndCadenceChecks": [
     {
       "shot": "Original game landing",
-      "frames": 60,
-      "maxFrameLumaMAE": 0.337
+      "frames": 150,
+      "maxFrameLumaMAE": 0.471
     },
     {
       "shot": "Rocky summit",
@@ -133,12 +131,12 @@
     {
       "shot": "Continuous joint seal, pickup and return",
       "frames": 225,
-      "maxFrameLumaMAE": 0.65
+      "maxFrameLumaMAE": 0.649
     },
     {
       "shot": "Trap corridor / yellow cape",
       "frames": 135,
-      "maxFrameLumaMAE": 0.392
+      "maxFrameLumaMAE": 0.39
     },
     {
       "shot": "Bridge run / teammate example",
