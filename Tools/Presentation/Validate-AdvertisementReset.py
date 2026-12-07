@@ -1,5 +1,6 @@
 """Check the final encoded program and export private review materials."""
 
+import argparse
 import json
 import runpy
 from fractions import Fraction
@@ -63,7 +64,106 @@ def compare():
     sheet.save(out / (prefix + "BannerComparison.jpg"), quality=95, subsampling=0)
 
 
-def picture_sync():
+def compare_polished():
+    rows = [
+        ("Human gameplay", 18),
+        ("Player aliases", 84.9),
+        ("Castle room", 28),
+        ("Castle receiver", 30.5),
+        ("Seal / return", 46),
+        ("Individual rafts", 52),
+        ("Ownership before and after", 88),
+        ("Match result", 100),
+    ]
+    sheet = Image.new("RGB", (1920, 580 * len(rows)), edit["ink"])
+    draw = ImageDraw.Draw(sheet)
+    for row, (caption, seconds) in enumerate(rows):
+        for col, (name, path) in enumerate(
+            [("02B", edit["reset_master"]), ("02C", master)]
+        ):
+            y = row * 580
+            pic = style["frame"](path, seconds)
+            if caption == "Player aliases":
+                pic = pic.crop((600, 238, 1400, 688))
+            sheet.paste(
+                pic.resize((960, 540), Image.Resampling.LANCZOS), (col * 960, y)
+            )
+            draw.text(
+                (col * 960 + 16, y + 549),
+                f"{name}     {seconds:.1f} s     {caption}",
+                fill=edit["light"],
+                font_size=20,
+            )
+    sheet.save(out / (prefix + "Comparison.jpg"), quality=95, subsampling=0)
+
+
+def check_restored_names():
+    def luma(path, time, filters):
+        raw = old["ff"](
+            [
+                "-ss",
+                time,
+                "-i",
+                path,
+                "-an",
+                "-vf",
+                filters + ",extractplanes=y",
+                "-frames:v",
+                1,
+                "-f",
+                "rawvideo",
+                "-",
+            ]
+        )
+        return np.frombuffer(raw, np.uint8).astype(float)
+
+    measurements = []
+    for name, time, source_time, region in [
+        ("floating alias", 84.9, 1874.9, "crop=78:32:926:402"),
+        ("victory name", 100, 3610, "crop=140:60:888:288"),
+    ]:
+        placement = edit["human_grade"] + ",crop=1920:990:0:30,pad=1920:1080:0:44,"
+        ref = luma(edit["human"], source_time, placement + region)
+        before, after = [
+            float(np.abs(luma(path, time, region) - ref).mean())
+            for path in (edit["reset_master"], master)
+        ]
+        assert after < 4 and after < before / 2, (name, before, after)
+        measurements.append(
+            dict(
+                region=name,
+                masterSeconds=time,
+                sourceSeconds=source_time,
+                resetLumaMAE=round(before, 3),
+                polishedLumaMAE=round(after, 3),
+            )
+        )
+    return measurements
+
+
+def audio_hash(path):
+    return (
+        old["ff"](
+            [
+                "-i",
+                path,
+                "-map",
+                "0:a",
+                "-c",
+                "copy",
+                "-f",
+                "streamhash",
+                "-hash",
+                "sha256",
+                "-",
+            ]
+        )
+        .decode()
+        .strip()
+    )
+
+
+def picture_sync(polished):
     results = []
     for dst, src, t, spatial, window in [
         (
@@ -78,8 +178,13 @@ def picture_sync():
                 1140 + n,
                 old["SEAL"],
                 t,
-                edit["transfer"] + ",crop=1600:878:0:0,scale=-2:952",
-                "crop=1734:952:92:0",
+                edit["transfer"]
+                + (
+                    ",scale=1920:1080"
+                    if polished
+                    else ",crop=1600:878:0:0,scale=-2:952"
+                ),
+                "null" if polished else "crop=1734:952:92:0",
             )
             for n, t in [(150, 3.600), (224, 6.068), (230, 6.268)]
         ],
@@ -128,7 +233,7 @@ def inputs():
     return expected
 
 
-def validate():
+def validate(polished=False):
     v, a = probe(master, "-show_streams")["streams"]
     expected = dict(
         codec_name="h264",
@@ -182,6 +287,7 @@ def validate():
             s[key]: list(face.getbbox(s[key], anchor="lt"))
             for s in edit["shots"]
             if s["layout"] in ("footer", "altar", "brand", "split")
+            and not (polished and s["layout"] == "altar")
         }
     samples_text = {
         "HEAD": " ".join(s["head"] for s in edit["shots"])
@@ -209,16 +315,44 @@ def validate():
         audioPTS="contiguous",
         **levels,
         sourceAudioAlignment=anchors,
-        sourcePictureAlignment=picture_sync(),
+        sourcePictureAlignment=picture_sync(polished),
         sourcesSHA256=inputs(),
         footerInkBounds=box,
-        privacy="Human mix muted. Title bar removed. Per-frame alias detection, blur, fixed result mask. Sampled visual review.",
+        privacy=(
+            "Original game aliases and result. Window title removed. Human mix muted."
+            if polished
+            else "Human mix muted. Title bar removed. Per-frame alias detection, blur, fixed result mask. Sampled visual review."
+        ),
         pending="Continuous human playback, listening and participant/asset permissions for submission or publication.",
     )
 
 
 if __name__ == "__main__":
-    result = validate()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--polished", action="store_true")
+    polished = parser.parse_args().polished
+    if polished:
+        master = edit["select_polished"]()
+        prefix = "AdvertisementPolished-"
+    result = validate(polished)
+    if polished:
+        donor = edit["reset_master"]
+        digest = audio_hash(master)
+        assert digest == audio_hash(donor)
+        result.update(
+            resetSHA256=common["sha"](donor),
+            copiedAAC=digest,
+            humanGrade=edit["human_grade"],
+            restoredNameChecks=check_restored_names(),
+            castle="Room lead at 27.5s, original A approval and B receipt PTS; full source frames",
+            altar="Full native field of view without editorial footer",
+            split="Two uniform views of the same source frame at 1811s, 8px gutter",
+            ownership="Separate stills at 1867s and 1875s labelled before and after",
+            victory="Original human match ending at displayed match time 01:02:31",
+        )
     contact_sheet()
-    compare()
+    if polished:
+        compare_polished()
+    else:
+        compare()
     old["write_json"](out / (prefix + "Validation.json"), result)

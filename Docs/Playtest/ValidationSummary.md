@@ -1374,3 +1374,12 @@ AD-02의 시간 역행과 녹화 위 자막을 대신해 첫 화면부터 두 �
 로컬 검토본은 Presentation/Output/TwinEdge-GameplayAdvertisement-Reset-1080p.mp4, 91,021,472바이트, SHA-256 0e02ec179fe7df152fafccad20de51f10efb6dbc1ef6195793abc39bdbddb60c. 같은 폴더의 AdvertisementReset-ContactSheet.jpg와 AdvertisementReset-BannerComparison.jpg는 디코드 표본이다. MP4·JPG는 로컬 보관하며 CSV·JSON을 공유한다. 이전 224px 판면과 새 128px 판면을 동일 사건에서 대조했다. 첫 카피 실제 잉크 높이는 영문 117→62px, 한글 49→35px. 복로 시작, 실제 드롭·탈취, 재획득, 승리와 경기 시간을 표본으로 확인했다. 작은 화면에서는 제단의 기존 월드 글자와 작은 E 안내가 경쟁한다. 영문·한글 글리프 검사 및 축소 표본 검토 완료.
 
 사람 원본의 제목 표시줄을 잘라내고 플레이어 별칭을 프레임별로 탐지해 흐림 처리했으며 결과창 이름을 가렸다. 혼합 트랙의 음성 내용·권리 분리 확인이 없어 전부 뮤트했다. 프레임 표본과 수치 검증 후 전체 상영·청취와 창작 판단은 사용자 검토 대기다. 수업 제출·외부 이용 전 두 참여자 및 팀 자산·서체의 이용 범위 확인이 남는다. 게임 변경·신규 촬영·배포본 교체·공식 캡처 게시 없음.
+
+## V3-PRESENTATION-AD-RESET-02C · 광고 시각 마감
+
+기준 f1d8e3a. 02B 마스터의 SHA-256과 원본 입력을 확인하고 Windows에서 23개 보드 구간을 원본 영상으로 재조립했다. 검토용 MP4는 `Presentation/Output/TwinEdge-GameplayAdvertisement-Polished-1080p.mp4`, 96,660,878바이트, SHA-256 `6fc613798e201f7a13e52de698a473f495eeefee77a93142bd2fa9bb616d81f9`다. 같은 폴더의 AdvertisementPolished-ContactSheet.jpg와 AdvertisementPolished-Comparison.jpg는 디코드한 프레임이다. MP4와 JPG는 로컬 보관하고 [검증 JSON](../../Presentation/Output/AdvertisementPolished-Validation.json)과 [재현 명령](../Presentation/AdvertisementCreativeDirection.md)은 추적한다.
+
+- 전체 디코드 결과 110.000초, 1920×1080 H.264 High, 30fps CFR, 3,300프레임, yuv420p limited SDR BT.709. 오류·검정 프레임 0. 영상 PTS와 오디오 패킷 연속성 확인. 48kHz AAC 스테레오, 채널당 5,280,000샘플, −16.57 LUFS-I, −2.13 dBTP. 02B AAC 스트림 복사 및 페이로드 해시 일치. 타격·봉인 해제·최초 획득음 모두 원본 PCM 시차 0ms. 네 사건 표본의 원본 대비 휘도 MAE 최대 0.238.
+- 이름 가림을 거치지 않은 사람 원본에서 플레이와 승리 UI를 복원했다. 84.9초 캐릭터 이름 영역의 원본 대비 휘도 MAE는 36.787에서 2.906으로, 100초 결과창 이름은 13.829에서 1.329로 줄었다. 결과창에 경기 시간 01:02:31이 보인다. 사람 경기의 감마는 1.035, 채도 배율은 1.0이다. 같은 84.9초 게임 영역의 8비트 휘도 중앙값은 02B 92, 02C 94였다. sRGB Driver 변환은 한 번 적용하고 기존 관찰·Blender 원본은 기존 색 처리를 사용했다.
+- 성채 송신실 1초를 추가하고 A 송신과 B 수신을 같은 사건에서 전체 화면으로 연결했다. B의 640×360 해상도와 원본 카메라 가장자리에서 잘린 월드 안내 글자는 남는다. 제단의 양옆 여백과 하단 광고 판면을 걷어 SEAL A/B와 복로 HUD를 함께 볼 수 있다. 같은 순간의 개인 뗏목 분할선은 24px에서 8px로 줄였다. 보석 비교는 실제 서로 다른 두 시점에 탈취 전후를 표기한다.
+- 전체 컷 표본과 주요 장면의 전후 화면을 검토했다. 기존 원본·마스터·배포본 보존. 게임 소스·렌더링 변경, 새 촬영·빌드와 공식 스크린샷 게시는 해당 없음. 연속 시청과 청취에 따른 창작 승인은 사용자 검토 대기다. 사람 혼합음은 제외했으며 LMS 제출·외부 공개에는 두 참여자와 팀 자산·음악·서체의 이용 범위 확인이 남는다.

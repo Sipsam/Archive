@@ -30,6 +30,10 @@ red, blue, cyan, gold = "#D95757", "#5089D9", "#79CDDF", "#D4B477"
 gem, human, label = (style[k] for k in ("GEM", "HUMAN", "label"))
 obs = old["observation"]
 transfer = "zscale=transferin=iec61966-2-1:transfer=709:primariesin=709:primaries=709:matrixin=709:matrix=709"
+reset_master = master
+polished = False
+# The same grade is applied before any reframing, including the two stills.
+human_grade = "eq=gamma=1.035:saturation=1.0"
 shots = []
 
 
@@ -97,6 +101,60 @@ add(23, gem, 0, 240, "end", "TWIN EDGE", "함께 시작하고, 혼자 승리하�
 assert sum(s["frames"] for s in shots) == 3300
 
 
+def select_polished():
+    global polished, work, master
+    if polished:
+        return master
+    polished = True
+    work = Path("Docs/Development/Advertisement/Polished02C")
+    master = out / "TwinEdge-GameplayAdvertisement-Polished-1080p.mp4"
+    # Use the last second of the silent bridge shot to establish the sender's room.
+    idx = next(i for i, s in enumerate(shots) if s["layout"] == "R13")
+    shots[idx - 1]["frames"] -= 30
+    shots.insert(idx, dict(shots[idx], layout="castle-room", start=4.6, frames=30))
+    for shot in shots:
+        if shot["layout"] == "comparison":
+            shot["ko"] = "보석의 주인이 바뀌는 순간."
+    return master
+
+
+def ownership_plate(im, draw, s):
+    # Both portraits include the original carrier, gem and nearby opponent.
+    draw.rectangle((0, 0, 1919, 1079), fill=ink)
+    label(im, (56, 23), s["head"], 94, light)
+    label(im, (1350, 60), s["ko"], 36, secondary, style["BODY"])
+    for x, left, sec, text, accent in [
+        (0, 505, s["start"], "RED", red),
+        (964, 550, 1875, "BLUE", blue),
+    ]:
+        raw = ff(
+            [
+                "-ss",
+                sec,
+                "-i",
+                human,
+                "-vf",
+                f"{human_grade},crop=956:790:{left}:76,scale=in_color_matrix=bt709,format=rgb24",
+                "-frames:v",
+                1,
+                "-f",
+                "rawvideo",
+                "-",
+            ]
+        )
+        im.paste(Image.frombytes("RGB", (956, 790), raw), (x, 136))
+        draw.rectangle((x, 926, x + 955, 929), fill=accent)
+        label(im, (x + 56, 959), text, 78, light)
+        label(
+            im,
+            (x + 265, 986),
+            "탈취 전" if x == 0 else "탈취 후",
+            36,
+            secondary,
+            style["BODY"],
+        )
+
+
 def cleaned(start):
     return work / f"human-{start}.mp4"
 
@@ -124,6 +182,8 @@ def design(s, index):
         label(im, (52, 454), "GEM", 206, cyan)
         draw.rectangle((56, 754, 148, 757), fill=gold)
         korean(56, 801, ko)
+    elif polished and layout == "comparison":
+        ownership_plate(im, draw, s)
     elif layout == "comparison":
         im = Image.new("RGBA", (1920, 1080), ink)
         draw = ImageDraw.Draw(im)
@@ -156,17 +216,40 @@ def picture(s, i, preview):
     src, t, n, layout = (s[k] for k in ("source", "start", "frames", "layout"))
     inputs = []
     graph = "[0:v]setpts=PTS-STARTPTS,fps=30"
-    if layout in driver:
+    if polished and layout == "castle-room":
+        inputs = ["-ss", t, "-i", src]
+        if driver["R13"]["transfer"] == "iec61966-2-1":
+            graph += "," + transfer
+        graph += ",scale=1920:1080"
+    elif layout in driver:
         d = driver[layout]
         inputs = ["-copyts", "-i", src]
         graph = f"[0:v]trim=start_pts={d['sourcePts'][0]},setpts=PTS-STARTPTS,fps=30"
         if d["transfer"] == "iec61966-2-1":
             graph += "," + transfer
-        graph += ",crop=" + (d["crop"] or "1600:878:0:0")
-        if layout == "R14":
-            graph += ",scale=1160:-2,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x15171c"
+        if polished and layout in ("R13", "R14"):
+            graph += ",scale=1920:1080"
         else:
-            graph += ",scale=1920:-2,pad=1920:1080:0:(oh-ih)/2:color=0x15171c"
+            graph += ",crop=" + (d["crop"] or "1600:878:0:0")
+            if layout == "R14":
+                graph += (
+                    ",scale=1160:-2,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x15171c"
+                )
+            else:
+                graph += ",scale=1920:-2,pad=1920:1080:0:(oh-ih)/2:color=0x15171c"
+    elif polished and src == human:
+        inputs = ["-ss", t, "-i", src]
+        graph += "," + human_grade
+        if layout == "split":
+            # Keep both complete hulls and the edge HUD at a common scale.
+            graph += (
+                ",trim=end_frame=1,tpad=stop_mode=clone:stop_duration=2,"
+                "crop=1920:990:0:30,scale=-2:952,split[a][b];"
+                "[a]crop=788:952:0:0,pad=1920:1080:32:0:color=0x15171c[l];"
+                "[b]crop=iw-788:952:788:0[r];[l][r]overlay=828:0"
+            )
+        else:
+            graph += ",crop=1920:990:0:30,pad=1920:1080:0:44:color=0x15171c"
     elif src == human:
         origin = 1808 if 1808 <= t <= 1813 else 1865 if layout == "comparison" else t
         inputs = ["-ss", t - origin, "-i", cleaned(origin)]
@@ -184,7 +267,9 @@ def picture(s, i, preview):
         inputs = ["-ss", t, "-i", src]
         if src == old["SEAL"]:
             graph += "," + transfer
-        if layout == "altar":
+        if polished and layout == "altar":
+            graph += ",scale=1920:1080"
+        elif layout == "altar":
             graph += ",crop=1600:878:0:0,scale=-2:952,pad=1920:1080:(ow-iw)/2:0:color=0x15171c"
         elif layout == "detail":
             graph += ",crop=350:298:1030:332,scale=-2:1080,pad=1920:1080:640:0"
@@ -194,7 +279,7 @@ def picture(s, i, preview):
             graph += ",tpad=stop_mode=clone:stop_duration=3"
         if layout == "detail":
             graph += ",trim=end_frame=1,tpad=stop_mode=clone:stop_duration=8"
-    art = design(s, i)
+    art = None if polished and layout == "altar" else design(s, i)
     if art:
         inputs += ["-loop", "1", "-framerate", "30", "-i", art]
         graph += "[plate];[1:v]scale=out_color_matrix=bt709,format=yuva420p"
@@ -389,7 +474,7 @@ def assemble(preview):
             "-i",
             listing,
             "-i",
-            work / "audio.m4a",
+            reset_master if polished else work / "audio.m4a",
             "-map",
             "0:v",
             "-map",
@@ -401,7 +486,7 @@ def assemble(preview):
             target,
         ]
     )
-    if not preview:
+    if not preview and not polished:
         with (out / "AdvertisementReset-Timeline.csv").open(
             "w", encoding="utf-8-sig", newline=""
         ) as f:
@@ -440,9 +525,14 @@ def assemble(preview):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group(required=True)
-    for arg in ("prepare", "preview", "final"):
+    for arg in ("prepare", "preview", "final", "polished"):
         mode.add_argument("--" + arg, action="store_true")
     args = parser.parse_args()
+    if args.polished:
+        select_polished()
+        digest = old["common"]["sha"](reset_master)
+        if digest != "0e02ec179fe7df152fafccad20de51f10efb6dbc1ef6195793abc39bdbddb60c":
+            raise ValueError("Unexpected Reset audio donor")
     work.mkdir(parents=True, exist_ok=True)
     if args.prepare:
         from AdvertisementPrivacy import prepare

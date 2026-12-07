@@ -95,6 +95,8 @@ V3-PRESENTATION-AD-01 (`f098396`) indexed the human match. AD-02 (`b15bbad`) del
 
 AD-RESET-01 landed on main at `5ad507f` with the 23-shot board and six style frames. The user authorized AD-RESET-02A for two ten-second excerpts. Both excerpts landed at 4a59595. After reviewing them the user approved full production with a smaller charcoal footer. AD-RESET-02B assembles the private 110-second cut from the original footage. User playback, listening and submission rights remain open. [Motion evidence](../Playtest/ValidationSummary.md)
 
+AD-RESET-02B landed at f1d8e3a. After reviewing the complete cut, the user requested visual polish. AD-RESET-02C retains the soundtrack and six acts for private review. Classroom submission and external release await separate permissions.
+
 Historical local evidence references identify the files used at the time. V3-WORKSPACE-CLEANUP retired the earlier artifacts under the [local retention policy](../../AGENTS.md#evidence-and-assets).
 
 Start the next development task only on user request.

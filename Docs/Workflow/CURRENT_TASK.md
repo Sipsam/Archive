@@ -1,6 +1,6 @@
-# Twin Edge V3-PRESENTATION-AD-RESET-02B
+# Twin Edge V3-PRESENTATION-AD-RESET-02C
 
-**Complex | READY_TO_COMMIT**. Base and fetched main 4a59595d0e048d3e5642ca93def17b077830c698. Private 110-second advertisement, banner comparison, contact sheet, timeline and validation complete. [Measured results and playback limits](../Playtest/ValidationSummary.md#v3-presentation-ad-reset-02b--전체-광고-내부-검토본). Track the production scripts, timeline CSV, validation JSON and shared records. MP4 and JPGs stay local. Preserve the unrelated untracked PDF and replay log. Commit scoped files, push and verify live main. User viewing and listening precede submission or creative sign-off.
+**Standard | READY_TO_COMMIT**. Base and live main f1d8e3a5e2d5c398297338d2b76c43458f57f6a4. Private 110-second Polished MP4 verified against original footage and the retained Reset AAC. Source sync, full decode, restored name regions and review sheets passed. [Measurements and limits](../Playtest/ValidationSummary.md#v3-presentation-ad-reset-02c--광고-시각-마감). Commit scoped production scripts, shared records and validation JSON, push and verify live main. MP4 and both JPGs stay local in Presentation/Output. Preserve unrelated untracked PDF and replay log. User review pending. No official capture, submission or external media publication.
 
 ## State and handoff
 
