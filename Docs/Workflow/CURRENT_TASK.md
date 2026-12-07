@@ -1,6 +1,6 @@
-# Twin Edge V3-PRESENTATION-AD-01
+# Twin Edge V3-PRESENTATION-AD-02
 
-**Complex | READY_TO_COMMIT**. Base `6f385fe56c6a11768981216ddcd9ca07470d9379` matched live main and closed VIDEO-02. Complete human A/V decode, packet cadence and source stability verified. Reviewed full-span visual samples and selected event sequences. Validated 20 local index rows, source bounds, 32 review images and the continuous 107-second paper edit (104 seconds of human play). [Footage and listening limits](../Presentation/RealPlayerFootageAnalysis.md) · [Scenario](../Presentation/GameplayAdvertisementScenario.md). Local source, CSV and review images are ignored. Commit only shared presentation and workflow/validation docs, push and compare full hashes. Human listening, consent and edit approval are pending. No production or publication in this stage. Preserve the unrelated untracked PDF and replay log.
+**Complex | READY_TO_COMMIT**. Base `f098396f639ecab49b8b6f0c7d90a8d523dfc70e`. Verified AD-01 input identity, 12 human selections and 3.8 s card. Preview/cut inspection and full final validation passed after correcting color handling. 108.8 s, 3,264 frames, 13 source sync anchors. [Master, rights and scripts](../Presentation/FinalProjectVideo.md#ad-02-실제-경기-광고) · [Checks](../Playtest/ValidationSummary.md). Source, MP4, contact sheet, timeline and validation JSON are ignored. Commit docs, manifest and production tools, push and verify remote. User screening and each player's footage and voice permissions are pending. Preserve unrelated untracked PDF and replay log.
 
 ## State and handoff
 

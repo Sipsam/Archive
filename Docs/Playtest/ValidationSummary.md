@@ -1341,3 +1341,9 @@ Build hashes, native foreground observations and the post-push capture receipt a
 ## V3-PRESENTATION-AD-01 · 실제 플레이 광고 설계
 
 기준 `6f385fe`. 4,065,640,497바이트 사람 플레이 원본의 전체 영상·오디오 디코드와 115,931개 영상 PTS를 확인했다. S/A 15개 원본 후보 186초. 검토 목록 20행의 ID·소스 범위·길이, 로컬 검토 이미지 32개, 시나리오의 연속 구간·선별 범위·총 107초(실제 플레이 104초)를 검증했다. 음성 내용·반응은 직접 청취 및 동의 대기다. 검증 대상은 원본과 문서이며 최종 광고 재생·게임 빌드·공식 스크린샷 게시는 이번 단계 범위 밖이다. [미디어 정보·근거·한계](../Presentation/RealPlayerFootageAnalysis.md) · [편집 시나리오](../Presentation/GameplayAdvertisementScenario.md)
+
+## V3-PRESENTATION-AD-02 · 단일 경기 광고 마스터
+
+기준 `f098396`. AD-01 원본 해시 일치. Windows 로컬 FFmpeg 9.1에서 완성본 전체 A/V 디코드 통과. 108.8초, 1920×1080, 30fps CFR, 3,264프레임, H.264 High yuv420p limited BT.709, AAC 48kHz 스테레오 채널당 5,222,400샘플. 연속 PTS와 faststart를 확인했다. 예상 밖 검정 프레임 0개. 최초 색 태그 누락 및 소스 휘도 차이를 수정하고 다시 측정했다. 주요 사건 13곳에서 원본과 마스터 대응 화면의 평균 절대 휘도차 최대 0.396(8비트), 오디오 파형 시차 0ms(8kHz 비교), 상관계수 최저 0.9966. 디코드 음량 −16.32 LUFS-I, −1.75 dBTP.
+
+원본에서 우선 검토한 네 구간에 음향 신호가 있다. 로컬 인식기와 모델 조합은 확인되지 않았고 사람 목소리와 사담은 미확인이다. 결과창의 별칭 가림과 실제 경기 시간, 두 선체, 봉인과 소유권 UI를 화면 표본에서 확인했다. 두 사람의 영상·음성 동의, 사용자 전체 시청·청취 및 수업 제출 승인은 대기 중이다. [마스터 식별값과 검토 자료](../Presentation/FinalProjectVideo.md#ad-02-실제-경기-광고)

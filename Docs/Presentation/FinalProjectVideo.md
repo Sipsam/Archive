@@ -1,5 +1,21 @@
 # Twin Edge 최종 프로젝트 게임플레이 영상
 
+## AD-02 실제 경기 광고
+
+로컬 시사용 파일은 `Presentation/Output/TwinEdge-GameplayAdvertisement-1080p.mp4`이다. 108.8초, 130,318,280바이트, SHA-256 `eff9723717b8a1bd21ff5a91a4bda58dbc2682fd12742762b15ab164b6dbb741`. 같은 폴더의 `GameplayAdvertisement-ContactSheet.jpg`, `GameplayAdvertisement-Timeline.csv`, `GameplayAdvertisement-Validation.json`으로 주요 화면, 원본 구간과 실측값을 확인할 수 있다.
+
+원본 해시는 AD-01의 전체 디코드 검증 기록과 일치한다. 소스의 YUV 외관과 1920×1020 픽셀을 유지하며 위아래에 30px를 더했고, 녹화된 창 제목줄을 어두운 색으로 덮었다. 출력은 SDR BT.709다. 108.8초 중 실제 경기 105초, 끝 카드 3.8초다. 승리 후 소리가 카드까지 이어진다. 원음은 스테레오 한 트랙이다. 게임 BGM과 사람 음성의 포함 여부·내용은 미확인이다. 추가 음악은 없고 글꼴은 Noto Sans KR(OFL)이다.
+
+프로젝트 루트에서 Python(Pillow, NumPy, SciPy) 및 PATH의 FFmpeg·ffprobe로 재현한다. 사용자는 카피와 소유권 알림이 수업 환경에서 읽히는지, 실제 두 사람이 함께한 재미가 전해지는지 시사하고, 특히 봉인·용암·탈취·결승 때의 원음을 확인한다. 경기 화면과 별칭 사용, 목소리·사담 사용에 대한 두 사람의 동의 및 기존 팀 자산의 수업 이용 범위가 확인될 때까지 내부 검토용이다. [실제 타임라인](GameplayAdvertisementScenario.md) · [권리 기록](../Marketing/TrailerRights.md)
+
+```powershell
+python Tools/Presentation/Render-GameplayAdvertisement.py --preview
+python Tools/Presentation/Render-GameplayAdvertisement.py
+python Tools/Presentation/Validate-GameplayAdvertisement.py
+```
+
+## 기존 과제 영상
+
 대학교 「게임 개발 이론 및 실제」 최종 과제는 1분 30초~2분 안에 게임의 재미를 보여주는 영상 한 편이다. 두 사람이 한 보석을 향해 함께 가고, 돌아올 때에는 그 보석을 서로 빼앗을 수 있다는 규칙을 한국어 자막과 실제 플레이로 설명한다.
 
 [제출용 MP4](../../Presentation/Output/TwinEdge-FinalProject-Gameplay-1080p.mp4) · [장면표](../../Presentation/Output/FinalProjectVideo-ContactSheet.jpg) · [로컬 검증 결과](../../Presentation/Output/FinalProjectVideo-Validation.json)
