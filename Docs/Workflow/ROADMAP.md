@@ -91,7 +91,7 @@ V3-PRESENTATION-VIDEO-01 delivered a separate 110-second gameplay presentation. 
 
 V3-PRESENTATION-VIDEO-02 (`6f385fe`, verified on main) produced a separate 110-second R1 from verified Relay footage. First pickup is at 51.50 s. The bridge return and original seven-second ownership reversal are distinct matches. Original submission retained for comparison. [R1 delivery and validation](../Presentation/FinalProjectVideo.md#r1-수업-발표용-비교본)
 
-V3-PRESENTATION-AD-01 (`f098396`) indexed the human match. AD-02 produced a 108.8-second internal review advertisement including the continuous ownership reversal and actual red-cape victory. User viewing, listening and both participants' permissions precede any submission. [Source and highlight index](../Presentation/RealPlayerFootageAnalysis.md) · [Final edit](../Presentation/GameplayAdvertisementScenario.md)
+V3-PRESENTATION-AD-01 (`f098396`) indexed the human match. AD-02 (`b15bbad`) delivered a technically verified 108.8-second review cut. The user rejected its creative direction. AD-RESET-01 returns the advertisement to storyboard and still review. Both participants' permissions precede submission. [Source and highlight index](../Presentation/RealPlayerFootageAnalysis.md) · [New direction](../Presentation/AdvertisementCreativeDirection.md)
 
 Historical local evidence references identify the files used at the time. V3-WORKSPACE-CLEANUP retired the earlier artifacts under the [local retention policy](../../AGENTS.md#evidence-and-assets).
 

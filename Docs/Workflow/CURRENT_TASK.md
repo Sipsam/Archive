@@ -1,6 +1,6 @@
-# Twin Edge V3-PRESENTATION-AD-02
+# Twin Edge V3-PRESENTATION-AD-RESET-01
 
-**Complex | READY_TO_COMMIT**. Base `f098396f639ecab49b8b6f0c7d90a8d523dfc70e`. Verified AD-01 input identity, 12 human selections and 3.8 s card. Preview/cut inspection and full final validation passed after correcting color handling. 108.8 s, 3,264 frames, 13 source sync anchors. [Master, rights and scripts](../Presentation/FinalProjectVideo.md#ad-02-실제-경기-광고) · [Checks](../Playtest/ValidationSummary.md). Source, MP4, contact sheet, timeline and validation JSON are ignored. Commit docs, manifest and production tools, push and verify remote. User screening and each player's footage and voice permissions are pending. Preserve unrelated untracked PDF and replay log.
+**Standard | READY_TO_COMMIT**. Base and fetched main `b15bbad842e5949c66b9dd2fe4f88531a5a8f7a7`. The [direction](../Presentation/AdvertisementCreativeDirection.md), [23-shot storyboard](../Presentation/AdvertisementStoryboard.md) and still builder cover the requested design phase. Six 1080p stills and the board are local under ignored `Presentation/Working/AdvertisementReset/`. Source windows, master continuity, image dimensions and document paths checked. [Evidence and limits](../Playtest/ValidationSummary.md#v3-presentation-ad-reset-01). Commit scoped docs and builder, push and verify main. Full production awaits the user's board and storyboard review. Preserve the unrelated PDF and replay log.
 
 ## State and handoff
 

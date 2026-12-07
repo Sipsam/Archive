@@ -1347,3 +1347,9 @@ Build hashes, native foreground observations and the post-push capture receipt a
 기준 `f098396`. AD-01 원본 해시 일치. Windows 로컬 FFmpeg 9.1에서 완성본 전체 A/V 디코드 통과. 108.8초, 1920×1080, 30fps CFR, 3,264프레임, H.264 High yuv420p limited BT.709, AAC 48kHz 스테레오 채널당 5,222,400샘플. 연속 PTS와 faststart를 확인했다. 예상 밖 검정 프레임 0개. 최초 색 태그 누락 및 소스 휘도 차이를 수정하고 다시 측정했다. 주요 사건 13곳에서 원본과 마스터 대응 화면의 평균 절대 휘도차 최대 0.396(8비트), 오디오 파형 시차 0ms(8kHz 비교), 상관계수 최저 0.9966. 디코드 음량 −16.32 LUFS-I, −1.75 dBTP.
 
 원본에서 우선 검토한 네 구간에 음향 신호가 있다. 로컬 인식기와 모델 조합은 확인되지 않았고 사람 목소리와 사담은 미확인이다. 결과창의 별칭 가림과 실제 경기 시간, 두 선체, 봉인과 소유권 UI를 화면 표본에서 확인했다. 두 사람의 영상·음성 동의, 사용자 전체 시청·청취 및 수업 제출 승인은 대기 중이다. [마스터 식별값과 검토 자료](../Presentation/FinalProjectVideo.md#ad-02-실제-경기-광고)
+
+## V3-PRESENTATION-AD-RESET-01
+
+기준 `b15bbad`. Windows에서 AD-02 MP4와 사람 원본의 SHA-256을 기존 기록과 대조했다. 이전 편집 타임라인·Contact Sheet와 원본 표본을 검토했다. 새 [스토리보드](../Presentation/AdvertisementStoryboard.md)의 23개 쇼트는 빈틈이나 중복 없이 0–110초(30fps, 3,300프레임)를 덮는다. 영상 파일 12개의 위치, 재생 창 길이·범위, 관찰·Driver 동시음 경로와 후보 음악 3개의 권리표 해시를 확인했다.
+
+Windows FFmpeg와 Pillow로 실제 소스에서 여섯 장을 합성해 1920×1080 JPEG 디코드를 검사했다. 비교 판면의 31:07 빨강과 31:15 파랑, 같은 시각의 뗏목 분할, 실제 복로 HUD와 광고 활자의 분리를 보드에서 확인했다. 로컬 `Presentation/Working/AdvertisementReset/Advertisement-StyleBoard.jpg`는 2320×2110, SHA-256 `a61381068e95c230738abf0c3edadb1d2eecb5444477deade90451327fef8cb6`. 이미지와 조사 표본은 Git 무시, [재현 도구](../../Tools/Presentation/Build-AdvertisementStyleFrames.py)와 문서는 추적 대상이다. 신규 게임 캡처·빌드·광고 마스터 제작은 범위 밖이다. 음악의 실제 컷 적합성, 첫 관객의 이해와 창작 채택은 사용자 시사 대기다.
