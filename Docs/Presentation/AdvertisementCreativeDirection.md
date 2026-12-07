@@ -1,5 +1,24 @@
 # Twin Edge 광고 연출안 · 함께 들어가서, 하나를 두고 돌아온다
 
+## AD-RESET-02B 검토본에 적용한 연출
+
+목재를 함께 든 두 사람으로 시작한다. 보석 하나를 보여 준 뒤, 타격에 보석을 놓치는 순간과 한 배에 탄 두 사람을 잇는다. 후반에는 사람이 실제로 보석을 빼앗기고 되찾는 시간과 결승을 남겼다. 아래는 초기 설계 기록이며 [실제 23개 구간과 편집 결정](AdvertisementStoryboard.md#ad-reset-02b--실제-110초-편집)에 최종 순서가 있다.
+
+1080p 하단 판면은 224px에서 128px로 줄였다. 차콜 #15171C 위에 Impact 76px의 #F4F2ED 영문과 Noto Sans KR Regular 36px의 #C8CCD2 한글을 한 줄에 놓았다. 왼쪽 여백은 56px이다. 적색 #D95757과 청색 #5089D9의 4px 선은 협력할 때 만나고 경쟁할 때 갈라진다. ONE GEM 측면 판면에는 청록 #79CDDF와 금색 #D4B477을 쓴다. 인물이 쓰던 가로 1920px 관찰 창의 세로가 856px에서 952px가 됐다. 제단은 소스의 HUD를 함께 축소해 판면 위에 둔다.
+
+최종 음악은 02A의 SunsetWalk 5.32초 진입과 타격 덕킹, 제단 구간의 0.88초 진입과 휴지, DeterminedPursuit 10.90초 악센트를 사용한다. 경쟁 음악을 개인 뗏목으로 이어 저항·드롭·결승에서 낮추고, 102초부터 SunsetPlains 원곡 2.5–10.5초를 쓴다. 사람 혼합음은 전 구간 무음이다. 사람 경기 원본은 채도를 3% 줄이고, sRGB Driver에만 기존 입력 변환을 적용한다. 관찰 테이크와 Blender의 기존 BT.709 처리를 유지했다.
+
+### 재현
+
+FFmpeg, Python, Pillow, NumPy, SciPy, OpenCV와 원본 파일이 있는 Windows 프로젝트 루트에서 다음 순서로 실행한다. Impact는 Windows 설치본, 한글은 프로젝트의 Noto Sans KR Regular를 참조한다. 프리뷰 단계에서 전체 사운드트랙을 조립한다.
+
+    python -B Tools/Presentation/Render-AdvertisementReset.py --prepare
+    python Tools/Presentation/Render-AdvertisementReset.py --preview
+    python Tools/Presentation/Render-AdvertisementReset.py --final
+    python Tools/Presentation/Validate-AdvertisementReset.py
+
+## 초기 광고 연출안
+
 **TWO PLAYERS. ONE GEM. ONE WINNER.** 관객이 처음 기억할 것은 조작법보다 두 사람의 관계다. 첫 컷에서는 두 사람이 노를 같이 젓는다. 두 번째 컷에서는 파랑이 빨강을 치고 둘 사이로 보석이 떨어진다. 도대체 이 둘 사이에 무슨 일이 있었을까? 광고는 그 질문에 공동 봉인 해제로 답한다. 끝에서 빨강이 이기는 까닭은 먼저 보석을 만졌기 때문이 아니라, 빼앗긴 뒤 다시 주워 결승까지 운반했기 때문이다.
 
 **COOPERATE. COMPETE. CONQUER.** 협력하라. 경쟁하라. 쟁취하라. 두 피어가 막대와 목재를 함께 쓰고 각자 봉인을 유지한다. 봉인을 푼 뒤 한 사람이 보석을 처음 집으면 복로가 시작된다. 보석을 가진 플레이어가 네 결승 표식 안에서 유효한 지지·이동 상태를 0.35초 유지하면 그 사람이 이긴다. ‘쟁취’의 화면 증거는 타격 횟수가 아니라 실제 승리창이다. [게임플레이 규칙](../Architecture/GameplaySystems.md)

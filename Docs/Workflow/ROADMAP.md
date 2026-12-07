@@ -93,7 +93,7 @@ V3-PRESENTATION-VIDEO-02 (`6f385fe`, verified on main) produced a separate 110-s
 
 V3-PRESENTATION-AD-01 (`f098396`) indexed the human match. AD-02 (`b15bbad`) delivered a technically verified 108.8-second review cut. The user rejected its creative direction. AD-RESET-01 returns the advertisement to storyboard and still review. Both participants' permissions precede submission. [Source and highlight index](../Presentation/RealPlayerFootageAnalysis.md) · [New direction](../Presentation/AdvertisementCreativeDirection.md)
 
-AD-RESET-01 landed on main at `5ad507f` with the 23-shot board and six style frames. The user authorized AD-RESET-02A for two ten-second excerpts. Full advertisement production awaits review of both motion tests. [Motion evidence](../Playtest/ValidationSummary.md)
+AD-RESET-01 landed on main at `5ad507f` with the 23-shot board and six style frames. The user authorized AD-RESET-02A for two ten-second excerpts. Both excerpts landed at 4a59595. After reviewing them the user approved full production with a smaller charcoal footer. AD-RESET-02B assembles the private 110-second cut from the original footage. User playback, listening and submission rights remain open. [Motion evidence](../Playtest/ValidationSummary.md)
 
 Historical local evidence references identify the files used at the time. V3-WORKSPACE-CLEANUP retired the earlier artifacts under the [local retention policy](../../AGENTS.md#evidence-and-assets).
 
