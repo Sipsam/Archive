@@ -89,7 +89,9 @@ Use this page for ordering and dependencies. [CURRENT_TASK](CURRENT_TASK.md) hol
 
 V3-PRESENTATION-VIDEO-01 delivered a separate 110-second gameplay presentation. The original v1.0.0 players and official trailer remain available. Classroom permissions and audience playback are pending. [Local master and evidence](../Presentation/FinalProjectVideo.md)
 
-V3-PRESENTATION-VIDEO-02 produced a separate 110-second R1 from verified Relay footage. First pickup is at 51.50 s. The bridge return and original seven-second ownership reversal are distinct matches. Original submission retained for comparison. [R1 delivery and validation](../Presentation/FinalProjectVideo.md#r1-수업-발표용-비교본)
+V3-PRESENTATION-VIDEO-02 (`6f385fe`, verified on main) produced a separate 110-second R1 from verified Relay footage. First pickup is at 51.50 s. The bridge return and original seven-second ownership reversal are distinct matches. Original submission retained for comparison. [R1 delivery and validation](../Presentation/FinalProjectVideo.md#r1-수업-발표용-비교본)
+
+V3-PRESENTATION-AD-01 selected a single human match for a 107-second advertisement. [Source and highlight index](../Presentation/RealPlayerFootageAnalysis.md) · [Paper edit for user review](../Presentation/GameplayAdvertisementScenario.md). Editing awaits review.
 
 Historical local evidence references identify the files used at the time. V3-WORKSPACE-CLEANUP retired the earlier artifacts under the [local retention policy](../../AGENTS.md#evidence-and-assets).
 

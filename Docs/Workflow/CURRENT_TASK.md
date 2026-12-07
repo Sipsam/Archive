@@ -1,6 +1,6 @@
-# Twin Edge V3-PRESENTATION-VIDEO-02
+# Twin Edge V3-PRESENTATION-AD-01
 
-**Standard | READY_TO_COMMIT**. Base `b01242ce7419e8ee9b2704259b0f93c91debee32` matched live main. The separate 110 s R1 passed final decode, frame/sample counts, PTS, loudness and 14 sync anchors after music ducking. Reviewed chapter samples, caption scales and authentic ownership transitions. [Local R1, SHA, scope and four review artifacts](../Presentation/FinalProjectVideo.md#r1-수업-발표용-비교본). Original master, distributions and screenshots verified. Stage only the Presentation tools and shared workflow/validation docs. Next action at this checkpoint is normal commit, push and live hash comparison. Preserve unrelated untracked design PDF and replay log. Local presentation only. Human comparison and classroom playback pending.
+**Complex | READY_TO_COMMIT**. Base `6f385fe56c6a11768981216ddcd9ca07470d9379` matched live main and closed VIDEO-02. Complete human A/V decode, packet cadence and source stability verified. Reviewed full-span visual samples and selected event sequences. Validated 20 local index rows, source bounds, 32 review images and the continuous 107-second paper edit (104 seconds of human play). [Footage and listening limits](../Presentation/RealPlayerFootageAnalysis.md) · [Scenario](../Presentation/GameplayAdvertisementScenario.md). Local source, CSV and review images are ignored. Commit only shared presentation and workflow/validation docs, push and compare full hashes. Human listening, consent and edit approval are pending. No production or publication in this stage. Preserve the unrelated untracked PDF and replay log.
 
 ## State and handoff
 
