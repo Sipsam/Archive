@@ -227,6 +227,11 @@ def live(root):
     return {line.split('\t')[1][11:]: line.split('\t')[0] for line in text.splitlines()}
 
 
+def live_tags(root):
+    listing = run(['ls-remote', '--tags', '--refs', 'origin'], root)
+    return {ref: obj for obj, ref in (line.split('\t') for line in listing.splitlines())}
+
+
 def selected(rows, branch):
     if branch:
         rows = [r for r in rows if r['branch']==branch]
@@ -296,10 +301,34 @@ def push(root, branch, dry):
     if live(root).get(branch)!=remote or oid(root,'refs/heads/'+branch)!=row['local']:
         raise Failure('State changed during security scan')
     # Use the scanned immutable object, not a potentially moving local branch.
-    run(['push','origin',row['local']+':refs/heads/'+branch], root)
+    run(['push','--no-follow-tags','origin',row['local']+':refs/heads/'+branch], root)
     if live(root).get(branch)!=row['local']:
         raise Failure('Post-push verification failed')
     return dict(branch=branch,pushed=True,commit=row['local'],backup=recovery['destination'])
+
+
+def push_tag(root, tag, dry):
+    if not tag or not re.fullmatch(r'[A-Za-z0-9_-]+/.+', tag) or excluded(tag):
+        raise Failure('Push requires an explicit project-namespaced tag')
+    ref = 'refs/tags/' + tag
+    run(['check-ref-format', ref], root)
+    obj = run(['rev-parse', '--verify', ref], root)
+    if ref in live_tags(root):
+        raise Failure('Remote tag already exists')
+    scan = cached_security(root, obj, not dry)
+    if not scan['clean']:
+        return dict(tag=tag, state='SECURITY_BLOCKED', findings=scan['findings'], pushed=False)
+    if dry:
+        return dict(tag=tag, state='ELIGIBLE', object=obj, pushed=False, whatIf=True)
+    clean(root)
+    destination = root.parent.parent/'Archive-backups'/('push-tag-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f'))
+    recovery = backup(root, str(destination))
+    if ref in live_tags(root) or run(['rev-parse', '--verify', ref], root) != obj:
+        raise Failure('Tag changed during security scan or backup')
+    run(['push', '--no-follow-tags', 'origin', obj+':'+ref], root)
+    if live_tags(root).get(ref) != obj:
+        raise Failure('Post-push tag verification failed')
+    return dict(tag=tag, pushed=True, object=obj, backup=recovery['destination'])
 
 
 def extract(root, project, branch, destination, dry):
@@ -332,7 +361,7 @@ def extract(root, project, branch, destination, dry):
     return dict(destination=str(dest),commit=commit,mode='file snapshot; no standalone history; LFS pointers remain pointers')
 
 
-def add(root, project, sources, dry, updating=False):
+def add(root, project, sources, dry, updating=False, preserve_tags=False):
     if not project or not re.fullmatch(r'[A-Za-z0-9_-]+',project):
         raise Failure('Use an ASCII project namespace')
     sources = {k:v for k,v in sources.items() if v}
@@ -344,6 +373,10 @@ def add(root, project, sources, dry, updating=False):
         return dict(project=project,action='stage all source branches in isolated clone; review before import',whatIf=True)
     clean(root)
     base_refs=refs(root); remote_refs=live(root)
+    tag_prefix = 'refs/tags/' + project + '/'
+    remote_tags = live_tags(root) if preserve_tags else {}
+    if preserve_tags and any(ref.startswith(tag_prefix) for ref in base_refs.keys() | remote_tags.keys()):
+        raise Failure('Project tag namespace already exists')
     # Deliver a recoverable candidate, without changing live Archive refs.
     stage = Path(tempfile.mkdtemp(prefix='archive-add-'))
     run(['clone','--no-hardlinks','--no-checkout',str(root),str(stage/'candidate')],root)
@@ -356,13 +389,16 @@ def add(root, project, sources, dry, updating=False):
             raise Failure('Only credential-free HTTPS or local repository paths accepted')
         remote = 'source'+str(index)
         run(['remote','add',remote,url],candidate)
-        run(['fetch','--no-tags',remote],candidate)
+        prefix = project+('/'+segment if segment else '')
+        fetch = ['fetch', '--no-tags', remote]
+        if preserve_tags:
+            fetch += ['+refs/heads/*:refs/remotes/'+remote+'/*', 'refs/tags/*:refs/tags/'+prefix+'/*']
+        run(fetch, candidate)
         head = run(['ls-remote','--symref',remote,'HEAD'],candidate)
         match = re.search(r'ref: refs/heads/(.+)\tHEAD',head)
         if not match:
             raise Failure('Cannot determine source default branch')
         default = match[1]
-        prefix = project+('/'+segment if segment else '')
         run(['subtree','pull' if updating else 'add','--prefix='+prefix,remote,default],candidate)
         # Each namespaced branch keeps the complete source history as parent,
         # and changes only its project prefix relative to integrated main.
@@ -385,9 +421,13 @@ def add(root, project, sources, dry, updating=False):
             run(['branch',target,'HEAD'],candidate)
     targets={'refs/heads/main':oid(candidate,'main')}
     targets.update({k:v for k,v in refs(candidate).items() if k.startswith('refs/heads/'+project+'/')})
+    if preserve_tags:
+        targets.update({k:v for k,v in refs(candidate).items() if k.startswith(tag_prefix)})
     scans=[security(candidate,[v]) for v in targets.values()]
     scan={'findings':[h for sc in scans for h in sc['findings']]}
     manifest=dict(project=project,sources=sources,baseRefs=base_refs,remoteRefs=remote_refs,targets=targets,updating=updating)
+    if preserve_tags:
+        manifest['remoteTags'] = remote_tags
     (stage/'manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
     run(['bundle','create',str(stage/'candidate.bundle'),'--all'],candidate)
     run(['bundle','verify',str(stage/'candidate.bundle')],candidate)
@@ -442,8 +482,19 @@ def promote(root, candidate_path, dry=True):
     manifest=json.loads(manifest_path.read_text(encoding='utf-8'))
     project=manifest['project']; targets=manifest['targets']; base=manifest['baseRefs']
     if refs(root)!=base or live(root)!=manifest['remoteRefs']:raise Failure('STALE_CANDIDATE: local or remote refs changed')
+    if 'remoteTags' in manifest and live_tags(root) != manifest['remoteTags']:
+        raise Failure('STALE_CANDIDATE: remote tags changed')
     if not re.fullmatch(r'[A-Za-z0-9_-]+',project):raise Failure('Invalid namespace')
     for ref,commit in targets.items():
+        if ref.startswith('refs/tags/'+project+'/'):
+            if 'remoteTags' not in manifest or ref in base or ref in manifest['remoteTags']:
+                raise Failure('Candidate tag must be new')
+            run(['check-ref-format', ref], root)
+            if run(['rev-parse', '--verify', ref], candidate) != commit:
+                raise Failure('Candidate tag changed')
+            if not security(candidate, [commit])['clean']:
+                raise Failure('SECURITY_BLOCKED')
+            continue
         if ref!='refs/heads/main' and not ref.startswith('refs/heads/'+project+'/'):raise Failure('Invalid target ref')
         run(['check-ref-format',ref],root)
         if oid(candidate,ref)!=commit:raise Failure('Candidate changed')
@@ -451,7 +502,7 @@ def promote(root, candidate_path, dry=True):
         paths=run(['diff','--name-only',base.get(ref,base['refs/heads/main']),commit],candidate).splitlines()
         if any(not path.startswith(project+'/') for path in paths):raise Failure('Candidate changes outside project')
         if not security(candidate,[commit])['clean']:raise Failure('SECURITY_BLOCKED')
-    if dry:return dict(state='REVIEW_REQUIRED',targets=targets,whatIf=True,requires='-Approve to apply; then push explicit branches')
+    if dry:return dict(state='REVIEW_REQUIRED',targets=targets,whatIf=True,requires='-Approve to apply; then push explicit refs')
     clean(root)
     checked=run(['branch','--show-current'],root)
     if checked!='main':raise Failure('Promote requires main checkout')
@@ -461,6 +512,8 @@ def promote(root, candidate_path, dry=True):
     saved=backup(root,str(root.parent.parent/'Archive-backups'/('promote-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f'))))
     for commit in targets.values():run(['fetch','--no-tags',str(candidate),commit],root)
     if refs(root)!=base or live(root)!=manifest['remoteRefs']:raise Failure('State changed before promotion')
+    if 'remoteTags' in manifest and live_tags(root) != manifest['remoteTags']:
+        raise Failure('Remote tags changed before promotion')
     # Update the checked out main through Git so its index and files stay consistent.
     run(['merge','--ff-only',targets['refs/heads/main']],root)
     commands=['start']
@@ -468,13 +521,14 @@ def promote(root, candidate_path, dry=True):
         if ref!='refs/heads/main':commands.append('update '+ref+' '+commit+' '+base.get(ref,'0'*40))
     commands+=['prepare','commit']
     run(['update-ref','--stdin'],root,data=('\n'.join(commands)+'\n').encode())
-    if any(oid(root,k)!=v for k,v in targets.items()):raise Failure('Post-promotion verification failed; backup retained')
+    promoted_refs = refs(root)
+    if any(promoted_refs.get(k)!=v for k,v in targets.items()):raise Failure('Post-promotion verification failed; backup retained')
     metadata=root/'docs/archive-projects.json'
     data=json.loads(metadata.read_text(encoding='utf-8')) if metadata.exists() else {}
     data[project]={'sources':manifest['sources']}
     metadata.parent.mkdir(exist_ok=True)
     metadata.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-    return dict(state='PROMOTED',targets=targets,backup=saved,metadataRequiresCommit=True,push='Commit metadata then push each explicit branch or push-safe')
+    return dict(state='PROMOTED',targets=targets,backup=saved,metadataRequiresCommit=True,push='Commit metadata then push each explicit branch and tag')
 
 
 def update(root,project,dry):
@@ -491,11 +545,12 @@ def update(root,project,dry):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument('command', choices=['status','fetch','plan','sync','security','validate','push','backup','restore','add','extract','promote','update','verify-branches','push-safe'])
-    for name in ['repository','branch','project','destination','bundle','frontend-repo','backend-repo','source-repo','report','candidate']:
+    p.add_argument('command', choices=['status','fetch','plan','sync','security','validate','push','push-tag','backup','restore','add','extract','promote','update','verify-branches','push-safe'])
+    for name in ['repository','branch','tag','project','destination','bundle','frontend-repo','backend-repo','source-repo','report','candidate']:
         p.add_argument('--'+name)
     p.add_argument('--approve',action='store_true')
     p.add_argument('--continue-on-error',action='store_true')
+    p.add_argument('--preserve-tags',action='store_true')
     p.add_argument('--what-if',action='store_true')
     a=p.parse_args()
     root=Path(a.repository or '.').resolve()
@@ -512,6 +567,7 @@ def main():
     elif c=='update': result=update(root,a.project,a.what_if)
     elif c=='sync': result=sync(root,a.branch,a.what_if)
     elif c=='push': result=push(root,a.branch,a.what_if)
+    elif c=='push-tag': result=push_tag(root,a.tag,a.what_if)
     elif c=='fetch':
         if not a.what_if: run(['fetch','--no-prune','--no-tags','origin'],root)
         result=dict(fetched=not a.what_if,prune=False)
@@ -528,7 +584,7 @@ def main():
     elif c=='extract':
         if not a.branch or not a.destination: raise Failure('Extract requires Branch and Destination')
         result=extract(root,a.project,a.branch,a.destination,a.what_if)
-    elif c=='add': result=add(root,a.project,{'frontend':a.frontend_repo,'backend':a.backend_repo,'':a.source_repo},a.what_if)
+    elif c=='add': result=add(root,a.project,{'frontend':a.frontend_repo,'backend':a.backend_repo,'':a.source_repo},a.what_if,preserve_tags=a.preserve_tags)
     output=json.dumps(result,ensure_ascii=False,indent=2)
     if a.report and not a.what_if:
         dest=Path(a.report).resolve()

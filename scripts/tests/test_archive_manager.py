@@ -111,6 +111,48 @@ class ArchiveTests(unittest.TestCase):
             with patch.object(m, '__file__', str(changed)):
                 self.assertEqual(m.cached_security(self.root, self.first), first)
             scanner.assert_called_once_with(self.root, [self.first])
+
+    def test_preserve_and_push_tags_with_tag_only_history(self):
+        source = self.base / 'source'
+        self.g('clone', str(self.root), str(source))
+        m.run(['config', 'user.name', 'Test'], source)
+        m.run(['config', 'user.email', 'test@localhost'], source)
+        tree = m.run(['rev-parse', 'HEAD^{tree}'], source)
+        tag_only = m.run(['commit-tree', tree, '-p', self.first, '-m', 'tag only'], source)
+        m.run(['tag', '-a', 'old', tag_only, '-m', 'original annotation'], source)
+        m.run(['tag', 'current', self.first], source)
+        annotated = m.run(['rev-parse', 'refs/tags/old'], source)
+        result = m.add(self.root, 'New', {'':str(source)}, False, preserve_tags=True)
+        candidate = result['candidate']
+        before = m.refs(self.root)
+        targets = m.promote(self.root, candidate, True)['targets']
+        self.assertEqual(targets['refs/tags/New/old'], annotated)
+        self.assertEqual(targets['refs/tags/New/current'], self.first)
+        self.assertEqual(m.refs(self.root), before)
+        m.promote(self.root, candidate, False)
+        self.assertEqual(self.g('rev-parse', 'refs/tags/New/old^{commit}'), tag_only)
+        self.assertEqual(self.g('cat-file', '-t', annotated), 'tag')
+        self.g('add', 'docs/archive-projects.json'); self.g('commit', '-m', 'register')
+        self.assertTrue(m.push_tag(self.root, 'New/old', True)['whatIf'])
+        pushed = m.push_tag(self.root, 'New/old', False)
+        self.assertTrue((Path(pushed['backup']) / 'archive.bundle').is_file())
+        self.assertEqual(m.live_tags(self.root), {'refs/tags/New/old':annotated})
+        with self.assertRaises(m.Failure):
+            m.push_tag(self.root, 'New/old', False)
+
+    def test_annotated_tag_annotation_is_scanned_before_promotion_and_push(self):
+        fake = 'SG.' + 'a' * 22 + '.' + 'b' * 43
+        self.g('tag', '-a', 'Project/blocked', '-m', fake)
+        result = m.push_tag(self.root, 'Project/blocked', False)
+        self.assertEqual(result['state'], 'SECURITY_BLOCKED')
+        self.assertIn('tag', {item['objectType'] for item in result['findings']})
+        self.assertNotIn(fake, str(result))
+        self.assertEqual(m.live_tags(self.root), {})
+        source = self.base / 'source'
+        self.g('clone', str(self.root), str(source))
+        staged = m.add(self.root, 'New', {'':str(source)}, False, preserve_tags=True)
+        with self.assertRaisesRegex(m.Failure, 'SECURITY_BLOCKED'):
+            m.promote(self.root, staged['candidate'], True)
     def test_network_error_and_retry(self):
         self.commit('Project/file.txt','second'); self.g('remote','set-url','origin',str(self.base/'absent'))
         with self.assertRaises(m.Failure): m.push(self.root,'main',False)

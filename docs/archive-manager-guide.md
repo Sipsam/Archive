@@ -32,6 +32,8 @@ Push는 전체 도달 이력의 HIGH 검사 후 immutable OID를 일반 Push한�
 
 add는 외부 임시 디렉터리에 candidate, manifest.json, candidate.bundle을 만들고 live Archive 참조를 변경하지 않는다. source의 전체 이력과 각 브랜치를 namespaced branch로 보존한다. 기존 프로젝트 이름은 거부한다. credential-free HTTPS 또는 로컬 경로만 사용한다. 후보를 확인한 뒤 promote는 기본 Dry Run이며 `-Approve`가 있어야 적용한다. main에서 clean 작업 트리가 필요하다. 생성 후 로컬/원격 참조 변경, 후보 tip 변경, 비 fast-forward, 프로젝트 외 파일 변경, HIGH 탐지 시 거부한다. 실행 직전에 외부 백업을 만들고 검증된 객체만 가져온다.
 
+원본 태그도 보존하려면 신규 프로젝트의 `add`에 `-PreserveTags`를 지정한다. `Project/tag` 이름으로 원본 객체를 보존하고, annotated tag의 설명과 태그로만 도달할 수 있는 이력도 검사한다. 승격 후에는 `push-tag -Tag 'Project/tag' -WhatIf`로 검토하고 `push-tag -Tag 'Project/tag'`로 개별 반영한다. 각 실제 태그 Push 전에는 외부 백업을 만들며, 서버에 같은 이름의 태그가 있으면 중단한다.
+
 main은 Git fast-forward merge로 index/파일과 함께 갱신하고 나머지 대상 refs는 비교 갱신 트랜잭션으로 적용한다. 두 단계 사이의 운영체제/디스크 장애에는 외부 백업과 manifest가 복구 지점이다. 자동 파괴적 롤백은 없다. 이 경우 status와 백업을 확인한 뒤 새 후보를 생성한다. 원래 작업 트리를 stash/reset하지 않는다.
 
 승격 후 `docs/archive-projects.json`에 source URL을 기록한다. 이 메타데이터를 검토하여 main에 커밋하고 다음 명령으로 원격 반영한다. push-safe는 새 로컬 전용 브랜치를 자동 업로드하지 않으므로 반환된 신규 브랜치마다 개별 push를 실행한다.
