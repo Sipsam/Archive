@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0fa11c36f7137f34095f92f8415a6071, type: 3}
+  m_Name: ValleyConfigV3
+  m_EditorClassIdentifier: Assembly-CSharp::TwinEdge.Levels.ValleyConfigV3
+  bridgeStart: {x: 12, y: 190, z: 339}
+  bridgeEnd: {x: 12, y: 190, z: 650}
+  bridgeWidth: 8
+  plankGap: 0.16
+  canyonDepth: 260
+  landingRadius: 28
+  plankCount: 198
+  walkWidth: 12
+  cliffSlope: 0.8
+  valleyWidth: 320
+  silhouette: 16
+  river:
+  - {x: 0, y: 40, z: 1150}
+  - {x: 65, y: 41.5, z: 1270}
+  - {x: 80, y: 43, z: 1390}
+  - {x: -80, y: 45, z: 1550}
+  - {x: -65, y: 47, z: 1690}
+  - {x: 55, y: 49, z: 1830}
+  - {x: 50, y: 50, z: 1900}
+  downstreamEnd: {x: -190, y: 37.6, z: 970}
+  upstreamBend: {x: -45, y: 1955}
+  upstreamEnd: {x: -166, y: 52.8, z: 2110}
+  widths:
+  - 44
+  - 48
+  - 58
+  - 48
+  - 64
+  - 54
+  - 46
+  bedDepth: 7
+  innerBankSlope: 0.22
+  outerBankSlope: 0.9
+  raftLaneReservation: 12
+  turningReservation: 22
+  castleEntry: {x: 50, y: 58, z: 2070}
+  castleSite: {x: 120, y: 100}
+

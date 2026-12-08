@@ -1,0 +1,112 @@
+{
+  "task": "V3-TRAILER-CINEMATIC-02-R2",
+  "base": "500da4d58baa7c39b27875dfbb90d7804a3121a1",
+  "shot": "D02",
+  "scene": "Assets/Game/Level/Scenes/LevelBlockoutV3.unity",
+  "unityOrigin": [
+    64.0,
+    6.0,
+    2197.0
+  ],
+  "camera": {
+    "id": "D02",
+    "position": [
+      -0.56,
+      1.94,
+      -3.05
+    ],
+    "target": [
+      0.0199966431,
+      1.32000017,
+      0.100097656
+    ],
+    "rotation": [
+      0.0950583145,
+      0.0904985,
+      -0.008678032,
+      0.9913116
+    ],
+    "fov": 43.0
+  },
+  "coordinates": "Unity world minus origin, then (x,z,y) in metres. Reverse winding for positive source determinant.",
+  "poses": [
+    "FBX PickUp at 22 percent",
+    "Unity Idle.anim at 0.63 seconds"
+  ],
+  "soleCorrectionMeters": [
+    0.00220632553,
+    0.00245046616
+  ],
+  "rights": {
+    "actor, controller, FBX, character materials": "TEAM-CHARACTERS",
+    "cavern structure, altar, seal, gem": "TEAM-WORLD",
+    "projected surface textures": "TERRAIN-SURFACES",
+    "usage": "Internal still review. TrailerRights.md applies."
+  },
+  "filesSHA256": {
+    "Assets/02_Medieval_Fantasy_Models/00_Characters/01_Characters/CHAR_PLAYER_BASE_01.fbx": "e0b7b6ff00029d92e0cd498ab15bd3dd7c98b97f8a5611397e72930fc7116946",
+    "Assets/02_Medieval_Fantasy_Models/00_Characters/01_Characters/CHAR_PLAYER_BASE_01.fbx.meta": "f9dd32dbfbb5c74f916b0c5d14dec02289db8057a188d52324971eb056c8ad29",
+    "Assets/02_Medieval_Fantasy_Models/04_Jump_Map/19_Gems/FIX_GEM_ALTAR_01.obj": "008bd28463752ae963a8e40a8f4a810cdadc4adb9bb22bbb08936859ad3415be",
+    "Assets/02_Medieval_Fantasy_Models/04_Jump_Map/19_Gems/FIX_GEM_ALTAR_01.obj.meta": "91a6721f3e85da0f36b553a309dbfe277031e1c44d61123c8ca55851a2bc6ff2",
+    "Assets/02_Medieval_Fantasy_Models/04_Jump_Map/19_Gems/ITEM_GEM_01.glb": "fd1532f408a9aa4f9e6ef8400f99cf34b4a67edfe682e4240a644ecfb92d3029",
+    "Assets/02_Medieval_Fantasy_Models/04_Jump_Map/19_Gems/ITEM_GEM_01.glb.meta": "cb8b44fc0b0f6e45fdb31feec58d23f7fc8f3f6d987d25b7448db359bb70360d",
+    "Assets/03_GameConcept/Materials/CHAR_PLAYER_BASE_01_Black.mat": "fa90260705801d5a4064227ab3d17459f02c24a4cd33506feab8f564b5b62e90",
+    "Assets/03_GameConcept/Materials/CHAR_PLAYER_BASE_01_Face.mat": "e816ce8fd3d4217085cd3cff72202cd0454180c4b0138084f7a3baaf89b08fd0",
+    "Assets/03_GameConcept/Materials/CHAR_PLAYER_BASE_01_Grey.mat": "ca4385d3d90d73d222866219307ae7d2f5e9f71addd946bcd40154f9eb9fffdd",
+    "Assets/03_GameConcept/Materials/CHAR_PLAYER_BASE_01_Helmet.mat": "35cd0c0391cb4c6500c881af802f0fe4c865bc99e4ffe819d0c0d172554f8df3",
+    "Assets/03_GameConcept/Materials/CHAR_PLAYER_BASE_01_Main.mat": "d25d687d9ad678edf4dff03b81a31b3d8958237c93a953a1c7f4683656f6172f",
+    "Assets/03_GameConcept/Materials/CHAR_PLAYER_BASE_01_Skin.mat": "102b1622f47c519fcb13b1b8db0908b21953d388bb369149523fa3c8a313fb26",
+    "Assets/03_GameConcept/Materials/CapeRed.mat": "d9883216a996d7d457265e935efe82a53f195c60faceb397d083ba470f4b2a06",
+    "Assets/03_GameConcept/Materials/Leather.mat": "a05bbbd511878e8123e4bd9d810c4895033cc20a466e0c3c1e4c8b3201ee7ee9",
+    "Assets/05_Gimmick_Working_Assets/00_Shared_Characters/CHAR_PLAYER_BASE_01.prefab": "d33c17ad168ea1ece1a69f9129d4ca61c2915520793ac8b28dd5534a022bee99",
+    "Assets/05_Gimmick_Working_Assets/04_Jump_Map_Treasure/FIX_GEM_ALTAR_01.prefab": "02f46283c0de0ce544a6c58b254d89c7685483ed6be7df11b7af890b2dcc86e5",
+    "Assets/05_Gimmick_Working_Assets/04_Jump_Map_Treasure/ITEM_GEM_01.prefab": "9af26709432eb140d32558adfbe921436a3c8db145f4618125536249e2402c8a",
+    "Assets/05_Gimmick_Working_Assets/04_Jump_Map_Treasure/MOV_GEM_SEAL_01.prefab": "aa903f024cb896b1dd1146ed7d62d6bb1c9f2a5e696349af76c8020a74eea231",
+    "Assets/05_Gimmick_Working_Assets/91_Materials/MedievalMatte_45.mat": "2cf95c00a5c7a6ef71e1bf035a0f7f0ef93facc6ef0ca25e2fc430eeff247de2",
+    "Assets/05_Gimmick_Working_Assets/91_Materials/MedievalMatte_49.mat": "f49b59e8248709373716bb4c9ffbadd12003c0a2b9420ab11c6a023b4dd73e50",
+    "Assets/05_Gimmick_Working_Assets/91_Materials/MedievalMatte_50.mat": "3a123e210a92f3310f12e0a530bd46eeca04bef1f44a08f68ca0dc1d193d4b2b",
+    "Assets/05_Gimmick_Working_Assets/91_Materials/MedievalMatte_51.mat": "e18241b6fcd55afa9f62d86be3ade8ccda1f7128553552927706bfae47411a57",
+    "Assets/06_Character_Animation_Test/Animations/Idle.anim": "d451c4d1c2b081ce68e1ec47fec3ab66abd859a452fb439f3d09d486837bc365",
+    "Assets/06_Character_Animation_Test/Prefabs/CharacterWithAnimation.prefab": "2d9ca347a4c05c2487a3c26a3fbefc5e48e07c55472ab99b900b5cdccf23bdff",
+    "Assets/Game/Gameplay/Prefabs/GameplayCharacter.controller": "3f4b76a3f07fec6d24555eb626b58756a16df125586e9b2afd0cf938c3c244f6",
+    "Assets/Game/Gameplay/Prefabs/V3NetworkPlayer.prefab": "56b8dfe97cfea1cc34f04cd8859f0c6b798d3aff4db1e928874ec6eee9eab36f",
+    "Assets/Game/Gameplay/Runtime/GameplayCharacter.cs": "373b0bf90cd4cc658550080d11e8625b3f6d981d2f835e9ed45abb12e6b4fede",
+    "Assets/Game/Gameplay/Runtime/UndergroundGameplay.Layout.cs": "c4edaecd8dfdf91895d7d371f9f005fdc8dc248fd5e1fec9a369b25cc6f8d63a",
+    "Assets/Game/Gameplay/Scenes/V3Gameplay.unity": "cb70edccfe53dbd897cfd55423fe4368b98dccb22836e59251b4a0d50937b342",
+    "Assets/Game/Level/Data/FortressMaterials/RouteA.mat": "402c567b40e9dc3c32eae0732f5ae88173a21b1863de53b0e057d1fcf7de9540",
+    "Assets/Game/Level/Data/FortressMaterials/RouteB.mat": "6dd6aea01f59cc909f638b55e9e9172ad4b15367413be6ced5a4b9406abfa4cc",
+    "Assets/Game/Level/Data/Generated/FortressV3_CastleExterior_3a51f94770054acf9324bb0026f1817f/BedrockAroundCavity_33.asset": "d552879599756bc3291c9088564ebeb84d74541224d8dc3553d8896a2c11f038",
+    "Assets/Game/Level/Data/Generated/FortressV3_UndergroundCavern_6bd60ba646da454a8572ab163bad4b8d/Ceiling_49.asset": "30cbcdd2495c40b8bac736075706e172a0cb5ad490269d039c2eac9165d16f98",
+    "Assets/Game/Level/Data/Generated/FortressV3_UndergroundCavern_6bd60ba646da454a8572ab163bad4b8d/FacetedCavernWalls_51.asset": "7f5d15f9c335deab4853ad9c51092b7d8498ad269251b0c9a75b3298f36c0e80",
+    "Assets/Game/Level/Data/Generated/FortressV3_UndergroundCavern_6bd60ba646da454a8572ab163bad4b8d/LandingSurface_53.asset": "99869878724929098f97086193008c128d85ec9c307346e5321edc81ad922c47",
+    "Assets/Game/Level/Data/Generated/FortressV3_UndergroundCavern_6bd60ba646da454a8572ab163bad4b8d/LandingSurface_54.asset": "8e999c9fec1888030007ac25d749f4e632ab742e34ae9d81566b0f64075ed6fa",
+    "Assets/Game/Level/Data/Generated/FortressV3_UndergroundCavern_6bd60ba646da454a8572ab163bad4b8d/LandingSurface_57.asset": "f2e821a1715150e9893309ea183a14648b2c7e3977ca5af385358d5e8465add5",
+    "Assets/Game/Level/Data/Generated/FortressV3_UndergroundCavern_6bd60ba646da454a8572ab163bad4b8d/LandingSurface_58.asset": "15b13e1f25210660dac20fd447324a180a0d62a3574945b314ebc3d9b194ccc6",
+    "Assets/Game/Level/Data/Generated/FortressV3_UndergroundCavern_6bd60ba646da454a8572ab163bad4b8d/LandingSurface_59.asset": "e305d82b8ce892987ba2a2561e30e709212802aa7e36b1b631c009a054751ef1",
+    "Assets/Game/Level/Data/V3WorldMaterials/UndergroundStone.mat": "1a4ace214ae210a8c11b34af7928b3f7d1807d3d1e678c388c927bb26fe11a5a",
+    "Assets/Game/Level/Data/V3WorldMaterials/Wall.mat": "272c94c1ef8ee62aab06ef58fd5a7b607c98275b2cccb59a5ebb12ee83a9b8a8",
+    "Assets/Game/Level/Data/V3WorldMaterials/WorldSurface.shader": "7336e23d0d2a0cdf77697cd416dfca7603f157014ef95a5d5cc161d616f0b410",
+    "Assets/Game/Level/Scenes/LevelBlockoutV3.unity": "51e1e1410a4adf070d4c87769acbf7a71cd9b071b595edf3c91a0eaed199735a",
+    "Assets/Terrain2_Test/Canyon/Rock/Rock024_4K-JPG_AmbientOcclusion.jpg": "ec621852886a3d403bca87ad3560ba9c63c830001e6745cfdbed75d52aa8dfed",
+    "Assets/Terrain2_Test/Canyon/Rock/Rock024_4K-JPG_AmbientOcclusion.jpg.meta": "25e1cd2526db0bc5cf62b67a15d6d296bcde8cde989657ba05b61cbc53095e52",
+    "Assets/Terrain2_Test/Canyon/Rock/Rock024_4K-JPG_NormalGL.jpg": "c67acc6a1bf665d24f71ff1f7922be57c589dea2a9eccf2622b98e14990ed28f",
+    "Assets/Terrain2_Test/Canyon/Rock/Rock024_4K-JPG_NormalGL.jpg.meta": "9ff47744ccdafcab21299b5d3f0af876131c3aab1cf30eba7a0faddb65cd0553",
+    "Assets/Terrain2_Test/Canyon/Rock/TERRAIN_BaseColor_4K.jpg": "8cfda6ded746025d9273424382e6b57f7112f61b3b8fe13b362d6a630750beb5",
+    "Assets/Terrain2_Test/Canyon/Rock/TERRAIN_BaseColor_4K.jpg.meta": "bde9368990546a9641443da1ddcfa30ad2e8f00a4fffcd8027a1c85b2598bbec",
+    "Assets/Terrain3_Test/Castle/Wall/Wall_AO_2K.jpg": "19b41d11b50c87cbc36b10d1730d6f3b88797c5bb1220755ee29729b9b3ae225",
+    "Assets/Terrain3_Test/Castle/Wall/Wall_AO_2K.jpg.meta": "f4dfd3e806190730cc2fd2683c1088e45ec433addafd035eb74c2b413671f660",
+    "Assets/Terrain3_Test/Castle/Wall/Wall_BaseColor_2K.jpg": "35fb6b32d5f5572f4910cc44db4e918d3eba4e0f9b00be30dbf1d5922379ac97",
+    "Assets/Terrain3_Test/Castle/Wall/Wall_BaseColor_2K.jpg.meta": "9c2ff6dd0d8e63d1beee72a6389799f4887a7c7b367001553c0307a9a95b2fb2",
+    "Assets/Terrain3_Test/Castle/Wall/Wall_NormalDX_2K.jpg": "38ce177dc7a5a98c8050d6031e1f75a29177aeb97d5bcac66162f763c248b4e7",
+    "Assets/Terrain3_Test/Castle/Wall/Wall_NormalDX_2K.jpg.meta": "7b4ee5666c47294e2b0e1000ca6ca1fc860420cbc5f992e29436b9c553661614",
+    "Assets/_Project/Prefabs/Player/NetworkPlayer.prefab": "f9ed9c3d8a3cc08ec501853729c4b3136eec53bf26d0a1fed5abe0e351dc16b0"
+  },
+  "outputsSHA256": {
+    "Compare-Composition.jpg": "ad7eabde0c5a63f178bcac859bdb6d4ad2917718c08777eeaf05cbee1f49fac1",
+    "Compare-Engines.jpg": "06f8d55e35c12272f9a70ac86776a3f5298897ba2b66aa87f4785023bb060674",
+    "Gem-BeautyRender.png": "24ecc801a77dfe218a46c006233d95eb5805e51818794eb33d87796c998473bc",
+    "Gem-Blender-Cycles.png": "b7e0a7bb7bc175cb2f9094e44faacdac03deac47287f6a079df51a896120bc4f",
+    "Gem-Blender-EEVEE.png": "ad15a3ef0dd0752cde18b362490b0f0efb1611a979f40023f21d3faf4beb3949",
+    "Gem-Unity-D.png": "8cda6a0b504cbe8220c2ad357dae5656ba7a89c20b1f09102db921630b83c812"
+  }
+}

@@ -1,0 +1,741 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 115fb506e5c53ad4ba1b62312c0eee1f, type: 3}
+  m_Name: MountainConfigV3
+  m_EditorClassIdentifier: Assembly-CSharp::TwinEdge.Levels.MountainConfigV3
+  clusterSize: {x: 390, y: 340}
+  clusterCenter: {x: 0, y: 30}
+  seed: 31179
+  outerRangeSetback: 65
+  outerRangeHeightScale: 0.62
+  boundaryTaper: 0.3
+  samplingJitter: 0.06
+  smallPeakCount: 27
+  minimumGap: 8
+  terrainHeightVariation: 9
+  basinHeight: -65
+  meshSpacing: 3
+  start:
+    shape: 0
+    asymmetry: 0.45
+    id: Start
+    position: {x: 0, y: -225}
+    height: 132
+    summitSize: {x: 110, y: 90}
+    rotation: 0
+    silhouette: 0.16
+    shoulderWidth: 15
+  destination:
+    shape: 0
+    asymmetry: 0.45
+    landingApproachWidth: 58
+    landingApproachDirection: {x: 0, y: -1}
+    id: Final
+    position: {x: 12, y: 285}
+    height: 190
+    summitSize: {x: 100, y: 95}
+    rotation: 0
+    silhouette: 0.16
+    shoulderWidth: 15
+  smallPeaks:
+  - shape: 2
+    asymmetry: 0.480
+    landingTerrace: 1
+    crestOffset: {x: -30.9, y: -8.2}
+    crestRise: 12
+    id: Peak_01
+    position: {x: -0.110256410, y: -0.541176471}
+    height: 134.5
+    summitSize: {x: 38, y: 37}
+    rotation: 96
+    silhouette: 0.195
+    shoulderWidth: 3
+  - shape: 4
+    asymmetry: 0.724
+    landingTerrace: 1
+    id: Peak_02
+    position: {x: 0.017948718, y: -0.497058824}
+    height: 139.0
+    summitSize: {x: 35, y: 41}
+    rotation: 129
+    silhouette: 0.171
+    shoulderWidth: 3
+  - shape: 5
+    asymmetry: 0.682
+    landingTerrace: 1
+    crestOffset: {x: 21.6, y: -26.3}
+    crestRise: 10
+    id: Peak_03
+    position: {x: 0.128205128, y: -0.573529412}
+    height: 136.1
+    summitSize: {x: 40, y: 37}
+    rotation: 138
+    silhouette: 0.251
+    shoulderWidth: 4
+  - shape: 3
+    asymmetry: 0.772
+    landingTerrace: 1
+    id: Peak_04
+    position: {x: -0.238461538, y: -0.426470588}
+    height: 141.3
+    summitSize: {x: 38, y: 38}
+    rotation: 46
+    silhouette: 0.141
+    shoulderWidth: 2
+  - shape: 3
+    asymmetry: 0.583
+    landingTerrace: 1
+    crestOffset: {x: 24.5, y: 20.6}
+    crestRise: 8
+    id: Peak_05
+    position: {x: -0.082051282, y: -0.370588235}
+    height: 143
+    summitSize: {x: 39, y: 36}
+    rotation: 14
+    silhouette: 0.281
+    shoulderWidth: 5
+  - shape: 3
+    asymmetry: 0.430
+    landingTerrace: 1
+    id: Peak_06
+    position: {x: 0.158974359, y: -0.429411765}
+    height: 142.7
+    summitSize: {x: 37, y: 37}
+    rotation: 147
+    silhouette: 0.178
+    shoulderWidth: 5
+  - shape: 2
+    asymmetry: 0.460
+    landingTerrace: 1
+    crestOffset: {x: -33.9, y: -2.0}
+    crestRise: 14
+    id: Peak_07
+    position: {x: -0.197435897, y: -0.258823529}
+    height: 148.1
+    summitSize: {x: 36, y: 40}
+    rotation: 115
+    silhouette: 0.267
+    shoulderWidth: 2
+  - shape: 3
+    asymmetry: 0.644
+    landingTerrace: 1
+    id: Peak_08
+    position: {x: -0.048717949, y: -0.211764706}
+    height: 149.0
+    summitSize: {x: 38, y: 37}
+    rotation: 136
+    silhouette: 0.272
+    shoulderWidth: 3
+  - shape: 6
+    asymmetry: 0.799
+    landingTerrace: 1
+    id: Peak_09
+    position: {x: 0.158974359, y: -0.285294118}
+    height: 151.1
+    summitSize: {x: 38, y: 39}
+    rotation: 156
+    silhouette: 0.213
+    shoulderWidth: 2
+  - shape: 6
+    asymmetry: 0.734
+    landingTerrace: 1
+    crestOffset: {x: 9.1, y: 32.8}
+    crestRise: 11
+    id: Peak_10
+    position: {x: -0.153846154, y: -0.102941176}
+    height: 155
+    summitSize: {x: 38, y: 37}
+    rotation: 157
+    silhouette: 0.287
+    shoulderWidth: 3
+  - shape: 6
+    asymmetry: 0.483
+    landingTerrace: 1
+    id: Peak_11
+    position: {x: 0.074358974, y: -0.132352941}
+    height: 154.4
+    summitSize: {x: 36, y: 38}
+    rotation: 47
+    silhouette: 0.223
+    shoulderWidth: 4
+  - shape: 2
+    asymmetry: 0.789
+    landingTerrace: 1
+    crestOffset: {x: 29.5, y: 12.5}
+    crestRise: 14
+    id: Peak_12
+    position: {x: 0.235897436, y: -0.152941176}
+    height: 154.3
+    summitSize: {x: 39, y: 36}
+    rotation: 164
+    silhouette: 0.153
+    shoulderWidth: 3
+  - shape: 1
+    asymmetry: 0.594
+    landingTerrace: 1
+    id: Peak_13
+    position: {x: -0.153846154, y: 0.082352941}
+    height: 163
+    summitSize: {x: 38, y: 37}
+    rotation: 163
+    silhouette: 0.268
+    shoulderWidth: 3
+  - shape: 3
+    asymmetry: 0.506
+    landingTerrace: 1
+    crestOffset: {x: -21.8, y: 29.9}
+    crestRise: 9
+    id: Peak_14
+    position: {x: 0.005128205, y: 0.032352941}
+    height: 161.0
+    summitSize: {x: 37, y: 41}
+    rotation: 58
+    silhouette: 0.158
+    shoulderWidth: 5
+  - shape: 4
+    asymmetry: 0.552
+    landingTerrace: 1
+    id: Peak_15
+    position: {x: 0.182051282, y: 0.020588235}
+    height: 161.9
+    summitSize: {x: 37, y: 38}
+    rotation: 53
+    silhouette: 0.249
+    shoulderWidth: 2
+  - shape: 6
+    asymmetry: 0.532
+    landingTerrace: 1
+    crestOffset: {x: -20.9, y: -24.2}
+    crestRise: 8
+    id: Peak_16
+    position: {x: -0.205128205, y: 0.250000000}
+    height: 167.4
+    summitSize: {x: 38, y: 39}
+    rotation: 149
+    silhouette: 0.160
+    shoulderWidth: 2
+  - shape: 1
+    asymmetry: 0.674
+    landingTerrace: 1
+    id: Peak_17
+    position: {x: -0.035897436, y: 0.202941176}
+    height: 168.8
+    summitSize: {x: 37, y: 37}
+    rotation: 48
+    silhouette: 0.169
+    shoulderWidth: 3
+  - shape: 5
+    asymmetry: 0.465
+    landingTerrace: 1
+    crestOffset: {x: 31.4, y: 6.4}
+    crestRise: 13
+    id: Peak_18
+    position: {x: 0.115384615, y: 0.179411765}
+    height: 166.8
+    summitSize: {x: 39, y: 36}
+    rotation: 141
+    silhouette: 0.196
+    shoulderWidth: 2
+  - shape: 6
+    asymmetry: 0.783
+    landingTerrace: 1
+    id: Peak_19
+    position: {x: -0.235897436, y: 0.408823529}
+    height: 173.9
+    summitSize: {x: 38, y: 38}
+    rotation: 65
+    silhouette: 0.177
+    shoulderWidth: 4
+  - shape: 3
+    asymmetry: 0.544
+    landingTerrace: 1
+    crestOffset: {x: 26.4, y: -21.5}
+    crestRise: 11
+    id: Peak_20
+    position: {x: -0.079487179, y: 0.370588235}
+    height: 173.5
+    summitSize: {x: 36, y: 39}
+    rotation: 120
+    silhouette: 0.179
+    shoulderWidth: 5
+  - shape: 2
+    asymmetry: 0.503
+    landingTerrace: 1
+    id: Peak_21
+    position: {x: 0.110256410, y: 0.358823529}
+    height: 174.7
+    summitSize: {x: 37, y: 38}
+    rotation: 117
+    silhouette: 0.253
+    shoulderWidth: 5
+  - shape: 4
+    asymmetry: 0.491
+    landingTerrace: 1
+    crestOffset: {x: 24.5, y: 20.6}
+    crestRise: 10
+    id: Peak_22
+    position: {x: -0.130769231, y: 0.544117647}
+    height: 179.7
+    summitSize: {x: 38, y: 38}
+    rotation: 126
+    silhouette: 0.247
+    shoulderWidth: 2
+  - shape: 6
+    asymmetry: 0.503
+    landingTerrace: 1
+    id: Peak_23
+    position: {x: 0.017948718, y: 0.514705882}
+    height: 181
+    summitSize: {x: 39, y: 37}
+    rotation: 169
+    silhouette: 0.263
+    shoulderWidth: 5
+  - shape: 6
+    asymmetry: 0.663
+    landingTerrace: 1
+    crestOffset: {x: 31.9, y: -2.7}
+    crestRise: 13
+    id: Peak_24
+    position: {x: 0.169230769, y: 0.526470588}
+    height: 182
+    summitSize: {x: 38, y: 36}
+    rotation: 127
+    silhouette: 0.218
+    shoulderWidth: 3
+  - shape: 1
+    asymmetry: 0.667
+    landingTerrace: 1
+    id: Peak_25
+    position: {x: -0.323076923, y: -0.311764706}
+    height: 145.0
+    summitSize: {x: 39, y: 40}
+    rotation: 137
+    silhouette: 0.268
+    shoulderWidth: 11
+  - shape: 5
+    asymmetry: 0.529
+    landingTerrace: 1
+    id: Peak_26
+    position: {x: 0.312820513, y: -0.029411765}
+    height: 159.8
+    summitSize: {x: 39, y: 40}
+    rotation: 11
+    silhouette: 0.233
+    shoulderWidth: 6
+  - shape: 3
+    asymmetry: 0.678
+    landingTerrace: 1
+    id: Peak_27
+    position: {x: -0.338461538, y: 0.264705882}
+    height: 176.8
+    summitSize: {x: 39, y: 40}
+    rotation: 77
+    silhouette: 0.278
+    shoulderWidth: 11
+  boundary:
+  - shape: 0
+    asymmetry: 0.45
+    id: Range_-1_0
+    position: {x: -366, y: -290}
+    height: 263
+    summitSize: {x: 38, y: 63}
+    rotation: 65
+    silhouette: 0.3
+    shoulderWidth: 24
+  - shape: 0
+    asymmetry: 0.45
+    id: Range_-1_1
+    position: {x: -339, y: -195}
+    height: 271
+    summitSize: {x: 44, y: 74}
+    rotation: 84
+    silhouette: 0.3
+    shoulderWidth: 24
+  - shape: 0
+    asymmetry: 0.45
+    id: Range_-1_2
+    position: {x: -365, y: -100}
+    height: 287
+    summitSize: {x: 41, y: 52}
+    rotation: 102
+    silhouette: 0.3
+    shoulderWidth: 24
+  - shape: 0
+    asymmetry: 0.45
+    id: Range_-1_3
+    position: {x: -330, y: -5}
+    height: 225
+    summitSize: {x: 66, y: 55}
+    rotation: 7
+    silhouette: 0.3
+    shoulderWidth: 24
+  - shape: 0
+    asymmetry: 0.45
+    id: Range_-1_4
+    position: {x: -349, y: 90}
+    height: 260
+    summitSize: {x: 47, y: 68}
+    rotation: 152
+    silhouette: 0.3
+    shoulderWidth: 24
+  - shape: 0
+    asymmetry: 0.45
+    id: Range_-1_5
+    position: {x: -358, y: 185}
+    height: 236
+    summitSize: {x: 58, y: 49}
+    rotation: 75
+    silhouette: 0.3
+    shoulderWidth: 24
+  - shape: 0
+    asymmetry: 0.45
+    id: Range_-1_6
+    position: {x: -343, y: 280}
+    height: 271
+    summitSize: {x: 43, y: 78}
+    rotation: 152
+    silhouette: 0.3
+    shoulderWidth: 24
+  - shape: 0
+    asymmetry: 0.45
+    id: Range_-1_7
+    position: {x: -338, y: 375}
+    height: 219
+    summitSize: {x: 43, y: 45}
+    rotation: 155
+    silhouette: 0.3
+    shoulderWidth: 24
+  - shape: 0
+    asymmetry: 0.45
+    id: Range_1_0
+    position: {x: 355, y: -290}
+    height: 223
+    summitSize: {x: 59, y: 66}
+    rotation: 148
+    silhouette: 0.3
+    shoulderWidth: 24
+  - shape: 0
+    asymmetry: 0.45
+    id: Range_1_1
+    position: {x: 350, y: -195}
+    height: 220
+    summitSize: {x: 46, y: 79}
+    rotation: 133
+    silhouette: 0.3
+    shoulderWidth: 24
+  - shape: 0
+    asymmetry: 0.45
+    id: Range_1_2
+    position: {x: 349, y: -100}
+    height: 257
+    summitSize: {x: 42, y: 68}
+    rotation: 50
+    silhouette: 0.3
+    shoulderWidth: 24
+  - shape: 0
+    asymmetry: 0.45
+    id: Range_1_3
+    position: {x: 342, y: -5}
+    height: 231
+    summitSize: {x: 51, y: 68}
+    rotation: 109
+    silhouette: 0.3
+    shoulderWidth: 24
+  - shape: 0
+    asymmetry: 0.45
+    id: Range_1_4
+    position: {x: 328, y: 90}
+    height: 218
+    summitSize: {x: 39, y: 59}
+    rotation: 14
+    silhouette: 0.3
+    shoulderWidth: 24
+  - shape: 0
+    asymmetry: 0.45
+    id: Range_1_5
+    position: {x: 335, y: 185}
+    height: 261
+    summitSize: {x: 43, y: 57}
+    rotation: 56
+    silhouette: 0.3
+    shoulderWidth: 24
+  - shape: 0
+    asymmetry: 0.45
+    id: Range_1_6
+    position: {x: 328, y: 280}
+    height: 276
+    summitSize: {x: 65, y: 60}
+    rotation: 63
+    silhouette: 0.3
+    shoulderWidth: 24
+  - shape: 0
+    asymmetry: 0.45
+    id: Range_1_7
+    position: {x: 344, y: 375}
+    height: 279
+    summitSize: {x: 62, y: 74}
+    rotation: 51
+    silhouette: 0.3
+    shoulderWidth: 24
+  - shape: 0
+    asymmetry: 0.45
+    id: Rear_-1
+    position: {x: -140, y: -330}
+    height: 220
+    summitSize: {x: 60, y: 50}
+    rotation: 0
+    silhouette: 0.3
+    shoulderWidth: 25
+  - shape: 0
+    asymmetry: 0.45
+    id: Rear_1
+    position: {x: 140, y: -330}
+    height: 220
+    summitSize: {x: 60, y: 50}
+    rotation: 0
+    silhouette: 0.3
+    shoulderWidth: 25
+  poleCanyons:
+  - from: Start
+    to: Peak_01
+    width: 7
+    span: 140
+    depth: 34
+  - from: Start
+    to: Peak_03
+    width: 6
+    span: 190
+    depth: 41
+  - from: Peak_22
+    to: Final
+    width: 7
+    span: 60
+    depth: 22
+  - from: Peak_23
+    to: Final
+    width: 8
+    span: 62
+    depth: 22
+  - from: Peak_24
+    to: Final
+    width: 7
+    span: 57
+    depth: 24
+  - from: Start
+    to: Peak_02
+    width: 5
+    span: 95
+    depth: 27
+  - from: Peak_03
+    to: Peak_06
+    width: 5
+    span: 41
+    depth: 16
+  - from: Peak_04
+    to: Peak_25
+    width: 6
+    span: 48
+    depth: 14
+  - from: Peak_06
+    to: Peak_09
+    width: 5
+    span: 59
+    depth: 14
+  - from: Peak_16
+    to: Peak_27
+    width: 6
+    span: 53
+    depth: 18
+  ridges:
+  - crest:
+    - {x: -199, y: 55, z: -357}
+    - {x: -176, y: 133, z: -287}
+    - {x: -212, y: 196, z: -202}
+    - {x: -181, y: 190, z: -149}
+    - {x: -176, y: 165, z: -82}
+    - {x: -155, y: 177, z: -37}
+    halfWidth: 117
+    flankBias: 0.2
+  - crest:
+    - {x: -154, y: 171, z: -49}
+    - {x: -192, y: 204, z: 20}
+    - {x: -221, y: 213, z: 92}
+    - {x: -194, y: 199, z: 146}
+    - {x: -157, y: 195, z: 201}
+    - {x: -131, y: 160, z: 260}
+    halfWidth: 103
+    flankBias: -0.18
+  - crest:
+    - {x: 157, y: 49, z: -362}
+    - {x: 189, y: 144, z: -287}
+    - {x: 166, y: 194, z: -202}
+    - {x: 191, y: 182, z: -120}
+    - {x: 167, y: 169, z: -67}
+    - {x: 158, y: 173, z: -16}
+    halfWidth: 98
+    flankBias: 0.16
+  - crest:
+    - {x: 140, y: 171, z: 4}
+    - {x: 199, y: 203, z: 52}
+    - {x: 229, y: 217, z: 111}
+    - {x: 160, y: 171, z: 163}
+    - {x: 168, y: 182, z: 228}
+    - {x: 99, y: 171, z: 272}
+    halfWidth: 111
+    flankBias: -0.13
+  - crest:
+    - {x: -148, y: 79, z: -330}
+    - {x: -88, y: 103, z: -308}
+    - {x: -28, y: 114, z: -309}
+    - {x: 57, y: 130, z: -259}
+    - {x: 125, y: 146, z: -213}
+    - {x: 152, y: 164, z: -175}
+    halfWidth: 78
+    flankBias: 0.22
+  - crest:
+    - {x: -201, y: 183, z: -183}
+    - {x: -130, y: 127, z: -153}
+    - {x: -56, y: 116, z: -135}
+    - {x: 17, y: 110, z: -104}
+    - {x: 67, y: 129, z: -83}
+    - {x: 146, y: 155, z: -73}
+    halfWidth: 63
+    flankBias: -0.25
+  - crest:
+    - {x: -167, y: 174, z: -32}
+    - {x: -114, y: 134, z: -46}
+    - {x: -44, y: 127, z: -19}
+    - {x: 35, y: 125, z: -7}
+    - {x: 102, y: 146, z: 18}
+    - {x: 155, y: 177, z: 19}
+    halfWidth: 79
+    flankBias: 0.23
+  - crest:
+    - {x: 171, y: 177, z: 71}
+    - {x: 109, y: 145, z: 59}
+    - {x: 61, y: 144, z: 83}
+    - {x: -4, y: 142, z: 86}
+    - {x: -62, y: 151, z: 116}
+    - {x: -158, y: 179, z: 128}
+    halfWidth: 67
+    flankBias: -0.24
+  - crest:
+    - {x: -190, y: 186, z: 170}
+    - {x: -133, y: 158, z: 185}
+    - {x: -62, y: 157, z: 187}
+    - {x: 10, y: 156, z: 161}
+    - {x: 63, y: 164, z: 177}
+    - {x: 146, y: 185, z: 196}
+    halfWidth: 76
+    flankBias: 0.14
+  - crest:
+    - {x: -132, y: 144, z: 257}
+    - {x: -67, y: 158, z: 272}
+    - {x: 6, y: 176, z: 285}
+    - {x: 70, y: 162, z: 270}
+    - {x: 131, y: 155, z: 264}
+    halfWidth: 79
+    flankBias: -0.19
+  - crest:
+    - {x: -301, y: 77, z: 29}
+    - {x: -294, y: 118, z: 125}
+    - {x: -265, y: 131, z: 206}
+    - {x: -242, y: 101, z: 281}
+    halfWidth: 96
+    flankBias: 0.21
+  - crest:
+    - {x: 294, y: 72, z: -136}
+    - {x: 303, y: 114, z: -70}
+    - {x: 303, y: 128, z: 40}
+    - {x: 283, y: 83, z: 147}
+    halfWidth: 103
+    flankBias: -0.2
+  - crest:
+    - {x: -127, y: 121, z: -167}
+    - {x: -93, y: 141, z: -115}
+    - {x: -126, y: 145, z: -76}
+    - {x: -150, y: 146, z: -30}
+    halfWidth: 58
+    crestHalfWidth: 17
+    flankBias: 0.14
+  - crest:
+    - {x: -35, y: 130, z: -145}
+    - {x: -32, y: 143, z: -96}
+    - {x: -19, y: 149, z: -42}
+    - {x: 29, y: 154, z: -15}
+    - {x: 62, y: 151, z: -67}
+    - {x: 97, y: 153, z: -83}
+    halfWidth: 58
+    crestHalfWidth: 18
+    flankBias: -0.14
+  - crest:
+    - {x: -136, y: 141, z: -83}
+    - {x: -77, y: 148, z: -58}
+    - {x: -60, y: 155, z: -5}
+    - {x: -60, y: 163, z: 58}
+    - {x: -113, y: 161, z: 92}
+    halfWidth: 62
+    crestHalfWidth: 14
+    flankBias: 0.13
+  - crest:
+    - {x: 28, y: 149, z: -22}
+    - {x: 58, y: 151, z: -33}
+    - {x: 92, y: 154, z: -22}
+    - {x: 122, y: 160, z: 20}
+    - {x: 164, y: 171, z: 46}
+    halfWidth: 59
+    crestHalfWidth: 19
+    flankBias: -0.21
+  - crest:
+    - {x: 131, y: 155, z: 3}
+    - {x: 71, y: 161, z: 37}
+    - {x: 45, y: 167, z: 91}
+    - {x: -14, y: 169, z: 99}
+    - {x: -54, y: 163, z: 77}
+    halfWidth: 68
+    crestHalfWidth: 17
+    flankBias: 0.19
+  - crest:
+    - {x: -179, y: 182, z: 116}
+    - {x: -132, y: 176, z: 120}
+    - {x: -80, y: 167, z: 115}
+    - {x: -31, y: 173, z: 156}
+    - {x: 43, y: 174, z: 152}
+    - {x: 99, y: 170, z: 134}
+    halfWidth: 63
+    crestHalfWidth: 16
+    flankBias: -0.14
+  - crest:
+    - {x: -131, y: 167, z: 203}
+    - {x: -92, y: 173, z: 169}
+    - {x: -51, y: 179, z: 215}
+    - {x: 7, y: 181, z: 205}
+    - {x: 66, y: 182, z: 209}
+    - {x: 111, y: 180, z: 200}
+    halfWidth: 66
+    crestHalfWidth: 18
+    flankBias: 0.14
+  westernRavineEnd: {x: -115, y: -246}
+  westernRavineDepth: 24
+  entryTrail:
+  - {x: -50, y: 73, z: -379}
+  - {x: -46, y: 76, z: -366}
+  - {x: -35, y: 80, z: -347}
+  - {x: -22, y: 92, z: -326}
+  - {x: -23, y: 108, z: -302}
+  - {x: -13, y: 121, z: -282}
+  - {x: 2, y: 130, z: -267}
+  - {x: 2, y: 132, z: -258}
+  - {x: 0, y: 132, z: -247}
+  bridgeAnchor: {x: 12, y: 190, z: 330}
+  bridgeStubLength: 9
+  bridgeWidth: 7
