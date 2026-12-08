@@ -1,0 +1,27 @@
+{
+  "defaultBranch": "main",
+  "reachableCommitCount": 124,
+  "branches": {
+    "feat/solo-replay": {
+      "head": "b8f257165f67199b9316d05d09a577d77b6b62de",
+      "tree": "1217213ca963e2b62e624a3c7ac4a47a849e1232"
+    },
+    "main": {
+      "head": "53329ea649346bf05fdc413a630f2f3bbbbc7b53",
+      "tree": "e631283c8655b90f1919036785b67ed582f73c18"
+    }
+  },
+  "tags": {
+    "prototype": {
+      "object": "327c6a2aa730a2c0dd3e5cb3f69342014778e31e",
+      "objectType": "commit",
+      "commit": "327c6a2aa730a2c0dd3e5cb3f69342014778e31e"
+    },
+    "v1.0.0": {
+      "object": "53329ea649346bf05fdc413a630f2f3bbbbc7b53",
+      "objectType": "commit",
+      "commit": "53329ea649346bf05fdc413a630f2f3bbbbc7b53"
+    }
+  },
+  "archiveRefPrefix": "Team_DES/"
+}

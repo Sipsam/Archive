@@ -1,6 +1,6 @@
 # Archive
 
-수업·스터디·해커톤·개인 실험에서 만든 11개 프로젝트의 코드와 개발 이력을 한곳에 보관합니다. 공공데이터 웹부터 AI 발표 코칭, 기억 기록, 급여 문서 검토까지 프로젝트별 목적과 구현을 살펴볼 수 있습니다.
+수업·스터디·해커톤·개인 실험에서 만든 12개 프로젝트의 코드와 개발 이력을 한곳에 보관합니다. 공공데이터 웹부터 AI 발표 코칭, 기억 기록, 급여 문서 검토까지 프로젝트별 목적과 구현을 살펴볼 수 있습니다.
 
 ## Projects
 
@@ -19,6 +19,7 @@
 | [Remory](#project-09) | 기억 자료 기반 페르소나·대화·사진 기억·스토리북 | React, TypeScript, FastAPI, MySQL | [코드](https://github.com/Sipsam/Archive/tree/main/Remory/) |
 | [WOOWANGTHON_TEAM_49 — 월급잇다](#project-10) | 근로 문서와 입금 기록을 검토·대조하는 월급잇다 | Next.js, FastAPI, SQLite, LangGraph, PDF/OCR | [코드](https://github.com/Sipsam/Archive/tree/main/WOOWANGTHON_TEAM_49/) |
 | [legwork_backend — Atelier Lens](#project-11) | 상품·주문·OCR·가상 착용·수선 관리 Atelier Lens | Python, FastAPI, PostgreSQL, PaddleOCR | [코드](https://github.com/Sipsam/Archive/tree/main/legwork_backend/) |
+| [Team_DES — 양날의 검 (Twin Edge)](#project-12) | 유적까지 협력하고 보석을 두고 경쟁하는 온라인 2인 3D 퍼즐 | Unity, C#, URP, NGO, Relay | [코드](https://github.com/Sipsam/Archive/tree/main/Team_DES/) |
 
 ## Project Highlights
 
@@ -129,6 +130,17 @@ main에는 주차별 Java 실습이 보관됩니다. 별도 frontend/backend 브
 - 코드: [코드](https://github.com/Sipsam/Archive/tree/main/legwork_backend/)
 - 추가 구현: [OCR](https://github.com/Sipsam/Archive/tree/legwork_backend%2Ffeature%2Fbe-b-ocr/legwork_backend/) · [코디 추천](https://github.com/Sipsam/Archive/tree/legwork_backend%2Ffeature%2Fbe-b-recommendation-coordi/legwork_backend/) · [가상 착용](https://github.com/Sipsam/Archive/tree/legwork_backend%2Ffeature%2Ftryon-openai/legwork_backend/) · [진단·수선](https://github.com/Sipsam/Archive/tree/legwork_backend%2Ffeature%2Fbe-b-diagnosis-repair/legwork_backend/) · [최종 통합](https://github.com/Sipsam/Archive/tree/legwork_backend%2Fchore%2Ffinal-integration/legwork_backend/).
 
+<a id="project-12"></a>
+
+### Team_DES — 양날의 검 (Twin Edge)
+
+2026학년도 충북대학교 게임 개발 이론 및 실제 팀 프로젝트로 제작한 Windows PC용 온라인 2인 협력·경쟁 3D 퍼즐 게임입니다. 방장이 Relay 방을 만들고 상대가 방 코드로 참가하면 준비와 시작을 거쳐 함께 산악 회전 막대를 조작하고, 목재로 다리를 짓고, 뗏목을 젓습니다. 성채의 A/B 문양과 키패드, 지하 발판 점프 구간과 공동 봉인을 통과한 뒤에는 보석을 두고 경쟁합니다. 상대에게서 보석을 빼앗을 수 있으며, 보석을 가진 채 산길 입구의 결승 구역에 도달하면 승리합니다.
+
+- 기술: Unity 6000.3.27f1·C#·URP·Unity Input System, NGO·Unity Transport·Unity Authentication·Unity Relay. 소유자 이동을 동기화하고 서버에서 상호작용, 퍼즐 상태, 보석 소유권과 승리를 판정합니다.
+- 개발 도구: 씬 검증, 두 프로세스 Relay 회귀 테스트, 방장 승인을 받는 개발 명령과 성능 오버레이를 제공합니다.
+- 코드: [코드](https://github.com/Sipsam/Archive/tree/main/Team_DES/) · [보존 브랜치](https://github.com/Sipsam/Archive/tree/Team_DES%2Fmain/Team_DES/) · [Windows 릴리스](https://github.com/Sipsam/Archive/releases/tag/Team_DES%2Fv1.0.0) · [복원 안내](docs/archives/Team_DES/README.md).
+- 추가 구현: [솔로 플레이·자동 리플레이 관전](https://github.com/Sipsam/Archive/tree/Team_DES%2Ffeat%2Fsolo-replay/Team_DES/)에서 두 캐릭터의 조작을 전환하거나 관전 카메라로 자동 경기를 확인할 수 있습니다.
+
 ## Repository Structure
 
 ```text
@@ -144,6 +156,7 @@ Archive/
 ├── Remory/                    # frontend + backend
 ├── WOOWANGTHON_TEAM_49/        # frontend + backend/agent
 ├── legwork_backend/           # Python API
+├── Team_DES/                  # Unity 온라인 2인 3D 퍼즐
 ├── docs/                      # 운영 가이드·관리 설정
 ├── scripts/                   # 통합 관리 도구·격리 테스트
 └── README.md

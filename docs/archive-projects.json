@@ -1,1 +1,7 @@
-{}
+{
+  "Team_DES": {
+    "sources": {
+      "": "https://github.com/Sipsam/Team_DES.git"
+    }
+  }
+}

@@ -1,0 +1,3 @@
+d742208733b14490bdda7e55688f000ffd671e2a54f0536f3faba6dda044fab3  Team_DES.bundle
+3bcf0adbdc19cd128b7096e0518af85bbd2a3cca321645cbf5f1a67e2579478e  TwinEdge-v1.0.0-Developer-Windows-x64.zip
+c43a56eb43cd9cbc4d5ea77bbbaf3a0a3d118be5ffd87d3a6e470996ec5ec248  TwinEdge-v1.0.0-Windows-x64.zip
