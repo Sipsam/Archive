@@ -72,15 +72,65 @@ def inventory(root):
     return rows
 
 
+URL_SCHEME = b'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+.-'
+URL_LETTERS = URL_SCHEME[:52]
+URL_CREDENTIALS = re.compile(rb'[^\s/:]+:[^\s/@]{4,}@')
+JWT_SEGMENT = re.compile(rb'[A-Za-z0-9_-]*')
+
+
+def credential_url_spans(content):
+    # The scheme cannot contain a colon. Search for the literal separator
+    # before walking a scheme, so each candidate inspects a disjoint prefix.
+    position = 0
+    while (separator := content.find(b'://', position)) != -1:
+        position = separator + 3
+        credentials = URL_CREDENTIALS.match(content, position)
+        if credentials is None:
+            continue
+        start = separator
+        first_letter = separator
+        while start and content[start - 1] in URL_SCHEME:
+            start -= 1
+            if content[start] in URL_LETTERS:
+                first_letter = start
+        if first_letter != separator:
+            yield first_letter, credentials.end()
+            position = credentials.end()
+
+
+def jwt_spans(content):
+    position = 0
+    while (start := content.find(b'eyJ', position)) != -1:
+        first_end = JWT_SEGMENT.match(content, start + 3).end()
+        # A later eyJ in this same run has the same tail and fewer characters
+        # in its first segment. Skip the whole run after a failed attempt.
+        position = first_end
+        if first_end - start < 13 or content[first_end:first_end + 1] != b'.':
+            continue
+        second_end = JWT_SEGMENT.match(content, first_end + 1).end()
+        if second_end - first_end < 11 or content[second_end:second_end + 1] != b'.':
+            continue
+        third_end = JWT_SEGMENT.match(content, second_end + 1).end()
+        if third_end - second_end >= 11:
+            yield start, third_end
+            position = third_end
+
+
+def match_spans(rule, content):
+    if callable(rule):
+        return rule(content)
+    return (match.span() for match in re.finditer(rule, content))
+
+
 # Deliberately no matching text, value hashes or source lines in findings.
 RULES = [
     ('SendGrid', rb'SG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}'),
     ('GitHub token', rb'(?:gh[pousr]_[A-Za-z0-9]{30,255}|github_pat_[A-Za-z0-9_]{30,255})'),
     ('AWS access ID', rb'(?:AKIA|ASIA)[A-Z0-9]{16}'),
     ('Private key', rb'-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----'),
-    ('JWT', rb'eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}'),
+    ('JWT', jwt_spans),
     ('Credential assignment (review)', rb'''(?im)(?:password|passwd|secret|api[_-]?key|access[_-]?token|jwt[_-]?secret|aws_secret_access_key)\s*[=:]\s*["']?[^\s"'${}<>;]{8,}'''),
-    ('Credential URL (review)', rb'[a-zA-Z][a-zA-Z0-9+.-]*://[^\s/:]+:[^\s/@]{4,}@'),
+    ('Credential URL (review)', credential_url_spans),
 ]
 
 
@@ -115,10 +165,13 @@ def security(root, revisions=None):
                 m = re.search(rb'oid sha256:([0-9a-f]{64})', content)
                 if m:
                     pointers.append(dict(blob=obj, path=path, oid=m[1].decode()))
-            for kind, pattern in RULES:
-                for match in re.finditer(pattern, content):
+            for kind, rule in RULES:
+                line, previous = 1, 0
+                for start, _ in match_spans(rule, content):
+                    line += content.count(b'\n', previous, start)
+                    previous = start
                     hits.append(dict(type=kind, object=obj, objectType=header[1].decode(), path=path,
-                                     line=content[:match.start()].count(b'\n')+1,
+                                     line=line,
                                      severity='HIGH' if '(review)' not in kind else 'REVIEW',
                                      classification='candidate; validity and revocation unverified'))
             _OBJECT_SCAN_CACHE[obj]=([dict(h) for h in hits[hit_start:]],[dict(p) for p in pointers[pointer_start:]])

@@ -1,11 +1,51 @@
 import importlib.util
 from pathlib import Path
+import random
+import re
 import subprocess
 import tempfile
+import time
 import unittest
+from unittest.mock import patch
 
 spec=importlib.util.spec_from_file_location('manager',Path(__file__).parents[1]/'archive_manager.py')
 m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+
+
+class ScannerTests(unittest.TestCase):
+    def test_credential_url_spans_match_original(self):
+        original = re.compile(rb'[a-zA-Z][a-zA-Z0-9+.-]*://[^\s/:]+:[^\s/@]{4,}@')
+        rng = random.Random(194)
+        pieces = [
+            b'http://host/path', b'https://alice:four@host', b'ftp://b:abc@host',
+            b'10X+Y.z-9://\xff\x00:12:4@', b'3+.-://a:1234@',
+            b'+realm://user@realm:a:bcd@domain', b'custom://user:\x00\xff12@',
+            b'scheme://user:pw\nerror@', b'a://b:1234@z://c:6789@',
+            b'://', b':', b'@', b'/', b'\n', b'\x00', b'ABC012',
+        ]
+        cases = pieces + [b'a' * 2000 + b'://user:' + b'z' * 5000 + b'@']
+        cases.extend(b''.join(rng.choices(pieces, k=20)) for _ in range(800))
+        for content in cases:
+            self.assertEqual(list(m.credential_url_spans(content)),
+                             [match.span() for match in original.finditer(content)])
+
+    def test_jwt_spans_match_original(self):
+        original = re.compile(rb'eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}')
+        rng = random.Random(195)
+        segment = b'ABcd_012-3'
+        pieces = [b'eyJ', segment, segment[:-1], b'.', b'\x00', b'-', b'\n',
+                  b'eyJ'+segment+b'.'+segment+b'.'+segment]
+        for _ in range(800):
+            content = b''.join(rng.choices(pieces, k=28))
+            self.assertEqual(list(m.jwt_spans(content)),
+                             [match.span() for match in original.finditer(content)])
+
+    def test_large_url_like_and_jwt_like_inputs(self):
+        start = time.perf_counter()
+        self.assertEqual(list(m.credential_url_spans(b'a' * 35_000_000 + b'://host/path')), [])
+        self.assertEqual(list(m.credential_url_spans(b'a://user:' + b'b' * 35_000_000)), [])
+        self.assertEqual(list(m.jwt_spans(b'eyJ' * 12_000_000)), [])
+        self.assertLess(time.perf_counter() - start, 15)
 
 
 class ArchiveTests(unittest.TestCase):
@@ -45,6 +85,32 @@ class ArchiveTests(unittest.TestCase):
         result=m.push(self.root,'main',True)
         self.assertEqual(result['state'],'SECURITY_BLOCKED'); self.assertNotIn(fake,str(result))
         self.assertEqual(m.live(self.root)['main'],self.first)
+
+    def test_scans_entire_large_unity_terrain_object(self):
+        path = self.root / 'Project' / 'Terrain.asset'
+        url = b'game+relay://name:synthetic@host'
+        # Unity YAML can store terrain data as a very long uninterrupted run.
+        data = b'%YAML 1.1\n' + url + b'\nm_Heights: ' + b'a0' * 17_500_000
+        data += b'\n' + url + b'\nm_Data: ' + b'0' * 1024 + b'\n' + url
+        path.write_bytes(data)
+        self.g('add',str(path)); self.g('commit','-m','large terrain fixture')
+        scan = m.security(self.root, [m.oid(self.root, 'HEAD')])
+        self.assertTrue(scan['clean'])
+        self.assertEqual([(item['type'], item['line'], item['severity'])
+                          for item in scan['findings']],
+                         [('Credential URL (review)', line, 'REVIEW') for line in (2, 4, 6)])
+        self.assertNotIn(url.decode(), str(scan))
+
+    def test_cached_scan_is_invalidated_by_scanner_change(self):
+        first = m.cached_security(self.root, self.first, write=True)
+        with patch.object(m, 'security', wraps=m.security) as scanner:
+            self.assertEqual(m.cached_security(self.root, self.first), first)
+            scanner.assert_not_called()
+            changed = self.base / 'changed-scanner.py'
+            changed.write_bytes(Path(m.__file__).read_bytes() + b'\n# policy change\n')
+            with patch.object(m, '__file__', str(changed)):
+                self.assertEqual(m.cached_security(self.root, self.first), first)
+            scanner.assert_called_once_with(self.root, [self.first])
     def test_network_error_and_retry(self):
         self.commit('Project/file.txt','second'); self.g('remote','set-url','origin',str(self.base/'absent'))
         with self.assertRaises(m.Failure): m.push(self.root,'main',False)

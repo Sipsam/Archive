@@ -56,6 +56,8 @@ git commit -m 'docs(archive): register project sources'
 
 ## LFS 및 보안
 
+보안 검사는 대용량 Unity 에셋과 바이너리를 포함한 Git 객체 전체를 읽는다. 자격 증명 URL은 `://` 위치부터 검사하고, JWT는 이미 검사한 연속 문자 구간을 건너뛴다. 기존 탐지 조건과 HIGH·REVIEW 분류를 유지한다.
+
 `docs/archive-lfs-known-missing.json`의 13개 OID는 사용자가 의도적으로 삭제했다고 확인한 payload다. 포인터와 과거 커밋은 보존하며 자동 다운로드/복원하지 않는다. validate의 `KNOWN_MISSING`은 경고, `UNEXPECTED_MISSING`은 새로운 이상으로 종료 코드 2를 반환한다. 새로운 누락을 자동 baseline에 추가하지 않는다. 과거 checkout/extract가 실제 LFS 파일을 복구하지 못할 수 있다. bundle만으로 완전 복구 가능하다고 해석하지 않는다.
 
 `security`는 모든 refs와 reflog를 검사하므로 정리 전 객체를 계속 탐지할 수 있다. Push 검사는 대상 tip의 도달 이력만 검사한다. HIGH(키·토큰·개인키 등)는 Push를 차단하고, 광범위한 credential 할당·URL REVIEW는 추가 검토용 진단이다. 제한된 정규식 검사는 모든 비밀정보 부재를 보장하지 않는다. 원본 source를 다시 fetch하면 과거 민감정보가 재유입될 수 있으므로 일반 관리는 origin만 조회한다. 캐시는 Git 공통 디렉터리의 `archive-security-cache/`에 저장되고 검사 코드 해시와 대상 tip으로 무효화된다. 검사 결과에 민감한 원문을 출력하거나 공개하지 않는다.
