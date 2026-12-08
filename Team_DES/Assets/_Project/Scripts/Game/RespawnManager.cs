@@ -90,28 +90,13 @@ public sealed class RespawnManager : NetworkBehaviour
         Debug.Log($"Checkpoint set for client {player.OwnerClientId}.", player);
     }
 
-    public void RespawnPlayer(PlayerMovement player, bool useAssignedCheckpoint = false) =>
-        Respawn(player, useAssignedCheckpoint, false);
-
-    internal void RespawnCorridorServer(PlayerMovement player) => Respawn(player, true, true);
-
-    internal void PlaceDeveloperPlayer(PlayerMovement player, Pose? destination)
-    {
-        if (!TwinEdge.Gameplay.V3DeveloperSession.CanModify(gameStateManager)) return;
-        TwinEdge.Gameplay.RiverGameplay.Current?.DetachDeveloperRider(player.OwnerClientId);
-        Respawn(player, true, false, destination);
-    }
-
-    private void Respawn(PlayerMovement player, bool useAssignedCheckpoint, bool corridor, Pose? developerDestination = null)
+    public void RespawnPlayer(PlayerMovement player, bool useAssignedCheckpoint = false)
     {
         if (!IsServer || player == null || !player.IsSpawned)
         {
             return;
         }
 
-        var character = player.GetComponent<TwinEdge.Gameplay.GameplayCharacter>();
-        if (!corridor && !useAssignedCheckpoint &&
-            TwinEdge.Gameplay.V3GameplayBootstrap.Current?.Corridor?.TryHandleRegionalDeath(character) == true) return;
         if (!useAssignedCheckpoint && TwinEdge.Gameplay.RiverGameplay.Current?.TryRecoverRiderServer(player) == true) return;
         if (!useAssignedCheckpoint && lastRespawnTimes.TryGetValue(player.OwnerClientId, out float lastTime) && Time.time - lastTime < 0.75f)
             return;
@@ -119,10 +104,10 @@ public sealed class RespawnManager : NetworkBehaviour
 
         lastBridgeFeet.TryGetValue(player.OwnerClientId, out Vector3 bridgeFeet);
         lastSupportedFeet.TryGetValue(player.OwnerClientId, out Vector3 supportedFeet);
-        if (!corridor)
-            TwinEdge.Gameplay.GemOwnership.Current?.BeforeRespawnServer(player,
-                lastBridgeFeet.ContainsKey(player.OwnerClientId) ? bridgeFeet : null,
-                lastSupportedFeet.ContainsKey(player.OwnerClientId) ? supportedFeet : null);
+        TwinEdge.Gameplay.GemOwnership.Current?.BeforeRespawnServer(player,
+            lastBridgeFeet.ContainsKey(player.OwnerClientId) ? bridgeFeet : null,
+            lastSupportedFeet.ContainsKey(player.OwnerClientId) ? supportedFeet : null);
+        var character = player.GetComponent<TwinEdge.Gameplay.GameplayCharacter>();
         character?.BeforeContestRespawnServer();
         bool regionalCheckpoint = !useAssignedCheckpoint &&
             (TwinEdge.Gameplay.UndergroundGameplay.Current?.AssignDeathCheckpoint(player) == true ||
@@ -130,7 +115,7 @@ public sealed class RespawnManager : NetworkBehaviour
         var bridge = TwinEdge.Gameplay.BridgeGameplay.Current;
         bridge?.BeforeRespawnServer(player);
         if (lastBridgeFeet.Remove(player.OwnerClientId, out Vector3 feet) && !useAssignedCheckpoint && !regionalCheckpoint && bridge != null &&
-            bridge.TryFallCheckpoint(player, feet, out Pose bridgeCheckpoint, out string bridgeLabel))
+            bridge.TryFallCheckpoint(feet, out Pose bridgeCheckpoint, out string bridgeLabel))
             SetCheckpoint(player, bridgeCheckpoint.position, bridgeCheckpoint.rotation, bridgeLabel);
         TwinEdge.Gameplay.CooperativePole.Current?.BeforeRespawnServer(player.OwnerClientId);
         player.GetComponent<TwinEdge.Gameplay.MountainReturnLaunch>()?.BeforeRespawnServer();
@@ -143,7 +128,6 @@ public sealed class RespawnManager : NetworkBehaviour
             checkpoints[player.OwnerClientId] = checkpoint;
         }
 
-        if (developerDestination.HasValue) checkpoint = developerDestination.Value;
         if (character != null) { character.RespawnCount.Value++; character.SetCarryingServer(false); }
         lastSupportedHeight[player.OwnerClientId] = checkpoint.position.y;
         lastSupportedFeet[player.OwnerClientId] = checkpoint.position;
@@ -191,13 +175,7 @@ public sealed class RespawnManager : NetworkBehaviour
 
     private void HandleGameStateChanged(GameState previous, GameState next)
     {
-        if (!IsServer || next != GameState.Competition) return;
-        if (gameStateManager.foundationMode)
-        {
-            TwinEdge.Gameplay.UndergroundGameplay.Current?.AssignReturnStartCheckpoints();
-            return;
-        }
-        if (competitionStart == null) return;
+        if (!IsServer || next != GameState.Competition || competitionStart == null) return;
         int index = 0;
         foreach (NetworkClient client in NetworkManager.ConnectedClientsList)
         {

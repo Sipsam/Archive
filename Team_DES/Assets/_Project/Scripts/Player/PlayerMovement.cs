@@ -5,9 +5,6 @@ using Unity.Netcode;
 [RequireComponent(typeof(CharacterController))]
 public sealed class PlayerMovement : NetworkBehaviour
 {
-    internal const float SprintSpeedScale = 1.5f;
-    private const float SprintMultiplier = 1.6f * SprintSpeedScale;
-
     [Header("Movement")]
     [SerializeField, Min(0f)] private float moveSpeed = 5f;
     [SerializeField, Min(0f)] private float rotationSpeed = 12f;
@@ -34,28 +31,13 @@ public sealed class PlayerMovement : NetworkBehaviour
     private bool sprintJump;
     private float bufferedJumpUntil = float.NegativeInfinity;
     private Vector3 externalVelocity;
+    private Vector3 undergroundSupportDelta;
     private readonly NetworkVariable<float> movementSpeedMultiplier = new NetworkVariable<float>(
         1f, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
     private Pose initialSpawnPose;
 
     public bool IsGrounded { get; private set; }
-    internal uint OwnerPlacementRevision { get; private set; }
     public Pose InitialSpawnPose => initialSpawnPose;
-
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-    internal float DeveloperJumpHeight => jumpHeight;
-    internal ThirdPersonCamera DeveloperCamera => ownerCamera;
-#endif
-    internal float GroundMoveSpeed(bool sprint) => moveSpeed * (sprint ? SprintMultiplier : 1f);
-
-    internal float GroundSpeedScale => BaseGroundSpeedScale *
-        (contest == null ? 1f : contest.CorridorSpeedScale * contest.SewerSpeedScale);
-
-    internal float BaseGroundSpeedScale => movementSpeedMultiplier.Value *
-        (IsSpawned
-            ? (TwinEdge.Gameplay.CastleGameplay.Current?.SpeedScale(this) ?? 1f) *
-              (TwinEdge.Gameplay.UndergroundGameplay.Current?.SpeedScale(this) ?? 1f)
-            : 1f);
 
     private void Awake()
     {
@@ -64,19 +46,12 @@ public sealed class PlayerMovement : NetworkBehaviour
         contest = GetComponent<TwinEdge.Gameplay.GameplayCharacter>();
     }
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-    private void OnControllerColliderHit(ControllerColliderHit hit) => TwinEdge.Gameplay.BridgeRelaySmoke.TraceContact(this, hit);
-#endif
-
     private void Update()
     {
         if (IsSpawned && !IsOwner)
         {
             return;
         }
-
-        if (IsSpawned && TwinEdge.Gameplay.V3GameplayBootstrap.Current?.Corridor?.BlocksLocalMotion(transform.position) == true)
-            return;
 
         bool riverSeat = IsSpawned && TwinEdge.Gameplay.RiverGameplay.Current?.ApplyOwnerSeat(this) == true;
         if (riverSeat)
@@ -104,7 +79,6 @@ public sealed class PlayerMovement : NetworkBehaviour
         if (!characterController.enabled) return;
         if (IsSpawned && contest?.ApplyOwnerContestMovement() == true) return;
 
-        if (gameplayInput?.TransitionLocked == true) bufferedJumpUntil = float.NegativeInfinity;
         bool canReadInput = (gameplayInput == null || gameplayInput.AcceptsInput) && !puzzleUiInputBlocked && (!IsSpawned ||
             (gameStateManager != null && gameStateManager.CanPlay));
 
@@ -131,6 +105,7 @@ public sealed class PlayerMovement : NetworkBehaviour
 
         var bridge = TwinEdge.Gameplay.BridgeGameplay.Current;
         var castle = IsSpawned ? TwinEdge.Gameplay.CastleGameplay.Current : null;
+        float undergroundSpeed = IsSpawned ? TwinEdge.Gameplay.UndergroundGameplay.Current?.SpeedScale(this) ?? 1f : 1f;
         bool wantsSprint = canReadInput && gameplayInput?.Sprint?.IsPressed() == true && castle?.SprintBlocked(this) != true;
         bool sprint = wantsSprint && (IsSpawned && contest != null
             ? contest.ReadSprint(input.sqrMagnitude > .001f) : true);
@@ -157,10 +132,6 @@ public sealed class PlayerMovement : NetworkBehaviour
             ? gameplayInput.Jump?.WasPressedThisFrame() == true : keyboard?.spaceKey.wasPressedThisFrame == true);
         bool jump = pressedJump && IsGrounded;
         bool onBridge = bridge?.UsesBridgeJump(transform.position) == true;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        if (pressedJump && TwinEdge.Gameplay.BridgeRelaySmoke.Tracing)
-            TwinEdge.Gameplay.BridgeRelaySmoke.TraceEvent($"jump input grounded={IsGrounded} bridge={onBridge} sprint={wantsSprint} move={moveDirection:F4}");
-#endif
         if (IsSpawned && contest != null)
         {
             if (pressedJump) bufferedJumpUntil = Time.time + .12f;
@@ -177,23 +148,26 @@ public sealed class PlayerMovement : NetworkBehaviour
             verticalSpeed = Mathf.Sqrt(2f * gravity * jumpHeight);
             sprintJump = sprint;
             if (onBridge && bridge != null) bridgeJumpSpeed = bridge.BridgeJumpSpeed(sprint);
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (TwinEdge.Gameplay.BridgeRelaySmoke.Tracing)
-                TwinEdge.Gameplay.BridgeRelaySmoke.TraceEvent($"jump consumed feet={transform.position:F4} vertical={verticalSpeed:R} bridgeSpeed={bridgeJumpSpeed:R} sprint={sprint}");
-#endif
         }
 
         verticalSpeed -= gravity * Time.deltaTime;
         bool fastStride = sprint || sprintJump && wantsSprint && contest?.HasStamina == true;
-        float horizontalSpeed = bridgeJumpSpeed > 0 ? bridgeJumpSpeed : GroundMoveSpeed(fastStride);
-        Vector3 velocity = moveDirection * (horizontalSpeed * GroundSpeedScale);
+        float horizontalSpeed = bridgeJumpSpeed > 0 ? bridgeJumpSpeed : moveSpeed * (fastStride ? 1.6f : 1f);
+        Vector3 velocity = moveDirection * (horizontalSpeed * movementSpeedMultiplier.Value * (castle?.SpeedScale(this) ?? 1f) * undergroundSpeed * (contest?.ContestSpeed ?? 1f));
         velocity += externalVelocity;
         velocity.y = verticalSpeed + externalVelocity.y;
-        characterController.Move(velocity * Time.deltaTime);
+        characterController.Move(velocity * Time.deltaTime + undergroundSupportDelta);
+        undergroundSupportDelta = Vector3.zero;
         externalVelocity = Vector3.MoveTowards(
             externalVelocity, Vector3.zero, externalVelocityDecay * Time.deltaTime);
 
         IsGrounded = characterController.isGrounded;
+    }
+
+    private void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        if (IsSpawned && IsOwner && gameplayInput != null)
+            TwinEdge.Gameplay.BridgeGameplay.Current?.ReportSupport(this, hit);
     }
 
     public override void OnNetworkSpawn()
@@ -243,6 +217,7 @@ public sealed class PlayerMovement : NetworkBehaviour
         bufferedJumpUntil = float.NegativeInfinity;
         verticalSpeed = 0f;
         externalVelocity = Vector3.zero;
+        undergroundSupportDelta = Vector3.zero;
         IsGrounded = false;
     }
 
@@ -270,6 +245,8 @@ public sealed class PlayerMovement : NetworkBehaviour
         verticalSpeed = velocity.y;
         if (preserveHorizontal) externalVelocity += Vector3.ProjectOnPlane(velocity, Vector3.up);
     }
+
+    internal void CarryUndergroundPlatform(Vector3 delta) => undergroundSupportDelta = delta;
 
     public void ApplyMovingPlatformDelta(Vector3 displacement, Quaternion rotationDelta)
     {
@@ -316,7 +293,7 @@ public sealed class PlayerMovement : NetworkBehaviour
     {
         PlaceAtOwner(position, rotation);
         if (IsOwner && TwinEdge.Gameplay.V3GameplayBootstrap.Current?.state.Phase < FoundationPhase.Outbound)
-            ownerCamera?.FaceInitialSpawn(rotation);
+            ownerCamera?.FaceSpawn(rotation);
     }
 
     [Rpc(SendTo.SpecifiedInParams, InvokePermission = RpcInvokePermission.Server)]
@@ -343,7 +320,6 @@ public sealed class PlayerMovement : NetworkBehaviour
     internal void PlaceAtOwner(Vector3 position, Quaternion rotation)
     {
         if (!IsOwner) return;
-        OwnerPlacementRevision++;
         if (hasRiverSeat) ReleaseRiverSeat();
         GetComponent<TwinEdge.Gameplay.PoleMotor>()?.SuspendForRespawn();
         GetComponent<TwinEdge.Gameplay.MountainReturnLaunch>()?.ResetOwner();
@@ -427,7 +403,7 @@ public sealed class PlayerMovement : NetworkBehaviour
         return Vector2.ClampMagnitude(new Vector2(horizontal, vertical), 1f);
     }
 
-    internal Vector3 GetCameraRelativeDirection(Vector2 input)
+    private Vector3 GetCameraRelativeDirection(Vector2 input)
     {
         GetMovementAxes(out var forward, out var right);
         Vector3 direction = forward * input.y + right * input.x;
@@ -436,14 +412,6 @@ public sealed class PlayerMovement : NetworkBehaviour
 
     internal void GetMovementAxes(out Vector3 forward, out Vector3 right)
     {
-        if (ownerCamera && ownerCamera.isActiveAndEnabled)
-        {
-            Quaternion heading = Quaternion.Euler(0, ViewYaw, 0);
-            forward = heading * Vector3.forward;
-            right = heading * Vector3.right;
-            return;
-        }
-
         Transform reference = cameraTransform;
         if (reference == null && Camera.main != null)
         {
@@ -455,8 +423,4 @@ public sealed class PlayerMovement : NetworkBehaviour
         forward = Vector3.ProjectOnPlane(forward, Vector3.up).normalized;
         right = Vector3.ProjectOnPlane(right, Vector3.up).normalized;
     }
-
-    internal float ViewYaw => ownerCamera && ownerCamera.isActiveAndEnabled
-        ? ownerCamera.IntentYaw
-        : (cameraTransform ? cameraTransform : Camera.main ? Camera.main.transform : transform).eulerAngles.y;
 }

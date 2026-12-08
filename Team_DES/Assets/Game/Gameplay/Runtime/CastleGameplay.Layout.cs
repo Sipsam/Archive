@@ -4,6 +4,7 @@ using System.Linq;
 using TwinEdge.Levels;
 using Unity.Netcode;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 namespace TwinEdge.Gameplay
@@ -12,31 +13,26 @@ namespace TwinEdge.Gameplay
     {
         [Header("Castle presentation")]
         [SerializeField] GameObject[] symbolModels, trapModels;
-        [SerializeField] GameObject doorModel, wallModel, transferModel, windowModel, hintModel, numberModel;
+        [SerializeField] GameObject doorModel, wallModel, transferModel, windowModel, hintModel, numberModel, sequenceModel;
         [SerializeField] Material stoneMaterial, darkMaterial, accentMaterial;
         [SerializeField] Material undergroundWallMaterial;
         [SerializeField] Shader labelShader;
 
         Material labelMaterial;
         Font labelFont;
-        const string PendingSewerRecord = "Solve both sides to record";
 
         internal readonly List<CastleStation> stations = new();
         readonly CastleStation[] keypads = new CastleStation[2];
         readonly GameObject[] unlockedGroups = new GameObject[Stages];
         readonly GameObject[] sewerDoors = new GameObject[2];
         readonly Transform[,,,] stones = new Transform[Stages, 2, 3, 3];
-        readonly Transform[,,] padCaps = new Transform[Stages, 2, 3];
-        readonly TextMesh[,] sewerRecords = new TextMesh[Stages, 2];
-        readonly int[] displayedSewerRecords = new int[Stages];
         readonly TextMesh[] hintText = new TextMesh[Stages];
         readonly GameObject[] digits = new GameObject[2];
         readonly List<GameObject> reservations = new();
         Transform layout, partitions, chambers, returnLayout;
-        GameObject basementGate, legacyReturnBarrier;
-        TrapCorridorLayoutV3 commissionedReturn;
+        GameObject basementGate;
 
-        internal void Bind(Scene scene, TrapCorridorLayoutV3 corridor = null, SewerLayoutV3 sewer = null)
+        internal void Bind(Scene scene)
         {
             if (ready && boundScene == scene) return;
             if (!scene.isLoaded) return;
@@ -54,6 +50,7 @@ namespace TwinEdge.Gameplay
                 return;
             }
 
+            var rooms = new FortressRoomV3[Stages, 2];
             for (int i = 0; i < Stages; i++)
             for (int lane = 0; lane < 2; lane++)
             {
@@ -64,7 +61,7 @@ namespace TwinEdge.Gameplay
                     Debug.LogError($"Castle gameplay binding mismatch in {id}.", keep);
                     return;
                 }
-                puzzleRooms[i, lane] = room;
+                rooms[i, lane] = room;
             }
 
             Physics.SyncTransforms();
@@ -76,14 +73,8 @@ namespace TwinEdge.Gameplay
             }
             boundScene = scene;
             if (layout != null) Destroy(layout.gameObject);
-            commissionedReturn = corridor;
-            renewalPanel = null;
-            sewerRenewal = null;
-            firstRenewalStation = int.MaxValue;
-            legacyReturnBarrier = null;
             stations.Clear();
             reservations.Clear();
-            Array.Clear(displayedSewerRecords, 0, displayedSewerRecords.Length);
             layout = Group(transform, "CastleGameplayLayout");
             layout.position = config.origin;
             chambers = Group(layout, "Cooperation");
@@ -95,9 +86,9 @@ namespace TwinEdge.Gameplay
 
             for (int i = 0; i < Stages; i++)
             {
-                float z = puzzleRooms[i, 0].plan.yMax;
-                var a = puzzleRooms[Mathf.Min(i + 1, Stages - 1), 0].plan;
-                var b = puzzleRooms[Mathf.Min(i + 1, Stages - 1), 1].plan;
+                float z = rooms[i, 0].plan.yMax;
+                var a = rooms[Mathf.Min(i + 1, Stages - 1), 0].plan;
+                var b = rooms[Mathf.Min(i + 1, Stages - 1), 1].plan;
                 var gates = Group(chambers, $"Stage {i + 1} door leaves");
                 unlockedGroups[i] = gates.gameObject;
                 Door(gates, "A door", a.center.x, z, 6);
@@ -105,14 +96,14 @@ namespace TwinEdge.Gameplay
                 Divider(chambers, z, b.center.x, a.center.x);
                 for (int lane = 0; lane < 2; lane++)
                 {
-                    var room = puzzleRooms[i, lane];
+                    var room = rooms[i, lane];
                     AddReservation(keep.generated.transform, $"{room.id}/DigitReservation");
                     AddReservation(keep.generated.transform, $"{room.id}/OppositeHint_{(room.hint ? "Source" : "Receiver")}");
-                    BuildRoom(i, lane, room, puzzleRooms[i, 0].plan.center.y);
+                    BuildRoom(i, lane, room, rooms[i, 0].plan.center.y);
                 }
             }
 
-            Divider(chambers, puzzleRooms[0, 0].plan.yMin, puzzleRooms[0, 1].plan.center.x, puzzleRooms[0, 0].plan.center.x);
+            Divider(chambers, rooms[0, 0].plan.yMin, rooms[0, 1].plan.center.x, rooms[0, 0].plan.center.x);
             // Existing shared masonry starts at Z=58. Close the seam at the first arch.
             var h = config.undergroundDoor;
             Panel(layout, "Basement west wall", config.keep.xMin, h.x - 3.6f, h.z);
@@ -122,7 +113,7 @@ namespace TwinEdge.Gameplay
             {
                 float side = Side(lane);
                 var badge = Station(chambers, Action.Collect, lane, Stages, 0,
-                    new Vector3(side * 9, 1.25f, puzzleRooms[3, lane].plan.yMax + 6), "E: read your four-digit stone");
+                    new Vector3(side * 9, 1.25f, rooms[3, lane].plan.yMax + 6), "E: read your four-digit stone");
                 Model(badge.transform, numberModel != null ? numberModel : hintModel, new Vector3(1.3f, 1.8f, 1.1f));
                 Label(badge.transform, "NUMBER " + Lane(lane), Vector3.up * 1.1f, 180);
                 digits[lane] = badge.gameObject;
@@ -131,36 +122,11 @@ namespace TwinEdge.Gameplay
                 Block(keypads[lane].transform, "Keypad", Vector3.zero, new Vector3(.9f, 1.1f, .55f), accentMaterial, false);
                 Label(keypads[lane].transform, "LOCK " + Lane(lane), Vector3.up, 180);
             }
-            if (commissionedReturn)
-            {
-                // The Return portal turns east before this wall. The original south
-                // keep exit stays available for the entire outbound phase.
-                float z = commissionedReturn.returnInterface.position.z - config.origin.z - 7f;
-                legacyReturnBarrier = Block(returnLayout, "Sealed former Return passage",
-                    new Vector3(config.keep.center.x, 4, z), new Vector3(config.keep.width, 8, 1), stoneMaterial);
-            }
-            else
-            {
-                BuildSewer();
-                BuildTraps();
-            }
+            BuildSewer();
+            BuildTraps();
             ready = true;
-            if (commissionedReturn)
-            {
-                BindSewerRenewal(sewer);
-                SetSewerCommissioned(true);
-            }
             ApplyViews();
             Physics.SyncTransforms();
-            Vector3 threshold = config.origin + h;
-            Vector3 approachSize = new(7, 2, 3.8f);
-            outboundBasement = V3GameplayBootstrap.CreateFoundationCheckpoint(layout, respawns,
-                "Outbound / Basement entrance", FoundationPhase.Outbound, threshold + Vector3.back * 2.25f,
-                Quaternion.identity, approachSize, 1.3f, progressGate: () => DoorOpen);
-            returnBasement = commissionedReturn ? null : V3GameplayBootstrap.CreateFoundationCheckpoint(layout, respawns,
-                "Return / Basement entrance", FoundationPhase.Return, threshold + Vector3.forward * 1.8f,
-                Quaternion.Euler(0, 180, 0), new Vector3(7, 2, 3.2f), 1.3f,
-                progressGate: () => Returning && PartitionsOpen);
         }
 
         void AddReservation(Transform root, string path)
@@ -206,39 +172,22 @@ namespace TwinEdge.Gameplay
             var root = Group(chambers, room.id);
             float side = Side(lane);
             float x = room.plan.center.x;
+            var panel = Group(root, "Sequence panel");
+            panel.localPosition = new Vector3(x, .2f, room.plan.yMax - 9);
+            Model(panel, sequenceModel, new Vector3(4.5f, .6f, 1.15f), fitAxes: true);
             Label(root, room.id, new Vector3(x, 2.6f, room.plan.yMin + 2), 180, .25f);
             for (int glyph = 0; glyph < Glyphs.Length; glyph++)
             {
                 var pad = Station(root, Action.Pad, lane, index, glyph,
-                    new Vector3(x + (glyph - 1) * 4.8f, .24f, room.plan.yMax - 5), "E: enter " + Glyphs[glyph] + " for the door");
-                Block(pad.transform, "Door pad base", Vector3.down * .12f, new Vector3(2.6f, .24f, 2.15f), darkMaterial, false);
-                var cap = Group(pad.transform, "Door pad cap");
-                cap.localPosition = Vector3.up * .38f;
-                Block(cap, "Plunger", Vector3.down * .26f, new Vector3(.9f, .4f, .85f), darkMaterial, false);
-                Block(cap, "Press plate", Vector3.down * .07f, new Vector3(2.26f, .16f, 1.81f), accentMaterial, false);
-                Symbol(cap, glyph, 1.15f);
-                padCaps[index, lane, glyph] = cap;
-                Label(pad.transform, Glyphs[glyph], new Vector3(0, .54f, -1.02f), 180, .10f);
+                    new Vector3(x + (glyph - 1) * 4.8f, .24f, room.plan.yMax - 5), "E: input " + Glyphs[glyph]);
+                Symbol(pad.transform, glyph, 1.45f);
+                Label(pad.transform, Glyphs[glyph], Vector3.up * .86f, 180, .13f);
             }
-
-            var record = Group(root, "Sewer record");
-            record.localPosition = new Vector3(config.sharedWallX + side * .69f, 2.85f, room.plan.yMax - 3.1f);
-            record.localRotation = Quaternion.Euler(0, side * 90, 0);
-            Block(record, "Plaque", Vector3.zero, new Vector3(5.4f, 1.2f, .14f), darkMaterial, false);
-            Label(record, $"SEWER RECORD {index + 1}", new Vector3(0, .23f, .081f), 0, .11f);
-            sewerRecords[index, lane] = Label(record, PendingSewerRecord, new Vector3(0, -.23f, .081f), 0, .095f);
 
             var wall = Group(root, "Shared wall message");
             wall.localPosition = new Vector3(config.sharedWallX + side * .95f, 1.65f, signalZ);
             wall.localRotation = Quaternion.Euler(0, side * 90, 0);
             Model(wall, room.hint ? wallModel : windowModel, new Vector3(7.4f, 2.1f, .45f), fitAxes: true);
-            var guide = Group(wall, "Wall instructions");
-            guide.localPosition = new Vector3(0, 2.62f, -.23f);
-            Block(guide, "Plaque", Vector3.zero, new Vector3(6.5f, 2f, .16f), darkMaterial, false);
-            Label(guide, room.hint ? "WALL TRANSMITTER" : "WALL RECEIVER", new Vector3(0, .64f, .09f), 0, .11f);
-            Label(guide, room.hint ? "Read your hint stone.\nPress E on the glyphs in order\nto send them to your partner."
-                : "Ask your partner to send the order.\nUse the door pads in that order.",
-                new Vector3(0, -.27f, .09f), 0, .08f);
             for (int column = 0; column < 3; column++)
             {
                 var socket = Group(wall, $"Message socket {column + 1}");
@@ -267,19 +216,15 @@ namespace TwinEdge.Gameplay
             for (int glyph = 0; glyph < 3; glyph++)
             {
                 var sender = Station(root, Action.Signal, lane, index, glyph,
-                    new Vector3(side * 2.2f, .7f, signalZ + (glyph - 1) * 2.2f), "E: send " + Glyphs[glyph] + " to your partner");
-                var button = Group(sender.transform, "Wall button");
-                button.localRotation = Quaternion.Euler(90, side * 90, 0);
-                Block(sender.transform, "Button bracket", new Vector3(-side * .55f, 0, 0),
-                    new Vector3(1.06f, .7f, 1.15f), darkMaterial, false);
-                Symbol(button, glyph, .64f);
+                    new Vector3(side * 2.2f, .32f, signalZ + (glyph - 1) * 2.2f), "E: send " + Glyphs[glyph]);
+                Symbol(sender.transform, glyph, .95f);
             }
             var clear = Station(root, Action.ClearSignal, lane, index, 0,
                 new Vector3(side * 2.2f, .45f, signalZ + 4.8f), "E: clear the message stones");
-            Label(clear.transform, "CLEAR", Vector3.up * .7f, side * 90, .095f);
+            Label(clear.transform, "CLEAR", Vector3.up * .7f, side * 90);
         }
 
-        CastleStation Station(Transform parent, Action kind, int lane, int index, int value, Vector3 position, string prompt)
+        CastleStation Station(Transform parent, Action kind, int slot, int index, int value, Vector3 position, string prompt)
         {
             var root = Group(parent, kind + " " + (kind is Action.Pad or Action.Signal or Action.SewerPad ? Glyphs[value] : prompt));
             root.localPosition = position;
@@ -290,7 +235,7 @@ namespace TwinEdge.Gameplay
             station.Castle = this;
             station.Id = stations.Count;
             station.Kind = kind;
-            station.Role = RoleForLane(lane);
+            station.Slot = slot;
             station.Stage = index;
             station.Value = value;
             station.Prompt = prompt;
@@ -342,7 +287,7 @@ namespace TwinEdge.Gameplay
             return block;
         }
 
-        internal static void Model(Transform parent, GameObject prefab, Vector3 size, bool fitAxes = false, bool meshBoundsOnly = false)
+        internal static void Model(Transform parent, GameObject prefab, Vector3 size, bool fitAxes = false)
         {
             if (prefab == null) return;
             var frame = Group(parent, prefab.name + " display");
@@ -355,23 +300,17 @@ namespace TwinEdge.Gameplay
                 body.detectCollisions = false;
             }
 
-            Renderer[] renderers = meshBoundsOnly
-                ? clone.GetComponentsInChildren<MeshRenderer>()
-                : clone.GetComponentsInChildren<Renderer>();
+            var renderers = clone.GetComponentsInChildren<Renderer>();
             if (renderers.Length == 0) return;
             // Measure in the display's basis, including rotations stored by the source prefab.
             var bounds = new Bounds(frame.InverseTransformPoint(renderers[0].bounds.center), Vector3.zero);
             foreach (var renderer in renderers)
             {
-                var b = meshBoundsOnly ? renderer.localBounds : renderer.bounds;
+                var b = renderer.bounds;
                 for (int x = -1; x <= 1; x += 2)
                 for (int y = -1; y <= 1; y += 2)
                 for (int z = -1; z <= 1; z += 2)
-                {
-                    Vector3 corner = b.center + Vector3.Scale(b.extents, new Vector3(x, y, z));
-                    Vector3 world = meshBoundsOnly ? renderer.transform.TransformPoint(corner) : corner;
-                    bounds.Encapsulate(frame.InverseTransformPoint(world));
-                }
+                    bounds.Encapsulate(frame.InverseTransformPoint(b.center + Vector3.Scale(b.extents, new Vector3(x, y, z))));
             }
 
             Vector3 scale = new(size.x / Mathf.Max(.001f, bounds.size.x), size.y / Mathf.Max(.001f, bounds.size.y),
@@ -391,41 +330,16 @@ namespace TwinEdge.Gameplay
             SetActive(chambers.gameObject, !IsSpawned || !PartitionsOpen);
             SetActive(returnLayout.gameObject, returning);
             SetActive(basementGate, !IsSpawned || !DoorOpen);
-            if (commissionedReturn)
-            {
-                bool routeOpen = returning && game.Phase == FoundationPhase.Return && !game.TransitionBlocksInput;
-                commissionedReturn.SetCastlePortalsOpen(routeOpen);
-                commissionedReturn.SetSewerSealsOpen(routeOpen);
-                SetActive(legacyReturnBarrier, returning);
-            }
-            UpdateSewerGates();
             for (int lane = 0; lane < 2; lane++)
             {
                 SetActive(digits[lane], Stage == Stages);
-                if (!commissionedReturn) SetActive(sewerDoors[lane], !SewerOpen);
+                SetActive(sewerDoors[lane], !SewerOpen);
             }
-            int privateHint = PrivateHint(Stage);
             for (int i = 0; i < Stages; i++)
             {
                 SetActive(unlockedGroups[i], Stage <= i);
-                string nextHint = i == Stage && privateHint != 0 ? ReadGlyphs(privateHint) : "HINT";
+                string nextHint = i == Stage && i == hintStage ? ReadGlyphs(hintCode) : "HINT";
                 if (hintText[i].text != nextHint) hintText[i].text = nextHint;
-                int completed = i < Stage ? SolvedCode(i) : 0;
-                if (completed != displayedSewerRecords[i])
-                {
-                    displayedSewerRecords[i] = completed;
-                    string entry = completed == 0 ? PendingSewerRecord : ReadGlyphs(completed);
-                    for (int lane = 0; lane < 2; lane++) sewerRecords[i, lane].text = entry;
-                }
-                for (int lane = 0; lane < 2; lane++)
-                {
-                    int pressed = i == Stage ? RoomProgress(RoleForLane(lane)).PressedGlyphs : 0;
-                    for (int glyph = 0; glyph < Glyphs.Length; glyph++)
-                    {
-                        var cap = padCaps[i, lane, glyph];
-                        cap.localPosition = Vector3.up * ((pressed & (1 << glyph)) != 0 ? .09f : .38f);
-                    }
-                }
                 for (int lane = 0; lane < 2; lane++)
                 for (int column = 0; column < 3; column++)
                 for (int glyph = 0; glyph < 3; glyph++)
@@ -438,11 +352,7 @@ namespace TwinEdge.Gameplay
                     else stone.localPosition = Vector3.back * .3f;
                 }
             }
-            if (returning)
-            {
-                if (!commissionedReturn) DrawTraps();
-                DrawSewerPads();
-            }
+            if (returning) DrawTraps();
         }
 
         static void SetActive(GameObject value, bool active)
@@ -453,39 +363,61 @@ namespace TwinEdge.Gameplay
         static string ReadGlyphs(int code) => string.Join("  ", Enumerable.Range(0, SignalLength(code))
             .Select(i => Glyphs[((code >> (i * 2)) & 3) - 1]));
 
-        internal string PresentationHint(NetworkObject player)
+        internal void DrawHud(NetworkObject player)
         {
-            if (!IsSpawned) return null;
-            bool nearRenewal = NearRenewalPanel(player.transform.position);
-            if (!nearRenewal && !Contains(player.transform.position)) return null;
-            int slot = ParticipantSlot(player.OwnerClientId);
-            if (slot < 0) return null;
+            if (!ready) return;
+            int slot = Slot(player.OwnerClientId);
+            if (slot < 0 || !Contains(player.transform.position))
+            {
+                pendingKeypad = -1;
+                return;
+            }
+
             var p = Progress(slot);
             if (Returning)
             {
-                if (nearRenewal || !commissionedReturn && NearSewer(player.transform.position)) return SewerOpen ? "하수도 문이 열렸습니다." :
-                    $"하수도 문양 입력 {p.SewerLength}/{answer.Length}";
-                return p.Injured ? "부상 · 이동이 느려지고 달릴 수 없습니다." : "성채 회랑을 통과하세요.";
+                GUILayout.Label(p.Injured ? "Castle / Injured · slowed · sprint locked" : "Castle / Return corridor");
+                if (SewerOpen) GUILayout.Label("Sewer open");
+                else if (NearSewer(player.transform.position))
+                {
+                    double wait = p.RetryAt - Now;
+                    GUILayout.Label(wait > 0 ? $"Sewer locked · retry in {wait:F1}s" : $"Sewer symbols {p.SewerLength}/12");
+                }
             }
-            if (DoorOpen) return "두 플레이어 모두 지하 입구를 통과하세요.";
-            CastleRole mine = RoleForSlot(slot), partner = RoleForSlot(1 - slot);
-            CastleRole here = EntryRoom(player.transform.position);
-            string choices = $"나 {RoleLabel(mine)} · 상대 {RoleLabel(partner)}";
-            if (here != CastleRole.Unassigned && here != mine)
-                return choices + (here == partner ? " · 상대가 선택한 방" : " · 내 방으로 이동");
-            if (mine == CastleRole.Unassigned) return choices + "\n빈 A방 또는 B방에 들어가세요.";
-            if (Stage < Stages)
+            else
             {
-                var room = RoomProgress(mine);
-                return choices + $"\n문양 {Stage + 1}/{Stages} · 발판 {room.Steps}/3" +
-                    (room.Feedback < 0 ? " · 입력 초기화" : room.Steps == 3 ? " · 상대 대기" :
-                        !RolesLocked ? " · 조작 전 변경 가능" : "");
+                string feedback = p.Feedback < 0 ? " · reset" : p.Steps == 3 ? " · partner pending" : "";
+                if (Stage < Stages)
+                {
+                    Vector3 feet = player.transform.position - config.origin;
+                    var room = config.rooms.FirstOrDefault(candidate => candidate.plan.Contains(new Vector2(feet.x, feet.z)));
+                    GUILayout.Label($"{room?.id ?? "Keep hall"} / Path {Lane(slot)} / Stage {Stage + 1} / {p.Steps}/3{feedback}");
+                }
+                else GUILayout.Label(DoorOpen ? "Basement open: both cross the threshold" :
+                    (accepted.Value & (1 << slot)) != 0 ? "Number accepted, waiting for partner" : "Castle / Submit both numbers");
+                if (localNumber >= 0) GUILayout.Label($"Your number {localNumber:D4}");
+                if (pendingKeypad == slot && !DoorOpen && (accepted.Value & (1 << slot)) == 0 &&
+                    Near(player, keypads[slot]) && Keyboard.current?.escapeKey.wasPressedThisFrame != true &&
+                    Cursor.lockState != CursorLockMode.Locked)
+                {
+                    GUILayout.Label(p.Feedback < 0 ? "Number rejected" : "Enter four digits");
+                    numberEntry = new string(GUILayout.TextField(numberEntry, 4).Where(c => c >= '0' && c <= '9').ToArray());
+                    if (GUILayout.Button("Submit") && numberEntry.Length == 4 && int.TryParse(numberEntry, out int value))
+                        SubmitNumberRpc(value, p.Revision);
+                }
+                else pendingKeypad = -1;
             }
-            if ((accepted.Value & (1 << RoleIndex(mine))) != 0) return choices + " · 번호 확인 · 상대 대기";
-            int number = PrivateNumber;
-            return number >= 0 ? $"내 번호 {number:D4} · {mine} 키패드에 입력하세요." : choices + " · 내 방의 번호 확인";
+
         }
 
-        static string RoleLabel(CastleRole role) => role == CastleRole.Unassigned ? "미선택" : role + "방";
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal void DrawDiagnostics(NetworkObject player)
+        {
+            if (!ready || Slot(player.OwnerClientId) < 0 || !Contains(player.transform.position)) return;
+            GUILayout.Label($"Castle / Stage {Stage} / Crossed {Crossed} / Traps {ActiveTrapCount()}");
+            GUILayout.Label(IsServer ? string.Join(" | ", Enumerable.Range(0, Stages).Select(i => ReadGlyphs(CodeForStage(i)))) +
+                $"\nNumbers {numbers[0]:D4} / {numbers[1]:D4}" : "Authoritative answers available on Host");
+        }
+#endif
     }
 }

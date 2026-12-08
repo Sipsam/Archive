@@ -28,17 +28,11 @@ namespace TwinEdge.Gameplay
         UndergroundGameplay underground;
         Transform model, pickup;
         bool bound;
-        uint presentedRevision;
-        float nextGemSpark;
 
         public static GemOwnership Current { get; private set; }
         public GemState State => status.Value;
         public ulong Owner => owner.Value;
-        internal bool IsFirstReturnPickup => game.Transition.Kind == MatchTransition.Return &&
-            game.Transition.GemRevision == revision.Value && State == GemState.Carried;
-        internal Material VisualMaterial => model ? model.GetComponentInChildren<Renderer>(true)?.sharedMaterial : null;
         internal Vector3 Position => position.Value;
-        internal uint Revision => revision.Value;
         internal bool CanAcquire => State is GemState.Available or GemState.Dropped or GemState.Relocated;
 
         void Awake()
@@ -64,7 +58,6 @@ namespace TwinEdge.Gameplay
             lowerDock = lower;
             bigSummit = summit;
             bound = true;
-            if (IsSpawned && IsServer && State == GemState.Sealed) position.Value = home;
         }
 
         internal void BindFinish(BoxCollider collider, TwinEdge.Levels.MountainConfigV3 mountain)
@@ -76,8 +69,6 @@ namespace TwinEdge.Gameplay
 
         public override void OnNetworkSpawn()
         {
-            presentedRevision = IsServer ? 0 : revision.Value;
-            nextGemSpark = 0;
             if (!IsServer) return;
             status.Value = GemState.Sealed;
             owner.Value = ulong.MaxValue;
@@ -106,22 +97,14 @@ namespace TwinEdge.Gameplay
         internal void RequestAcquire()
         {
             var character = NetworkManager.LocalClient?.PlayerObject?.GetComponent<GameplayCharacter>();
-            if (character != null) AcquireRpc(revision.Value, character.OwnerLife, game.ActionRevision);
+            if (character != null) AcquireRpc(revision.Value, character.OwnerLife);
         }
-
-#if DEVELOPMENT_BUILD
-        internal void RequestAcquireForBaseline(uint revisionOffset, uint actionOffset)
-        {
-            var character = NetworkManager.LocalClient.PlayerObject.GetComponent<GameplayCharacter>();
-            AcquireRpc(revision.Value - revisionOffset, character.OwnerLife, game.ActionRevision - actionOffset);
-        }
-#endif
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-        void AcquireRpc(uint expectedRevision, int life, uint action, RpcParams rpc = default)
+        void AcquireRpc(uint expectedRevision, int life, RpcParams rpc = default)
         {
             ulong sender = rpc.Receive.SenderClientId;
-            if (!bound || !IsServer || !CanAcquire || !game.AcceptsAction(action) || expectedRevision != revision.Value ||
+            if (!bound || !IsServer || !CanAcquire || !game.CanPlay || expectedRevision != revision.Value ||
                 NetworkManager.ConnectedClientsList.Count != 2 || Time.frameCount == droppedFrame ||
                 game.Phase is not (FoundationPhase.SealPending or FoundationPhase.Return) ||
                 !NetworkManager.ConnectedClients.TryGetValue(sender, out var peer) || peer.PlayerObject == null ||
@@ -139,57 +122,22 @@ namespace TwinEdge.Gameplay
             status.Value = GemState.Carried;
             pickedUpAt = NetworkManager.ServerTime.Time;
             revision.Value++;
-            if (game.Phase == FoundationPhase.SealPending && !game.CommitFirstGemReturn(sender, CarrierPoint(character.transform), revision.Value))
+            if (game.Phase == FoundationPhase.SealPending && !game.AdvanceFoundation(FoundationPhase.Return))
             {
                 owner.Value = ulong.MaxValue;
                 status.Value = previous;
             }
         }
 
-        internal bool GiveDeveloperGem(GameplayCharacter character)
-        {
-            if (!V3DeveloperSession.CanModify(game) || !bound || game.Phase != FoundationPhase.Return ||
-                State == GemState.Carried || !character || !character.CanContestFinish) return false;
-            lastCarrierFeet = character.transform.position;
-            lastSafeDrop = TryDropPoint(lastCarrierFeet, out var safe) ? safe : null;
-            owner.Value = character.OwnerClientId;
-            status.Value = GemState.Carried;
-            pickedUpAt = game.MatchServerTime;
-            revision.Value++;
-            return true;
-        }
-
         internal bool TryDropServer(ulong carrier, Vector3 feet)
         {
-            if (!IsSpawned || !IsServer || game.TransitionBlocksInput || State != GemState.Carried || Owner != carrier ||
+            if (!IsSpawned || !IsServer || State != GemState.Carried || Owner != carrier ||
                 NetworkManager.ServerTime.Time < pickedUpAt + dropProtectionSeconds) return false;
             lastDroppedCarrier = carrier;
             droppedFrame = Time.frameCount;
             dropFallback = lastSafeDrop ?? RecoveryPoint(feet);
-            var corridor = V3GameplayBootstrap.Current?.Corridor;
-            if (corridor?.OwnsGemSupport(feet) == true)
-            {
-                Release(GemState.Dropped, corridor.ResolveGemDrop(feet));
-                return true;
-            }
             Release(GemState.Dropped, TryDropPoint(feet, out var safe) ? safe : dropFallback);
             return true;
-        }
-
-        internal void DropForCorridorServer(CorridorTrapController corridor, ulong carrier, Vector3 feet)
-        {
-            if (!IsSpawned || !IsServer || game.Phase != FoundationPhase.Return ||
-                State != GemState.Carried || Owner != carrier) return;
-            lastDroppedCarrier = ulong.MaxValue;
-            droppedFrame = Time.frameCount;
-            Release(GemState.Dropped, corridor.ResolveGemDrop(feet));
-        }
-
-        internal void RecoverCorridorDropServer(CorridorTrapController corridor)
-        {
-            if (!IsSpawned || !IsServer || State != GemState.Dropped || !corridor.OwnsGemSupport(Position) ||
-                corridor.IsSupportedGemPoint(Position)) return;
-            Release(GemState.Dropped, corridor.ResolveGemDrop(Position - Vector3.up * .65f));
         }
 
         bool TryDropPoint(Vector3 feet, out Vector3 point)
@@ -267,7 +215,6 @@ namespace TwinEdge.Gameplay
         internal void TickDroppedServer()
         {
             if (State != GemState.Dropped || NetworkManager.ServerTime.Time < nextGroundCheck) return;
-            if (V3GameplayBootstrap.Current?.Corridor?.OwnsGemSupport(Position) == true) return;
             nextGroundCheck = NetworkManager.ServerTime.Time + .25;
             if (!TryDropPoint(Position - Vector3.up * .65f, out Vector3 point) &&
                 !TryDropPoint(dropFallback - Vector3.up * .65f, out point))
@@ -275,17 +222,15 @@ namespace TwinEdge.Gameplay
             if ((point - Position).sqrMagnitude > .01f) Release(GemState.Dropped, point);
         }
 
-        static Vector3 CarrierPoint(Transform carrier) => carrier.TransformPoint(new Vector3(.46f, 1.32f, -.24f));
-
         void LateUpdate()
         {
-            if (!bound || !underground.IsBound) return;
+            if (!bound) return;
             Vector3 point = IsSpawned && State != GemState.Sealed ? Position : home;
             bool visible = true;
             bool carried = IsSpawned && State == GemState.Carried;
-            Transform carrier = null;
             if (carried)
             {
+                Transform carrier = null;
                 if (IsServer && NetworkManager.ConnectedClients.TryGetValue(Owner, out var peer))
                     carrier = peer.PlayerObject != null ? peer.PlayerObject.transform : null;
                 else
@@ -294,7 +239,7 @@ namespace TwinEdge.Gameplay
                 visible = carrier != null;
                 if (carrier != null)
                 {
-                    point = CarrierPoint(carrier);
+                    point = carrier.TransformPoint(new Vector3(.46f, 1.32f, -.24f));
                     if (IsServer)
                     {
                         lastCarrierFeet = carrier.position;
@@ -311,32 +256,15 @@ namespace TwinEdge.Gameplay
             model.SetPositionAndRotation(point, Quaternion.Euler(0, Time.time * 38, 0));
             pickup.position = point;
             pickup.gameObject.SetActive(IsSpawned && CanAcquire);
-            PresentGem(point, carrier, visible);
         }
 
-        void PresentGem(Vector3 point, Transform carrier, bool visible)
+        internal void DrawHud()
         {
-            if (!IsSpawned || !IsClient) return;
-            if (presentedRevision != revision.Value)
-            {
-                // A carrier NetworkObject may be delivered one tick after the gem snapshot.
-                if (!visible) return;
-                presentedRevision = revision.Value;
-                nextGemSpark = Time.time + .6f;
-                if (State == GemState.Carried)
-                {
-                    if (carrier.TryGetComponent<GameplayCharacter>(out var character)) character.PresentGemPickup();
-                    if (!IsFirstReturnPickup)
-                        GameplayEffects.Emit(game, GameplayEffects.Kind.Gem, point, Vector3.up * .55f);
-                }
-                if (State is GemState.Dropped or GemState.Relocated)
-                    GameplayEffects.Emit(game, State == GemState.Dropped ? GameplayEffects.Kind.GemDrop : GameplayEffects.Kind.GemRelocate,
-                        point, Vector3.up * .65f);
-            }
-            if (!visible || State == GemState.Sealed || game.TransitionBlocksInput || Time.time < nextGemSpark) return;
-            nextGemSpark = Time.time + (State == GemState.Carried ? 1.10f : .64f);
-            GameplayEffects.Emit(game, GameplayEffects.Kind.Gem, point, Vector3.up * .4f, .20f);
+            if (!IsSpawned || State == GemState.Sealed) return;
+            GUILayout.Label(State == GemState.Carried
+                ? Owner == NetworkManager.LocalClientId ? "Gem: you carry it" : "Gem: partner carries it"
+                : State == GemState.Relocated ? "Gem respawned at a return checkpoint" :
+                    State == GemState.Dropped ? "Gem dropped | E to pick up" : "Gem available");
         }
-
     }
 }

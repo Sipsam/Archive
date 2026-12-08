@@ -5,8 +5,8 @@
 ## 핵심 플레이
 
 - 왕로에서는 회전 막대로 산악을 건너고, 목재로 다리를 완성한 뒤 함께 뗏목을 젓습니다.
-- 왕로 성채에서는 빈 A방이나 B방에 들어가 역할을 선택합니다. 첫 조작 전에는 방을 바꿀 수 있습니다. 문양을 상대에게 보내고 각 방의 번호를 키패드에 입력한 뒤 함께 지하로 내려갑니다.
-- 복로에서는 성채와 별도로 지하 A0/B0 발판에서 각자의 역할을 고르고 공동 봉인을 풉니다. E로 보석을 얻은 뒤 활성 회랑이나 문양 하수도를 지나 복귀합니다. 보석을 가진 채 산길 상단 입구의 결승 구역에 도착하면 승리합니다.
+- 성채와 지하에서는 서로 다른 문양과 숫자를 전달하고, 상대에게 발판을 열어 줍니다.
+- 복로에서는 공동 봉인을 푼 뒤 보석을 두고 싸웁니다. 보석을 가진 채 산길 상단 입구의 결승 구역에 도착하면 승리합니다.
 
 ## 사용 기술
 
@@ -29,15 +29,14 @@ cd Team_DES
 4. 지형만 편집하려면 `Assets/Game/Level/Scenes/LevelBlockoutV3.unity`를 엽니다.
 5. Relay 개발 및 테스트에는 프로젝트에 연결된 팀 Unity Services 환경의 Authentication과 Relay를 사용합니다.
 
-## Windows 1.0.0 팀 내부 배포
+## Windows Playtest
 
-1. 일반 또는 Developer ZIP을 쓰기 가능한 폴더에 모두 풉니다. 함께 풀린 파일을 한곳에 두고 `V3Gameplay.exe`를 실행합니다.
-2. 각자 닉네임을 입력합니다. 방장은 방을 만들고 복사한 방 코드를 공유합니다. 상대가 코드로 참가해 **준비**를 누르면 방장이 **게임 시작**을 누릅니다.
-3. 방장이 방을 닫았다면 새 방 코드로 참가합니다. 결과에서 두 사람이 재경기에 동의하면 같은 방에서 다시 준비합니다.
-
-인터넷 연결과 Windows x64 PC가 필요합니다. 최종 두 에디션은 같은 생산 프로토콜을 사용합니다. [배포 파일, 조작 안내, 그래픽 설정 및 검증 범위](Docs/Playtest/FinalRelease.md)
-
-개발 중에 일반 Windows 빌드를 만들려면 Unity에서 **Tools > Twin Edge > Gameplay > Build V3 Windows Playtest Player**를 실행합니다. 기본 출력은 `Builds/V3Playtest/`입니다.
+1. Unity에서 **Tools > Twin Edge > Gameplay > Build V3 Windows Playtest Player**를 선택합니다.
+2. `Builds/V3Playtest/`의 런타임 파일을 폴더 단위로 전달합니다.
+3. 두 플레이어는 같은 빌드를 각자 풀고 `V3Gameplay.exe`를 실행합니다.
+4. Host는 **Create room**으로 방을 만들고 **Copy**로 방 코드를 공유합니다.
+5. Client는 코드를 붙여 넣고 **Join room**을 선택합니다.
+6. 두 플레이어의 씬, 스폰, 카메라 초기화가 끝나면 자동으로 경기가 시작됩니다. 산길을 따라 시작 봉우리로 올라갑니다.
 
 ## 조작
 
@@ -48,8 +47,7 @@ cd Team_DES
 | E | 막대·뗏목·퍼즐·보석 등 상호작용 |
 | 왼쪽 클릭 / F | 공격 / 잡기·던지기·저항 |
 | R | 복로 산악 발사 충전 및 발사 |
-| M / V | 전체 지도 / 1·3인칭 전환 |
-| Esc | 마우스 해제, 활성 상호작용 취소, 경기 메뉴 |
+| Esc | 마우스 해제, 활성 상호작용 취소, 로비 메뉴 |
 
 ## 주요 폴더
 
@@ -63,7 +61,6 @@ cd Team_DES
 
 ## 문서
 
-- [개발 작업 지침](AGENTS.md) · [로드맵](Docs/Workflow/ROADMAP.md) · [현재 작업](Docs/Workflow/CURRENT_TASK.md)
 - [통합 기획서](Docs/GameDesign/TwinEdge_Latest_GamePlanning_IntegratedSummary.pdf)
 - [게임 구조](Docs/Architecture/GameArchitecture.md)
 - [게임플레이 시스템](Docs/Architecture/GameplaySystems.md)
@@ -71,6 +68,12 @@ cd Team_DES
 - [플레이테스트 가이드](Docs/Playtest/PlaytestGuide.md)
 - [검증 요약](Docs/Playtest/ValidationSummary.md)
 
-## V3 개발자 도구
+## 2026-11-25 플레이테스트 변경 사항
 
-Windows D3D11 Developer Player의 `V3Gameplay.exe`를 더블클릭합니다. 같은 게임 버전의 일반 Player와 Developer Player는 서로 참가할 수 있습니다. 경기 중 F3은 개발자 메뉴, F4는 성능 오버레이입니다. 서버 명령을 사용하려면 방장이 현재 참가자의 개발 권한을 허용해야 합니다. [개발자 도구 사용법](Docs/Architecture/DeveloperTools.md)
+Windows에서 Unity **6000.3.27f1**로 프로젝트를 연 뒤, Play Mode를 끈 상태에서 아래 메뉴를 사용합니다.
+
+- **솔로 플레이** — **Tools → Twin Edge → Play Solo**를 선택합니다. 한 창에서 `F6` 또는 **Switch player** 버튼으로 조작할 캐릭터를 바꿉니다. 두 캐릭터가 각각 목재를 잡거나 공용 뗏목에 타면, 한쪽 입력으로 함께 운반하거나 노를 저을 수 있습니다.
+- **자동 재생** — **Tools → Twin Edge → Run Full Replay**를 선택합니다. 두 캐릭터가 정해진 경로와 행동에 따라 플레이하고, 한 창에서 경기를 볼 수 있습니다. 두 모드는 같은 PC에서 연결하므로 방 코드가 필요 없습니다.
+- **관전 카메라** — 우클릭을 누른 채 드래그해 회전하고, 휠로 확대·축소합니다. 휠 클릭으로 기본 시점에 돌아갑니다.
+
+[상세 실행 방법과 결과 저장 위치](Docs/Playtest/PlaytestGuide.md#2026-11-25-플레이테스트-변경-사항)

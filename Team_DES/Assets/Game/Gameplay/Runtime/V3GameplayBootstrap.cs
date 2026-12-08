@@ -1,8 +1,6 @@
-using TwinEdge.Audio;
 using System.Collections;
 using System.Linq;
 using TwinEdge.Levels;
-using TwinEdge.Presentation;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -20,57 +18,22 @@ namespace TwinEdge.Gameplay
         public Transform interactionSample;
         public Camera standbyCamera;
         public CooperativePole cooperativePole;
-        [SerializeField] Font presentationFont;
-        [SerializeField] Sprite presentationEmblem;
-        [SerializeField] internal AnimationClip victory;
-        [SerializeField] internal AnimationClip defeat;
         [SerializeField, Min(1)] float finishWidth = 4.5f;
         [SerializeField, Min(.1f)] float finishDwell = .35f;
         BoxCollider finish;
         ulong finishCandidate = ulong.MaxValue;
         double finishEnteredAt;
         bool ready;
-        bool networkReload;
-        [SerializeField] CorridorTrapAssets commissionedCorridorAssets;
-        TrapCorridorLayoutV3 corridorLayout;
-        SewerLayoutV3 sewerLayout;
-        bool productionReturn;
-        internal CorridorTrapController Corridor { get; private set; }
-        internal SewerLayoutV3 ActiveSewer { get; private set; }
-
-        public bool WorldReady => ready;
-        public bool WorldFailed { get; private set; }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        bool debug;
+#endif
+        string code = "";
+        string error;
         public static V3GameplayBootstrap Current { get; private set; }
-
-        public PresentationRoot Presentation { get; private set; }
-        public SessionPresentation SessionUI { get; private set; }
-
-        void Awake()
-        {
-            // The authored session root starts inactive. NGO keeps the first instance across loads.
-            if (NetworkManager.Singleton && NetworkManager.Singleton != manager)
-            {
-                Destroy(manager.gameObject);
-                manager = NetworkManager.Singleton;
-                sessions = manager.GetComponent<MultiplayerSessionManager>();
-                networkReload = manager.IsListening;
-            }
-            else manager.gameObject.SetActive(true);
-            manager.GetComponent<NetworkSpawnCoordinator>().BindFoundationSpawns(spawnPoints);
-        }
 
         void OnEnable()
         {
             Current = this;
-            if (!GetComponent<AudioService>()) gameObject.AddComponent<AudioService>();
-            AudioService.UseListener(standbyCamera.GetComponent<AudioListener>());
-            Presentation = PresentationRoot.Create(gameObject.scene);
-            SessionUI = Presentation.gameObject.AddComponent<SessionPresentation>();
-            SessionUI.Initialize(this, presentationFont, presentationEmblem);
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            Presentation.gameObject.AddComponent<V3DeveloperTools>().Initialize(this,
-                new UiKit(presentationFont, presentationEmblem));
-#endif
             SceneManager.sceneLoaded += DisableLevelPreview;
             var scene = SceneManager.GetSceneByName(levelScene);
             if (scene.IsValid() && scene.isLoaded) DisableLevelPreview(scene, LoadSceneMode.Additive);
@@ -78,15 +41,7 @@ namespace TwinEdge.Gameplay
         void OnDisable()
         {
             SceneManager.sceneLoaded -= DisableLevelPreview;
-            DisposeCorridor();
-            AudioService.StopSession(keepMenuMusic: false);
             if (Current == this) Current = null;
-            if (Presentation)
-            {
-                Presentation.gameObject.SetActive(false);
-                Destroy(Presentation.gameObject);
-                Presentation = null;
-            }
         }
         void DisableLevelPreview(Scene scene, LoadSceneMode mode)
         {
@@ -96,36 +51,15 @@ namespace TwinEdge.Gameplay
                     if (preview.name == "MountainPreviewCamera") preview.enabled = false;
             state.GetComponent<BridgeGameplay>().Bind(scene);
             state.GetComponent<RiverGameplay>().Bind(scene);
-            corridorLayout = scene.GetRootGameObjects().Select(root => root.GetComponent<TrapCorridorLayoutV3>())
-                .FirstOrDefault(layout => layout);
-            sewerLayout = scene.GetRootGameObjects().Select(root => root.GetComponent<SewerLayoutV3>())
-                .FirstOrDefault(layout => layout);
-            productionReturn = commissionedCorridorAssets && corridorLayout && corridorLayout.HasCastlePortals && sewerLayout;
-            if (commissionedCorridorAssets && !productionReturn)
-            {
-                WorldFailed = true;
-                Debug.LogError("The commissioned V3 Return requires three saved Castle portals and both route layouts.", this);
-                return;
-            }
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (SewerFixture || SchedulingFixture || CorridorTrapController.DamageFixture)
-                productionReturn = false;
-            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-castleLegacyReturn") >= 0)
-                productionReturn = false;
-#endif
-            state.GetComponent<CastleGameplay>().Bind(scene, productionReturn ? corridorLayout : null,
-                productionReturn ? sewerLayout : null);
+            state.GetComponent<CastleGameplay>().Bind(scene);
             state.GetComponent<UndergroundGameplay>().Bind(scene);
         }
 
         IEnumerator Start()
         {
-            while (networkReload && manager.IsListening && !SceneManager.GetSceneByName(levelScene).isLoaded)
-                yield return null;
             if (!SceneManager.GetSceneByName(levelScene).isLoaded)
                 yield return SceneManager.LoadSceneAsync(levelScene, LoadSceneMode.Additive);
             DisableLevelPreview(SceneManager.GetSceneByName(levelScene), LoadSceneMode.Additive);
-            if (WorldFailed) yield break;
             var markers = SceneManager.GetSceneByName(levelScene).GetRootGameObjects()
                 .SelectMany(root => root.GetComponentsInChildren<LevelMarker>()).ToDictionary(marker => marker.id);
             if (!markers.TryGetValue("Mountain.V3.Start", out var start) ||
@@ -133,8 +67,7 @@ namespace TwinEdge.Gameplay
                 !markers.TryGetValue("Mountain.V3.ReturnFinish", out var returnFinish) ||
                 !markers.ContainsKey("Mountain.V3.TrailEntrance"))
             {
-                WorldFailed = true;
-                Debug.LogError("V3 mountain route markers missing. Session disabled.", this);
+                error = "V3 mountain route markers missing. Session disabled.";
                 yield break;
             }
             Physics.SyncTransforms();
@@ -153,35 +86,17 @@ namespace TwinEdge.Gameplay
 #endif
             standbyCamera.transform.SetPositionAndRotation(initial.transform.position + Vector3.up * 6 - initial.transform.forward * 9,
                 Quaternion.Euler(22, initial.transform.eulerAngles.y, 0));
-            var poleStart = CreateFoundationCheckpoint(transform, respawns, "Pole start", FoundationPhase.Outbound,
-                start.transform.position, Quaternion.identity, new Vector3(cooperativePole.length + 4, 3, 6),
-                cooperativePole.length * .5f - 2, -2);
-            poleStart.RequireSummitLanding(cooperativePole, cooperativePole.mountain.start.id);
-            // Keep the existing route checkpoints bound to their saved markers.
+            // Existing marker IDs are the source of truth. Only planning-approved outbound destinations are enabled.
             AddCheckpoint("Mountain.V3.Final", "Big summit", CheckpointPhase.Cooperation);
             AddCheckpoint("Valley.V3.LowerCheckpoint", "Lower dock", CheckpointPhase.Cooperation);
             AddCheckpoint("Valley.V3.UpperCheckpoint", "Upper dock / castle rooms", CheckpointPhase.Cooperation);
             var fortress = FindObjectsByType<FortressSectionV3>(FindObjectsSortMode.None).FirstOrDefault();
             if (fortress != null) CreateCheckpoint("Underground start", fortress.config.origin + fortress.config.start, CheckpointPhase.Cooperation);
-            if (fortress != null)
-            {
-                Vector3 origin = fortress.config.origin;
-                Vector3 cameraPosition = origin + new Vector3(205, 135, 210);
-                Vector3 aim = origin + new Vector3(-160, 15, -190);
-                SessionUI.SetWorldCamera(new Pose(cameraPosition, Quaternion.LookRotation(aim - cameraPosition)));
-            }
             var colliders = FindObjectsByType<MeshCollider>(FindObjectsSortMode.None);
             respawns.ConfigureFallRecovery(colliders.Min(c => c.bounds.min.y) - 15f);
             ready = true;
-            var section = FindFirstObjectByType<MountainSectionV3>();
-            if (section != null)
-            {
-                var boundaries = new GameObject("Mountain Landing Boundaries");
-                boundaries.transform.SetParent(transform, false);
-                yield return boundaries.AddComponent<SummitBoundaries>()
-                    .Build(cooperativePole, section, manager.NetworkConfig.PlayerPrefab.GetComponent<NetworkObject>());
-            }
         }
+        internal bool LevelIsReady => ready;
         internal bool ReadyForNetworkPlay => ready && state.IsSpawned && cooperativePole.IsSpawned &&
             state.GetComponent<BridgeGameplay>().IsSpawned && state.GetComponent<RiverGameplay>().IsSpawned &&
             state.GetComponent<CastleGameplay>().IsSpawned && state.GetComponent<UndergroundGameplay>().IsSpawned &&
@@ -217,70 +132,12 @@ namespace TwinEdge.Gameplay
             }
         }
 
-        void DisposeCorridor()
-        {
-            var corridor = Corridor;
-            Corridor = null;
-            corridor?.Dispose();
-            if (!ActiveSewer) return;
-            ActiveSewer = null;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (SewerFixture && corridorLayout)
-            {
-                CastleGameplay.Current?.SetSewerCommissioned(false);
-                corridorLayout.SetSewerSealsOpen(false);
-            }
-#endif
-        }
-
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        internal static readonly bool SewerFixture =
-            System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-v3CorridorSewer") >= 0;
-        static readonly bool SchedulingFixture =
-            System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-v3CorridorScheduling") >= 0;
-#endif
-
-        void RenderCorridor()
-        {
-            if (!ready || !state.IsSpawned || !manager.IsListening)
-            {
-                if (Corridor != null) DisposeCorridor();
-                return;
-            }
-            if (Corridor == null && corridorLayout)
-            {
-                var palette = commissionedCorridorAssets;
-                ActiveSewer = productionReturn ? sewerLayout : null;
-                bool enabled = productionReturn;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-                if (SewerFixture || CorridorTrapController.DamageFixture || SchedulingFixture)
-                {
-                    if (!palette) palette = Resources.FindObjectsOfTypeAll<CorridorTrapAssets>().Single();
-                    enabled = true;
-                }
-                if (SewerFixture && sewerLayout)
-                {
-                    ActiveSewer = sewerLayout;
-                    corridorLayout.SetSewerSealsOpen(true);
-                    var castle = CastleGameplay.Current;
-                    castle.BindSewerRenewal(ActiveSewer);
-                    castle.SetSewerCommissioned(true);
-                }
-#endif
-                if (enabled)
-                    Corridor = new CorridorTrapController(manager, state, corridorLayout, palette,
-                        sewer: ActiveSewer, productionReturn: productionReturn);
-            }
-            Corridor?.Render();
-        }
-
         void LateUpdate()
         {
-            RenderCorridor();
             if (!ready || !manager.IsServer || !state.IsSpawned) return;
             var gem = GemOwnership.Current;
             gem?.TickDroppedServer();
-            if (state.AcceptsGameplay && state.Phase == FoundationPhase.Return &&
+            if (state.CanPlay && state.Phase == FoundationPhase.Return &&
                 gem is { State: GemState.Carried } && manager.ConnectedClients.TryGetValue(gem.Owner, out var peer) &&
                 peer.PlayerObject != null && peer.PlayerObject.TryGetComponent<GameplayCharacter>(out var player) &&
                 player.CanContestFinish && finish.bounds.Contains(player.transform.position + Vector3.up * .3f) && player.HasGround())
@@ -302,31 +159,6 @@ namespace TwinEdge.Gameplay
                 throw new System.InvalidOperationException("No V3 collider under gameplay point: " + candidate);
             return hit.point + Vector3.up * .12f;
         }
-
-        internal static Checkpoint CreateFoundationCheckpoint(Transform parent, RespawnManager manager,
-            string label, FoundationPhase phase, Vector3 center, Quaternion facing, Vector3 size,
-            float slotSpacing, float slotDepth = 0, System.Func<bool> progressGate = null)
-        {
-            var poses = new Pose[2];
-            for (int slot = 0; slot < poses.Length; slot++)
-            {
-                Vector3 candidate = center + facing * new Vector3(slot == 0 ? -slotSpacing : slotSpacing, 0, slotDepth);
-                if (!Physics.Raycast(candidate + Vector3.up * 1.25f, Vector3.down, out var hit, 3,
-                        ~0, QueryTriggerInteraction.Ignore) || hit.normal.y < .7f)
-                    throw new System.InvalidOperationException($"No walkable V3 support at {label} slot {slot}: {candidate}");
-                poses[slot] = new Pose(hit.point + Vector3.up * .12f, facing);
-            }
-
-            var obj = new GameObject("GameplayCheckpoint_" + label);
-            obj.transform.SetParent(parent);
-            obj.transform.SetPositionAndRotation(center, facing);
-            var box = obj.AddComponent<BoxCollider>();
-            box.isTrigger = true;
-            box.size = size;
-            var checkpoint = obj.AddComponent<Checkpoint>();
-            checkpoint.ConfigureFoundation(manager, phase, poses, progressGate);
-            return checkpoint;
-        }
         void AddCheckpoint(string id, string label, CheckpointPhase phase)
         {
             var marker = FindObjectsByType<LevelMarker>(FindObjectsSortMode.None).SingleOrDefault(m => m.id == id);
@@ -340,6 +172,163 @@ namespace TwinEdge.Gameplay
             var checkpoint = obj.AddComponent<Checkpoint>(); checkpoint.Configure(respawns, phase);
             if (label == "Big summit" && cooperativePole != null && cooperativePole.mountain != null)
                 checkpoint.RequireSummitLanding(cooperativePole, cooperativePole.mountain.destination.id);
+        }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        void Update()
+        {
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            if (keyboard != null && keyboard.f3Key.wasPressedThisFrame) debug = !debug;
+        }
+#endif
+
+        void OnGUI()
+        {
+            if (MenuVisible
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                && LocalMatch.Port == 0
+#endif
+                ) DrawRoomMenu();
+            var player = manager.LocalClient?.PlayerObject;
+            if (player != null && state.Phase >= FoundationPhase.Outbound) DrawMatchHud(player);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (debug) DrawDiagnostics(player);
+#endif
+        }
+
+        bool InMatch => manager.IsListening && state.Phase >= FoundationPhase.Outbound;
+        bool MenuVisible => !InMatch || Cursor.lockState != CursorLockMode.Locked;
+        Rect RoomArea => InMatch
+            ? new Rect(12, Screen.height - 184, Mathf.Min(360, Screen.width - 24), 172)
+            : new Rect(12, 12, Mathf.Min(360, Screen.width - 24), 260);
+        Rect HudArea => new(12, 12, Mathf.Min(390, Screen.width - 24), Mathf.Max(0, Screen.height - 202));
+
+        void DrawRoomMenu()
+        {
+            GUILayout.BeginArea(RoomArea);
+            GUILayout.BeginVertical(GUI.skin.box);
+            GUILayout.Label(InMatch ? "ROOM MENU" : "TWIN EDGE");
+            GUILayout.Label(sessions.CurrentStatus);
+            if (!string.IsNullOrEmpty(sessions.CurrentJoinCode))
+            {
+                GUILayout.BeginHorizontal();
+                GUILayout.Label("Room code " + sessions.CurrentJoinCode);
+                if (GUILayout.Button("Copy", GUILayout.Width(64))) GUIUtility.systemCopyBuffer = sessions.CurrentJoinCode;
+                GUILayout.EndHorizontal();
+            }
+            if (!sessions.HasSession && !manager.IsListening)
+            {
+                GUI.enabled = ready && !sessions.IsBusy;
+                if (!ready) GUILayout.Label(error ?? "Loading V3 level...");
+                if (GUILayout.Button("Create room")) _ = sessions.CreateRoomAsync();
+                code = GUILayout.TextField(code, 24);
+                if (GUILayout.Button("Join room")) _ = sessions.JoinRoomAsync(code);
+                GUI.enabled = !sessions.IsBusy;
+                if (GUILayout.Button("Quit game")) Application.Quit();
+            }
+            else
+            {
+                GUILayout.Label($"Players {state.ConnectedPlayerCount}/2");
+                if (!InMatch)
+                    GUILayout.Label(state.ConnectedPlayerCount < 2 ? "Waiting for your partner" : "Preparing both players...");
+                GUI.enabled = !sessions.IsBusy && sessions.HasSession;
+                if (GUILayout.Button("Leave room")) _ = sessions.LeaveRoomAsync();
+            }
+            GUI.enabled = true;
+            GUILayout.Label(InMatch
+                ? "WASD move | Shift sprint | Space jump | E interact\nClick to capture / attack | F grab, throw or resist"
+                : "The match starts automatically when both players are ready.");
+            GUILayout.EndVertical();
+            GUILayout.EndArea();
+        }
+
+        void DrawMatchHud(NetworkObject player)
+        {
+            var character = player.GetComponent<GameplayCharacter>();
+            bool finished = state.Phase == FoundationPhase.Finished && state.HasWinner;
+            GUILayout.BeginArea(HudArea);
+            GUILayout.BeginVertical(GUI.skin.box);
+            GUILayout.Label(finished
+                ? (player.OwnerClientId == state.WinnerClientId ? "VICTORY" : "DEFEAT") + $"  /  {state.ElapsedSeconds:F1}s"
+                : state.Phase switch
+                {
+                    FoundationPhase.Return => "RETURN  /  Race to the mountain trail with the gem",
+                    FoundationPhase.SealPending => "OUTBOUND  /  Unseal the gem together",
+                    _ => "OUTBOUND  /  Reach the underground altar together"
+                });
+            if (!finished)
+            {
+                if (state.ConnectedPlayerCount < 2) GUILayout.Label("Waiting for your partner to reconnect");
+                DrawCourseHud(player);
+                character.DrawContestHud();
+            }
+            GemOwnership.Current?.DrawHud();
+            GUILayout.Label($"Checkpoint {character.CheckpointName.Value} | Respawns {character.RespawnCount.Value}");
+            GUILayout.Label(Cursor.lockState == CursorLockMode.Locked ? "Esc: release mouse / cancel" : "Click the world to capture the mouse");
+            GUILayout.EndVertical();
+            GUILayout.EndArea();
+        }
+
+        void DrawCourseHud(NetworkObject player)
+        {
+            if (BridgeGameplay.Current is { } bridge && bridge.PlankCount > 0 &&
+                Vector3.Distance(player.transform.position, bridge.StartPoint) <= bridge.Length + 10 &&
+                Mathf.Abs(player.transform.position.x - bridge.StartPoint.x) < 12 &&
+                Mathf.Abs(player.transform.position.y - bridge.StartPoint.y) < 8 &&
+                player.transform.position.z >= bridge.StartPoint.z - 16)
+                GUILayout.Label(state.Phase == FoundationPhase.Return ? "Bridge / Jump the gaps" :
+                    $"Bridge / Timber deliveries {bridge.CompletedDeliveries}/{bridge.TotalDeliveries}");
+
+            string prompt = player.GetComponent<PlayerInteraction>().CurrentTarget switch
+            {
+                NetworkInteractionTarget target when target.transform != interactionSample => target.Prompt,
+                BridgeGameplay construction => construction.Prompt,
+                RiverDockInteraction dock => dock.Prompt,
+                CastleStation castle => castle.Prompt,
+                UndergroundStation station => station.Prompt,
+                _ => null
+            };
+            if (prompt != null) GUILayout.Label(prompt);
+            var riverHud = RiverGameplay.Current?.Hud(player.GetComponent<PlayerMovement>());
+            if (riverHud != null) GUILayout.Label(riverHud);
+            cooperativePole?.DrawPlaytestHud(player);
+            player.GetComponent<MountainReturnLaunch>()?.DrawPlaytestHud();
+            CastleGameplay.Current?.DrawHud(player);
+            UndergroundGameplay.Current?.DrawHud(player);
+        }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        Rect DiagnosticsArea => new(Mathf.Max(410, Screen.width - 380), 12, 368, Screen.height - 24);
+
+        void DrawDiagnostics(NetworkObject player)
+        {
+            GUILayout.BeginArea(DiagnosticsArea);
+            GUILayout.BeginVertical(GUI.skin.box);
+            GUILayout.Label("DEVELOPMENT / F3");
+            if (manager.IsServer && state.IsGameReady && GUILayout.Button("DEV: Return (server phase transition)"))
+                state.RequestDevelopmentReturn();
+            if (player != null)
+            {
+                var movement = player.GetComponent<PlayerMovement>();
+                GUILayout.Label($"Position {player.transform.position:F2} | Grounded {movement.IsGrounded}");
+                var river = RiverGameplay.Current?.DebugHud(movement);
+                if (river != null) GUILayout.Label(river);
+                CastleGameplay.Current?.DrawDiagnostics(player);
+                UndergroundGameplay.Current?.DrawDiagnostics(player);
+            }
+            GUILayout.EndVertical();
+            GUILayout.EndArea();
+        }
+#endif
+
+        public static bool PointerOverMenu(Vector2 point)
+        {
+            if (Current == null || !Current.MenuVisible) return false;
+            var guiPoint = new Vector2(point.x, Screen.height - point.y);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (Current.debug && Current.DiagnosticsArea.Contains(guiPoint)) return true;
+#endif
+            return Current.RoomArea.Contains(guiPoint) ||
+                (CastleGameplay.Current?.IsKeypadOpen == true);
         }
     }
 }

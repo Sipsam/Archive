@@ -1,4 +1,3 @@
-using TwinEdge.Audio;
 using System;
 using System.Linq;
 using TwinEdge.Levels;
@@ -36,12 +35,7 @@ namespace TwinEdge.Gameplay
         public float Pitch => Length / PlankCount;
         internal int Frontier(int count) => PlankCount * count / deliveryCount;
 
-        void Awake()
-        {
-            collapsed = new NetworkList<int>();
-            warning = new NetworkList<int>();
-            warningProperties = new MaterialPropertyBlock();
-        }
+        void Awake() => collapsed = new NetworkList<int>();
 
         public void Bind(Scene scene)
         {
@@ -74,11 +68,9 @@ namespace TwinEdge.Gameplay
             {
                 deliveries.Value = 0;
                 collapsed.Clear();
-                warning.Clear();
             }
             deliveries.OnValueChanged += OnDelivery;
             collapsed.OnListChanged += OnCollapse;
-            warning.OnListChanged += OnWarning;
             RefreshDeck();
             StartBridgeSession();
         }
@@ -88,17 +80,13 @@ namespace TwinEdge.Gameplay
             EndBridgeSession();
             deliveries.OnValueChanged -= OnDelivery;
             collapsed.OnListChanged -= OnCollapse;
-            warning.OnListChanged -= OnWarning;
             if (Current == this) Current = null;
-            if (planks != null && levelScene.isLoaded)
+            if (planks != null)
                 for (int i = 0; i < PlankCount; i++) SetSupport(i, false);
         }
 
         void OnDelivery(int previous, int next)
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if (BridgeRelaySmoke.Tracing) BridgeRelaySmoke.TraceEvent($"delivery state previous={previous} next={next}");
-#endif
             RefreshDeck();
             OnDeliveryChanged();
         }
@@ -110,11 +98,6 @@ namespace TwinEdge.Gameplay
             {
                 removed[change.Value] = true;
                 SetSupport(change.Value, false);
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-                if (BridgeRelaySmoke.Tracing) BridgeRelaySmoke.TraceEvent($"support removed plank={change.Value}");
-#endif
-                game.PlayLiveCue(AudioCueId.BridgeCollapse, planks[change.Value].transform.position);
-                GameplayEffects.Emit(game, GameplayEffects.Kind.Timber, planks[change.Value].transform.position, Vector3.up * .35f);
             }
             else RefreshDeck();
         }
@@ -125,11 +108,7 @@ namespace TwinEdge.Gameplay
             Array.Clear(removed, 0, removed.Length);
             if (collapsed != null)
                 foreach (int index in collapsed) removed[index] = true;
-            for (int i = 0; i < PlankCount; i++)
-            {
-                SetSupport(i, i < InstalledCount && !removed[i]);
-                SetWarning(i, warning != null && warning.Contains(i));
-            }
+            for (int i = 0; i < PlankCount; i++) SetSupport(i, i < InstalledCount && !removed[i]);
         }
 
         void SetSupport(int index, bool enabled)
@@ -142,6 +121,13 @@ namespace TwinEdge.Gameplay
         {
             if (!IsServer || deliveries.Value >= deliveryCount) return false;
             deliveries.Value++;
+            return true;
+        }
+
+        internal bool CollapseServer(int index)
+        {
+            if (!IsServer || index < 0 || index >= InstalledCount || removed[index]) return false;
+            collapsed.Add(index);
             return true;
         }
 

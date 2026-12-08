@@ -5,7 +5,6 @@ using System.IO;
 using System.Linq;
 using TwinEdge.Gameplay;
 using TwinEdge.Levels;
-using TwinEdge.Presentation;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -18,11 +17,11 @@ public sealed partial class V3GameplaySmoke
     string ContestRole => host ? "host" : "client";
     const float StagePause = .65f;
 
-    IEnumerator SyncContest(string label, float timeout = 20)
+    IEnumerator SyncContest(string label)
     {
         File.WriteAllText(Path.Combine(evidence, $"{ContestRole}-{label}.ready"), "");
         string peer = host ? "client" : "host";
-        yield return Until(() => File.Exists(Path.Combine(evidence, $"{peer}-{label}.ready")), label, timeout);
+        yield return Until(() => File.Exists(Path.Combine(evidence, $"{peer}-{label}.ready")), label, 20);
     }
 
     Vector3 MarkerPoint(string id) => FindObjectsByType<LevelMarker>(FindObjectsSortMode.None).Single(m => m.id == id).transform.position;
@@ -56,30 +55,19 @@ public sealed partial class V3GameplaySmoke
         var own = player.GetComponent<GameplayCharacter>();
         var hitter = host ? own : remote;
         var victim = host ? remote : own;
-        var cameraRig = Camera.main.GetComponent<ThirdPersonCamera>();
-        bool checkForcedView = CameraFixture.Enabled && !host && LocalPresentationSettings.PrefersFirstPerson;
         var gem = GemOwnership.Current;
         contestMouse = InputSystem.AddDevice<Mouse>();
         Vector3 summit = MarkerPoint("Mountain.V3.ReturnFinish");
         Vector3 arena = summit + Vector3.forward * 11;
-        yield return CheckCapeColors(hitter, victim);
         if (Environment.GetCommandLineArgs().Contains("-v3ContestLifecycle"))
         {
             yield return TestContestLifecycle(game, hitter, victim, arena);
             yield break;
         }
-        yield return PlacePair(arena, 3.8f, "out-of-range");
+        yield return PlacePair(arena, 5, "out-of-range");
         Vector3 before = victim.transform.position;
         if (host) yield return Click();
         yield return Until(() => hitter.AttackReadyAtForTest > 0, "real mouse attack registered");
-        if (ContestScreenshots && !CameraFixture.Enabled)
-        {
-            // A synchronous GPU capture can consume the recoil window. Capture separate swings.
-            yield return Until(() => hitter.ContestPoseAppliedForTest, "swing pose ready for capture");
-            yield return new WaitForEndOfFrame();
-            if (manager.ServerTime.Time < hitter.AttackContactAtForTest)
-                CaptureContestPair("windup", hitter, victim);
-        }
         yield return new WaitForSeconds(.25f);
         Check(victim.ControlledUntilForTest == 0 && Vector3.Distance(before, victim.transform.position) < .25f,
             "out-of-range attack has no effect");
@@ -89,13 +77,6 @@ public sealed partial class V3GameplaySmoke
         before = victim.transform.position;
         if (host) yield return Click();
         yield return Until(() => victim.ControlledUntilForTest > 0, "server hit and stun replicated");
-        if (ContestScreenshots && !CameraFixture.Enabled)
-        {
-            yield return Until(() => hitter.ContestPoseAppliedForTest && victim.ContestPoseAppliedForTest,
-                "impact poses ready for capture");
-            yield return new WaitForEndOfFrame();
-            CaptureContestPair("impact", hitter, victim);
-        }
         double firstAttack = hitter.AttackReadyAtForTest;
         yield return new WaitForSeconds(.25f);
         if (host) yield return Click();
@@ -103,41 +84,17 @@ public sealed partial class V3GameplaySmoke
         Check(hitter.AttackReadyAtForTest == firstAttack, "attack cooldown refused the second click");
         Check(victim.transform.position.x > before.x + .4f, "capsule moved away from hit");
         yield return SyncContest("hit-done");
-        yield return CheckAttackRange(hitter, victim);
-        yield return CheckCarryStride(hitter, victim);
-        yield return Until(() => manager.ServerTime.Time > hitter.GrabReadyAtForTest + .1, "stride test grab cooldown expired");
 
         yield return PlacePair(arena, 1.55f, "grab-ready");
-        cameraRig.FaceInitialSpawn(Quaternion.Euler(0, host ? 60 : -115, 0));
-        if (checkForcedView) Check(cameraRig.ShowsFirstPerson, "victim begins in preferred first person");
         if (host) yield return Tap(Key.F);
         yield return Until(() => hitter.HeldForTest == victim.OwnerClientId && victim.HolderForTest == hitter.OwnerClientId,
             "grab acknowledged by both network variables");
         yield return Until(() => victim.transform.position.y > hitter.transform.position.y + .2f &&
             hitter.ChargeForTest > .35f, "synchronized carry pose and charge");
-        Check(victim.AnimationState == "Idle" && victim.ContestPoseAppliedForTest &&
-            hitter.ContestPoseAppliedForTest, "both characters show the held/carry rig over grounded locomotion");
-        if (checkForcedView)
-        {
-            yield return Until(() => !cameraRig.ShowsFirstPerson &&
-                Mathf.Abs(Camera.main.fieldOfView - LocalPresentationSettings.ThirdFov) < .01f,
-                "held owner forced into third person");
-            yield return Tap(Key.V);
-            Check(!cameraRig.ShowsFirstPerson && LocalPresentationSettings.PrefersFirstPerson,
-                "V does not bypass held view or overwrite preference");
-        }
-        if (ContestScreenshots)
-        {
-            yield return new WaitForEndOfFrame();
-            CaptureContest("carry");
-            CaptureContestPair("held-pose", hitter, victim);
-        }
         if (!host)
             for (int i = 0; i < 8; i++) yield return Tap(Key.F);
         yield return Until(() => hitter.HeldForTest == ulong.MaxValue && victim.HolderForTest == ulong.MaxValue,
             "distinct F presses released the victim");
-        if (checkForcedView)
-            yield return Until(() => cameraRig.ShowsFirstPerson, "resistance restores first person");
         double cooldown = hitter.GrabReadyAtForTest;
         if (host) yield return Tap(Key.F);
         yield return new WaitForSeconds(.25f);
@@ -154,8 +111,6 @@ public sealed partial class V3GameplaySmoke
         before = victim.transform.position;
         if (host) yield return Tap(Key.F);
         yield return Until(() => hitter.HeldForTest == ulong.MaxValue, "F released into throw");
-        if (checkForcedView)
-            yield return Until(() => cameraRig.ShowsFirstPerson, "throw restores first person");
         yield return Until(() => victim.transform.position.x > before.x + 2.5f, "throw travelled over time");
         yield return Until(() => manager.ServerTime.Time > hitter.GrabReadyAtForTest + .1 &&
             hitter.StaminaFraction > .7f, "carrier recovered enough for exhaustion probe");
@@ -183,12 +138,10 @@ public sealed partial class V3GameplaySmoke
         }
         yield return Until(() => game.Phase == FoundationPhase.Return && gem.State == GemState.Carried &&
             gem.Owner == hitter.OwnerClientId, "real E pickup started Return");
-        double priorHit = hitter.ControlledUntilForTest;
         if (!host) yield return Click();
-        yield return new WaitForSeconds(.35f);
-        Check(hitter.ControlledUntilForTest == priorHit && gem.State == GemState.Carried && gem.Owner == hitter.OwnerClientId,
-            "Return presentation blocks combat before pickup protection expires");
-        yield return Until(() => game.AcceptsGameplay, "Return presentation releases play");
+        yield return Until(() => hitter.ControlledUntilForTest > 0, "pickup protection still allows hit reaction");
+        Check(gem.State == GemState.Carried && gem.Owner == hitter.OwnerClientId, "pickup protection retained the gem");
+        yield return new WaitForSeconds(1.65f);
         yield return PlacePair(arena, 1.65f, "gem-holder-ready");
         if (host) yield return Tap(Key.F);
         yield return new WaitForSeconds(.25f);
@@ -250,8 +203,6 @@ public sealed partial class V3GameplaySmoke
 
     IEnumerator TestContestLifecycle(GameStateManager game, GameplayCharacter hitter, GameplayCharacter victim, Vector3 arena)
     {
-        byte hitterColor = hitter.CapeIndexForTest, victimColor = victim.CapeIndexForTest;
-        ulong leavingId = victim.OwnerClientId;
         var pole = CooperativePole.Current;
         Vector3 grip = pole.Snapshot.a;
         ContestPlace(grip + (host ? Vector3.zero : Vector3.right * 2.1f), Quaternion.Euler(0, host ? 90 : -90, 0));
@@ -275,8 +226,6 @@ public sealed partial class V3GameplaySmoke
         yield return Until(() => victim.RespawnCount.Value > oldLife && hitter.HeldForTest == ulong.MaxValue &&
             victim.HolderForTest == ulong.MaxValue, "respawn cleared both ends of the grab");
         yield return new WaitForSeconds(.85f);
-        Check(hitter.CapeIndexForTest == hitterColor && victim.CapeIndexForTest == victimColor,
-            "respawn retained both cape indices");
         yield return PlacePair(arena, 1.55f, "stale-hit");
         double attackReady = victim.AttackReadyAtForTest, controlledUntil = hitter.ControlledUntilForTest;
         if (!host) victim.RequestHitForLifeForTest(oldLife);
@@ -307,12 +256,6 @@ public sealed partial class V3GameplaySmoke
         player.GetComponent<GameplayInput>().SimulateCapturedCursor = true;
         Check(own.HeldForTest == ulong.MaxValue && own.HolderForTest == ulong.MaxValue &&
             player.GetComponent<CharacterController>().enabled, "owner controls restored after rejoin");
-        var rejoined = FindObjectsByType<GameplayCharacter>(FindObjectsSortMode.None)
-            .Single(character => character.OwnerClientId != Unity.Netcode.NetworkManager.ServerClientId);
-        var hostCharacter = host ? own : FindObjectsByType<GameplayCharacter>(FindObjectsSortMode.None).Single(character => !character.IsOwner);
-        Check(rejoined.OwnerClientId != leavingId && rejoined.CapeIndexForTest == victimColor &&
-            hostCharacter.CapeIndexForTest == hitterColor, "new NGO ID restored original color on both peers");
-        yield return CheckCapeColors(hostCharacter, rejoined, "-rejoined");
 
         var gem = GemOwnership.Current;
         yield return PlacePair(arena, 1.8f, "simultaneous-pickup-ready");
@@ -341,37 +284,25 @@ public sealed partial class V3GameplaySmoke
         if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
         var camera = Camera.main;
         var pose = new Pose(camera.transform.position, camera.transform.rotation);
-        try
-        {
-            camera.transform.position = summit + new Vector3(5, 4, -7);
-            camera.transform.LookAt(summit + Vector3.up);
-            CaptureContest("finish");
-        }
-        finally
-        {
-            camera.transform.SetPositionAndRotation(pose.position, pose.rotation);
-        }
-    }
-
-    void CaptureContest(string label)
-    {
-        var camera = Camera.main;
         var target = RenderTexture.GetTemporary(960, 540, 24);
         var previous = RenderTexture.active;
         try
         {
+            camera.transform.position = summit + new Vector3(5, 4, -7);
+            camera.transform.LookAt(summit + Vector3.up);
             RenderPipeline.SubmitRenderRequest(camera, new UniversalRenderPipeline.SingleCameraRequest { destination = target });
             RenderTexture.active = target;
             var image = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
             image.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
             image.Apply();
-            File.WriteAllBytes(Path.Combine(evidence, $"{ContestRole}-{label}.png"), image.EncodeToPNG());
+            File.WriteAllBytes(Path.Combine(evidence, ContestRole + "-finish.png"), image.EncodeToPNG());
             Destroy(image);
         }
         finally
         {
             RenderTexture.active = previous;
             RenderTexture.ReleaseTemporary(target);
+            camera.transform.SetPositionAndRotation(pose.position, pose.rotation);
         }
     }
 
@@ -397,8 +328,8 @@ public sealed partial class V3GameplaySmoke
         yield return TestDeathRegion(game, carrier, "river", Vector3.Lerp(upper, lower, .5f), lower);
         yield return TestDeathRegion(game, carrier, "bridge", bridge.StartPoint + bridge.Forward * (bridge.Length * .5f), big);
         yield return TestDeathRegion(game, carrier, "small-peak", V3GameplayBootstrap.SafeGround(Peak("Peak_10")), big);
-        Vector3 startSummit = V3GameplayBootstrap.SafeGround(MarkerPoint("Mountain.V3.Start"));
-        yield return TestDeathRegion(game, carrier, "start-summit", startSummit, startSummit);
+        Vector3 approach = V3GameplayBootstrap.SafeGround(Peak("Peak_04"));
+        yield return TestDeathRegion(game, carrier, "final-approach", approach, approach);
     }
 
     IEnumerator TestDeathRegion(GameStateManager game, GameplayCharacter carrier, string label,

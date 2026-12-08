@@ -65,7 +65,6 @@ namespace TwinEdge.Gameplay
                 yield return Wait(() => task.IsCompleted, "Relay join", 90);
                 Require(sessions.HasSession, "Relay Client session");
             }
-            yield return RelayMatchStart.Run(game);
             yield return Wait(() => game.IsGameReady && manager.LocalClient?.PlayerObject != null, "two Relay peers", 90);
             if (host && recovery) river.EnableRecoveryFixture();
             yield return Wait(() => river.Read(0).Status == RiverRaftStatus.Docked, "linked raft docked");
@@ -79,7 +78,6 @@ namespace TwinEdge.Gameplay
             yield return new WaitForSeconds(.35f);
             yield return Press(Key.E);
             yield return Wait(() => river.Read(0).Status == RiverRaftStatus.Sailing, "both seats occupied");
-            Require(river.ReplicatedHazardCount == 15, "Outbound replicated 15 hazards");
             var s = river.Read(0);
             Require(s.Left != s.Right && s.Left != RiverRaftSnapshot.Empty && s.Right != RiverRaftSnapshot.Empty, "distinct owners");
             Capture("boarded");
@@ -118,11 +116,9 @@ namespace TwinEdge.Gameplay
             yield return Wait(() => river.Read(1).Status == RiverRaftStatus.Sailing && river.Read(2).Status == RiverRaftStatus.Sailing,
                 "independent race rafts sailing");
             Require(river.TrySeat(player.OwnerClientId, out int index, out _, out _) && index > 0, "own solo seat");
-            Require(river.ReplicatedHazardCount == 15, "Return replicated 15 hazards");
             before = river.Read(index).Position.z;
             yield return new WaitForSeconds(2);
-            Require(river.Read(index).Position.z < before - 7 && river.Read(index).Velocity.z < -3,
-                "faster downstream drift without input");
+            Require(river.Read(index).Position.z < before - 7, "faster downstream drift without input");
             Capture("paired-race", (river.Read(1).Position + river.Read(2).Position) * .5f);
             yield return Traverse(index, manager);
             yield return Wait(() => river.Read(1).Status == RiverRaftStatus.Arrived && river.Read(2).Status == RiverRaftStatus.Arrived,
@@ -143,80 +139,28 @@ namespace TwinEdge.Gameplay
             river = RiverGameplay.Current;
             player = match.Player;
             keyboard = match.Keyboard;
-            var dock = river.Landing(returning, match.Host ? 0 : 1).position;
-            var gem = GemOwnership.Current;
-            bool recoverGem = returning && gem.Owner == player.OwnerClientId;
-            var controller = player.GetComponent<CharacterController>();
-            var character = player.GetComponent<GameplayCharacter>();
-            yield return match.Walk(dock);
+            yield return match.Walk(river.Landing(returning, match.Host ? 0 : 1).position);
             yield return match.Barrier(returning ? "upper-boarding" : "lower-boarding");
-            if (returning && match.RequestsTrailerCut("trailer-solo-rafts"))
-                yield return match.WaitForTrailerRecorder("trailer-solo-rafts");
+            yield return Press(Key.E);
             int index = returning ? (match.Host ? 1 : 2) : 0;
-            for (int attempt = 1; ; attempt++)
-            {
-                int life = character.RespawnCount.Value;
-                yield return BoardFromDock(index, character);
-                match.Capture(returning ? "solo-raft" : "linked-raft");
-                yield return Traverse(index, match.Manager, allowRecovery: true);
-                var result = river.Read(index);
-                if (result.Status == RiverRaftStatus.Arrived) break;
-                Debug.Log($"RIVER_REPLAY retry hull={index} attempt={attempt} life={life} cause={result.Recovery} hits={result.Hits}");
-                Require(attempt < 4, $"hull {index} did not arrive after {attempt} attempts");
-                yield return Wait(() => river.Read(index).Status == RiverRaftStatus.Docked &&
-                    controller.enabled && character.RespawnCount.Value > life &&
-                    Vector3.Distance(player.transform.position, dock) < 5,
-                    $"hull {index} rebuilt and its rider respawned at the dock");
-                yield return match.Walk(dock);
-                if (!returning) yield return match.Barrier($"linked-raft-retry-{attempt}");
-            }
+            yield return Wait(() => river.Read(index).Status == RiverRaftStatus.Sailing &&
+                river.TrySeat(player.OwnerClientId, out int seat, out _, out _) && seat == index,
+                "local player boarded hull " + index);
+            match.Capture(returning ? "solo-raft" : "linked-raft");
+            yield return Traverse(index, match.Manager);
             yield return Wait(() => Vector3.Distance(player.transform.position,
                 river.Landing(!returning, match.Host ? 0 : 1).position) < 3 &&
-                controller.enabled, "arrived and disembarked hull " + index);
-            string checkpoint = returning ? "Lower dock" : "Upper dock";
-            yield return Wait(() => character.CheckpointName.Value.ToString().StartsWith(checkpoint, StringComparison.Ordinal),
-                "arrival checkpoint " + checkpoint);
-            yield return match.Barrier(returning ? "both-downstream" : "both-upstream", 690);
+                player.GetComponent<CharacterController>().enabled, "arrived and disembarked hull " + index);
+            var character = player.GetComponent<GameplayCharacter>();
+            string dock = returning ? "Lower dock" : "Upper dock";
+            yield return Wait(() => character.CheckpointName.Value.ToString().StartsWith(dock, StringComparison.Ordinal),
+                "arrival checkpoint " + dock);
+            yield return match.Barrier(returning ? "both-downstream" : "both-upstream");
             if (returning)
-            {
-                yield return Wait(() =>
-                {
-                    var first = river.Read(1);
-                    var second = river.Read(2);
-                    return first.Status == RiverRaftStatus.Arrived && second.Status == RiverRaftStatus.Arrived &&
-                        first.FinishPlace > 0 && second.FinishPlace > 0 && first.FinishPlace + second.FinishPlace == 3;
-                }, "both server-approved solo arrival places replicated");
-                if (recoverGem && gem.CanAcquire)
-                {
-                    yield return match.Walk(gem.Position, .4f, false);
-                    for (int attempt = 0; attempt < 3 && gem.CanAcquire; attempt++) yield return Press(Key.E);
-                }
-                yield return Wait(() => gem.State == GemState.Carried, "gem held or reacquired by E at lower dock");
-            }
+                Require(river.Read(1).FinishPlace + river.Read(2).FinishPlace == 3, "unique solo race order");
         }
 
-        IEnumerator BoardFromDock(int index, GameplayCharacter character)
-        {
-            var interaction = player.GetComponent<PlayerInteraction>();
-            var input = player.GetComponent<GameplayInput>();
-            float deadline = Time.realtimeSinceStartup + 15;
-            bool IsSeated() => river.TrySeat(player.OwnerClientId, out int seat, out _, out _) && seat == index;
-            while (!IsSeated() && Time.realtimeSinceStartup < deadline)
-            {
-                if (interaction.CurrentTarget is RiverDockInteraction dock && dock.Upper == (index != 0) &&
-                    input.AcceptsInput && !character.BlocksOwnerInteraction && !character.BlocksServerInteraction)
-                {
-                    yield return Press(Key.E);
-                    yield return new WaitForSecondsRealtime(.5f);
-                }
-                else yield return null;
-            }
-            Require(IsSeated(), $"server accepted seat on hull {index}");
-            yield return Wait(() => river.Read(index).Status == RiverRaftStatus.Sailing,
-                $"local player boarded hull {index}");
-        }
-
-        IEnumerator Traverse(int index, NetworkManager manager, bool allowRecovery = false)
+        IEnumerator Traverse(int index, NetworkManager manager)
         {
             bool outbound = index == 0;
             float deadline = Time.time + (outbound ? 260 : 170);
@@ -225,7 +169,7 @@ namespace TwinEdge.Gameplay
             while (river.Read(index).Status == RiverRaftStatus.Sailing && Time.time < deadline)
             {
                 var s = river.Read(index);
-                var aim = river.ReplayCourse(s.Position.z, outbound, avoidReturnHazards: true);
+                var aim = river.ReplayCourse(s.Position.z, outbound);
                 float correction = Mathf.Clamp((aim.x - s.Position.x) * 5f - (s.Velocity.x - aim.z * s.Velocity.z) * 2f,
                     -48, 48) * (outbound ? 1 : -1);
                 if (!outbound && s.Position.z < 1180)
@@ -277,12 +221,11 @@ namespace TwinEdge.Gameplay
             }
             SetKeys();
             var finish = river.Read(index);
-            if (allowRecovery && finish.Status is RiverRaftStatus.Destroyed or RiverRaftStatus.Docked) yield break;
             Require(finish.Status == RiverRaftStatus.Arrived,
                 $"continuous crossing of hull {index}: {finish.Status}, {finish.Position}, {finish.Hits}, {finish.Recovery}");
         }
 
-        void Capture(string name, Vector3? point = null, Vector3? cameraOffset = null)
+        void Capture(string name, Vector3? point = null)
         {
             if (!screenshots || Camera.main == null) return;
             var camera = Camera.main;
@@ -290,7 +233,7 @@ namespace TwinEdge.Gameplay
             var rotation = camera.transform.rotation;
             if (point.HasValue)
             {
-                camera.transform.position = point.Value + (cameraOffset ?? new Vector3(5, 13, -14));
+                camera.transform.position = point.Value + new Vector3(5, 13, -14);
                 camera.transform.LookAt(point.Value);
             }
             var target = RenderTexture.GetTemporary(1024, 720, 24, RenderTextureFormat.ARGB32);

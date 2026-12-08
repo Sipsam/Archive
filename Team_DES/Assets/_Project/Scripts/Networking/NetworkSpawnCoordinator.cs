@@ -1,107 +1,14 @@
-using System.Collections;
 using System.Collections.Generic;
-using TwinEdge.Gameplay;
 using Unity.Netcode;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public sealed class NetworkSpawnCoordinator : MonoBehaviour
 {
-    internal const string RoomFullReason = "This prototype supports two players.";
-    internal const string InvalidNicknameReason = "Invalid player nickname.";
-    internal const string RebuildingReason = "A new match is loading.";
     [SerializeField] private NetworkManager networkManager;
     [SerializeField] private Transform[] spawnPoints;
 
-    private MultiplayerSessionManager sessions;
     private readonly Dictionary<ulong, int> clientSpawnSlots = new Dictionary<ulong, int>();
     private readonly Dictionary<ulong, (Pose Pose, string Checkpoint)> approvedV3Spawns = new();
-    private readonly Dictionary<ulong, string> approvedNicknames = new();
-    private readonly Dictionary<ulong, bool> developerCandidates = new();
-    private bool rebuilding;
-
-    internal bool RequestsDeveloperAccess(ulong id) => developerCandidates.TryGetValue(id, out bool candidate) && candidate;
-
-    internal void BindFoundationSpawns(Transform[] points) => spawnPoints = points;
-
-    internal bool TryRebuildMatch(V3GameplayBootstrap game)
-    {
-        if (rebuilding || !game || !networkManager.IsServer || networkManager.ShutdownInProgress) return false;
-
-        var scenes = networkManager.SceneManager;
-        string matchScene = game.gameObject.scene.name;
-        string levelScene = game.levelScene;
-        bool matchLoaded = false, levelLoaded = false;
-        void Completed(string scene, LoadSceneMode mode, List<ulong> completed, List<ulong> timedOut)
-        {
-            if (scene != matchScene && scene != levelScene) return;
-            foreach (ulong client in timedOut)
-                if (client != NetworkManager.ServerClientId && networkManager.ConnectedClients.ContainsKey(client))
-                    networkManager.DisconnectClient(client);
-            if (!completed.Contains(NetworkManager.ServerClientId)) return;
-            if (scene == matchScene) matchLoaded = true;
-            if (scene == levelScene) levelLoaded = true;
-        }
-
-        scenes.OnLoadEventCompleted += Completed;
-        rebuilding = true;
-        var previousPlayers = new List<NetworkObject>(2);
-        foreach (var client in networkManager.ConnectedClientsList) previousPlayers.Add(client.PlayerObject);
-        var status = scenes.LoadScene(matchScene, LoadSceneMode.Single);
-        if (status != SceneEventProgressStatus.Started)
-        {
-            rebuilding = false;
-            scenes.OnLoadEventCompleted -= Completed;
-            Debug.LogWarning($"Rematch scene load rejected: {status}");
-            return false;
-        }
-
-        // NGO preserves ordinary dynamically spawned players across a single-mode scene load.
-        // Retire them explicitly, including their player-owned movement and interaction streams.
-        foreach (var player in previousPlayers)
-            if (player && player.IsSpawned) player.Despawn();
-        StartCoroutine(Rebuild());
-        return true;
-
-        IEnumerator Rebuild()
-        {
-            bool Succeeded() => networkManager.IsServer && !networkManager.ShutdownInProgress;
-            try
-            {
-                float deadline = Time.realtimeSinceStartup + networkManager.NetworkConfig.LoadSceneTimeOut + 5;
-                while (Succeeded() && !matchLoaded && Time.realtimeSinceStartup < deadline) yield return null;
-                if (!Succeeded()) yield break;
-                if (matchLoaded && scenes.LoadScene(levelScene, LoadSceneMode.Additive) == SceneEventProgressStatus.Started)
-                {
-                    deadline = Time.realtimeSinceStartup + networkManager.NetworkConfig.LoadSceneTimeOut + 5;
-                    while (Succeeded() && Time.realtimeSinceStartup < deadline &&
-                        (!levelLoaded || V3GameplayBootstrap.Current?.ReadyForNetworkPlay != true))
-                        yield return null;
-                    if (!Succeeded()) yield break;
-                    if (levelLoaded && V3GameplayBootstrap.Current?.ReadyForNetworkPlay == true)
-                    {
-                        foreach (var client in networkManager.ConnectedClientsList)
-                        {
-                            if (!TryGetSlot(client.ClientId, out int slot)) continue;
-                            Transform point = spawnPoints[slot];
-                            var player = Instantiate(networkManager.NetworkConfig.PlayerPrefab, point.position, point.rotation);
-                            player.GetComponent<NetworkObject>().SpawnAsPlayerObject(client.ClientId, destroyWithScene: true);
-                            PlaceConnectedPlayer(client.ClientId);
-                        }
-                        yield break;
-                    }
-                }
-
-                Debug.LogError("Rematch reconstruction failed. Closing the room.");
-                _ = GetComponent<MultiplayerSessionManager>().LeaveRoomAsync();
-            }
-            finally
-            {
-                scenes.OnLoadEventCompleted -= Completed;
-                rebuilding = false;
-            }
-        }
-    }
 
     private void Awake()
     {
@@ -118,10 +25,6 @@ public sealed class NetworkSpawnCoordinator : MonoBehaviour
         }
 
         networkManager.NetworkConfig.ConnectionApproval = true;
-        if (networkManager.NetworkConfig.PlayerPrefab &&
-            networkManager.NetworkConfig.PlayerPrefab.GetComponent<GameplayCharacter>())
-            networkManager.NetworkConfig.ProtocolVersion = V3DeveloperSession.GameProtocol;
-        sessions = networkManager.GetComponent<MultiplayerSessionManager>();
         networkManager.ConnectionApprovalCallback = ApproveConnection;
         networkManager.OnClientConnectedCallback += PlaceConnectedPlayer;
         networkManager.OnClientDisconnectCallback += HandleClientDisconnected;
@@ -143,40 +46,19 @@ public sealed class NetworkSpawnCoordinator : MonoBehaviour
         NetworkManager.ConnectionApprovalRequest request,
         NetworkManager.ConnectionApprovalResponse response)
     {
-        if (sessions != null && sessions.IsClosingRoom)
-        {
-            response.Reason = "The room is closing.";
-            return;
-        }
-        if (rebuilding)
-        {
-            response.Reason = RebuildingReason;
-            return;
-        }
         int spawnIndex = FindAvailableSpawnIndex(request.ClientNetworkId);
         if (spawnIndex < 0)
         {
             response.Approved = false;
             response.CreatePlayerObject = false;
-            response.Reason = RoomFullReason;
+            response.Reason = "This prototype supports two players.";
             return;
         }
 
-        bool isV3 = networkManager.NetworkConfig.PlayerPrefab.GetComponent<TwinEdge.Gameplay.GameplayCharacter>() != null;
-        if (isV3)
-        {
-            if (!V3DeveloperSession.TryDecode(request.Payload, out string nickname, out bool requestsAccess))
-            {
-                response.Reason = InvalidNicknameReason;
-                return;
-            }
-            approvedNicknames[request.ClientNetworkId] = nickname;
-            developerCandidates[request.ClientNetworkId] = requestsAccess;
-        }
         Transform spawnPoint = spawnPoints[spawnIndex];
         Pose pose = GetSpawnPose(spawnPoint, spawnIndex, out string checkpoint);
         clientSpawnSlots[request.ClientNetworkId] = spawnIndex;
-        if (isV3)
+        if (networkManager.NetworkConfig.PlayerPrefab.GetComponent<TwinEdge.Gameplay.GameplayCharacter>() != null)
             approvedV3Spawns[request.ClientNetworkId] = (pose, checkpoint);
 
         response.Approved = true;
@@ -260,16 +142,9 @@ public sealed class NetworkSpawnCoordinator : MonoBehaviour
     }
 
     public bool TryGetSlot(ulong clientId, out int slot) => clientSpawnSlots.TryGetValue(clientId, out slot);
-    internal string GetApprovedNickname(ulong clientId) => approvedNicknames[clientId];
 
     private static Pose GetSpawnPose(Transform spawnPoint, int slot, out string label)
     {
-        if (TwinEdge.Gameplay.V3GameplayBootstrap.Current?.Corridor is { } corridor &&
-            corridor.TryResumeAtEntrance(slot, out Pose corridorPose))
-        {
-            label = TwinEdge.Gameplay.CorridorTrapController.EntranceCheckpoint;
-            return corridorPose;
-        }
         var underground = TwinEdge.Gameplay.UndergroundGameplay.Current;
         if (underground != null && underground.TryResume(slot, out Pose undergroundPose, out label)) return undergroundPose;
         var castle = TwinEdge.Gameplay.CastleGameplay.Current;
@@ -320,9 +195,7 @@ public sealed class NetworkSpawnCoordinator : MonoBehaviour
 
     private void HandleClientDisconnected(ulong clientId)
     {
-        developerCandidates.Remove(clientId);
         clientSpawnSlots.Remove(clientId);
         approvedV3Spawns.Remove(clientId);
-        approvedNicknames.Remove(clientId);
     }
 }

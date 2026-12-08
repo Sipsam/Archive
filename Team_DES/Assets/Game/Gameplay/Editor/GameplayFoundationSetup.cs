@@ -5,7 +5,6 @@ using TwinEdge.Gameplay;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using UnityEditor;
-using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -17,7 +16,6 @@ namespace TwinEdge.Gameplay.Editor
     {
         public const string ScenePath = "Assets/Game/Gameplay/Scenes/V3Gameplay.unity";
         public const string PlayerPath = "Assets/Game/Gameplay/Prefabs/V3NetworkPlayer.prefab";
-        const string ControllerPath = "Assets/Game/Gameplay/Prefabs/GameplayCharacter.controller";
         const string LevelPath = "Assets/Game/Level/Scenes/LevelBlockoutV3.unity";
         const string Evidence = "Docs/Development/Gameplay/V1";
         [MenuItem("Tools/Twin Edge/Gameplay/Create V3 Foundation")]
@@ -43,12 +41,12 @@ namespace TwinEdge.Gameplay.Editor
             foreach (var demo in visual.GetComponentsInChildren<CharacterMotionDemo>()) demo.enabled = false;
             var character = player.AddComponent<GameplayCharacter>(); character.animator = visual.GetComponentInChildren<Animator>();
             character.animator.applyRootMotion = false;
-            character.animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
-            var appearance = new SerializedObject(character);
-            appearance.FindProperty("capeRenderer").objectReferenceValue =
-                visual.GetComponentsInChildren<MeshRenderer>().Single(r => r.name == "Cape");
-            appearance.ApplyModifiedPropertiesWithoutUndo();
-            var material = AssetDatabase.LoadAssetAtPath<Material>("Assets/Game/Gameplay/Prefabs/IdentityBand.mat");
+            var band = GameObject.CreatePrimitive(PrimitiveType.Cube); band.name = "IdentityBand";
+            band.transform.SetParent(player.transform, false); band.transform.localPosition = new Vector3(0, 1.8f, 0);
+            band.transform.localScale = new Vector3(.5f, .08f, .5f); Object.DestroyImmediate(band.GetComponent<Collider>());
+            var material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            AssetDatabase.CreateAsset(material, "Assets/Game/Gameplay/Prefabs/IdentityBand.mat");
+            band.GetComponent<Renderer>().sharedMaterial = material;
             var movement = new SerializedObject(player.GetComponent<PlayerMovement>());
             movement.FindProperty("moveSpeed").floatValue = 3.5f; movement.ApplyModifiedPropertiesWithoutUndo();
             // Prototype PvP inputs differ from the latest planning. Keep the dependency, dormant in this foundation.
@@ -57,14 +55,6 @@ namespace TwinEdge.Gameplay.Editor
 
             var root = new GameObject("V3GameplayBootstrap");
             var bootstrap = root.AddComponent<V3GameplayBootstrap>();
-            var presentation = new SerializedObject(bootstrap);
-            presentation.FindProperty("presentationFont").objectReferenceValue =
-                AssetDatabase.LoadAssetAtPath<Font>(TwinEdge.Presentation.Editor.PresentationShowcase.FontPath);
-            presentation.FindProperty("presentationEmblem").objectReferenceValue =
-                AssetDatabase.LoadAssetAtPath<Sprite>(TwinEdge.Presentation.Editor.PresentationShowcase.EmblemPath);
-            presentation.FindProperty("commissionedCorridorAssets").objectReferenceValue =
-                AssetDatabase.LoadAssetAtPath<CorridorTrapAssets>(TwinEdge.Levels.Editor.TrapCorridorMechanicsReview.AssetsPath);
-            presentation.ApplyModifiedPropertiesWithoutUndo();
             var network = new GameObject("NetworkManager");
             var manager = network.AddComponent<NetworkManager>();
             var transport = network.AddComponent<UnityTransport>();
@@ -99,39 +89,20 @@ namespace TwinEdge.Gameplay.Editor
         [MenuItem("Tools/Twin Edge/Gameplay/Validate Saved Foundation")]
         public static void Validate()
         {
-            string evidence = Environment.GetEnvironmentVariable("TWIN_EDGE_V3_FOUNDATION_EVIDENCE") ?? Evidence;
-            Directory.CreateDirectory(evidence);
+            Directory.CreateDirectory(Evidence);
             var scene = EditorSceneManager.OpenScene(ScenePath);
             var bootstrap = Object.FindFirstObjectByType<V3GameplayBootstrap>();
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPath);
             if (bootstrap == null || prefab == null || prefab.GetComponent<NetworkObject>() == null || prefab.GetComponent<OwnerNetworkTransform>() == null) throw new Exception("Network structure missing");
             if (prefab.GetComponent<CharacterController>().height != 2 || prefab.GetComponent<GameplayCharacter>().animator == null) throw new Exception("Character structure invalid");
-            var appearance = new SerializedObject(prefab.GetComponent<GameplayCharacter>());
-            if (prefab.transform.Find("IdentityBand") != null ||
-                appearance.FindProperty("capeRenderer").objectReferenceValue?.name != "Cape")
-                throw new Exception("V3 appearance bindings invalid");
-            var animator = prefab.GetComponent<GameplayCharacter>().animator;
-            if (animator.applyRootMotion || animator.runtimeAnimatorController is not AnimatorController controller ||
-                AssetDatabase.GetAssetPath(controller) != ControllerPath)
-                throw new Exception("The V3 runtime controller and disabled root motion are required.");
-            var states = controller.layers[0].stateMachine.states;
-            foreach (string name in new[] { "Idle", "Walk", "Run", "Jump", "Walk_Carry", "Run_Carry", "PickUp" })
-            {
-                var state = states.SingleOrDefault(item => item.state.name == name).state;
-                if (!state || state.motion is not AnimationClip clip ||
-                    AnimationUtility.GetCurveBindings(clip).Any(binding =>
-                        binding.type == typeof(Transform) && binding.path.Length > 0 && !animator.transform.Find(binding.path)))
-                    throw new Exception("V3 clip or rig binding missing: " + name);
-                if (name == "Jump" && (!state.timeParameterActive || state.timeParameter != "AirPose"))
-                    throw new Exception("Jump requires the AirPose motion time parameter.");
-            }
+            foreach (string state in new[] { "Idle", "Walk", "Run", "Jump", "Walk_Carry" })
+                if (!((UnityEditor.Animations.AnimatorController)prefab.GetComponent<GameplayCharacter>().animator.runtimeAnimatorController).layers[0].stateMachine.states.Any(s => s.state.name == state)) throw new Exception("Animation missing: " + state);
             EditorSceneManager.OpenScene(LevelPath, OpenSceneMode.Additive);
             Physics.SyncTransforms();
             var markers = Object.FindObjectsByType<TwinEdge.Levels.LevelMarker>(FindObjectsSortMode.None);
             foreach (var id in new[] { "Mountain.V3.Start", "Mountain.V3.InitialSpawn", "Mountain.V3.TrailEntrance", "Mountain.V3.ReturnFinish", "Mountain.V3.Final", "Valley.V3.LowerCheckpoint", "Valley.V3.UpperCheckpoint" })
                 V3GameplayBootstrap.SafeGround(markers.Single(m => m.id == id).transform.position);
-            File.WriteAllText(Path.Combine(evidence, "StructuralValidation.txt"),
-                "PASS: saved gameplay scene; network prefab and seven bound runtime clips; root motion disabled; AirPose and marker ground checks.\n");
+            File.WriteAllText(Evidence + "/StructuralValidation.txt", "PASS: saved/reloaded gameplay scene; existing network prefab variant; height 2/radius .45; 5 animator states; V3 marker ground raycasts. Runtime and Relay require separate validation.\n");
             EditorSceneManager.OpenScene(ScenePath);
             Debug.Log("GAMEPLAY_STRUCTURE_PASS");
         }
@@ -152,7 +123,7 @@ namespace TwinEdge.Gameplay.Editor
             BuildWindows(Environment.GetEnvironmentVariable("TWIN_EDGE_V3_BUILD") ?? "Builds/V3Playtest", BuildOptions.None);
         }
 
-        static void BuildWindowsDevelopment(string directory) => BuildWindows(directory, BuildOptions.Development);
+        internal static void BuildWindowsDevelopment(string directory) => BuildWindows(directory, BuildOptions.Development);
 
         static void BuildWindows(string directory, BuildOptions options)
         {
@@ -183,17 +154,6 @@ namespace TwinEdge.Gameplay.Editor
                     !File.Exists(Path.Combine(stage, "V3Gameplay_Data", "globalgamemanagers")))
                     throw new IOException("V3 build did not produce a complete Windows player.");
 
-                if (options.HasFlag(BuildOptions.Development))
-                {
-                    string source = Environment.GetEnvironmentVariable("TWIN_EDGE_V3_BUILD_SOURCE");
-                    if (string.IsNullOrWhiteSpace(source)) source = "N/A";
-                    if (source.Contains('\r') || source.Contains('\n'))
-                        throw new ArgumentException("TWIN_EDGE_V3_BUILD_SOURCE must be a single line.");
-                    File.WriteAllText(Path.Combine(stage, "DeveloperBuildSource.txt"), "source=" + source + "\n");
-                }
-                File.Copy("Assets/Game/UI/Fonts/OFL.txt", Path.Combine(stage, "NotoSansKR-OFL.txt"));
-                File.Copy("Assets/Game/Audio/AudioCredits.txt", Path.Combine(stage, "AudioCredits.txt"));
-                File.Copy("Assets/Game/Audio/CC0-1.0.txt", Path.Combine(stage, "Audio-CC0-1.0.txt"));
                 if (Directory.Exists(destination)) Directory.Move(destination, previous);
                 try { Directory.Move(stage, destination); }
                 catch

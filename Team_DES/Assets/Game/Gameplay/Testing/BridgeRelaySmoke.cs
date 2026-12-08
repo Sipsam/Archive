@@ -11,10 +11,9 @@ using UnityEngine.InputSystem.LowLevel;
 
 namespace TwinEdge.Gameplay
 {
-    public sealed partial class BridgeRelaySmoke : MonoBehaviour
+    public sealed class BridgeRelaySmoke : MonoBehaviour
     {
-        bool host, failed, carryDisconnect, contactWithoutFall, capture;
-        int carryRepeats = 1;
+        bool host, failed, carryDisconnect, contactWithoutFall;
         FullMatchRelayReplay fullMatch;
         string output, peer;
         BridgeGameplay bridge;
@@ -31,16 +30,10 @@ namespace TwinEdge.Gameplay
             if (mode < 0) return;
             var test = new GameObject("BridgeRelaySmoke").AddComponent<BridgeRelaySmoke>();
             test.host = args[mode + 1] == "host";
-            test.capture = Array.IndexOf(args, "-bridgeScreenshots") >= 0;
             test.carryDisconnect = Array.IndexOf(args, "-bridgeCarryDisconnect") >= 0;
             test.contactWithoutFall = Array.IndexOf(args, "-bridgeContactWithoutFall") >= 0;
             test.peer = test.host ? "host" : "client";
             test.output = args[Array.IndexOf(args, "-bridgeEvidence") + 1];
-            test.traceEnabled = Array.IndexOf(args, "-bridgeTrace") >= 0;
-            int route = Array.IndexOf(args, "-bridgeHazardRoute");
-            if (route >= 0) test.hazardRoutePath = args[route + 1];
-            int repeats = Array.IndexOf(args, "-bridgeCarryRepeats");
-            if (repeats >= 0) test.carryRepeats = int.Parse(args[repeats + 1]);
             Directory.CreateDirectory(test.output);
         }
 
@@ -57,9 +50,6 @@ namespace TwinEdge.Gameplay
             var game = FindFirstObjectByType<GameStateManager>();
             bridge = game.GetComponent<BridgeGameplay>();
             yield return Until(() => bridge.PlankCount == 198 && FindObjectsByType<Checkpoint>(FindObjectsSortMode.None).Length >= 4, "V3 ready", 80);
-#if DEVELOPMENT_BUILD
-            if (CarryGuard) PrepareGuardSpawns();
-#endif
             if (host)
             {
                 var room = sessions.CreateRoomAsync();
@@ -75,7 +65,6 @@ namespace TwinEdge.Gameplay
                 yield return Until(() => room.IsCompleted, "Relay join", 90);
                 Check(sessions.HasSession, "Relay client");
             }
-            yield return RelayMatchStart.Run(game);
             yield return Until(() => game.IsGameReady && manager.LocalClient?.PlayerObject != null, "Two players", 90);
             yield return Until(() => game.CanPlay, "Outbound");
             planks = FindObjectsByType<BridgePlankV3>(FindObjectsSortMode.None).OrderBy(p => p.plankId).ToArray();
@@ -85,14 +74,6 @@ namespace TwinEdge.Gameplay
             keyboard = InputSystem.AddDevice<Keyboard>();
             movementPad = InputSystem.AddDevice<Gamepad>();
             player.GetComponent<GameplayInput>().SimulateCapturedCursor = true;
-#if DEVELOPMENT_BUILD
-            if (CarryGuard)
-            {
-                yield return RunCarryGuard(sessions, manager);
-                yield break;
-            }
-#endif
-            StartTrace(manager);
             var side = Vector3.right * (host ? -bridge.GripHalfWidth : bridge.GripHalfWidth);
             // Only initial summit station placement. All deliveries and crossing use production input and CC.
             Teleport(bridge.SupplyPoint + side);
@@ -102,12 +83,11 @@ namespace TwinEdge.Gameplay
             if (carryDisconnect) yield break;
             if (host)
             {
-                if (hazardRoutePath != null) bridge.SetReplayHazards(File.ReadAllText(hazardRoutePath).Trim());
                 Check(game.AdvanceFoundation(FoundationPhase.SealPending), "Seal test transition");
                 Check(game.AdvanceFoundation(FoundationPhase.Return), "Return test transition");
             }
             yield return ReturnCrossing(side);
-            File.WriteAllText(output + "/" + peer + "-pass.txt", "PASS outbound and independent Return crossings with persistent proximity collapses.");
+            File.WriteAllText(output + "/" + peer + "-pass.txt", "PASS outbound and independent Return crossings with one permanently collapsed plank.");
             yield return Barrier("finish");
             Application.Quit(0);
         }
@@ -144,25 +124,17 @@ namespace TwinEdge.Gameplay
 
         internal IEnumerator ReplayReturn()
         {
+            contactWithoutFall = true;
             var side = Vector3.right * (host ? -bridge.GripHalfWidth : bridge.GripHalfWidth);
             yield return ReturnCrossing(side);
         }
 
         IEnumerator BuildAndCross(MultiplayerSessionManager sessions, NetworkManager manager, GameStateManager game, Vector3 side)
         {
-            int trial = 1;
-            for (int delivery = 0; delivery < bridge.TotalDeliveries;)
+            for (int delivery = 0; delivery < bridge.TotalDeliveries; delivery++)
             {
-                bool targetDelivery = delivery == 7 || delivery == 8;
-                bool repeating = targetDelivery && carryRepeats > 1;
-                string trialSuffix = repeating ? "-trial-" + trial : "";
-                var trialCharacter = repeating ? player.GetComponent<GameplayCharacter>() : null;
-                int life = trialCharacter != null ? trialCharacter.RespawnCount.Value : 0;
-                if (targetDelivery) BeginTrace("carry-" + (delivery + 1) + trialSuffix, default, bridge.SupplyPoint);
                 yield return WalkTo(bridge.SupplyPoint + side, true);
-                yield return Barrier("supply" + delivery + trialSuffix);
-                if (delivery == 0 && fullMatch != null && fullMatch.TrailerCapePreview)
-                    yield return fullMatch.WaitForTrailerRecorder("trailer-first-timber");
+                yield return Barrier("supply" + delivery);
                 if (host) yield return Tap(Key.E);
                 yield return Until(() => bridge.Load.supplied, "E supply " + delivery);
                 yield return Until(() => ReferenceEquals(player.GetComponent<PlayerInteraction>().CurrentTarget, bridge), "Grip target " + delivery);
@@ -211,7 +183,6 @@ namespace TwinEdge.Gameplay
                     Check(Mathf.Abs(bridge.Load.center.z - startZ) < .4f, "Rotation opposed translation");
                 }
                 Steer(bridge.Forward);
-                SetTraceTarget(bridge.SocketPoint);
                 yield return Until(() => bridge.Load.center.z >= bridge.SocketPoint.z - .38f, "Two-input carry " + delivery, 12);
                 Steer(Vector3.zero);
                 if (carryDisconnect)
@@ -252,55 +223,26 @@ namespace TwinEdge.Gameplay
                     Application.Quit(0);
                     yield break;
                 }
-                yield return Barrier("socket" + delivery + trialSuffix);
+                yield return Barrier("socket" + delivery);
                 if (host && delivery == 0 && fullMatch == null) SaveRender("carry", bridge.Load.center + Vector3.up, new Vector3(6, 5, -8));
                 if (delivery == 0) fullMatch?.Capture("bridge-first-delivery");
                 yield return new WaitForSeconds(.4f);
                 Check(bridge.Load.center.z - startZ > 4f && Vector3.Distance(player.transform.position,
                     bridge.Load.Grip(!host, bridge.GripHalfWidth)) < .65f, "Load travelled and owner aligned " + delivery);
-                if (repeating)
-                {
-                    uint revision = bridge.Load.revision;
-                    Check(trialCharacter.RespawnCount.Value == life && player.IsGrounded && bridge.Load.Paired &&
-                        bridge.CompletedDeliveries == delivery, "Repeated carry reached the socket in the original life");
-                    yield return Barrier("carry-pass-" + (delivery + 1) + trialSuffix);
-                    if (trial < carryRepeats)
-                    {
-                        if (host) yield return Tap(Key.Escape);
-                        yield return Until(() => !bridge.Load.supplied && bridge.Load.revision == revision + 1 &&
-                            !bridge.Holds(player.OwnerClientId), "Repeated carry cancellation");
-                        Check(bridge.CompletedDeliveries == delivery && trialCharacter.RespawnCount.Value == life,
-                            "Cancellation restored the uninstalled delivery and same life");
-                        yield return Barrier("cancelled-" + (delivery + 1) + trialSuffix);
-                        EndTrace();
-                        trial++;
-                        continue;
-                    }
-                }
                 if (!host) yield return Until(() => bridge.Load.approvals != 0, "First approval " + delivery);
                 yield return Tap(Key.E);
                 int expected = delivery + 1;
                 yield return Until(() => bridge.CompletedDeliveries == expected, "Server installation " + expected);
                 CheckSupport(bridge.InstalledCount);
                 yield return Barrier("installed" + expected);
-                if (delivery == 0 && fullMatch != null && fullMatch.TrailerCapePreview)
-                    fullMatch.MarkStage("trailer-first-timber-installed");
-                if (targetDelivery) EndTrace();
-                trial = 1;
-                delivery++;
             }
 
             int respawns = player.GetComponent<GameplayCharacter>().RespawnCount.Value;
-            if (fullMatch != null) yield return fullMatch.WaitForRequestedTrailerCut("trailer-bridge-cross");
             yield return WalkTo(bridge.EndPoint + side + Vector3.forward * 3, true);
             Check(player.transform.position.z > bridge.EndPoint.z && player.GetComponent<GameplayCharacter>().RespawnCount.Value == respawns,
                 "Continuous summit-to-Canyon outbound crossing");
-            if (fullMatch == null)
-                Check(FindObjectsByType<GameplayCharacter>(FindObjectsSortMode.None).All(c =>
-                    c.CheckpointName.Value.ToString() != "GameplayCheckpoint_Return / Canyon bridge approach"),
-                    "Outbound crossing leaves the Return approach inactive");
             yield return Barrier("outbound");
-            if (capture && host && fullMatch == null) SaveRender("outbound", bridge.EndPoint - Vector3.forward * 12, new Vector3(9, 6, 12));
+            if (host && fullMatch == null) SaveRender("outbound", bridge.EndPoint - Vector3.forward * 12, new Vector3(9, 6, 12));
             File.WriteAllText(output + "/" + peer + "-outbound-pass.txt", "PASS real Relay, 13 deliveries, original support colliders and outbound crossing.");
         }
 
@@ -318,47 +260,33 @@ namespace TwinEdge.Gameplay
             yield return Until(() => bridge.ReturnActive && File.Exists(output + "/route.txt"), "Return ready");
             CheckSupport(planks.Length);
             if (!host) Check(bridge.ReadServerHazardsForTest() == null, "Client has no hazard assignment");
-            const string approach = "GameplayCheckpoint_Return / Canyon bridge approach";
-            if (fullMatch == null)
-                yield return Until(() => FindObjectsByType<GameplayCharacter>(FindObjectsSortMode.None).Count(c =>
-                    c.CheckpointName.Value.ToString() == approach) == 2, "Both canyon approach checkpoints replicated");
             yield return Barrier("hidden-hazards");
             var route = File.ReadAllText(output + "/route.txt").Select(value => value == '1').ToArray();
-            int hole = -1;
-            if (fullMatch == null)
+            int hole = Enumerable.Range(16, planks.Length - 32).First(i =>
+                route[i] && !route[i + 1] && (!contactWithoutFall || !route[i - 1]));
+            if (host && !contactWithoutFall)
             {
-                var candidates = Enumerable.Range(16, planks.Length - 32).Where(i => route[i]).ToArray();
-                hole = candidates.Where(i => !route[i + 1] && !route[i + 3] && !route[i + 4])
-                    .OrderByDescending(i => route[i + 2]).First();
-                int second = candidates.First(i => Mathf.Abs(i - hole) >= 12 && !route[i - 2]);
-                int contact = candidates.First(i => Mathf.Abs(i - hole) >= 12 && Mathf.Abs(i - second) >= 12);
-                BeginTrace("proximity", planks[host ? hole : second].GetComponent<Collider>(), planks[host ? hole : second].socket);
-                yield return ProbeProximity(side, hole, second, contact, route);
-                EndTrace();
-                if (!contactWithoutFall)
-                {
-                    if (host)
-                    {
-                        // Only station placement is staged. Input, gravity and checkpoint recovery are production paths.
-                        Teleport(planks[hole + 1].socket + side);
-                        int before = character.RespawnCount.Value;
-                        Steer(-bridge.Forward);
-                        yield return Until(() => player.transform.position.z < planks[hole].socket.z + .12f, "Enter missing support");
-                        Steer(Vector3.zero);
-                        yield return Until(() => character.RespawnCount.Value > before, "Gravity fall");
-                        yield return Until(() => character.CheckpointName.Value.ToString() == approach &&
-                            Vector3.Distance(player.transform.position, bridge.EndPoint) < 6, "Canyon bridge approach respawn");
-                        Check(bridge.IsCollapsed(hole), "Collapse persists after respawn");
-                        if (capture) SaveRender("collapsed", planks[hole].socket, new Vector3(8, 6, 7));
-                        File.WriteAllText(output + "/host-fall-pass.txt", "PASS proximity, gravity, canyon bridge approach, persistent collapse");
-                    }
-                    yield return Until(() => bridge.IsCollapsed(hole) && File.Exists(output + "/host-fall-pass.txt"), "Collapse and respawn replicated");
-                }
-                CheckSupport(planks.Length);
-                yield return Barrier("return-crossing-start");
+                // Separate Canyon-facing fall station. Footstep and resulting fall use normal movement.
+                Teleport(planks[hole + 1].socket + side);
+                yield return new WaitForSeconds(.4f);
+                int before = character.RespawnCount.Value;
+                Steer(-bridge.Forward);
+                yield return Until(() => bridge.IsCollapsed(hole), "Real support contact collapsed plank");
+                yield return Until(() => player.transform.position.z < planks[hole].socket.z + .12f, "Enter missing support");
+                Steer(Vector3.zero);
+                yield return Until(() => character.RespawnCount.Value > before, "Gravity fall");
+                yield return Until(() => character.CheckpointName.Value.ToString() == "Lower dock" && player.transform.position.y < 170, "Lower dock respawn");
+                Check(bridge.IsCollapsed(hole), "Collapse persists after respawn");
+                SaveRender("collapsed", planks[hole].socket, new Vector3(8, 6, 7));
+                File.WriteAllText(output + "/host-fall-pass.txt", "PASS contact, gravity, Lower dock, persistent collapse");
+                Teleport(bridge.EndPoint + side + Vector3.forward * 3);
             }
+            if (!contactWithoutFall)
+                yield return Until(() => bridge.IsCollapsed(hole) && File.Exists(output + "/host-fall-pass.txt"), "Collapse and respawn replicated");
+            CheckSupport(planks.Length);
+            yield return Barrier("return-crossing-start");
             int respawns = character.RespawnCount.Value;
-            int singles = 0, doubles = 0, retries = 0;
+            int singles = 0, doubles = 0;
             for (int high = route.Length - 1; high > 0; high--)
             {
                 if (route[high] || !route[high - 1]) continue;
@@ -367,14 +295,20 @@ namespace TwinEdge.Gameplay
                 bool sprint = high - low == 3;
                 var bounds = planks[high].GetComponent<Collider>().bounds;
                 var takeoff = planks[high].socket + side;
+                bool contact = contactWithoutFall && high == hole + 1;
                 takeoff.z = bounds.min.z + .17f;
-                if (high <= 12) BeginTrace($"jump-{high}-{low}", planks[low].GetComponent<Collider>(), takeoff);
                 yield return WalkTo(takeoff, true, .13f);
-                yield return Until(() => bridge.IsCollapsed(high - 1) && (!sprint || bridge.IsCollapsed(high - 2)),
-                    "Approach collapsed the gap from a safe plank " + high);
-                if (singles + doubles == 0) fullMatch?.Capture("bridge-collapse");
+                if (contact)
+                {
+                    if (host)
+                    {
+                        yield return TouchHazardEdge(hole, bounds.min.z);
+                        yield return WalkTo(takeoff, false, .08f);
+                    }
+                    yield return Until(() => bridge.IsCollapsed(hole), "Bridge contact collapsed a plank");
+                    fullMatch?.Capture("bridge-collapse");
+                }
                 yield return Until(() => player.IsGrounded, "Grounded takeoff " + high);
-                SetTraceTarget(planks[low].socket + side);
                 Steer(-bridge.Forward);
                 if (sprint) Keys(Key.Space, Key.LeftShift);
                 else Keys(Key.Space);
@@ -387,94 +321,43 @@ namespace TwinEdge.Gameplay
                 var targetSupport = planks[low].GetComponent<Collider>();
                 bool supported = Physics.Raycast(feet + Vector3.up * .12f, Vector3.down, out var support, .4f, ~0,
                     QueryTriggerInteraction.Ignore) && support.collider == targetSupport;
-                if (Tracing) TraceEvent($"landing assertion expected={targetSupport.name} ray={support.collider?.name} supported={supported}");
-                if (fullMatch != null && (!supported || character.RespawnCount.Value != respawns))
-                {
-                    Check(++retries <= 3, "Return crossing retry limit");
-                    if (high <= 12) EndTrace();
-                    Debug.Log($"BRIDGE_REPLAY retry {retries} gap={high}->{low} feet={feet:F2} life={character.RespawnCount.Value}");
-                    if (character.RespawnCount.Value == respawns && support.collider == planks[high].GetComponent<Collider>())
-                    {
-                        high++; // The jump ended on the original plank, so approach the gap again.
-                        continue;
-                    }
-                    yield return Until(() => character.RespawnCount.Value > respawns &&
-                        character.CheckpointName.Value.ToString() == approach && player.IsGrounded &&
-                        Vector3.Distance(player.transform.position, bridge.EndPoint) < 6,
-                        "Return crossing resumes at the approved checkpoint");
-                    respawns = character.RespawnCount.Value;
-                    high = route.Length;
-                    singles = doubles = 0;
-                    continue;
-                }
                 Check(supported, $"Jump {high}->{low} expected {targetSupport.name}, got {support.collider?.name ?? "no support"}");
                 if (sprint) doubles++;
                 else singles++;
                 Check(character.RespawnCount.Value == respawns, "No respawn during jump " + high);
-                if (high <= 12) EndTrace();
                 yield return new WaitForSeconds(.08f);
             }
             yield return WalkTo(bridge.StartPoint + side - Vector3.forward * 3, true);
             Check(player.transform.position.z < bridge.StartPoint.z && singles > 0 && doubles > 0 &&
-                character.RespawnCount.Value == respawns && (hole < 0 || bridge.IsCollapsed(hole)),
-                "Return crossing after permanent collapse");
-            CheckSupport(planks.Length);
-            Check(bridge.CollapseCountForTest == route.Count(value => value) &&
-                route.Select((hazard, index) => hazard == bridge.IsCollapsed(index)).All(value => value),
-                "Exactly one collapse per selected hazard, no ordinary deck loss");
-            File.WriteAllText(output + "/" + peer + "-return-pass.txt",
-                $"PASS {singles} walk jumps and {doubles} sprint jumps on the completed crossing, retries={retries}");
+                character.RespawnCount.Value == respawns && bridge.IsCollapsed(hole), "Return crossing after permanent collapse");
+            File.WriteAllText(output + "/" + peer + "-return-pass.txt", $"PASS {singles} walk jumps and {doubles} sprint jumps, no route teleport or respawn");
         }
 
-        IEnumerator ProbeProximity(Vector3 side, int first, int second, int contact, bool[] route)
+        IEnumerator TouchHazardEdge(int hazard, float safeEdge)
         {
-            var near = planks[first + 3].socket;
-            Check(bridge.TryGetReturnSlot(near, out int nearSlot) && nearSlot == first + 3 &&
-                !bridge.TryGetReturnSlot(near + Vector3.down * .6f, out _) &&
-                !bridge.TryGetReturnSlot(near + Vector3.up * .6f, out _) &&
-                !bridge.TryGetReturnSlot(near + Vector3.right * (planks[first].dimensions.x * .5f + .1f), out _),
-                "Reject other heights and adjacent paths");
-            if (host) Teleport(planks[first + 4].socket + side);
-            yield return Barrier("four-slots");
-            yield return new WaitForSeconds(1.15f);
-            Check(!bridge.IsCollapsed(first) && !bridge.IsWarningForTest(first), "Four slots remain intact despite nearby collapses");
-            for (int i = 0; i < route.Length; i++)
-                Check(bridge.IsCollapsed(i) == (route[i] && i >= first + 1 && i <= first + 7),
-                    "Only the four-slot station's three-slot neighborhood changed at " + i);
-            yield return Barrier("four-verified");
-
-            // These sites have distinct neighborhoods and lie on opposite sides of their hazards.
-            int target = host ? first : second;
-            int slot = host ? first + 3 : second - 2;
-            Teleport(planks[slot].socket + side);
-            yield return Until(() => bridge.IsWarningForTest(target) && !bridge.IsCollapsed(target), "Replicated warning at " + (host ? "three" : "two") + " slots");
-            Check(planks[target].GetComponent<Collider>().enabled, "Warning keeps support");
-            if (capture && host) SaveRender("warning", planks[first].socket, new Vector3(7, 4, 7));
-            yield return Until(() => bridge.IsCollapsed(first) && bridge.IsCollapsed(second), "Both players trigger their own neighborhood");
-            yield return Barrier("separate-neighborhoods");
-
-            // Two owners stand on the same plank, then leave so we can test independence and count.
-            var finish = bridge.EndPoint + side + Vector3.forward * 3;
-            Teleport(planks[contact].socket + side);
-            yield return Until(() => bridge.IsWarningForTest(contact), "Direct contact still triggers warning");
-            Teleport(finish);
-            yield return Until(() => bridge.IsCollapsed(contact) && !bridge.IsWarningForTest(contact), "Both owners share one permanent collapse");
-            yield return new WaitForSeconds(.8f);
-            File.WriteAllText(output + "/" + peer + "-proximity-pass.txt",
-                $"PASS 4 untouched, host 3 / client 2 on opposite sides, direct overlap, off-axis/height rejection, no chain, checked {first}/{second}/{contact}.");
-            yield return Barrier("proximity-finished");
+            // Keep the center in the seam and overlap both supports with the capsule.
+            // The same walk/jump motion is used after retreating to the sound plank.
+            float deadline = Time.realtimeSinceStartup + 3;
+            float target = safeEdge - .135f;
+            while (!bridge.IsCollapsed(hazard) && player.transform.position.z > target)
+            {
+                Check(Time.realtimeSinceStartup < deadline && player.transform.position.y >= bridge.StartPoint.y - .12f,
+                    "Approach collapse contact on the supported edge");
+                float amount = Mathf.Min(.23f, (player.transform.position.z - target) / .16f);
+                if (player.transform.position.z - target < .008f) break;
+                Steer(-bridge.Forward * amount);
+                yield return null;
+            }
+            Steer(Vector3.zero);
+            yield return new WaitForSeconds(.24f);
+            Check(bridge.IsCollapsed(hazard), "Real safe-edge contact collapsed the adjacent plank");
         }
 
         void Steer(Vector3 worldDirection)
         {
             // Express the intended world direction through the owner's normal camera-relative input.
             if (fullMatch != null) fullMatch.SteerWorld(worldDirection);
-            else
-            {
-                var stick = FullMatchRelayReplay.CameraRelativeStick(player, worldDirection);
-                if (Tracing) TraceSteering(worldDirection, stick);
-                FullMatchRelayReplay.SteerStick(movementPad, stick);
-            }
+            else FullMatchRelayReplay.SteerStick(movementPad, FullMatchRelayReplay.CameraRelativeStick(player, worldDirection));
         }
 
         IEnumerator MarkCancel()
@@ -496,7 +379,6 @@ namespace TwinEdge.Gameplay
 
         IEnumerator WalkTo(Vector3 target, bool sprint, float tolerance = .28f)
         {
-            if (Tracing) TraceEvent($"walk target={target:F4} sprint={sprint} tolerance={tolerance:R}");
             float deadline = Time.realtimeSinceStartup + 25;
             while (true)
             {
@@ -515,7 +397,6 @@ namespace TwinEdge.Gameplay
 
         void Teleport(Vector3 position)
         {
-            if (Tracing) TraceEvent($"fixture station teleport target={position:F4}");
             var controller = player.GetComponent<CharacterController>();
             controller.enabled = false;
             player.GetComponent<OwnerNetworkTransform>().Teleport(V3GameplayBootstrap.SafeGround(position), Quaternion.identity, Vector3.one);
@@ -532,15 +413,8 @@ namespace TwinEdge.Gameplay
             camera.farClipPlane = 2000;
             camera.transform.position = focus + offset;
             camera.transform.LookAt(focus);
-            try { SaveCameraRender(label, camera); }
-            finally { Destroy(cameraObject); }
-        }
-
-        void SaveCameraRender(string label, Camera camera)
-        {
             var target = new RenderTexture(960, 540, 24);
             var prior = RenderTexture.active;
-            var priorTarget = camera.targetTexture;
             var image = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
             try
             {
@@ -554,18 +428,15 @@ namespace TwinEdge.Gameplay
             finally
             {
                 RenderTexture.active = prior;
-                camera.targetTexture = priorTarget;
+                camera.targetTexture = null;
                 target.Release();
                 Destroy(target);
                 Destroy(image);
+                Destroy(cameraObject);
             }
         }
 
-        void Keys(params Key[] keys)
-        {
-            if (Tracing) TraceKeys(keys);
-            InputSystem.QueueStateEvent(keyboard, new KeyboardState(keys));
-        }
+        void Keys(params Key[] keys) => InputSystem.QueueStateEvent(keyboard, new KeyboardState(keys));
         IEnumerator Tap(Key key)
         {
             Keys(key);
@@ -582,11 +453,6 @@ namespace TwinEdge.Gameplay
 
         IEnumerator Until(Func<bool> condition, string label, float seconds = 10, bool simulationTime = false)
         {
-            if (Tracing)
-            {
-                traceWait = label;
-                TraceEvent($"waiting seconds={seconds} simulationTime={simulationTime}");
-            }
             float deadline = Time.realtimeSinceStartup + (simulationTime ? 25 : seconds);
             float simulationDeadline = Time.time + seconds;
             while (!condition())
@@ -594,7 +460,6 @@ namespace TwinEdge.Gameplay
                 Check(Time.realtimeSinceStartup < deadline && (!simulationTime || Time.time < simulationDeadline), label);
                 yield return null;
             }
-            if (Tracing) TraceEvent($"condition met: {label}");
             Debug.Log("BRIDGE_RELAY " + label);
         }
 
@@ -609,15 +474,7 @@ namespace TwinEdge.Gameplay
             if (failed || type != LogType.Exception && type != LogType.Assert) return;
             failed = true;
             File.WriteAllText(output + "/" + peer + "-fail.txt", message + "\n" + stack);
-            bool failedInTrace = Tracing;
-            if (failedInTrace)
-            {
-                TraceEvent($"failure {message}");
-                EndTrace();
-            }
-            if (failedInTrace && SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
-                StartCoroutine(CaptureFailureAndQuit());
-            else Application.Quit(1);
+            Application.Quit(1);
         }
     }
 }

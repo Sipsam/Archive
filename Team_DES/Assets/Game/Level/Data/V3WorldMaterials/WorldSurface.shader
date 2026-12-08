@@ -34,10 +34,6 @@ Shader "Twin Edge/V3 World Surface"
         Cull [_Cull]
 
         HLSLINCLUDE
-        // Enable the clustered light loop for the mountain surface only.
-        #if !defined(_MOUNTAIN_LAYERS)
-            #undef _CLUSTER_LIGHT_LOOP
-        #endif
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
         CBUFFER_START(UnityPerMaterial)
@@ -74,7 +70,6 @@ Shader "Twin Edge/V3 World Surface"
             #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
-            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
@@ -82,7 +77,7 @@ Shader "Twin Edge/V3 World Surface"
             #pragma shader_feature_local_fragment _OCCLUSIONMAP
             #pragma shader_feature_local_fragment _EMISSION
             #pragma shader_feature_local _RIVER_FLOW
-            #pragma shader_feature_local _MOUNTAIN_LAYERS
+            #pragma shader_feature_local_fragment _MOUNTAIN_LAYERS
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
@@ -172,40 +167,20 @@ Shader "Twin Edge/V3 World Surface"
             }
 
             #if defined(_MOUNTAIN_LAYERS)
-            half2 MountainCoverage(float3 p, half3 normal, float drift)
-            {
-                // The ridge climbs northward. Evaluate foothill height and local relief
-                // separately so high gullies can still take a little darker rock.
-                float crownHeight = lerp(127, 184, saturate((p.z + 155) / 380));
-                float relief = p.y - crownHeight + drift * 21;
-                half upward = saturate(normal.y);
-                half capHeight = smoothstep(-46, 1, relief);
-                // Leave cliff rock visible across the weathered crown.
-                half crown = capHeight * smoothstep(.58, .92, upward) * .78;
-                half foothill = 1 - smoothstep(28, 120, p.y + drift * 17);
-                half gully = (1 - smoothstep(-50, -17, relief)) * .40;
-                half scree = max(foothill, gully) * lerp(.50, 1, upward);
-                return half2(crown, scree * (1 - crown));
-            }
-
             SurfaceSample ProjectMountain(float3 p, float3 tangent, float3 bitangent, half2 coverage)
             {
                 float2 uv = float2(dot(p, tangent), dot(p, bitangent));
                 float2 dx = ddx(uv), dy = ddy(uv);
-                // Keep slight vertical jointing without doubling the apparent cliff texel height.
-                float2 cliffUV = uv * lerp(float2(1, 1), float2(1.16, .86), abs(bitangent.y));
-                SurfaceSample result = SampleSurface(TRANSFORM_TEX(cliffUV, _BaseMap), tangent, bitangent);
+                SurfaceSample result = SampleSurface(TRANSFORM_TEX(uv, _BaseMap), tangent, bitangent);
                 result.color *= _BaseColor.rgb;
-                half3 cliffColor = result.color;
-                half3 cliffNormal = result.normalOffset;
                 if (coverage.x > .002)
                 {
                     float2 topUV = TRANSFORM_TEX(uv, _TopMap);
                     half3 color = SAMPLE_TEXTURE2D_GRAD(_TopMap, sampler_TopMap, topUV, dx*_TopMap_ST.xy, dy*_TopMap_ST.xy).rgb * _TopTint.rgb;
                     half2 normal = UnpackNormalScale(SAMPLE_TEXTURE2D_GRAD(_TopNormal, sampler_TopMap, topUV,
                         dx*_TopMap_ST.xy, dy*_TopMap_ST.xy), _TopNormalScale).xy;
-                    result.color += coverage.x * (color - cliffColor);
-                    result.normalOffset += coverage.x * (normal.x * tangent + normal.y * bitangent - cliffNormal);
+                    result.color = lerp(result.color, color, coverage.x);
+                    result.normalOffset = lerp(result.normalOffset, normal.x * tangent + normal.y * bitangent, coverage.x);
                 }
                 if (coverage.y > .002)
                 {
@@ -214,8 +189,8 @@ Shader "Twin Edge/V3 World Surface"
                         dx*_BottomMap_ST.xy, dy*_BottomMap_ST.xy).rgb * _BottomTint.rgb;
                     half2 normal = UnpackNormalScale(SAMPLE_TEXTURE2D_GRAD(_BottomNormal, sampler_BottomMap, bottomUV,
                         dx*_BottomMap_ST.xy, dy*_BottomMap_ST.xy), _BottomNormalScale).xy;
-                    result.color += coverage.y * (color - cliffColor);
-                    result.normalOffset += coverage.y * (normal.x * tangent + normal.y * bitangent - cliffNormal);
+                    result.color = lerp(result.color, color, coverage.y);
+                    result.normalOffset = lerp(result.normalOffset, normal.x * tangent + normal.y * bitangent, coverage.y);
                 }
                 return result;
             }
@@ -239,15 +214,17 @@ Shader "Twin Edge/V3 World Surface"
                 half3 weights = pow(abs(normal), 4);
                 weights /= weights.x + weights.y + weights.z;
             #if defined(_MOUNTAIN_LAYERS)
-                // Keep the pattern continuous across adjoining rock faces while breaking up repetition.
-                float mineralField = cos(dot(p, float3(.026, .010, -.034)) + .000075 * p.x * p.z);
-                float weathering = sin(dot(p, float3(-.075, .041, .099)) + 1.7 * mineralField);
-                float drift = .60 * mineralField + .40 * weathering;
-                half2 layers = MountainCoverage(p, normal, drift);
-                float3 warped = p + float3(2.1 * drift, .8 * weathering, -1.7 * drift);
-                SurfaceSample x = ProjectMountain(warped, float3(0, 0, normal.x < 0 ? 1 : -1), float3(0, 1, 0), layers);
-                SurfaceSample y = ProjectMountain(warped, float3(1, 0, 0), float3(0, 0, normal.y < 0 ? 1 : -1), layers);
-                SurfaceSample z = ProjectMountain(warped, float3(normal.z < 0 ? -1 : 1, 0, 0), float3(0, 1, 0), layers);
+                // Wind exposure and irregular deposits break up the snow line across both cliffs and shelves.
+                float drift = .47 * sin(dot(p, float3(.041, .019, .063))) +
+                    .31 * cos(dot(p, float3(.107, .071, -.03))) +
+                    .22 * sin(dot(p, float3(.149, -.11, -.13)));
+                float exposure = normal.y + dot(normal.xz, float2(.16, -.22));
+                half snow = smoothstep(.28, 1.3, exposure + drift*.65 + (p.y-135)*.004) * .83;
+                half scree = 1 - smoothstep(28, 108, p.y + drift*19 - (1-normal.y)*9);
+                half2 layers = half2(snow, scree);
+                SurfaceSample x = ProjectMountain(p, float3(0, 0, normal.x < 0 ? 1 : -1), float3(0, 1, 0), layers);
+                SurfaceSample y = ProjectMountain(p, float3(1, 0, 0), float3(0, 0, normal.y < 0 ? 1 : -1), layers);
+                SurfaceSample z = ProjectMountain(p, float3(normal.z < 0 ? -1 : 1, 0, 0), float3(0, 1, 0), layers);
             #else
                 SurfaceSample x = Project(p, float3(0, 0, normal.x < 0 ? 1 : -1), float3(0, 1, 0));
                 SurfaceSample y = Project(p, float3(1, 0, 0), float3(0, 0, normal.y < 0 ? 1 : -1));
@@ -255,15 +232,8 @@ Shader "Twin Edge/V3 World Surface"
             #endif
                 surface.color = x.color * weights.x + y.color * weights.y + z.color * weights.z;
             #if defined(_MOUNTAIN_LAYERS)
-                half warm = saturate(.49 + .48 * mineralField + dot(normal.xz, half2(.18, -.15)));
-                half3 mineral = lerp(half3(.82, .97, 1.16), half3(1.16, 1.01, .83), warm);
-                // Weathered seams stay visible along outer slopes at overview distance.
-                surface.color *= mineral * (1 + .055 * weathering + .07 * mineralField);
-
-                half soil = layers.y * smoothstep(.55, .87, normal.y) * smoothstep(-.12, .78, weathering);
-                half moss = 1 - smoothstep(-.65, .32, mineralField);
-                half3 groundTint = lerp(half3(.97, .85, .72), half3(.79, .92, .68), moss);
-                surface.color *= lerp(1, groundTint, soil * .68);
+                half sediment = (1-smoothstep(55,134,p.y+drift*16))*smoothstep(.5,.9,normal.y);
+                surface.color *= lerp(half3(1,1,1),half3(1.14,1.07,.94),sediment);
             #endif
                 surface.normalOffset = x.normalOffset * weights.x + y.normalOffset * weights.y + z.normalOffset * weights.z;
                 surface.occlusion = dot(half3(x.occlusion, y.occlusion, z.occlusion), weights);

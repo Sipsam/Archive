@@ -6,14 +6,12 @@ namespace TwinEdge.Gameplay
     // One private copy of the project's Player map, enabled only for the owning player.
     public sealed class GameplayInput : MonoBehaviour
     {
-        internal const string PerspectiveKeyLabel = "V";
         public InputActionAsset actions;
         InputActionAsset instance;
         public InputAction Launch { get; private set; }
         public InputAction LaunchCancel { get; private set; }
         public InputAction Attack { get; private set; }
         public InputAction Grab { get; private set; }
-        internal InputAction TogglePerspective { get; private set; }
         bool capturedLastFrame;
         int interactFrame = -1;
         public bool AttackReady => capturedLastFrame;
@@ -25,8 +23,13 @@ namespace TwinEdge.Gameplay
         #if UNITY_EDITOR || DEVELOPMENT_BUILD
         // Headless smoke has no OS cursor. Never enabled by normal gameplay or release builds.
         public bool SimulateCapturedCursor { private get; set; }
+        internal void UseReplayDevices(Keyboard keyboard, Gamepad gamepad)
+        {
+            Activate();
+            instance.devices = new InputDevice[] { keyboard, gamepad };
+        }
 #endif
-        internal bool CapturedCursor
+        bool CapturedCursor
         {
             get
             {
@@ -36,9 +39,7 @@ namespace TwinEdge.Gameplay
                 return Cursor.lockState == CursorLockMode.Locked;
             }
         }
-        internal bool TransitionLocked => V3GameplayBootstrap.Current?.state?.TransitionBlocksInput == true;
-        public bool AcceptsInput => !TransitionLocked && CapturedCursor && !Presentation.PresentationRoot.BlocksGameplay && !DoorPuzzleUI.IsPanelVisible &&
-            V3GameplayBootstrap.Current?.state?.Phase != FoundationPhase.Finished &&
+        public bool AcceptsInput => CapturedCursor && !DoorPuzzleUI.IsPanelVisible &&
             LaunchCancel?.WasPressedThisFrame() != true;
 
         public bool TryConsumeInteract()
@@ -58,8 +59,6 @@ namespace TwinEdge.Gameplay
             Sprint = map.FindAction("Sprint", true); Interact = map.FindAction("Interact", true);
             Attack = map.FindAction("Attack", true);
             Grab = map.AddAction("GrabOpponent", InputActionType.Button, "<Keyboard>/f");
-            TogglePerspective = map.AddAction("TogglePerspective", InputActionType.Button,
-                "<Keyboard>/" + PerspectiveKeyLabel);
             Launch = map.AddAction("ReturnLaunch", UnityEngine.InputSystem.InputActionType.Button, "<Keyboard>/r");
             LaunchCancel = map.AddAction("ReturnCancel", UnityEngine.InputSystem.InputActionType.Button, "<Keyboard>/escape");
             map.Enable();

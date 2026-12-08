@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using TwinEdge.Audio;
 using TwinEdge.Levels;
 using Unity.Netcode;
 using UnityEngine;
@@ -70,22 +69,6 @@ namespace TwinEdge.Gameplay
         public bool CanInteract => Outbound && CompletedDeliveries < TotalDeliveries;
         public bool Holds(ulong id) => IsSpawned && load.Value.Has(id);
         internal LoadState Load => load.Value;
-        internal bool TryTimberGrip(ulong id, out Pose rider, out Vector3 left, out Vector3 right)
-        {
-            rider = default;
-            left = right = default;
-            var current = load.Value;
-            if (!IsSpawned || !current.Has(id) || !cargoVisual || !cargoVisual.activeSelf) return false;
-            bool farEnd = current.right == id;
-            Transform cargo = cargoVisual.transform;
-            Vector3 center = current.Grip(farEnd, gripHalfWidth - .26f) + Vector3.up * .97f;
-            Vector3 inward = cargo.right * (farEnd ? -1 : 1);
-            rider = new Pose(current.Grip(farEnd, gripHalfWidth), Quaternion.LookRotation(inward));
-            Vector3 across = rider.rotation * Vector3.right * .14f;
-            left = center - across;
-            right = center + across;
-            return true;
-        }
         internal Vector3 SupplyPoint => StartPoint + Forward * (InstalledCount * Pitch - supplySetback);
         internal Vector3 SocketPoint => StartPoint + Forward * (InstalledCount * Pitch - socketSetback);
         internal float GripHalfWidth => gripHalfWidth;
@@ -112,7 +95,6 @@ namespace TwinEdge.Gameplay
             game = GetComponent<GameStateManager>();
             BindReturn(levelScene);
             if (bridgeVisuals != null) Destroy(bridgeVisuals);
-            ReleaseFrameMeshes();
             bridgeVisuals = new GameObject("Bridge Gameplay Visuals");
             bridgeVisuals.transform.SetParent(transform, false);
             BuildSummitApproach();
@@ -132,7 +114,6 @@ namespace TwinEdge.Gameplay
                     position.x += Mathf.Sign(position.x) * Mathf.Max(0, layout.bridgeWidth * .5f - 1.1f);
                     part.transform.localPosition = position;
                 }
-                BatchFrameRenderers(template);
                 template.SetActive(false);
                 for (int i = 0; i < modules; i++)
                 {
@@ -218,7 +199,6 @@ namespace TwinEdge.Gameplay
             if (IsServer)
             {
                 hazard = null;
-                if (collapseAt != null) Array.Clear(collapseAt, 0, collapseAt.Length);
                 constructionReached = false;
                 ResetLoad();
                 NetworkManager.OnClientDisconnectCallback += OnBridgeDisconnect;
@@ -283,34 +263,22 @@ namespace TwinEdge.Gameplay
 
         public void Interact(PlayerInteraction player)
         {
-            if (player != null && player.IsOwner && IsSpawned) UseRpc(load.Value.revision, game.ActionRevision);
+            if (player != null && player.IsOwner && IsSpawned) UseRpc(load.Value.revision);
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-        void UseRpc(uint revision, uint action, RpcParams rpc = default)
+        void UseRpc(uint revision, RpcParams rpc = default)
         {
             var current = load.Value;
             ulong id = rpc.Receive.SenderClientId;
-            if (!game.AcceptsAction(action) || !CanInteract || current.revision != revision)
-            {
-                TraceTimberUse(id, "rejected action/phase/revision");
-                return;
-            }
+            if (!CanInteract || current.revision != revision) return;
             var player = Player(id);
             if (player == null || player.GetComponent<GameplayCharacter>()?.BlocksServerInteraction == true || CooperativePole.Current?.IsAttached(id) == true ||
-                player.GetComponent<MountainReturnLaunch>()?.ControlsMovement == true)
-            {
-                TraceTimberUse(id, "rejected player state");
-                return;
-            }
+                player.GetComponent<MountainReturnLaunch>()?.ControlsMovement == true) return;
             var position = player.transform.position;
             if (!current.supplied)
             {
-                if (Vector3.Distance(position, CratePoint) > 2.3f || !Ground(SupplyPoint, out float height))
-                {
-                    TraceTimberUse(id, "rejected supply range/support");
-                    return;
-                }
+                if (Vector3.Distance(position, CratePoint) > 2.3f || !Ground(SupplyPoint, out float height)) return;
                 current.center = SupplyPoint;
                 current.center.y = height;
                 current.yaw = BridgeYaw;
@@ -318,31 +286,20 @@ namespace TwinEdge.Gameplay
                 constructionReached = true;
                 lastActivity = NetworkManager.ServerTime.Time;
                 load.Value = current;
-                TraceTimberUse(id, "supplied");
                 return;
             }
 
             if (current.Has(id))
             {
-                if (!current.Paired || !AtSocket(current))
-                {
-                    TraceTimberUse(id, "rejected pairing/socket");
-                    return;
-                }
+                if (!current.Paired || !AtSocket(current)) return;
                 var left = Player(current.left);
                 var right = Player(current.right);
-                if (!NearGrip(left, current, false) || !NearGrip(right, current, true))
-                {
-                    TraceTimberUse(id, "rejected grip alignment");
-                    return;
-                }
+                if (!NearGrip(left, current, false) || !NearGrip(right, current, true)) return;
                 current.approvals |= id == current.left ? (byte)1 : (byte)2;
-                TraceTimberUse(id, current.approvals == 3 ? "approved installation" : "approved first grip");
                 if (current.approvals == 3)
                 {
-                    Vector3 installedAt = SocketPoint;
                     ResetLoad();
-                    if (InstallNextServer()) game.EmitWorldCue(AudioCueId.TimberInstall, installedAt);
+                    InstallNextServer();
                 }
                 else load.Value = current;
                 return;
@@ -353,25 +310,16 @@ namespace TwinEdge.Gameplay
             bool takeRight = rightDistance < leftDistance;
             if ((takeRight ? rightDistance : leftDistance) > gripRange ||
                 (takeRight ? current.right : current.left) != LoadState.Empty ||
-                !Ground(position, out float floor) || Mathf.Abs(floor - position.y) > .32f)
-            {
-                TraceTimberUse(id, "rejected grip range/occupancy/support");
-                return;
-            }
+                !Ground(position, out float floor) || Mathf.Abs(floor - position.y) > .32f) return;
             if (takeRight) current.right = id;
             else current.left = id;
             SetCarry(id, true);
             lastActivity = NetworkManager.ServerTime.Time;
             load.Value = current;
-            TraceTimberUse(id, "gripped");
-            game.EmitWorldCue(AudioCueId.TimberLift, current.Grip(takeRight, gripHalfWidth));
         }
 
         bool NearGrip(NetworkObject player, LoadState current, bool right) =>
             player != null && Vector3.Distance(player.transform.position, current.Grip(right, gripHalfWidth)) < .85f;
-
-        internal bool CanConfirmTimber(ulong id) => load.Value.Has(id) && load.Value.Paired &&
-            AtSocket(load.Value) && (load.Value.approvals & (load.Value.left == id ? 1 : 2)) == 0;
 
         bool AtSocket(LoadState current) =>
             Vector3.ProjectOnPlane(current.center - SocketPoint, Vector3.up).sqrMagnitude <= socketRadius * socketRadius &&
@@ -385,19 +333,15 @@ namespace TwinEdge.Gameplay
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
         void CancelRpc(uint revision, RpcParams rpc = default)
         {
-            if (load.Value.revision == revision && Holds(rpc.Receive.SenderClientId))
-            {
-                TraceTimberUse(rpc.Receive.SenderClientId, "accepted cancellation");
-                ResetLoad();
-            }
+            if (load.Value.revision == revision && Holds(rpc.Receive.SenderClientId)) ResetLoad();
         }
 
         [Rpc(SendTo.Server, Delivery = RpcDelivery.Unreliable, InvokePermission = RpcInvokePermission.Everyone)]
-        void SteerRpc(uint revision, Vector3 direction, bool sprint, uint action, RpcParams rpc = default)
+        void SteerRpc(uint revision, Vector3 direction, bool sprint, RpcParams rpc = default)
         {
             var current = load.Value;
             ulong id = rpc.Receive.SenderClientId;
-            if (!game.AcceptsAction(action) || !CanInteract || !current.Paired || current.revision != revision || !current.Has(id) ||
+            if (!CanInteract || !current.Paired || current.revision != revision || !current.Has(id) ||
                 !float.IsFinite(direction.x) || !float.IsFinite(direction.z) ||
                 Mathf.Abs(direction.x) > 1 || Mathf.Abs(direction.z) > 1) return;
             direction.y = 0;
@@ -413,11 +357,7 @@ namespace TwinEdge.Gameplay
             if (Time.unscaledTime >= nextSend)
             {
                 nextSend = Time.unscaledTime + .05f;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-                if (BridgeRelaySmoke.Tracing)
-                    BridgeRelaySmoke.TraceEvent($"carry input consumed owner={movement.OwnerClientId} revision={current.revision} direction={direction:F4} sprint={sprint}");
-#endif
-                SteerRpc(current.revision, direction, sprint, game.ActionRevision);
+                SteerRpc(current.revision, direction, sprint);
             }
             bool right = movement.OwnerClientId == current.right;
             var grip = current.Grip(right, gripHalfWidth);
@@ -450,74 +390,40 @@ namespace TwinEdge.Gameplay
                 (current.left != LoadState.Empty && !HolderValid(current, false)) ||
                 (current.right != LoadState.Empty && !HolderValid(current, true)))
             {
-#if DEVELOPMENT_BUILD
-                RecordGuardFixture("returned", current, current);
-#endif
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-                if (BridgeRelaySmoke.Tracing)
-                    BridgeRelaySmoke.TraceEvent($"carry reset canInteract={CanInteract} idle={now-lastActivity:F3} leftValid={HolderValid(current, false)} rightValid={HolderValid(current, true)}");
-#endif
                 ResetLoad();
                 return;
             }
-            if (!current.Paired || now - inputAt[0] > .3 || now - inputAt[1] > .3 ||
-                directions[0].sqrMagnitude < .01f || directions[1].sqrMagnitude < .01f)
+            if (!current.Paired) return;
+            bool leftReady = now - inputAt[0] <= .3 && directions[0].sqrMagnitude >= .01f;
+            bool rightReady = now - inputAt[1] <= .3 && directions[1].sqrMagnitude >= .01f;
+            var left = leftReady ? directions[0] * efforts[0] : Vector3.zero;
+            var right = rightReady ? directions[1] * efforts[1] : Vector3.zero;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (LocalMatch.Solo && leftReady != rightReady)
             {
-                TraceCarryGate("waiting for paired input");
-                return;
+                if (leftReady) { right = left; rightReady = true; }
+                else { left = right; leftReady = true; }
             }
-
-            var left = directions[0] * efforts[0];
-            var right = directions[1] * efforts[1];
+#endif
+            if (!leftReady || !rightReady) return;
             var next = current;
             next.center += (left + right) * (.5f * carrySpeed * Time.fixedDeltaTime);
             var loadForward = Quaternion.Euler(0, current.yaw, 0) * Vector3.forward;
             next.yaw += Vector3.Dot(left - right, loadForward) * .5f * turnSpeed * Time.fixedDeltaTime;
             // Ground both hands and the center. Small gaps between original planks remain traversable.
-            if (!Ground(next.center, out float height) || Mathf.Abs(height - current.center.y) > .25f)
-            {
-                TraceCarryGate("center support");
-                return;
-            }
+            if (!Ground(next.center, out float height) || Mathf.Abs(height - current.center.y) > .25f) return;
             next.center.y = height;
-#if DEVELOPMENT_BUILD
-            PrepareGuardFixture(current, next);
-#endif
-            // The server advances the timber before the owners apply and replicate that pose.
-            // Wait for the current holders to catch up instead of advancing beyond the same
-            // range that would invalidate the carry at the start of the next step.
-            if (!HolderValid(next, false) || !HolderValid(next, true))
-            {
-#if DEVELOPMENT_BUILD
-                RecordGuardFixture("held", current, next);
-#endif
-                TraceCarryGate("waiting for holder positions");
-                return;
-            }
-            if (!ClearCarry(next))
-            {
-                TraceCarryGate("carry clearance or grip support");
-                return;
-            }
-            TraceCarryGate("advancing");
+            if (!ClearCarry(next)) return;
             if (!AtSocket(next)) next.approvals = 0;
             lastActivity = now;
             load.Value = next;
-#if DEVELOPMENT_BUILD
-            RecordGuardFixture("advanced", current, next);
-#endif
         }
 
         bool HolderValid(LoadState current, bool right)
         {
-            ulong holder = right ? current.right : current.left;
-            var player = Player(holder);
+            var player = Player(right ? current.right : current.left);
             return player != null && player.IsSpawned &&
-#if DEVELOPMENT_BUILD
-                Vector3.Distance(GuardFixturePosition(holder, player.transform.position), current.Grip(right, gripHalfWidth)) < 2.5f;
-#else
                 Vector3.Distance(player.transform.position, current.Grip(right, gripHalfWidth)) < 2.5f;
-#endif
         }
 
         bool ClearCarry(LoadState next)
@@ -570,43 +476,12 @@ namespace TwinEdge.Gameplay
 
         void OnBridgeDisconnect(ulong id)
         {
-            if (Holds(id))
-            {
-                TraceTimberUse(id, "reset on disconnect");
-                ResetLoad();
-            }
+            if (Holds(id)) ResetLoad();
         }
 
         public void BeforeRespawnServer(PlayerMovement player)
         {
-            if (IsServer && Holds(player.OwnerClientId))
-            {
-                TraceTimberUse(player.OwnerClientId, "reset on respawn");
-                ResetLoad();
-            }
+            if (IsServer && Holds(player.OwnerClientId)) ResetLoad();
         }
-
-        partial void TraceTimberUse(ulong id, string result);
-        partial void TraceCarryGate(string gate);
-
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        string tracedCarryGate;
-
-        partial void TraceTimberUse(ulong id, string result)
-        {
-            if (BridgeRelaySmoke.Tracing)
-                BridgeRelaySmoke.TraceEvent($"timber use id={id} revision={load.Value.revision} feet={Player(id)?.transform.position} outcome={result}");
-        }
-
-        partial void TraceCarryGate(string gate)
-        {
-            if (!BridgeRelaySmoke.Tracing || tracedCarryGate == gate) return;
-            tracedCarryGate = gate;
-            BridgeRelaySmoke.TraceEvent($"carry gate={gate} center={load.Value.center:F4} {CarryInputsForTrace()}");
-        }
-
-        internal string CarryInputsForTrace() =>
-            $"leftInput={directions[0]:F4} leftAt={inputAt[0]:F6} rightInput={directions[1]:F4} rightAt={inputAt[1]:F6} carryGate={tracedCarryGate}";
-#endif
     }
 }

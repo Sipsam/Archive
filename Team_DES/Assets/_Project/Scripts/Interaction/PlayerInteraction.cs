@@ -15,9 +15,8 @@ public sealed class PlayerInteraction : NetworkBehaviour
 
     private void Update()
     {
-        if (IsSpawned && (!IsOwner || TwinEdge.Presentation.PresentationRoot.BlocksGameplay))
+        if (IsSpawned && !IsOwner)
         {
-            CurrentTarget = null;
             return;
         }
 

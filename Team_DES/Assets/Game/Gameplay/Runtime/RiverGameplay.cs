@@ -1,4 +1,3 @@
-using TwinEdge.Audio;
 using System;
 using System.Collections.Generic;
 using Unity.Netcode;
@@ -84,11 +83,7 @@ namespace TwinEdge.Gameplay
             public Transform View;
             public Transform[] Oars, Seats;
             public BoxCollider Collider;
-            public (Renderer renderer, int slot)[] FlashMaterials;
-            public bool Flashing;
             public uint RenderedVoyage;
-            public int WetOars;
-            public float NextWake;
             public readonly Paddle Left = new(), Right = new();
             public float NextHit, RebuildAt;
             public bool BankContact;
@@ -114,7 +109,6 @@ namespace TwinEdge.Gameplay
             BuildDock(channel.UpperDock, true);
             for (int i = 0; i < hulls.Length; i++) BuildHull(i);
             BuildHazards();
-            if (IsSpawned && IsServer) ResetServer();
         }
 
         public override void OnNetworkSpawn()
@@ -123,9 +117,6 @@ namespace TwinEdge.Gameplay
             Array.Clear(suppressedVoyage, 0, suppressedVoyage.Length);
             nextSend = 0;
             sequence = 0;
-            shared.OnValueChanged += OnHullAudio;
-            first.OnValueChanged += OnHullAudio;
-            second.OnValueChanged += OnHullAudio;
             if (!IsServer) return;
             split.Value = false;
             splitAt.Value = 0;
@@ -139,27 +130,12 @@ namespace TwinEdge.Gameplay
 
         public override void OnNetworkDespawn()
         {
-            shared.OnValueChanged -= OnHullAudio;
-            first.OnValueChanged -= OnHullAudio;
-            second.OnValueChanged -= OnHullAudio;
             if (IsServer && NetworkManager != null) NetworkManager.OnClientDisconnectCallback -= Disconnect;
             if (Current == this) Current = null;
             if (presentation == null) return;
             foreach (var hull in hulls) hull.View.gameObject.SetActive(false);
             HideHazards();
             if (rain != null) rain.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-        }
-
-        void OnHullAudio(RiverRaftSnapshot before, RiverRaftSnapshot after)
-        {
-            if (before.DamagedAt != after.DamagedAt && after.DamagedAt > 0 &&
-                NetworkManager.ServerTime.Time - after.DamagedAt < .65)
-                game.PlayLiveCue(AudioCueId.RaftHit, after.Position);
-            if (before.Status != RiverRaftStatus.Destroyed && after.Status == RiverRaftStatus.Destroyed &&
-                after.Recovery is not (RiverContact.Disconnect or RiverContact.PhaseChanged))
-                game.PlayLiveCue(AudioCueId.RaftBreak, after.Position);
-            if (before.Status == RiverRaftStatus.Destroyed && after.Status == RiverRaftStatus.Docked)
-                game.PlayLiveCue(AudioCueId.RaftRestore, after.Position);
         }
 
         void ResetServer()
@@ -196,14 +172,14 @@ namespace TwinEdge.Gameplay
         internal void Board(PlayerInteraction player, bool upper)
         {
             if (!player.IsOwner || !CanBoardAt(upper)) return;
-            BoardRpc(!upper, Read(upper ? 1 : 0).Voyage, upper ? Read(2).Voyage : 0, game.ActionRevision);
+            BoardRpc(!upper, Read(upper ? 1 : 0).Voyage, upper ? Read(2).Voyage : 0);
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-        void BoardRpc(bool lower, uint firstVoyage, uint secondVoyage, uint action, RpcParams rpc = default)
+        void BoardRpc(bool lower, uint firstVoyage, uint secondVoyage, RpcParams rpc = default)
         {
             ulong id = rpc.Receive.SenderClientId;
-            if (!CanInteract || !game.AcceptsAction(action) || !TryPlayer(id, out var player) ||
+            if (!CanInteract || !game.CanPlay || !TryPlayer(id, out var player) ||
                 player.GetComponent<GameplayCharacter>()?.BlocksServerInteraction == true || TrySeat(id, out _, out _, out _) ||
                 CooperativePole.Current?.IsAttached(id) == true || BridgeGameplay.Current?.Holds(id) == true ||
                 player.GetComponent<MountainReturnLaunch>()?.ControlsMovement == true) return;
@@ -255,7 +231,6 @@ namespace TwinEdge.Gameplay
             if (index != 0 || hull.State.Left != Empty && hull.State.Right != Empty)
                 hull.State.Status = RiverRaftStatus.Sailing;
             Publish(index);
-            game.EmitWorldCue(AudioCueId.RaftBoard, hull.State.Position + Vector3.up);
         }
 
         bool TryPlayer(ulong id, out PlayerMovement player)
@@ -354,7 +329,7 @@ namespace TwinEdge.Gameplay
 
         void Update()
         {
-            if (!IsSpawned || !presentation) return;
+            if (!IsSpawned || channel == null) return;
             RenderRiver();
             if (!IsClient || Time.unscaledTime < nextSend ||
                 !TrySeat(NetworkManager.LocalClientId, out int index, out _, out var state) ||
@@ -363,14 +338,14 @@ namespace TwinEdge.Gameplay
             Vector2 move = input?.AcceptsInput == true ? input.Move.ReadValue<Vector2>() : Vector2.zero;
             nextSend = Time.unscaledTime + .05f;
             PaddleRpc(index, state.Voyage, ++sequence, (sbyte)Mathf.RoundToInt(move.y * 100),
-                (sbyte)Mathf.RoundToInt(move.x * 100), input?.AcceptsInput == true && input.Sprint.IsPressed(), game.ActionRevision);
+                (sbyte)Mathf.RoundToInt(move.x * 100), input?.AcceptsInput == true && input.Sprint.IsPressed());
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone, Delivery = RpcDelivery.Unreliable)]
-        void PaddleRpc(int index, uint voyage, uint serial, sbyte drive, sbyte steer, bool sprint, uint action, RpcParams rpc = default)
+        void PaddleRpc(int index, uint voyage, uint serial, sbyte drive, sbyte steer, bool sprint, RpcParams rpc = default)
         {
             ulong id = rpc.Receive.SenderClientId;
-            if (!game.AcceptsAction(action) || drive is < -100 or > 100 || steer is < -100 or > 100 ||
+            if (drive is < -100 or > 100 || steer is < -100 or > 100 ||
                 !TrySeat(id, out int actual, out int side, out var state) || actual != index || state.Voyage != voyage ||
                 state.Status != RiverRaftStatus.Sailing || (index == 0 ? !Outbound : !RaceActive) ||
                 !TryPlayer(id, out _)) return;
@@ -386,7 +361,7 @@ namespace TwinEdge.Gameplay
 
         void FixedUpdate()
         {
-            if (!IsSpawned || !IsServer || !presentation) return;
+            if (!IsSpawned || !IsServer || channel == null) return;
             if (hulls[0].State.Voyage == 0) ResetServer();
             RegisterNewPlayers();
             if (Outbound && Read(0).Status == RiverRaftStatus.Hidden && !split.Value) ResetHull(0, RiverRaftStatus.Docked);
@@ -472,6 +447,13 @@ namespace TwinEdge.Gameplay
             float dt = Time.fixedDeltaTime;
             float left = Thrust(s.Left, hull.Left, ref s.LeftStamina, dt);
             float right = i == 0 ? Thrust(s.Right, hull.Right, ref s.RightStamina, dt) : 0;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (LocalMatch.Solo && i == 0 && s.Left != Empty && s.Right != Empty)
+            {
+                if (Mathf.Abs(left) < .01f) left = right;
+                else if (Mathf.Abs(right) < .01f) right = left;
+            }
+#endif
             s.LeftDrive = left;
             s.RightDrive = right;
             s.Drive = i == 0 ? (left + right) * .5f : left;
@@ -561,7 +543,6 @@ namespace TwinEdge.Gameplay
             hull.State.Contact = contact;
             ContactFeedback(i);
             if (contact == RiverContact.Dock) return;
-            hull.State.DamagedAt = NetworkManager.ServerTime.Time;
             if (++hull.State.Hits >= (i == 0 ? SharedLimit : SoloLimit))
                 Recover(i, contact);
         }
@@ -647,33 +628,6 @@ namespace TwinEdge.Gameplay
                 respawns.SetCheckpoint(player, pose.position, pose.rotation, "Upper dock");
                 respawns.RespawnPlayer(player, true);
             }
-        }
-
-        internal void DetachDeveloperRider(ulong id)
-        {
-            if (!V3DeveloperSession.CanModify(game) || !TrySeat(id, out int index, out _, out var state)) return;
-            // Release either seat of a shared raft at its dock, without a delayed group respawn.
-            if (index == 0)
-            {
-                ulong partner = state.Left == id ? state.Right : state.Left;
-                if (TryPlayer(partner, out var player))
-                {
-                    Pose dock = Landing(false, state.Right == partner ? 1 : 0);
-                    LeaveSeatRpc(index, state.Voyage, dock.position, dock.rotation,
-                        RpcTarget.Single(partner, RpcTargetUse.Temp));
-                }
-            }
-            ResetHull(index, index == 0 && Outbound || index != 0 && RaceActive ?
-                RiverRaftStatus.Docked : RiverRaftStatus.Hidden);
-        }
-
-        internal bool ResetDeveloperRiver()
-        {
-            if (!V3DeveloperSession.CanModify(game)) return false;
-            foreach (var peer in NetworkManager.ConnectedClientsList)
-                if (TrySeat(peer.ClientId, out _, out _, out _)) return false;
-            ResetServer();
-            return true;
         }
 
         void Disconnect(ulong id)

@@ -32,35 +32,16 @@ public sealed partial class V3GameplaySmoke : MonoBehaviour
     }
     IEnumerator Start()
     {
-#if DEVELOPMENT_BUILD
-        bool networkResult = Environment.GetCommandLineArgs().Contains("-v3NetworkResult");
-        if (RematchTest || networkResult || V3GameplayBootstrap.SewerFixture ||
-            Environment.GetCommandLineArgs().Contains("-v3CorridorScheduling")) DontDestroyOnLoad(gameObject);
-#else
-        if (RematchTest || V3GameplayBootstrap.SewerFixture ||
-            Environment.GetCommandLineArgs().Contains("-v3CorridorScheduling")) DontDestroyOnLoad(gameObject);
-#endif
-        if (Environment.GetCommandLineArgs().Contains("-v3DeveloperSmoke")) DontDestroyOnLoad(gameObject);
         Application.runInBackground = true; Application.targetFrameRate = 60;
         // This opt-in process owns a runtime settings clone; hidden-window focus must not discard injected keys.
         InputSystem.settings = Instantiate(InputSystem.settings);
         InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
         Application.logMessageReceived += Log;
         manager = FindFirstObjectByType<NetworkManager>(); sessions = FindFirstObjectByType<MultiplayerSessionManager>();
-#if DEVELOPMENT_BUILD
-        bool networkBaseline = Environment.GetCommandLineArgs().Contains("-v3NetworkBaseline");
-        bool networkCombat = Environment.GetCommandLineArgs().Contains("-v3NetworkCombat");
-        if (networkBaseline) RelayNetworkProbe.Current.Automatic = false;
-#endif
         yield return Until(() => FindObjectsByType<Checkpoint>(FindObjectsSortMode.None).Length >= 4, "V3 load / checkpoint setup");
-#if DEVELOPMENT_BUILD
-        if (networkResult) PrepareNetworkResultStation();
-        if (networkCombat) PrepareNetworkCombatStation();
-#endif
         if (host)
         {
-            var task = sessions.CreateRoomAsync(RematchTest ? "가나다라마바사아자차카타" : null);
-            yield return Until(() => task.IsCompleted, "Relay create", 80);
+            var task = sessions.CreateRoomAsync(); yield return Until(() => task.IsCompleted, "Relay create", 80);
             Check(sessions.HasSession, "Host Relay session exists");
             File.WriteAllText(evidence + "/join-code.tmp", sessions.CurrentJoinCode);
             File.Move(evidence + "/join-code.tmp", evidence + "/join-code.txt");
@@ -68,16 +49,10 @@ public sealed partial class V3GameplaySmoke : MonoBehaviour
         else
         {
             yield return Until(() => File.Exists(evidence + "/join-code.txt"), "Room code available", 100);
-            var task = sessions.JoinRoomAsync(File.ReadAllText(evidence + "/join-code.txt"), RematchTest ? "파하가나다라마바사아자차" : null);
+            var task = sessions.JoinRoomAsync(File.ReadAllText(evidence + "/join-code.txt"));
             yield return Until(() => task.IsCompleted, "Relay join", 80); Check(sessions.HasSession, "Joined Relay code");
         }
         var game = FindFirstObjectByType<GameStateManager>();
-#if DEVELOPMENT_BUILD
-        if (networkBaseline) yield return MeasureNetworkLobby(game);
-        if (NetworkCloseCase == "networkClose") yield return NetworkReconnectLobby(game);
-#endif
-        if (RematchTest) yield return RecordInitialLobby(game);
-        yield return TwinEdge.Gameplay.RelayMatchStart.Run(game);
         yield return Until(() => game.IsGameReady && manager.LocalClient?.PlayerObject != null, "Two players spawned", 80);
         yield return Until(() => FindObjectsByType<PlayerMovement>(FindObjectsSortMode.None).Length == 2, "Two visible players");
         player = manager.LocalClient.PlayerObject.GetComponent<PlayerMovement>();
@@ -92,78 +67,6 @@ public sealed partial class V3GameplaySmoke : MonoBehaviour
         File.WriteAllText(evidence + (host ? "/host-input-ready.txt" : "/client-input-ready.txt"), "ready");
         yield return Until(() => File.Exists(evidence + "/host-input-ready.txt") && File.Exists(evidence + "/client-input-ready.txt"), "Input barrier");
         var remote = FindObjectsByType<GameplayCharacter>(FindObjectsSortMode.None).Single(x => !x.IsOwner);
-#if DEVELOPMENT_BUILD
-        if (networkBaseline)
-        {
-            yield return RunNetworkBaseline(game, remote);
-            yield break;
-        }
-        if (networkResult)
-        {
-            yield return RunNetworkResult(game);
-            yield break;
-        }
-        if (NetworkCloseCase != null)
-        {
-            yield return RunNetworkClose(game);
-            yield break;
-        }
-        if (networkCombat)
-        {
-            yield return RunNetworkCombat(game, remote);
-            yield break;
-        }
-#endif
-        if (Environment.GetCommandLineArgs().Contains("-v3DeveloperSmoke"))
-        {
-            yield return RunDeveloperTools(game, remote);
-            yield break;
-        }
-        if (Environment.GetCommandLineArgs().Contains("-v3CameraControls"))
-        {
-            yield return RunCameraControls(remote);
-            if (host) yield return Until(() => !game.IsGameReady, "Camera controls client left");
-            var leave = sessions.LeaveRoomAsync();
-            yield return Until(() => leave.IsCompleted && !manager.IsListening, "Camera controls session closed");
-            Application.Quit(failed ? 2 : 0);
-            yield break;
-        }
-        if (V3GameplayBootstrap.SewerFixture)
-        {
-            yield return RunCorridorSewer(game);
-            if (host) yield return Until(() => manager.ConnectedClientsList.Count == 1, "TRAP06 client left");
-            var leave = sessions.LeaveRoomAsync();
-            yield return Until(() => leave.IsCompleted && !manager.IsListening, "TRAP06 session closed");
-            Application.Quit(failed ? 2 : 0);
-            yield break;
-        }
-        if (CorridorTrapController.DamageFixture)
-        {
-            yield return RunCorridorDamage(game);
-            if (host) yield return Until(() => manager.ConnectedClientsList.Count == 1, "TRAP05 client left");
-            var leave = sessions.LeaveRoomAsync();
-            yield return Until(() => leave.IsCompleted && !manager.IsListening, "TRAP05 session closed");
-            Application.Quit(failed ? 2 : 0);
-            yield break;
-        }
-        if (Environment.GetCommandLineArgs().Contains("-v3CorridorScheduling"))
-        {
-            yield return RunCorridorScheduling(game, remote);
-            if (host) yield return Until(() => manager.ConnectedClientsList.Count == 1, "TRAP04 client left");
-            var leave = sessions.LeaveRoomAsync();
-            yield return Until(() => leave.IsCompleted && !manager.IsListening, "TRAP04 session closed");
-            Application.Quit(failed ? 2 : 0);
-            yield break;
-        }
-        if (Environment.GetCommandLineArgs().Contains("-v3CorridorMechanics"))
-        {
-            yield return RunCorridorMechanics(game, remote);
-            if (host) yield return Until(() => !game.IsGameReady, "Corridor client left");
-            var leave = sessions.LeaveRoomAsync();
-            yield return Until(() => leave.IsCompleted && !manager.IsListening, "Corridor session closed");
-            Application.Quit(failed ? 2 : 0);
-            yield break;
-        }
         bool impaired = Environment.GetCommandLineArgs().Contains("-v3ImpairedRelay");
         if (impaired)
         {
@@ -185,13 +88,6 @@ public sealed partial class V3GameplaySmoke : MonoBehaviour
             File.AppendAllText(Path.Combine(evidence, peer + "-impairment.txt"), $"\nAfter RTT: {afterRtt} ms.");
             // The idle client may still report its last reliable-send RTT until movement starts.
             if (host) Check(afterRtt > beforeRtt + 30, "Measured Relay RTT increased with packet simulation");
-        }
-        if (RematchTest)
-        {
-            yield return FinishNewMatch(game);
-            yield return RunRematches(game);
-            Application.Quit(failed ? 2 : 0);
-            yield break;
         }
         if (Environment.GetCommandLineArgs().Contains("-v3Contest"))
         {
@@ -288,7 +184,6 @@ public sealed partial class V3GameplaySmoke : MonoBehaviour
     }
     void Log(string message, string stack, LogType type)
     {
-        if (RematchTest) ObserveRematchAudio(message);
         if (failed || (type != LogType.Error && type != LogType.Exception && type != LogType.Assert)) return;
         failed = true;
         File.WriteAllText(evidence + (host ? "/host-failure.txt" : "/client-failure.txt"), message + "\n" + stack);

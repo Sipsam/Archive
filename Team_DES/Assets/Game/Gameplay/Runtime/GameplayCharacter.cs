@@ -1,4 +1,3 @@
-using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -7,51 +6,19 @@ namespace TwinEdge.Gameplay
     public sealed partial class GameplayCharacter : NetworkBehaviour
     {
         public Animator animator;
-        [SerializeField] MeshRenderer capeRenderer;
-        static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
-        static readonly Color32[] CapeColors =
-        {
-            new(168, 49, 31, 255), new(205, 154, 54, 255),
-            new(32, 130, 101, 255), new(59, 95, 169, 255)
-        };
-        internal static int CapeColorCount => CapeColors.Length;
-        readonly NetworkVariable<byte> capeColor = new(byte.MaxValue);
-        readonly NetworkVariable<FixedString64Bytes> nickname = new();
-        readonly NetworkVariable<byte> slot = new(byte.MaxValue);
-        readonly NetworkVariable<bool> foundationReady = new();
-        internal string Nickname => nickname.Value.ToString();
-        internal int LobbySlot => slot.Value;
-        internal byte CapeColorIndex => capeColor.Value;
-        internal bool FoundationReady => foundationReady.Value;
-        internal void MarkFoundationReadyServer() => foundationReady.Value = true;
-        MaterialPropertyBlock capeProperties;
-        internal void SetCapeColorServer(byte color)
-        {
-            if (IsServer) capeColor.Value = color;
-        }
-
-        void ApplyCapeColor(byte previous, byte current)
-        {
-            ApplyCapeAppearance(capeRenderer, capeProperties, current);
-        }
-
-        internal static void ApplyCapeAppearance(MeshRenderer renderer, MaterialPropertyBlock properties, byte index)
-        {
-            properties.Clear();
-            if (index < CapeColorCount) properties.SetColor(BaseColor, CapeColors[index]);
-            renderer.SetPropertyBlock(properties);
-        }
-
         readonly NetworkVariable<byte> motion = new(0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         readonly NetworkVariable<bool> carrying = new(false);
         public readonly NetworkVariable<Unity.Collections.FixedString64Bytes> CheckpointName = new();
         public readonly NetworkVariable<int> RespawnCount = new();
-        Transform visualRoot, head;
-        internal Vector3 NameplateAnchor => head ? head.position + Vector3.up * 1.05f :
-            (visualRoot ? visualRoot.position : transform.position) + Vector3.up * 2.2f;
-        internal Unity.Collections.FixedString64Bytes ApprovedNickname => nickname.Value;
-        Pose visualRest;
-        bool toolVisual;
+        Vector3 previous;
+        Transform visualRoot, band;
+        Pose visualRest, bandRest;
+        Transform leftArm, rightArm;
+        Quaternion leftArmRest, rightArmRest;
+        bool seatVisual, wasRowing;
+        float sampleTime;
+        byte rendered = byte.MaxValue;
+        public string AnimationState => new[] { "Idle", "Walk", "Run", "Jump", "Walk_Carry" }[Mathf.Min(motion.Value, 4)];
         bool awaitingFoundationReady;
 
         [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]
@@ -68,35 +35,24 @@ namespace TwinEdge.Gameplay
 
         public override void OnNetworkSpawn()
         {
-            ClearDeveloperPlayerRules();
-            if (IsServer)
-            {
-                var coordinator = NetworkManager.GetComponent<NetworkSpawnCoordinator>();
-                if (coordinator.TryGetSlot(OwnerClientId, out int approvedSlot))
-                {
-                    slot.Value = (byte)approvedSlot;
-                    nickname.Value = new FixedString64Bytes(coordinator.GetApprovedNickname(OwnerClientId));
-                }
-            }
             awaitingFoundationReady = false;
             InitializeContest();
-            BindAudio();
-            ResetMotionPresentation();
-            BindEffects();
+            previous = transform.position; sampleTime = Time.time;
             animator.applyRootMotion = false;
             if (IsOwner) GetComponent<GameplayInput>().Activate();
+            // A small identity band preserves the source materials and avoids model duplication.
+            band = transform.Find("IdentityBand");
             visualRoot = transform.Find("VisualRoot");
             visualRest = new Pose(visualRoot.localPosition, visualRoot.localRotation);
-            head = animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.Head) : null;
-            if (!head)
+            bandRest = new Pose(band.localPosition, band.localRotation);
+            foreach (var joint in visualRoot.GetComponentsInChildren<Transform>())
             {
-                foreach (var bone in visualRoot.GetComponentsInChildren<Transform>(true))
-                    if (bone.name == "Head") { head = bone; break; }
+                if (joint.name == "UpperArm.L") leftArm = joint;
+                if (joint.name == "UpperArm.R") rightArm = joint;
             }
-            BindContestPose();
-            capeProperties ??= new MaterialPropertyBlock();
-            capeColor.OnValueChanged += ApplyCapeColor;
-            ApplyCapeColor(byte.MaxValue, capeColor.Value);
+            var block = new MaterialPropertyBlock();
+            block.SetColor("_BaseColor", OwnerClientId == Unity.Netcode.NetworkManager.ServerClientId ? Color.white : Color.cyan);
+            band.GetComponent<Renderer>().SetPropertyBlock(block);
         }
         public void SetCarryingServer(bool value) { if (IsServer) carrying.Value = value; }
         void LateUpdate()
@@ -104,32 +60,75 @@ namespace TwinEdge.Gameplay
             if (!IsSpawned) return;
             if (awaitingFoundationReady && IsOwner && NetworkManager.IsConnectedClient &&
                 V3GameplayBootstrap.Current is { ReadyForNetworkPlay: true } bootstrap &&
-                bootstrap.Corridor?.BlocksLocalMotion(transform.position) != true &&
                 bootstrap.standbyCamera.GetComponent<ThirdPersonCamera>().IsInitializedFor(transform.Find("CameraTarget")))
             {
                 awaitingFoundationReady = false;
                 ReportFoundationReadyRpc();
             }
-            bool seated = RenderRaftRider();
-            SampleOwnerMotion(seated);
-            UpdateMovementAudio();
-            bool specialPose = seated || Attached;
-            if (!specialPose)
+            if (IsOwner && Time.time - sampleTime >= .08f)
             {
-                RenderContest();
-                specialPose = contestPoseApplied || RenderTimberGrip() || RenderStationGesture();
+                float speed = Vector3.ProjectOnPlane(transform.position - previous, Vector3.up).magnitude / (Time.time - sampleTime);
+                var poleMotor = GetComponent<PoleMotor>();
+                bool rowing = RiverGameplay.Current is { } river &&
+                    river.IsSeated(OwnerClientId);
+                motion.Value = rowing ? (byte)0 : poleMotor != null && poleMotor.Attached ? (poleMotor.Orbiting ? (byte)3 : (byte)4) : GetComponent<MountainReturnLaunch>()?.State.Value == LaunchState.Landing ? (byte)0 : (GetComponent<MountainReturnLaunch>()?.InFlight == true || !GetComponent<PlayerMovement>().IsGrounded) ? (byte)3 : speed < .15f ? (byte)0 : carrying.Value ? (byte)4 : speed > 4f ? (byte)2 : (byte)1;
+                if (holder.Value != NoPlayer || ownerMotion == ContestMotion.Thrown) motion.Value = 3;
+                else if (held.Value != NoPlayer) motion.Value = (byte)(speed < .15f ? 0 : 4);
+                previous = transform.position; sampleTime = Time.time;
             }
-            RenderMotion(specialPose);
-            RenderMovementEffects(seated);
-            RenderAttackTrail();
+            RenderRaftRider();
+            RenderContest();
+            if (rendered != motion.Value)
+            {
+                rendered = motion.Value;
+                animator.CrossFadeInFixedTime(AnimationState, .12f, 0);
+            }
+        }
+        void RenderRaftRider()
+        {
+            if (RiverGameplay.Current is { } river && river.TrySeatPose(OwnerClientId, out var seat, out float stroke, out int side))
+            {
+                // Interpolate the visual against the same hull on both peers while the root retains owner authority.
+                if (!IsOwner)
+                {
+                    visualRoot.SetPositionAndRotation(seat.position + seat.rotation * visualRest.position, seat.rotation * visualRest.rotation);
+                    band.SetPositionAndRotation(seat.position + seat.rotation * bandRest.position, seat.rotation * bandRest.rotation);
+                    seatVisual = true;
+                }
+                if (!wasRowing)
+                {
+                    if (leftArm != null) leftArmRest = leftArm.localRotation;
+                    if (rightArm != null) rightArmRest = rightArm.localRotation;
+                }
+                var arm = side == 0 ? leftArm : rightArm;
+                if (arm != null)
+                {
+                    arm.localRotation = side == 0 ? leftArmRest : rightArmRest;
+                    float phase = (float)NetworkManager.ServerTime.Time * 6;
+                    float angle = -(12 + Mathf.Sin(phase) * 16) * Mathf.Clamp(stroke, -1, 1);
+                    arm.RotateAround(arm.position, visualRoot.right, angle);
+                }
+                wasRowing = true;
+                return;
+            }
+
+            if (seatVisual)
+            {
+                visualRoot.SetLocalPositionAndRotation(visualRest.position, visualRest.rotation);
+                band.SetLocalPositionAndRotation(bandRest.position, bandRest.rotation);
+                seatVisual = false;
+            }
+            if (wasRowing)
+            {
+                if (leftArm != null) leftArm.localRotation = leftArmRest;
+                if (rightArm != null) rightArm.localRotation = rightArmRest;
+            }
+            wasRowing = false;
         }
 
         public void ResetAfterRespawn()
         {
-            RestoreContestPose();
-            RestoreToolVisual();
-            stationGestureAt = 0;
-            ResetMotionPresentation();
+            previous = transform.position; sampleTime = Time.time; rendered = byte.MaxValue;
             if (IsOwner) motion.Value = 0;
             if (IsOwner && Camera.main != null) Camera.main.GetComponent<ThirdPersonCamera>()?.SetTarget(transform.Find("CameraTarget"));
         }
