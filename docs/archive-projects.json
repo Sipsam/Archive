@@ -23,7 +23,7 @@
     "restoreGuide": "docs/archive-manager-guide.md",
     "refRecord": "unknown",
     "releaseRecord": "unknown",
-    "licenseStatus": "unverified",
+    "licenseStatus": "partial",
     "limitations": [
       "Original front and back branches imported into distinct subtrees",
       "Original training checkpoints include intentionally missing LFS payloads; Assembly and finance data providers are external"
@@ -54,7 +54,7 @@
     "restoreGuide": "docs/archive-manager-guide.md",
     "refRecord": "unknown",
     "releaseRecord": "unknown",
-    "licenseStatus": "unverified",
+    "licenseStatus": "partial",
     "limitations": [
       "Backend build manifest unverified"
     ]
@@ -83,7 +83,7 @@
     "restoreGuide": "docs/archive-manager-guide.md",
     "refRecord": "unknown",
     "releaseRecord": "unknown",
-    "licenseStatus": "unverified",
+    "licenseStatus": "partial",
     "limitations": [
       "Fitbit and AI provider integration require external services"
     ]
@@ -112,7 +112,7 @@
     "restoreGuide": "docs/archive-manager-guide.md",
     "refRecord": "unknown",
     "releaseRecord": "unknown",
-    "licenseStatus": "unverified",
+    "licenseStatus": "partial",
     "limitations": []
   },
   "2026_14th_final_study_BE": {
@@ -139,7 +139,7 @@
     "restoreGuide": "docs/archive-manager-guide.md",
     "refRecord": "unknown",
     "releaseRecord": "unknown",
-    "licenseStatus": "unverified",
+    "licenseStatus": "partial",
     "limitations": []
   },
   "2026_ICT_Model": {
@@ -167,7 +167,7 @@
     "restoreGuide": "docs/archives/2026_ICT_Model/README.md",
     "refRecord": "docs/archives/2026_ICT_Model/refs.json",
     "releaseRecord": "docs/archives/2026_ICT_Model/releases.json",
-    "licenseStatus": "component notices documented",
+    "licenseStatus": "partial",
     "limitations": [
       "P0 model draft requires write access; public redistribution unverified",
       "Vultr deployment retired"
@@ -198,7 +198,7 @@
     "restoreGuide": "docs/archive-manager-guide.md",
     "refRecord": "unknown",
     "releaseRecord": "unknown",
-    "licenseStatus": "unverified",
+    "licenseStatus": "partial",
     "limitations": [
       "Implementation snapshots are on the frontend and backend branches"
     ]
@@ -228,7 +228,7 @@
     "restoreGuide": "docs/archive-manager-guide.md",
     "refRecord": "unknown",
     "releaseRecord": "unknown",
-    "licenseStatus": "AGPL-3.0 (project code and trained weights)",
+    "licenseStatus": "partial",
     "limitations": [
       "CUDA and PyTorch environment required for GPU training; runtime recreation unverified"
     ]
@@ -257,7 +257,7 @@
     "restoreGuide": "docs/archive-manager-guide.md",
     "refRecord": "unknown",
     "releaseRecord": "unknown",
-    "licenseStatus": "unverified",
+    "licenseStatus": "partial",
     "limitations": []
   },
   "QAgent": {
@@ -280,7 +280,7 @@
     "restoreGuide": "docs/archive-manager-guide.md",
     "refRecord": "unknown",
     "releaseRecord": "unknown",
-    "licenseStatus": "unverified",
+    "licenseStatus": "partial",
     "limitations": [
       "Original repository URL unverified; OpenAI-backed workflows require external service access"
     ]
@@ -311,7 +311,7 @@
     "restoreGuide": "docs/archive-manager-guide.md",
     "refRecord": "unknown",
     "releaseRecord": "unknown",
-    "licenseStatus": "unverified",
+    "licenseStatus": "partial",
     "limitations": [
       "Mock voice mode and live provider integration have different dependencies"
     ]
@@ -341,7 +341,7 @@
     "restoreGuide": "docs/archives/Team_DES/README.md",
     "refRecord": "docs/archives/Team_DES/refs.json",
     "releaseRecord": "docs/archives/Team_DES/releases.json",
-    "licenseStatus": "component notices documented",
+    "licenseStatus": "partial",
     "limitations": [
       "Unity Relay and Authentication require external services"
     ]
@@ -373,7 +373,7 @@
     "restoreGuide": "docs/archive-manager-guide.md",
     "refRecord": "unknown",
     "releaseRecord": "unknown",
-    "licenseStatus": "unverified",
+    "licenseStatus": "partial",
     "limitations": [
       "Live model and OCR behavior has not been verified"
     ]
@@ -402,7 +402,7 @@
     "restoreGuide": "docs/archive-manager-guide.md",
     "refRecord": "unknown",
     "releaseRecord": "unknown",
-    "licenseStatus": "unverified",
+    "licenseStatus": "partial",
     "limitations": [
       "Provider-backed fitting and OCR have external dependencies"
     ]

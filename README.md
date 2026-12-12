@@ -221,3 +221,5 @@ Windows PowerShell 5.1, Git for Windows, Python 3.9+ 환경에서 저장소 루�
 ```
 
 원본 Git 접근 여부는 `projects -CheckSources`로 확인합니다. 원격 LFS 검사는 다운로드 가능 여부만 질의합니다. 복원 항목별 판정, 검사 범위와 부분 실패의 의미는 [Archive Manager 안내](docs/archive-manager-guide.md)에 정리했습니다.
+
+[Third-party material and license audit](docs/archive-licenses.md)

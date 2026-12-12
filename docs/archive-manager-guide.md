@@ -116,3 +116,5 @@ validate의 기존 missingLfs는 누락 포인터 목록이다. lfsObjects는 �
 복원 항목은 소스 스냅샷·독립 구조·원본 이력·브랜치·태그·LFS·릴리스·모델·데이터셋·서비스·실행 환경으로 나뉜다. VERIFIED는 실제 해시 또는 기록된 Git 객체와의 대조, AVAILABLE은 Archive 내부에서 이용 가능한 자료, PARTIAL은 일부 자료나 제한된 접근, UNAVAILABLE은 확인된 부재 또는 복구 불가, UNVERIFIED는 근거 부족, NOT_APPLICABLE은 해당 없음이다. 의존성 명세만 있으면 실행 환경은 PARTIAL이다. Team_DES/ICT의 refs 기록을 실제 Git 객체와 대조한다. Release와 체크섬은 보존 당시의 기록으로 표시한다. ICT의 P0 모델은 권한이 필요한 Draft다. 빌드, 외부 API 실행, 모델·배포 파일 다운로드는 수행하지 않는다.
 
 종료 코드 0은 요청한 필수 검사 통과, 2는 결과에 기록된 무결성·Registry·보안 오류 또는 요청한 원격 검사의 실패/미확인, 1은 명령 실행 실패다. KNOWN_MISSING 및 그에 대응하는 원격 부재는 허용된다. 원격에 존재하는 의도적 누락도 자동 복원하지 않는다. REVIEW나 평가 항목의 UNVERIFIED만으로 복원 성공을 주장하지 않는다.
+
+[Third-party material and license audit](archive-licenses.md)
