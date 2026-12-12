@@ -9,8 +9,8 @@ Evidence is organized by project and Git object. The audit records declarations 
 | 2026_01_OpenSWWebProject | 76 | [Audit](archives/2026_01_OpenSWWebProject/licenses.md) | Fitbit records and AI coaching outputs |
 | 2026_04_animal_league | 54 | [Audit](archives/2026_04_animal_league/licenses.md) | Client imagery and team contributions |
 | 2026_14th_final_study_BE | 62 | [Audit](archives/2026_14th_final_study_BE/licenses.md) | Week-eight dependencies differ from main; coursework authorship |
-| 2026_ICT_Model | 653 | [Audit](archives/2026_ICT_Model/licenses.md) | Generated speech and Gemini outputs |
-| 2026_KIT_Vibe | 53 | [Audit](archives/2026_KIT_Vibe/licenses.md) | Provider terms for derived memory bank; noncommercial initializer; P0 restricted |
+| 2026_ICT_Model | 653 | [Audit](archives/2026_ICT_Model/licenses.md) | P0 is held as a restricted research draft with deployment disabled. Redistribution rights for the derived memory bank remain unresolved. The ConvNeXt initializer has noncommercial terms |
+| 2026_KIT_Vibe | 53 | [Audit](archives/2026_KIT_Vibe/licenses.md) | Generated speech and Gemini outputs |
 | 2026_ML_YOLO26 | 13 | [Audit](archives/2026_ML_YOLO26/licenses.md) | Project code and trained weights carry AGPL-3.0; Roboflow and watermarked footage need separate evidence |
 | 2026_likelion_study | 49 | [Audit](archives/2026_likelion_study/licenses.md) | Spring coursework and branch-specific examples |
 | QAgent | 121 | [Audit](archives/QAgent/licenses.md) | Unregistered original repository and scenario data |
@@ -23,7 +23,7 @@ Evidence is organized by project and Git object. The audit records declarations 
 
 The 14 project reports cover the main snapshot and project-namespaced branch and tag tips. An identical project tree is inventoried once per project. The blob counts are project-local and must not be summed as an archive-wide unique count. Historical commits between tips, opaque payloads, generated bundles and uncredited copied code may contain additional materials. The static import review covered 2,267 unique source objects across the selected language families. Package listings reflect identifiable manifests and locks. An unresolved version range can yield a different dependency graph at installation.
 
-A registry status of `partial` means that some evidence was identified and material questions remain open. A preserved original notice is evidence for the material it names. Where a provider or rightsholder is unknown, the original terms of use, the scope of team contributions and any permission for redistribution remain unverified. The research-only P0 bundle has an affirmative distribution restriction. The individual project reports identify other unresolved conditions.
+A registry status of `partial` means that some evidence was identified and material questions remain open. A preserved original notice is evidence for the material it names. Where a provider or rightsholder is unknown, the original terms of use, the scope of team contributions and any permission for redistribution remain unverified. The owner keeps the research-only P0 bundle in a restricted draft with deployment disabled. Its redistribution rights remain unresolved. The individual project reports identify other unresolved conditions.
 
 ## Applying the preserved notices
 
