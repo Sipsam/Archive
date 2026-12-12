@@ -3,7 +3,6 @@ import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { readFile } from 'node:fs/promises'
 import type { Schema } from '../src/lib/api'
-import { loginWorkflow } from './live-auth'
 
 const mode = process.env.ICT_FRONTEND_WORKFLOW
 const cpuReads = process.env.ICT_CPU_READS === '1'
@@ -68,10 +67,11 @@ test('browser image inspection, review, persistence and filtered exports', async
   test.setTimeout(180_000)
   const real = mode === 'cpu'
   const integrated = Boolean(process.env.ICT_FRONTEND_INTEGRATED_PORT)
+  const origin = { Origin: new URL(baseURL!).origin }
   const offOrigin: string[] = []
   page.on('request', (entry) => {
     const target = new URL(entry.url())
-    if (['http:', 'https:'].includes(target.protocol) && target.origin !== new URL(baseURL!).origin)
+    if (['http:', 'https:'].includes(target.protocol) && target.origin !== origin.Origin)
       offOrigin.push(target.origin)
   })
   const image = real ? process.env.ICT_CPU_IMAGE : info.outputPath('input.png')
@@ -82,7 +82,6 @@ test('browser image inspection, review, persistence and filtered exports', async
     (await request.get(`${app}/system`, { headers: { Origin: 'https://untrusted.invalid' } })).status(),
   ).toBe(403)
   expect((await request.post(`${app}/products`, { data: {} })).status()).toBe(403)
-  const origin = await loginWorkflow(page, request, baseURL!)
   await page.setViewportSize({ width: 1440, height: 960 })
   const entry = await page.goto('/')
   if (integrated) {
@@ -147,7 +146,7 @@ test('browser image inspection, review, persistence and filtered exports', async
   expect(response.headers().location).toBe(`${app}/inspection-submissions/${initial.id}`)
   const during = real && integrated ? measureReads(request, initial.id, 'during') : undefined
   if (!real && integrated) {
-    const busy = await request.post('/v1/predictions', { headers: origin })
+    const busy = await request.post('/v1/predictions')
     expect(busy.status()).toBe(429)
     expect((await busy.json()).error.code).toBe('busy')
   }
@@ -193,8 +192,7 @@ test('browser image inspection, review, persistence and filtered exports', async
   await page.getByLabel('최종 판정을 새 검토 이력으로 저장합니다.').check()
   await page.getByRole('button', { name: '검토 저장' }).click()
   if (!real) {
-    await expect(page.getByText('다른 담당자가 먼저 저장했습니다. 최신 검토 이력을 확인하세요.')).toBeVisible()
-    await expect(page.getByText('409 · review_conflict')).toBeHidden()
+    await expect(page.getByText('409 · review_conflict')).toBeVisible()
     await expect(page.getByLabel('검토 메모')).toHaveValue('synthetic workflow verification')
     await page.getByRole('button', { name: '리비전 1 기준으로 계속' }).click()
     await page.getByLabel('최종 판정을 새 검토 이력으로 저장합니다.').check()
@@ -297,10 +295,8 @@ async function verifyViews(page: Page, info: TestInfo, row: Schema['InspectionSu
 test('integrated browser restores a submission interrupted on server startup', async ({
   page,
   request,
-  baseURL,
 }) => {
   test.skip(mode !== 'synthetic' || !process.env.ICT_FRONTEND_INTEGRATED_PORT)
-  await loginWorkflow(page, request, baseURL!)
   const id = '85e57c71-b482-4ccf-b204-8b84d48bcb9d'
   const submission = await request.get(`${app}/inspection-submissions/${id}`)
   expect((await submission.json()).state).toBe('interrupted')
@@ -310,10 +306,9 @@ test('integrated browser restores a submission interrupted on server startup', a
   await expect(page.getByText(/중단됨 · 처리/)).toBeVisible()
 })
 
-test('Windows CPU stored inspection and aggregate views', async ({ page, request, baseURL }, info) => {
+test('Windows CPU stored inspection and aggregate views', async ({ page, request }, info) => {
   test.skip(mode !== 'cpu' || !cpuReads, 'Optional read-only recheck against the CPU workflow database.')
   test.setTimeout(90_000)
-  await loginWorkflow(page, request, baseURL!)
   const { items } = (await (
     await request.get(`${app}/inspections`, { params: { source_kind: 'direct_image' } })
   ).json()) as { items: Schema['InspectionSummary'][] }
@@ -331,7 +326,7 @@ test('live CSV and XLSX mapping, validation, duplicates and filtered downloads',
 }, info) => {
   test.skip(mode !== 'synthetic', 'Needs the synthetic predictor isolated FastAPI instance.')
   test.setTimeout(90_000)
-  const origin = await loginWorkflow(page, request, baseURL!)
+  const origin = { Origin: new URL(baseURL!).origin }
   const stamp = new Date().toISOString()
   const baseline = (await (await request.get(`${app}/dashboard`)).json()) as Schema['Dashboard']
   for (const [kind, code] of [
@@ -429,8 +424,7 @@ test('live CSV and XLSX mapping, validation, duplicates and filtered downloads',
       expect(((await newer.json()) as Schema['ImportPreview']).plan_id).toBeTruthy()
       await page.getByLabel(/검증된 계획의 신규 행을 저장/).check()
       await page.getByRole('button', { name: '가져오기 확정' }).click()
-      await expect(page.getByText('검증 계획이 만료되었거나 변경되었습니다. 다시 검증한 뒤 확정하세요.')).toBeVisible()
-      await expect(page.getByText('409 · plan_conflict')).toBeHidden()
+      await expect(page.getByText('409 · plan_conflict')).toBeVisible()
       await page.getByRole('button', { name: '매핑 검증' }).click()
       await expect(page.getByRole('status').filter({ hasText: '확정 가능 1행' })).toBeVisible()
     }

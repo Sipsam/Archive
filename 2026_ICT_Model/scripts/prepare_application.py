@@ -94,7 +94,6 @@ def frontend_source_id(root):
 
 def frontend(args, app_root, workspace):
     from fastapi import FastAPI
-
     from ict_pipeline.app.frontend import FrontendBuildError, install_frontend
     from ict_pipeline.workspace import atomic_write_json, fingerprint_path
 
@@ -138,16 +137,8 @@ def frontend(args, app_root, workspace):
 
 
 def setup(args, config):
-    from sqlalchemy import select
-
-    from ict_pipeline.app.db.models import user
-    from ict_pipeline.app.db.session import Database
     from ict_pipeline.app.settings import AppSettings
-    from ict_pipeline.inspection.distribution import (
-        ProviderUnavailable,
-        prepare_default,
-        read_distribution,
-    )
+    from ict_pipeline.inspection.distribution import ProviderUnavailable, prepare_default, read_distribution
     from ict_pipeline.inspection.portable_predictors import runtime_profile
     from ict_pipeline.workspace import Workspace, atomic_write_json
 
@@ -193,29 +184,16 @@ def setup(args, config):
         "frontend_dist": str(dest), "device": "cpu", "host": HOST, "port": port,
         "custom_frontend": bool(args.frontend_dist),
     })
-    db = Database(settings)
-    try:
-        with db.transaction() as connection:
-            has_admin = connection.scalar(select(user.c.id).where(user.c.role == "admin").limit(1))
-    finally:
-        db.engine.dispose()
-    if not has_admin:
-        app_root = str(settings.root).replace("'", "''")
-        status("Before the first start, create the administrator in PowerShell from this folder:")
-        status(
-            ".\\.ict-venv\\Scripts\\ict.exe app auth bootstrap-admin "
-            f"--app-root '{app_root}' --username ict-admin --display-name 'ICT Administrator'"
-        )
-    status(f"Setup complete. Then run start.bat and open http://{HOST}:{port}/ after readiness.")
+    status(f"Setup complete. Run start.bat and open http://{HOST}:{port}/ after readiness.")
 
 
-def readiness(process, url, no_browser, stopped):
+def readiness(process, url, expected_id, no_browser, stopped):
     opener = build_opener(ProxyHandler({}))
     while process.poll() is None and not stopped.is_set():
         try:
             with opener.open(url + "ready", timeout=2) as response:
                 payload = json.load(response)
-            if payload["status"] == "ready":
+            if payload["status"] == "ready" and payload["bundle_id"] == expected_id:
                 status(f"HTTP ready. Open {url}")
                 if not no_browser:
                     webbrowser.open(url)
@@ -232,7 +210,6 @@ def readiness(process, url, no_browser, stopped):
 
 def start(args, config):
     from fastapi import FastAPI
-
     from ict_pipeline.app.db.session import Database
     from ict_pipeline.app.frontend import install_frontend
     from ict_pipeline.app.settings import AppSettings
@@ -276,7 +253,7 @@ def start(args, config):
     ), cwd=ROOT, env=env) as process:
         stopped = threading.Event()
         threading.Thread(target=readiness, daemon=True, args=(
-            process, f"http://{HOST}:{port}/", args.no_browser, stopped,
+            process, f"http://{HOST}:{port}/", config["expected_bundle_id"], args.no_browser, stopped,
         )).start()
         try:
             return process.wait()

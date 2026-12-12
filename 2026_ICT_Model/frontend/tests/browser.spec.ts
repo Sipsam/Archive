@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
-import { loginWorkflow } from './live-auth'
-import { dashboard, detail, id, metadata, signedIn, summaryRow, system } from './synthetic'
+import { dashboard, detail, id, metadata, summaryRow, system } from './synthetic'
 
 const imageFixture = fileURLToPath(new URL('./synthetic-exif.jpg', import.meta.url))
 const pcbFixture = fileURLToPath(new URL('./synthetic-pcb.png', import.meta.url))
@@ -14,8 +13,6 @@ async function fixture(page: Page) {
       return route.fulfill({ path: detailView ? imageFixture : pcbFixture })
     }
     const responses: Record<string, unknown> = {
-      '/api/v1/auth/me': signedIn,
-      '/api/v1/auth/csrf': { csrf_token: 'a'.repeat(64) },
       '/api/v1/system': system,
       '/api/v1/dashboard': dashboard,
       '/api/v1/products': { items: [metadata], next_cursor: null },
@@ -235,12 +232,6 @@ test('synthetic EXIF orientation keeps original pixels under the ROI', async ({ 
   await row.focus()
   await expect(row).toHaveAttribute('aria-pressed', 'true')
   await expect(frame.locator('.crop-box')).toHaveAttribute('x', '8')
-  await expect(frame.locator('[data-active="true"] .roi-box')).toHaveCSS('stroke', 'rgb(89, 221, 255)')
-  const evidence = page.getByRole('region', { name: '영역 1 판정 근거' })
-  const explanation = '이상 근거가 기준을 넘었으며 불량 유형은 미확정입니다.'
-  await expect(evidence.getByText(explanation)).toBeVisible()
-  await expect(evidence.getByText('unknown_anomaly', { exact: true })).toBeVisible()
-  await expect(page.getByRole('definition').filter({ hasText: explanation })).toBeVisible()
 })
 
 test('submission reload polls a running job and stops on interrupted', async ({ page }) => {
@@ -311,8 +302,7 @@ test('busy responses delay manual submission retries and preserve the key', asyn
   await page.getByLabel(/검사 일시/).fill('2026-01-15T10:30')
   const submit = page.getByRole('button', { name: '검사 제출', exact: true })
   await submit.click()
-  await expect(page.getByText('다른 검사 작업이 처리 중입니다. 잠시 뒤 다시 시도하세요.')).toBeVisible()
-  await expect(page.getByText('429 · busy')).toBeHidden()
+  await expect(page.getByText('429 · busy')).toBeVisible()
   await expect(submit).toBeDisabled()
   expect(keys).toHaveLength(1)
   await page.clock.fastForward(8000)
@@ -344,9 +334,7 @@ test('loading, network failures and scoped empty states', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.kpi-grid').getByRole('status')).toHaveCount(5)
   release()
-  const detail = page.getByRole('alert').filter({ hasText: '요청 ID synthetic-failure' })
-  await detail.getByText('기술 상세 정보').click()
-  await expect(detail.getByText('요청 ID synthetic-failure')).toBeVisible()
+  await expect(page.getByText('요청 ID synthetic-failure')).toBeVisible()
   await expect(page.getByText('연결 실패')).toBeVisible()
   await expect(page.getByText('연결됨')).toHaveCount(0)
 })
@@ -381,7 +369,6 @@ test('live FastAPI with an isolated empty application DB', async ({
   baseURL,
 }, testInfo) => {
   test.skip(!process.env.ICT_FRONTEND_LIVE, 'Set ICT_FRONTEND_LIVE for the isolated real backend.')
-  const origin = await loginWorkflow(page, request, baseURL!)
   for (const endpoint of [
     '/health',
     '/ready',
@@ -399,7 +386,11 @@ test('live FastAPI with an isolated empty application DB', async ({
     (await request.get('/api/v1/system', { headers: { Origin: 'https://untrusted.invalid' } })).status(),
   ).toBe(403)
   expect((await request.post('/api/v1/products', { data: {} })).status()).toBe(403)
-  expect((await request.post('/api/v1/products', { headers: origin, data: {} })).status()).toBe(422)
+  expect(
+    (
+      await request.post('/api/v1/products', { headers: { Origin: new URL(baseURL!).origin }, data: {} })
+    ).status(),
+  ).toBe(422)
   await page.setViewportSize({ width: 1440, height: 960 })
   await page.goto('/')
   await expect(page.getByText('표시할 검사 이미지가 없습니다.')).toBeVisible()

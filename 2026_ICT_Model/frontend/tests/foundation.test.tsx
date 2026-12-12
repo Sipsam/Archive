@@ -15,7 +15,6 @@ import {
   retryAfter,
   type Schema,
 } from '../src/lib/api'
-import { internalDestination } from '../src/lib/auth'
 import { browserLocalTimestamp } from '../src/lib/forms'
 import { keys, queryRetry } from '../src/lib/query'
 import { statusPath, submissionInterval, submitImages } from '../src/lib/submission'
@@ -88,24 +87,6 @@ describe('HTTP transport', () => {
     await expect(downloadInspections('xlsx', {})).rejects.toMatchObject({ code: 'invalid_response' })
   })
 
-  it('accepts an empty response for a documented 204 authentication operation', async () => {
-    const fetch = vi
-      .fn()
-      .mockResolvedValueOnce(Response.json({ csrf_token: 'a'.repeat(64) }))
-      .mockResolvedValueOnce(new Response(null, { status: 204 }))
-    vi.stubGlobal('fetch', fetch)
-    const result = await api.POST('/api/v1/auth/logout')
-    expect(result.response.status).toBe(204)
-    expect(fetch.mock.calls[1]?.[0].headers.get('X-CSRF-Token')).toBe('a'.repeat(64))
-  })
-
-  it('restores internal destinations and rejects cross-origin redirects', () => {
-    expect(internalDestination('/results?state=normal#latest')).toBe('/results?state=normal#latest')
-    expect(internalDestination('//outside.invalid')).toBe('/')
-    expect(internalDestination('/\\outside.invalid')).toBe('/')
-    expect(internalDestination('https://outside.invalid/results')).toBe('/')
-  })
-
   it('uses safe UTF-8 export names and rejects path separators', () => {
     const name = '검사 이력.xlsx'
     expect(exportFilename(`attachment; filename*=UTF-8''${encodeURIComponent(name)}`, 'xlsx')).toBe(name)
@@ -114,28 +95,25 @@ describe('HTTP transport', () => {
 
   it('tracks an accepted submission with its existing idempotency key', async () => {
     const id = '11111111-2222-4333-8444-555555555555'
-    const get = vi
-      .fn()
-      .mockResolvedValueOnce(Response.json({ csrf_token: 'a'.repeat(64) }))
-      .mockResolvedValue(
-        Response.json(
-          {
-            id,
-            state: 'running',
-            item_count: 1,
-            completed_count: 0,
-            items: [],
-          },
-          { status: 202, headers: { Location: statusPath(id), 'Retry-After': '4' } },
-        ),
-      )
+    const get = vi.fn().mockResolvedValue(
+      Response.json(
+        {
+          id,
+          state: 'running',
+          item_count: 1,
+          completed_count: 0,
+          items: [],
+        },
+        { status: 202, headers: { Location: statusPath(id), 'Retry-After': '4' } },
+      ),
+    )
     vi.stubGlobal('fetch', get)
     const details = {
       items: [{ inspected_at: '2025-01-01T12:00:00+09:00', product_code: 'A', process_code: 'B' }],
     }
     const snapshot = await submitImages([new File(['fixture'], 'synthetic.png')], details, 'same-key')
     expect(snapshot.statusUrl).toBe(statusPath(id))
-    expect(get.mock.calls[1]?.[0].headers.get('Idempotency-Key')).toBe('same-key')
+    expect(get.mock.calls[0]?.[0].headers.get('Idempotency-Key')).toBe('same-key')
     expect(submissionInterval(snapshot)).toBeGreaterThan(2500)
     expect(sessionStorage.getItem('ict.latest-submission')).toBe(id)
     sessionStorage.clear()

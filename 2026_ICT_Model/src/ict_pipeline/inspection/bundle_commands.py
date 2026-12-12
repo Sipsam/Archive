@@ -207,16 +207,12 @@ def serve_command(
     app_root: Annotated[Path | None, typer.Option(help="Absolute root enabling the local inspection application.")] = None,
     frontend_dist: Annotated[Path | None, typer.Option(help="Absolute Vite build root. Requires --app-root.")] = None,
     log_level: Annotated[str, typer.Option(help="Uvicorn log level.")] = "info",
-    public_host: Annotated[str | None, typer.Option(help="Public HTTPS DNS name for reverse proxy mode.")] = None,
-    proxy_token_file: Annotated[Path | None, typer.Option(help="Private reverse proxy token file.")] = None,
-    torch_intraop_threads: Annotated[int | None, typer.Option(min=1, help="PyTorch intra-op CPU threads.")] = None,
-    torch_interop_threads: Annotated[int | None, typer.Option(min=1, help="PyTorch inter-op CPU threads.")] = None,
 ) -> None:
     """Serve one visual bundle with a single serialized inference worker."""
     try:
         import uvicorn
 
-        from ..api.settings import ReverseProxySettings, is_loopback
+        from ..api.settings import is_loopback
         from ..api.visual_app import VisualUploadSettings, create_visual_app
         from ..app.frontend import FrontendBuildError
 
@@ -224,14 +220,6 @@ def serve_command(
             raise typer.BadParameter("Choose a Uvicorn log level.", param_hint="--log-level")
         if frontend_dist is not None and app_root is None:
             raise typer.BadParameter("--frontend-dist requires --app-root.", param_hint="--frontend-dist")
-        reverse_proxy = None
-        if public_host is not None or proxy_token_file is not None:
-            if public_host is None or proxy_token_file is None or app_root is None or host != "127.0.0.1":
-                raise typer.BadParameter("Use --public-host with --proxy-token-file, --app-root and a 127.0.0.1 bind.")
-            try:
-                reverse_proxy = ReverseProxySettings.from_file(public_host, proxy_token_file)
-            except ValueError as exc:
-                raise typer.BadParameter(str(exc)) from None
         workspace, resources, credentials = visual_context(ctx)
         if bundle is None and expected_bundle_id is not None:
             raise typer.BadParameter("--expected-bundle-id requires --bundle.")
@@ -252,19 +240,9 @@ def serve_command(
             settings = AppSettings.load(app_root)
         try:
             app = create_visual_app(workspace, bundle, resources, expected_id=expected_bundle_id, limits=limits,
-                                    loopback_only=is_loopback(host), app_settings=settings, frontend_dist=frontend_dist,
-                                    reverse_proxy=reverse_proxy)
+                                    loopback_only=is_loopback(host), app_settings=settings, frontend_dist=frontend_dist)
         except FrontendBuildError as exc:
             raise typer.BadParameter(str(exc), param_hint="--frontend-dist") from None
-        if torch_intraop_threads is not None or torch_interop_threads is not None:
-            import torch
-
-            if torch_interop_threads is not None:
-                torch.set_num_interop_threads(torch_interop_threads)
-            if torch_intraop_threads is not None:
-                torch.set_num_threads(torch_intraop_threads)
-            typer.echo(f"PyTorch CPU threads: intra-op={torch.get_num_threads()}, "
-                       f"inter-op={torch.get_num_interop_threads()}", err=True)
         uvicorn.run(app, host=host, port=port, workers=1, access_log=False, proxy_headers=False, lifespan="on",
                     log_level=log_level, limit_concurrency=32, timeout_keep_alive=5)
     except ImportError:

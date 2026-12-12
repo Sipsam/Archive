@@ -1,20 +1,8 @@
-# ICT user guide
+# ICT Model user guide
 
-## Browser workflow
+## Run the research workflow
 
-1. Open the [local application](step17/installation.md) or [public service](https://ict-bisang.kro.kr/). Sign in or register and wait for administrator approval. The [role matrix](application-design.md#permission-inventory) lists permissions.
-2. An administrator registers the product and process. Open inspection management, select both, choose the images and submit. The submission view tracks completion and links to each result.
-3. Open a result to inspect the original image, region outlines, crop and scores. For uncertain images, review the reasons and model limitations. A reviewer can record a final judgment and revise it later. The result keeps prior reviews and original AI evidence.
-4. Open data import to select a CSV or XLSX, choose the sheet and timezone, map product, timestamp, process, judgment and defect fields, then preview row errors and duplicates. Commit an eligible preview to add records with external provenance.
-5. Filter the dashboard, analytics and inspection history by product, process, date or judgment. Reviewers and administrators can download the filtered data in CSV or XLSX.
-
-[Printable manual](step17/manual.html) · [P0 evidence and decision rules](models.md#inspection-policy)
-
-## CLI
-
-Set the Workspace with `ict --workspace <absolute-path>` before the command. Run `ict --help` or any subcommand's help for its current options.
-
-For an installed P0 bundle, run `ict --workspace <path> bundle resolve-default` to verify it and `ict --workspace <path> inspect image.jpg` for a JSON inspection result. Add `--visual-output outputs/visual --visualize` to write the result and available overlays. Use `ict --workspace <path> serve` for the loopback model API, or supply the absolute `--app-root` and `--frontend-dist` for the full app. See the [REST API](rest-api.md).
+Select each stage explicitly through the CLI. Run shared config and profile examples from the repository root. Pass `--workspace` and optional `--config` before the command. The Core YAML contains `workspace` and `resources`. The CLI uses a configured Workspace or the current directory. Dataset policies, training profiles, external diagnostic configs and visual configs have separate schemas and path rules. [Installation and core settings](runtime.md)
 
 | Stage | Command and artifact reuse |
 | --- | --- |
@@ -30,6 +18,36 @@ For an installed P0 bundle, run `ict --workspace <path> bundle resolve-default` 
 | Inspect or serve | `ict inspect` uses a bundle or a visual config. `ict serve` loads a single verified bundle and binds to loopback by default. |
 | External diagnostics | `ict evaluation external-crops verify` and `evaluation external-regions verify` check existing reports and saved predictions. `prepare` and `run` require separately approved data and experiment scope. |
 
-## Troubleshooting
+Use paths under the Workspace for draft, run and output references. Keep run outputs, reports, and bundles separate from raw data and published inputs. A failed validation exits nonzero. Read stderr, correct the failing input and rerun that stage. Keep failed and published artifacts in place, then use the relevant resume option or a fresh destination. The staged workflow has no default download, fit or Test execution. Historical Test access follows its recorded gate and custody requirements. [Data procedures](data-access.md) ? [Model profiles and evaluation](models.md) ? [Historical Test protocols](dataset-integrity.md)
 
-Use `ict doctor --device cpu` for runtime checks. Check `/ready` for startup and the signed-in system view for model and DB status. If the server cannot bind, choose another port. For local install and migration errors see the [Windows setup guide](step17/installation.md#오류-확인).
+`ict detect` and `ict anomaly` run isolated detector or crop diagnostics. `ict integrity` exposes historical data and release protections. `ict clean` previews managed pytest sessions and accepts exact-target deletion with explicit confirmation.
+
+## Inspect and visualize an image
+
+For installed P0, run `ict --workspace PATH inspect IMAGE` or
+`ict --workspace PATH serve`. Install and resolve the default under that same
+Workspace before starting. To select a custom portable model, provide its
+Workspace-relative `portable.json` reference and independently pinned ID.
+[Portable installation](artifact-management.md#install-and-run-offline)
+
+For explicit Research Bundle execution, use the Research Workspace with its
+pinned PreparedDataset, original source references, selected runs, and linked
+Calibration and Policy artifacts. Preserve the Workspace artifact tree and
+hashes when changing hosts.
+
+```powershell
+$Workspace = 'path/to/ict-workspace'
+$Id = 'bf5e7287fb40d9dde5bb9e79e632f84a1009be50ad09469af6bb0cf94b2d747d'
+$Bundle = "outputs/bundles/$Id/bundle.json"
+
+ict --workspace $Workspace bundle verify $Bundle --expected-bundle-id $Id
+ict --workspace $Workspace bundle info $Bundle --expected-bundle-id $Id
+ict --workspace $Workspace inspect image.jpg --bundle $Bundle --expected-bundle-id $Id --request-id inspection-001
+ict --workspace $Workspace inspect first.jpg second.png --bundle $Bundle --expected-bundle-id $Id
+ict --workspace $Workspace inspect image.jpg --bundle $Bundle --expected-bundle-id $Id --visual-output outputs/visual --visualize
+ict --workspace $Workspace serve --bundle $Bundle --expected-bundle-id $Id
+```
+
+The single-image command writes one JSON inspection record to stdout. Multiple image arguments load one engine and return `{"schema_version":1,"items":[...]}` in input order. Each item gets its own generated request ID. The command exits with status 1 if any item has incomplete or failed execution. Review and defect decisions with complete execution return status 0. Save stdout separately from diagnostic messages on stderr.
+
+Publication creates a fresh directory for each image under the explicit output root and writes `inspection.json`. With `--visualize`, it also writes `boxes.png`, available ROI maps and an image heatmap. The merged map's `valid_mask` identifies evaluated pixels. Heatmaps are model responses for research review. Check `state`, `execution`, `objects`, `reasons` and `failures` together. P0 keeps anomaly-only evidence in `review_required`. [Result fields and meanings](rest-api.md#evidence-and-decisions) ? [Troubleshooting](troubleshooting.md)

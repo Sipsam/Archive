@@ -5,8 +5,6 @@ import logging
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 
-from .access import AuthLimits
-from .accounts import HASHER, reap_sessions, token
 from .db.session import Database, root_lock
 from sqlalchemy.exc import OperationalError
 
@@ -22,8 +20,6 @@ class Application:
     db: Database
     storage: Storage
     revision: str
-    auth_limits: AuthLimits
-    dummy_hash: str
 
 
 async def maintain_staging(state, stop):
@@ -32,10 +28,9 @@ async def maintain_staging(state, stop):
             await asyncio.wait_for(stop.wait(), timeout=3600)
         except TimeoutError:
             try:
-                await asyncio.to_thread(reap_sessions, state.db)
                 await asyncio.to_thread(reap_imports, state)
             except (OSError, OperationalError):
-                logging.getLogger("uvicorn.error.ict_application").warning("Application maintenance deferred.")
+                logging.getLogger("uvicorn.error.ict_application").warning("Import staging cleanup deferred.")
 
 
 @asynccontextmanager
@@ -44,9 +39,7 @@ async def application_lifespan(app, settings, model_workspace):
     with root_lock(settings):
         db = Database(settings)
         try:
-            state = Application(settings, db, Storage(settings.root), db.ready(), AuthLimits(),
-                                await asyncio.to_thread(HASHER.hash, token()))
-            reap_sessions(db)
+            state = Application(settings, db, Storage(settings.root), db.ready())
             db.recover(now())
             reap_imports(state)
             recover_staging(state)

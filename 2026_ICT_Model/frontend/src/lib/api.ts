@@ -52,41 +52,12 @@ export function responseError(response: Response, body?: unknown) {
   )
 }
 
-export const sessionEvent = 'ict:session-ended'
-
-let sessionAbort = new AbortController()
-
-export function cancelSessionRequests() {
-  sessionAbort.abort()
-  sessionAbort = new AbortController()
-}
-
-let csrfRequest: Promise<string> | undefined
-
 const transport: Middleware = {
-  async onRequest({ request }) {
-    if (['GET', 'HEAD', 'OPTIONS'].includes(request.method)) return
-    csrfRequest ??= api
-      .GET('/api/v1/auth/csrf')
-      .then((result) => responseData(result).csrf_token)
-      .finally(() => {
-        csrfRequest = undefined
-      })
-    const token = await csrfRequest
-    request.signal.throwIfAborted()
-    request.headers.set('X-CSRF-Token', token)
-  },
   onError({ error, request }) {
     if (request.signal.aborted || (error instanceof Error && error.name === 'AbortError')) throw error
     throw new ApiError('서버에 연결할 수 없습니다.', 'network_failure')
   },
   async onResponse({ response, request, schemaPath }) {
-    if (response.status === 401 && !schemaPath.startsWith('/api/v1/auth/')) {
-      window.dispatchEvent(new Event(sessionEvent))
-    }
-    if (response.status === 401 && schemaPath === '/api/v1/auth/me') {
-      queueMicrotask(() => window.dispatchEvent(new Event(sessionEvent)))
-    }
     const mime = response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() ?? ''
     const key = `${request.method} ${schemaPath} ${response.status}`
     const schema = responses[key]?.[mime]
@@ -98,7 +69,7 @@ const transport: Middleware = {
         requestId(response),
         retryAfter(response.headers.get('Retry-After')),
       )
-    if (!response.ok && !(schemaPath === '/ready' && response.status === 503)) {
+    if (!response.ok && !schema) {
       const body = mime === 'application/json' ? await response.json().catch(() => undefined) : undefined
       request.signal.throwIfAborted()
       throw responseError(response, body)
@@ -119,12 +90,7 @@ const transport: Middleware = {
 
 export const api = createClient<paths>({
   baseUrl: window.location.origin,
-  fetch: async (request) => {
-    const signal = AbortSignal.any([request.signal, sessionAbort.signal])
-    const response = await globalThis.fetch(request, { cache: 'no-store', signal })
-    signal.throwIfAborted()
-    return response
-  },
+  fetch: (request) => globalThis.fetch(request),
 })
 api.use(transport)
 
