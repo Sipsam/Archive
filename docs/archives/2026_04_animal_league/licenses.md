@@ -28,52 +28,52 @@ License values identify archive declarations or linked version-specific registry
 
 | Material | Version | Relationship | Declared license | Official package source |
 | --- | --- | --- | --- | --- |
-| @emnapi/core | 1.9.1 | transitive | MIT | [source](https://registry.npmjs.org/%40emnapi%2Fcore/1.9.1) |
-| @emnapi/runtime | 1.9.1 | transitive | MIT | [source](https://registry.npmjs.org/%40emnapi%2Fruntime/1.9.1) |
-| @emnapi/wasi-threads | 1.2.0 | transitive | MIT | [source](https://registry.npmjs.org/%40emnapi%2Fwasi-threads/1.2.0) |
-| @napi-rs/wasm-runtime | 1.1.3 | transitive | MIT | [source](https://registry.npmjs.org/%40napi-rs%2Fwasm-runtime/1.1.3) |
-| @oxc-project/types | 0.123.0 | transitive | MIT | [source](https://registry.npmjs.org/%40oxc-project%2Ftypes/0.123.0) |
-| @rolldown/binding-android-arm64 | 1.0.0-rc.13 | transitive | MIT | [source](https://registry.npmjs.org/%40rolldown%2Fbinding-android-arm64/1.0.0-rc.13) |
-| @rolldown/binding-darwin-arm64 | 1.0.0-rc.13 | transitive | MIT | [source](https://registry.npmjs.org/%40rolldown%2Fbinding-darwin-arm64/1.0.0-rc.13) |
-| @rolldown/binding-darwin-x64 | 1.0.0-rc.13 | transitive | MIT | [source](https://registry.npmjs.org/%40rolldown%2Fbinding-darwin-x64/1.0.0-rc.13) |
-| @rolldown/binding-freebsd-x64 | 1.0.0-rc.13 | transitive | MIT | [source](https://registry.npmjs.org/%40rolldown%2Fbinding-freebsd-x64/1.0.0-rc.13) |
-| @rolldown/binding-linux-arm-gnueabihf | 1.0.0-rc.13 | transitive | MIT | [source](https://registry.npmjs.org/%40rolldown%2Fbinding-linux-arm-gnueabihf/1.0.0-rc.13) |
-| @rolldown/binding-linux-arm64-gnu | 1.0.0-rc.13 | transitive | MIT | [source](https://registry.npmjs.org/%40rolldown%2Fbinding-linux-arm64-gnu/1.0.0-rc.13) |
-| @rolldown/binding-linux-arm64-musl | 1.0.0-rc.13 | transitive | MIT | [source](https://registry.npmjs.org/%40rolldown%2Fbinding-linux-arm64-musl/1.0.0-rc.13) |
-| @rolldown/binding-linux-ppc64-gnu | 1.0.0-rc.13 | transitive | MIT | [source](https://registry.npmjs.org/%40rolldown%2Fbinding-linux-ppc64-gnu/1.0.0-rc.13) |
-| @rolldown/binding-linux-s390x-gnu | 1.0.0-rc.13 | transitive | MIT | [source](https://registry.npmjs.org/%40rolldown%2Fbinding-linux-s390x-gnu/1.0.0-rc.13) |
-| @rolldown/binding-linux-x64-gnu | 1.0.0-rc.13 | transitive | MIT | [source](https://registry.npmjs.org/%40rolldown%2Fbinding-linux-x64-gnu/1.0.0-rc.13) |
-| @rolldown/binding-linux-x64-musl | 1.0.0-rc.13 | transitive | MIT | [source](https://registry.npmjs.org/%40rolldown%2Fbinding-linux-x64-musl/1.0.0-rc.13) |
-| @rolldown/binding-openharmony-arm64 | 1.0.0-rc.13 | transitive | MIT | [source](https://registry.npmjs.org/%40rolldown%2Fbinding-openharmony-arm64/1.0.0-rc.13) |
-| @rolldown/binding-wasm32-wasi | 1.0.0-rc.13 | transitive | MIT | [source](https://registry.npmjs.org/%40rolldown%2Fbinding-wasm32-wasi/1.0.0-rc.13) |
-| @rolldown/binding-win32-arm64-msvc | 1.0.0-rc.13 | transitive | MIT | [source](https://registry.npmjs.org/%40rolldown%2Fbinding-win32-arm64-msvc/1.0.0-rc.13) |
-| @rolldown/binding-win32-x64-msvc | 1.0.0-rc.13 | transitive | MIT | [source](https://registry.npmjs.org/%40rolldown%2Fbinding-win32-x64-msvc/1.0.0-rc.13) |
-| @rolldown/pluginutils | 1.0.0-rc.13 | transitive | MIT | [source](https://registry.npmjs.org/%40rolldown%2Fpluginutils/1.0.0-rc.13) |
-| @tybys/wasm-util | 0.10.1 | transitive | MIT | [source](https://registry.npmjs.org/%40tybys%2Fwasm-util/0.10.1) |
-| detect-libc | 2.1.2 | transitive | Apache-2.0 | [source](https://registry.npmjs.org/detect-libc/2.1.2) |
-| fdir | 6.5.0 | transitive | MIT | [source](https://registry.npmjs.org/fdir/6.5.0) |
-| fsevents | 2.3.3 | transitive | MIT | [source](https://registry.npmjs.org/fsevents/2.3.3) |
-| lightningcss | 1.32.0 | transitive | MPL-2.0 | [source](https://registry.npmjs.org/lightningcss/1.32.0) |
-| lightningcss-android-arm64 | 1.32.0 | transitive | MPL-2.0 | [source](https://registry.npmjs.org/lightningcss-android-arm64/1.32.0) |
-| lightningcss-darwin-arm64 | 1.32.0 | transitive | MPL-2.0 | [source](https://registry.npmjs.org/lightningcss-darwin-arm64/1.32.0) |
-| lightningcss-darwin-x64 | 1.32.0 | transitive | MPL-2.0 | [source](https://registry.npmjs.org/lightningcss-darwin-x64/1.32.0) |
-| lightningcss-freebsd-x64 | 1.32.0 | transitive | MPL-2.0 | [source](https://registry.npmjs.org/lightningcss-freebsd-x64/1.32.0) |
-| lightningcss-linux-arm-gnueabihf | 1.32.0 | transitive | MPL-2.0 | [source](https://registry.npmjs.org/lightningcss-linux-arm-gnueabihf/1.32.0) |
-| lightningcss-linux-arm64-gnu | 1.32.0 | transitive | MPL-2.0 | [source](https://registry.npmjs.org/lightningcss-linux-arm64-gnu/1.32.0) |
-| lightningcss-linux-arm64-musl | 1.32.0 | transitive | MPL-2.0 | [source](https://registry.npmjs.org/lightningcss-linux-arm64-musl/1.32.0) |
-| lightningcss-linux-x64-gnu | 1.32.0 | transitive | MPL-2.0 | [source](https://registry.npmjs.org/lightningcss-linux-x64-gnu/1.32.0) |
-| lightningcss-linux-x64-musl | 1.32.0 | transitive | MPL-2.0 | [source](https://registry.npmjs.org/lightningcss-linux-x64-musl/1.32.0) |
-| lightningcss-win32-arm64-msvc | 1.32.0 | transitive | MPL-2.0 | [source](https://registry.npmjs.org/lightningcss-win32-arm64-msvc/1.32.0) |
-| lightningcss-win32-x64-msvc | 1.32.0 | transitive | MPL-2.0 | [source](https://registry.npmjs.org/lightningcss-win32-x64-msvc/1.32.0) |
-| nanoid | 3.3.11 | transitive | MIT | [source](https://registry.npmjs.org/nanoid/3.3.11) |
-| picocolors | 1.1.1 | transitive | ISC | [source](https://registry.npmjs.org/picocolors/1.1.1) |
-| picomatch | 4.0.4 | transitive | MIT | [source](https://registry.npmjs.org/picomatch/4.0.4) |
-| postcss | 8.5.9 | transitive | MIT | [source](https://registry.npmjs.org/postcss/8.5.9) |
-| rolldown | 1.0.0-rc.13 | transitive | MIT | [source](https://registry.npmjs.org/rolldown/1.0.0-rc.13) |
-| source-map-js | 1.2.1 | transitive | BSD-3-Clause | [source](https://registry.npmjs.org/source-map-js/1.2.1) |
-| tinyglobby | 0.2.16 | transitive | MIT | [source](https://registry.npmjs.org/tinyglobby/0.2.16) |
-| tslib | 2.8.1 | transitive | 0BSD | [source](https://registry.npmjs.org/tslib/2.8.1) |
-| vite | 8.0.7 | direct | MIT | [source](https://registry.npmjs.org/vite/8.0.7) |
+| @emnapi/core | 1.9.1 | transitive | MIT | [version metadata](https://registry.npmjs.org/%40emnapi%2Fcore/1.9.1) |
+| @emnapi/runtime | 1.9.1 | transitive | MIT | [version metadata](https://registry.npmjs.org/%40emnapi%2Fruntime/1.9.1) |
+| @emnapi/wasi-threads | 1.2.0 | transitive | MIT | [version metadata](https://registry.npmjs.org/%40emnapi%2Fwasi-threads/1.2.0) |
+| @napi-rs/wasm-runtime | 1.1.3 | transitive | MIT | [version metadata](https://registry.npmjs.org/%40napi-rs%2Fwasm-runtime/1.1.3) |
+| @oxc-project/types | 0.123.0 | transitive | MIT | [version metadata](https://registry.npmjs.org/%40oxc-project%2Ftypes/0.123.0) |
+| @rolldown/binding-android-arm64 | 1.0.0-rc.13 | transitive | MIT | [version metadata](https://registry.npmjs.org/%40rolldown%2Fbinding-android-arm64/1.0.0-rc.13) |
+| @rolldown/binding-darwin-arm64 | 1.0.0-rc.13 | transitive | MIT | [version metadata](https://registry.npmjs.org/%40rolldown%2Fbinding-darwin-arm64/1.0.0-rc.13) |
+| @rolldown/binding-darwin-x64 | 1.0.0-rc.13 | transitive | MIT | [version metadata](https://registry.npmjs.org/%40rolldown%2Fbinding-darwin-x64/1.0.0-rc.13) |
+| @rolldown/binding-freebsd-x64 | 1.0.0-rc.13 | transitive | MIT | [version metadata](https://registry.npmjs.org/%40rolldown%2Fbinding-freebsd-x64/1.0.0-rc.13) |
+| @rolldown/binding-linux-arm-gnueabihf | 1.0.0-rc.13 | transitive | MIT | [version metadata](https://registry.npmjs.org/%40rolldown%2Fbinding-linux-arm-gnueabihf/1.0.0-rc.13) |
+| @rolldown/binding-linux-arm64-gnu | 1.0.0-rc.13 | transitive | MIT | [version metadata](https://registry.npmjs.org/%40rolldown%2Fbinding-linux-arm64-gnu/1.0.0-rc.13) |
+| @rolldown/binding-linux-arm64-musl | 1.0.0-rc.13 | transitive | MIT | [version metadata](https://registry.npmjs.org/%40rolldown%2Fbinding-linux-arm64-musl/1.0.0-rc.13) |
+| @rolldown/binding-linux-ppc64-gnu | 1.0.0-rc.13 | transitive | MIT | [version metadata](https://registry.npmjs.org/%40rolldown%2Fbinding-linux-ppc64-gnu/1.0.0-rc.13) |
+| @rolldown/binding-linux-s390x-gnu | 1.0.0-rc.13 | transitive | MIT | [version metadata](https://registry.npmjs.org/%40rolldown%2Fbinding-linux-s390x-gnu/1.0.0-rc.13) |
+| @rolldown/binding-linux-x64-gnu | 1.0.0-rc.13 | transitive | MIT | [version metadata](https://registry.npmjs.org/%40rolldown%2Fbinding-linux-x64-gnu/1.0.0-rc.13) |
+| @rolldown/binding-linux-x64-musl | 1.0.0-rc.13 | transitive | MIT | [version metadata](https://registry.npmjs.org/%40rolldown%2Fbinding-linux-x64-musl/1.0.0-rc.13) |
+| @rolldown/binding-openharmony-arm64 | 1.0.0-rc.13 | transitive | MIT | [version metadata](https://registry.npmjs.org/%40rolldown%2Fbinding-openharmony-arm64/1.0.0-rc.13) |
+| @rolldown/binding-wasm32-wasi | 1.0.0-rc.13 | transitive | MIT | [version metadata](https://registry.npmjs.org/%40rolldown%2Fbinding-wasm32-wasi/1.0.0-rc.13) |
+| @rolldown/binding-win32-arm64-msvc | 1.0.0-rc.13 | transitive | MIT | [version metadata](https://registry.npmjs.org/%40rolldown%2Fbinding-win32-arm64-msvc/1.0.0-rc.13) |
+| @rolldown/binding-win32-x64-msvc | 1.0.0-rc.13 | transitive | MIT | [version metadata](https://registry.npmjs.org/%40rolldown%2Fbinding-win32-x64-msvc/1.0.0-rc.13) |
+| @rolldown/pluginutils | 1.0.0-rc.13 | transitive | MIT | [version metadata](https://registry.npmjs.org/%40rolldown%2Fpluginutils/1.0.0-rc.13) |
+| @tybys/wasm-util | 0.10.1 | transitive | MIT | [version metadata](https://registry.npmjs.org/%40tybys%2Fwasm-util/0.10.1) |
+| detect-libc | 2.1.2 | transitive | Apache-2.0 | [version metadata](https://registry.npmjs.org/detect-libc/2.1.2) |
+| fdir | 6.5.0 | transitive | MIT | [version metadata](https://registry.npmjs.org/fdir/6.5.0) |
+| fsevents | 2.3.3 | transitive | MIT | [version metadata](https://registry.npmjs.org/fsevents/2.3.3) |
+| lightningcss | 1.32.0 | transitive | MPL-2.0 | [version metadata](https://registry.npmjs.org/lightningcss/1.32.0) |
+| lightningcss-android-arm64 | 1.32.0 | transitive | MPL-2.0 | [version metadata](https://registry.npmjs.org/lightningcss-android-arm64/1.32.0) |
+| lightningcss-darwin-arm64 | 1.32.0 | transitive | MPL-2.0 | [version metadata](https://registry.npmjs.org/lightningcss-darwin-arm64/1.32.0) |
+| lightningcss-darwin-x64 | 1.32.0 | transitive | MPL-2.0 | [version metadata](https://registry.npmjs.org/lightningcss-darwin-x64/1.32.0) |
+| lightningcss-freebsd-x64 | 1.32.0 | transitive | MPL-2.0 | [version metadata](https://registry.npmjs.org/lightningcss-freebsd-x64/1.32.0) |
+| lightningcss-linux-arm-gnueabihf | 1.32.0 | transitive | MPL-2.0 | [version metadata](https://registry.npmjs.org/lightningcss-linux-arm-gnueabihf/1.32.0) |
+| lightningcss-linux-arm64-gnu | 1.32.0 | transitive | MPL-2.0 | [version metadata](https://registry.npmjs.org/lightningcss-linux-arm64-gnu/1.32.0) |
+| lightningcss-linux-arm64-musl | 1.32.0 | transitive | MPL-2.0 | [version metadata](https://registry.npmjs.org/lightningcss-linux-arm64-musl/1.32.0) |
+| lightningcss-linux-x64-gnu | 1.32.0 | transitive | MPL-2.0 | [version metadata](https://registry.npmjs.org/lightningcss-linux-x64-gnu/1.32.0) |
+| lightningcss-linux-x64-musl | 1.32.0 | transitive | MPL-2.0 | [version metadata](https://registry.npmjs.org/lightningcss-linux-x64-musl/1.32.0) |
+| lightningcss-win32-arm64-msvc | 1.32.0 | transitive | MPL-2.0 | [version metadata](https://registry.npmjs.org/lightningcss-win32-arm64-msvc/1.32.0) |
+| lightningcss-win32-x64-msvc | 1.32.0 | transitive | MPL-2.0 | [version metadata](https://registry.npmjs.org/lightningcss-win32-x64-msvc/1.32.0) |
+| nanoid | 3.3.11 | transitive | MIT | [version metadata](https://registry.npmjs.org/nanoid/3.3.11) |
+| picocolors | 1.1.1 | transitive | ISC | [version metadata](https://registry.npmjs.org/picocolors/1.1.1) |
+| picomatch | 4.0.4 | transitive | MIT | [version metadata](https://registry.npmjs.org/picomatch/4.0.4) |
+| postcss | 8.5.9 | transitive | MIT | [version metadata](https://registry.npmjs.org/postcss/8.5.9) |
+| rolldown | 1.0.0-rc.13 | transitive | MIT | [version metadata](https://registry.npmjs.org/rolldown/1.0.0-rc.13) |
+| source-map-js | 1.2.1 | transitive | BSD-3-Clause | [version metadata](https://registry.npmjs.org/source-map-js/1.2.1) |
+| tinyglobby | 0.2.16 | transitive | MIT | [version metadata](https://registry.npmjs.org/tinyglobby/0.2.16) |
+| tslib | 2.8.1 | transitive | 0BSD | [version metadata](https://registry.npmjs.org/tslib/2.8.1) |
+| vite | 8.0.7 | direct | MIT | [version metadata](https://registry.npmjs.org/vite/8.0.7) |
 | vite | ^8.0.7 | devDependencies | unverified | [source](https://www.npmjs.com/package/vite) |
 
 | com.mysql:mysql-connector-j | managed / unresolved | runtimeOnly | unverified | [source](https://central.sonatype.com/artifact/com.mysql/mysql-connector-j) |
@@ -118,3 +118,20 @@ Static import evidence identifies components used by the source. Where a version
 
 - [Original releases](https://github.com/Sipsam/2026_04_animal_league/releases) - Public metadata unavailable.
 - Archive namespace: no matching public tag in the release listing.
+
+## Additional build and environment records
+
+- [gradle/wrapper/gradle-wrapper.properties](https://github.com/Sipsam/Archive/blob/2468cb42bb92ddf2687e7b4d6c109b1cbf2e44b2/2026_04_animal_league/gradle/wrapper/gradle-wrapper.properties)
+
+| Material | Version | Use | Recorded license | Official source |
+| --- | --- | --- | --- | --- |
+| Gradle | 9.4.1 | wrapper distribution requested; bundled wrapper JAR version independently unverified | Apache-2.0 (Gradle project) | [source](https://github.com/gradle/gradle/blob/v9.4.1/LICENSE) |
+
+The bundled Gradle wrapper JAR contains its original license at `META-INF/LICENSE`. All three copies on main have Git blob `d997cfc60f4cff0e7451d19d49a82fa986695d07`. Preserve the notice with the wrapper. Its configured distribution is identified above.
+
+## External asset and service references
+
+A reference identifies a provider in the cited source or document. Access terms, response data and the license of an individual CDN-hosted asset require separate evidence.
+
+- Google Fonts - [archive evidence](https://github.com/Sipsam/Archive/blob/2468cb42bb92ddf2687e7b4d6c109b1cbf2e44b2/2026_04_animal_league/index.html) - [provider](https://developers.google.com/fonts/faq)
+- Material Symbols - [archive evidence](https://github.com/Sipsam/Archive/blob/2468cb42bb92ddf2687e7b4d6c109b1cbf2e44b2/2026_04_animal_league/index.html) - [provider](https://developers.google.com/fonts/docs/material_symbols)

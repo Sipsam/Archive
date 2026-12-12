@@ -53,3 +53,9 @@ Static import evidence identifies components used by the source. Where a version
 
 - [Original releases](https://github.com/Sipsam/2025-02-OpenSWDevProject/releases) - Public metadata unavailable.
 - Archive namespace: no matching public tag in the release listing.
+
+## External asset and service references
+
+A reference identifies a provider in the cited source or document. Access terms, response data and the license of an individual CDN-hosted asset require separate evidence.
+
+- Bootstrap - archive blob fe6b180950068e364ec2daeb9a0d1a57b62e0d36 - [provider](https://getbootstrap.com/docs/5.3/about/license/)

@@ -2,22 +2,22 @@
 
 Evidence is organized by project and Git object. The audit records declarations at preserved ref tips. A dependency declaration alone does not establish shipment in a release. Rights in team contributions and permission to redistribute weights, data or bundled assets require separate evidence.
 
-| Project | Distinct blobs | Evidence |
-| --- | ---: | --- |
-| 2025-01-OpenSWBasicProject | 49 | [Audit](archives/2025-01-OpenSWBasicProject/licenses.md) |
-| 2025-02-OpenSWDevProject | 516 | [Audit](archives/2025-02-OpenSWDevProject/licenses.md) |
-| 2026_01_OpenSWWebProject | 76 | [Audit](archives/2026_01_OpenSWWebProject/licenses.md) |
-| 2026_04_animal_league | 54 | [Audit](archives/2026_04_animal_league/licenses.md) |
-| 2026_14th_final_study_BE | 62 | [Audit](archives/2026_14th_final_study_BE/licenses.md) |
-| 2026_ICT_Model | 653 | [Audit](archives/2026_ICT_Model/licenses.md) |
-| 2026_KIT_Vibe | 53 | [Audit](archives/2026_KIT_Vibe/licenses.md) |
-| 2026_ML_YOLO26 | 13 | [Audit](archives/2026_ML_YOLO26/licenses.md) |
-| 2026_likelion_study | 49 | [Audit](archives/2026_likelion_study/licenses.md) |
-| QAgent | 121 | [Audit](archives/QAgent/licenses.md) |
-| Remory | 488 | [Audit](archives/Remory/licenses.md) |
-| Team_DES | 2099 | [Audit](archives/Team_DES/licenses.md) |
-| WOOWANGTHON_TEAM_49 | 1435 | [Audit](archives/WOOWANGTHON_TEAM_49/licenses.md) |
-| legwork_backend | 412 | [Audit](archives/legwork_backend/licenses.md) |
+| Project | Distinct blobs | Evidence | Material restriction or uncertainty |
+| --- | ---: | --- | --- |
+| 2025-01-OpenSWBasicProject | 49 | [Audit](archives/2025-01-OpenSWBasicProject/licenses.md) | Assembly and finance data, derived spreadsheet and checkpoint rights |
+| 2025-02-OpenSWDevProject | 516 | [Audit](archives/2025-02-OpenSWDevProject/licenses.md) | Course exercises and team screens; no resolved backend manifest |
+| 2026_01_OpenSWWebProject | 76 | [Audit](archives/2026_01_OpenSWWebProject/licenses.md) | Fitbit records and AI coaching outputs |
+| 2026_04_animal_league | 54 | [Audit](archives/2026_04_animal_league/licenses.md) | Client imagery and team contributions |
+| 2026_14th_final_study_BE | 62 | [Audit](archives/2026_14th_final_study_BE/licenses.md) | Week-eight dependencies differ from main; coursework authorship |
+| 2026_ICT_Model | 653 | [Audit](archives/2026_ICT_Model/licenses.md) | Generated speech and Gemini outputs |
+| 2026_KIT_Vibe | 53 | [Audit](archives/2026_KIT_Vibe/licenses.md) | Provider terms for derived memory bank; noncommercial initializer; P0 restricted |
+| 2026_ML_YOLO26 | 13 | [Audit](archives/2026_ML_YOLO26/licenses.md) | Project code and trained weights carry AGPL-3.0; Roboflow and watermarked footage need separate evidence |
+| 2026_likelion_study | 49 | [Audit](archives/2026_likelion_study/licenses.md) | Spring coursework and branch-specific examples |
+| QAgent | 121 | [Audit](archives/QAgent/licenses.md) | Unregistered original repository and scenario data |
+| Remory | 488 | [Audit](archives/Remory/licenses.md) | Live voice and consent records |
+| Team_DES | 2099 | [Audit](archives/Team_DES/licenses.md) | Asset-by-asset terms; team models and promotional footage |
+| WOOWANGTHON_TEAM_49 | 1435 | [Audit](archives/WOOWANGTHON_TEAM_49/licenses.md) | Flag and CMap notices, font and worker; OCR input rights |
+| legwork_backend | 412 | [Audit](archives/legwork_backend/licenses.md) | OCR and fitting models, garments and provider outputs |
 
 ## Reading the evidence
 

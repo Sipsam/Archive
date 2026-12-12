@@ -167,3 +167,25 @@ Static import evidence identifies components used by the source. Where a version
 
 - [Original releases](https://github.com/legworkteam/legwork_backend/releases) - No public releases returned.
 - Archive namespace: no matching public tag in the release listing.
+
+## Additional build and environment records
+
+- [pyproject.toml](https://github.com/Sipsam/Archive/blob/2468cb42bb92ddf2687e7b4d6c109b1cbf2e44b2/legwork_backend/pyproject.toml)
+- [pyproject.toml](https://github.com/Sipsam/Archive/blob/4d2337853cfdfb63681350cd02fc886072966d31/legwork_backend/pyproject.toml)
+- [pyproject.toml](https://github.com/Sipsam/Archive/blob/7e3d652ac4fdf2208aa3cfa00ad029ed9949cbf3/legwork_backend/pyproject.toml)
+
+| Material | Version | Use | Recorded license | Official source |
+| --- | --- | --- | --- | --- |
+| alembic | >=1.16.0,<2.0.0 | declared direct | unverified | [source](https://pypi.org/project/alembic/) |
+| asyncpg | >=0.30.0,<0.31.0 | declared direct | unverified | [source](https://pypi.org/project/asyncpg/) |
+| bcrypt | >=4.3.0,<5.0.0 | declared direct | unverified | [source](https://pypi.org/project/bcrypt/) |
+| fastapi | >=0.116.0,<0.117.0 | declared direct | unverified | [source](https://pypi.org/project/fastapi/) |
+| openai | >=1.50.0,<2.0.0 | declared direct | unverified | [source](https://pypi.org/project/openai/) |
+| opencv-python-headless | >=4.12.0,<5.0.0 | declared direct | unverified | [source](https://pypi.org/project/opencv-python-headless/) |
+| paddleocr | >=3.2.0,<4.0.0 | declared direct | unverified | [source](https://pypi.org/project/paddleocr/) |
+| paddlepaddle | >=3.2.0,<4.0.0 | declared direct | unverified | [source](https://pypi.org/project/paddlepaddle/) |
+| pydantic-settings | >=2.10.0,<3.0.0 | declared direct | unverified | [source](https://pypi.org/project/pydantic-settings/) |
+| pyjwt | >=2.10.0,<3.0.0 | declared direct | unverified | [source](https://pypi.org/project/pyjwt/) |
+| python-multipart | >=0.0.20,<0.1.0 | declared direct | unverified | [source](https://pypi.org/project/python-multipart/) |
+| sqlalchemy | >=2.0.42,<3.0.0 | declared direct | unverified | [source](https://pypi.org/project/sqlalchemy/) |
+| uvicorn | >=0.35.0,<0.36.0 | declared direct | unverified | [source](https://pypi.org/project/uvicorn/) |

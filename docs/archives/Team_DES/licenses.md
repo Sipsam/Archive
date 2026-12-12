@@ -29,122 +29,122 @@ License values identify archive declarations or linked version-specific registry
 
 | Material | Version | Relationship | Declared license | Official package source |
 | --- | --- | --- | --- | --- |
-| com.unity.ai.navigation | 2.0.16 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.ai.navigation@2.0.16/manual/index.html) |
-| com.unity.ai.navigation | 2.0.16 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.ai.navigation@2.0.16/manual/index.html) |
-| com.unity.burst | 1.8.31 | transitive | unverified | [source](https://docs.unity3d.com/Packages/com.unity.burst@1.8.31/manual/index.html) |
-| com.unity.cloud.gltfast | 6.12.1 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.cloud.gltfast@6.12.1/manual/index.html) |
-| com.unity.cloud.gltfast | 6.12.1 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.cloud.gltfast@6.12.1/manual/index.html) |
-| com.unity.collab-proxy | 2.13.6 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.collab-proxy@2.13.6/manual/index.html) |
-| com.unity.collab-proxy | 2.13.6 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.collab-proxy@2.13.6/manual/index.html) |
-| com.unity.collections | 2.7.1 | transitive | unverified | [source](https://docs.unity3d.com/Packages/com.unity.collections@2.7.1/manual/index.html) |
-| com.unity.ext.nunit | 2.0.5 | transitive | unverified | [source](https://docs.unity3d.com/Packages/com.unity.ext.nunit@2.0.5/manual/index.html) |
-| com.unity.ide.rider | 3.1.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.ide.rider@3.1.0/manual/index.html) |
-| com.unity.ide.rider | 3.1.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.ide.rider@3.1.0/manual/index.html) |
-| com.unity.ide.visualstudio | 2.0.26 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.ide.visualstudio@2.0.26/manual/index.html) |
-| com.unity.ide.visualstudio | 2.0.26 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.ide.visualstudio@2.0.26/manual/index.html) |
-| com.unity.inputsystem | 1.20.1 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.inputsystem@1.20.1/manual/index.html) |
-| com.unity.inputsystem | 1.20.1 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.inputsystem@1.20.1/manual/index.html) |
-| com.unity.mathematics | 1.3.3 | transitive | unverified | [source](https://docs.unity3d.com/Packages/com.unity.mathematics@1.3.3/manual/index.html) |
-| com.unity.modules.accessibility | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.accessibility@1.0.0/manual/index.html) |
-| com.unity.modules.accessibility | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.accessibility@1.0.0/manual/index.html) |
-| com.unity.modules.adaptiveperformance | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.adaptiveperformance@1.0.0/manual/index.html) |
-| com.unity.modules.adaptiveperformance | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.adaptiveperformance@1.0.0/manual/index.html) |
-| com.unity.modules.ai | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.ai@1.0.0/manual/index.html) |
-| com.unity.modules.ai | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.ai@1.0.0/manual/index.html) |
-| com.unity.modules.androidjni | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.androidjni@1.0.0/manual/index.html) |
-| com.unity.modules.androidjni | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.androidjni@1.0.0/manual/index.html) |
-| com.unity.modules.animation | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.animation@1.0.0/manual/index.html) |
-| com.unity.modules.animation | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.animation@1.0.0/manual/index.html) |
-| com.unity.modules.assetbundle | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.assetbundle@1.0.0/manual/index.html) |
-| com.unity.modules.assetbundle | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.assetbundle@1.0.0/manual/index.html) |
-| com.unity.modules.audio | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.audio@1.0.0/manual/index.html) |
-| com.unity.modules.audio | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.audio@1.0.0/manual/index.html) |
-| com.unity.modules.cloth | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.cloth@1.0.0/manual/index.html) |
-| com.unity.modules.cloth | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.cloth@1.0.0/manual/index.html) |
-| com.unity.modules.director | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.director@1.0.0/manual/index.html) |
-| com.unity.modules.director | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.director@1.0.0/manual/index.html) |
-| com.unity.modules.hierarchycore | 1.0.0 | transitive | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.hierarchycore@1.0.0/manual/index.html) |
-| com.unity.modules.imageconversion | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.imageconversion@1.0.0/manual/index.html) |
-| com.unity.modules.imageconversion | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.imageconversion@1.0.0/manual/index.html) |
-| com.unity.modules.imgui | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.imgui@1.0.0/manual/index.html) |
-| com.unity.modules.imgui | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.imgui@1.0.0/manual/index.html) |
-| com.unity.modules.jsonserialize | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.jsonserialize@1.0.0/manual/index.html) |
-| com.unity.modules.jsonserialize | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.jsonserialize@1.0.0/manual/index.html) |
-| com.unity.modules.particlesystem | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.particlesystem@1.0.0/manual/index.html) |
-| com.unity.modules.particlesystem | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.particlesystem@1.0.0/manual/index.html) |
-| com.unity.modules.physics | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.physics@1.0.0/manual/index.html) |
-| com.unity.modules.physics | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.physics@1.0.0/manual/index.html) |
-| com.unity.modules.physics2d | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.physics2d@1.0.0/manual/index.html) |
-| com.unity.modules.physics2d | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.physics2d@1.0.0/manual/index.html) |
-| com.unity.modules.screencapture | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.screencapture@1.0.0/manual/index.html) |
-| com.unity.modules.screencapture | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.screencapture@1.0.0/manual/index.html) |
-| com.unity.modules.subsystems | 1.0.0 | transitive | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.subsystems@1.0.0/manual/index.html) |
-| com.unity.modules.terrain | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.terrain@1.0.0/manual/index.html) |
-| com.unity.modules.terrain | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.terrain@1.0.0/manual/index.html) |
-| com.unity.modules.terrainphysics | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.terrainphysics@1.0.0/manual/index.html) |
-| com.unity.modules.terrainphysics | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.terrainphysics@1.0.0/manual/index.html) |
-| com.unity.modules.tilemap | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.tilemap@1.0.0/manual/index.html) |
-| com.unity.modules.tilemap | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.tilemap@1.0.0/manual/index.html) |
-| com.unity.modules.ui | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.ui@1.0.0/manual/index.html) |
-| com.unity.modules.ui | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.ui@1.0.0/manual/index.html) |
-| com.unity.modules.uielements | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.uielements@1.0.0/manual/index.html) |
-| com.unity.modules.uielements | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.uielements@1.0.0/manual/index.html) |
-| com.unity.modules.umbra | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.umbra@1.0.0/manual/index.html) |
-| com.unity.modules.umbra | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.umbra@1.0.0/manual/index.html) |
-| com.unity.modules.unityanalytics | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.unityanalytics@1.0.0/manual/index.html) |
-| com.unity.modules.unityanalytics | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.unityanalytics@1.0.0/manual/index.html) |
-| com.unity.modules.unitywebrequest | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.unitywebrequest@1.0.0/manual/index.html) |
-| com.unity.modules.unitywebrequest | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.unitywebrequest@1.0.0/manual/index.html) |
-| com.unity.modules.unitywebrequestassetbundle | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.unitywebrequestassetbundle@1.0.0/manual/index.html) |
-| com.unity.modules.unitywebrequestassetbundle | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.unitywebrequestassetbundle@1.0.0/manual/index.html) |
-| com.unity.modules.unitywebrequestaudio | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.unitywebrequestaudio@1.0.0/manual/index.html) |
-| com.unity.modules.unitywebrequestaudio | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.unitywebrequestaudio@1.0.0/manual/index.html) |
-| com.unity.modules.unitywebrequesttexture | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.unitywebrequesttexture@1.0.0/manual/index.html) |
-| com.unity.modules.unitywebrequesttexture | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.unitywebrequesttexture@1.0.0/manual/index.html) |
-| com.unity.modules.unitywebrequestwww | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.unitywebrequestwww@1.0.0/manual/index.html) |
-| com.unity.modules.unitywebrequestwww | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.unitywebrequestwww@1.0.0/manual/index.html) |
-| com.unity.modules.vectorgraphics | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.vectorgraphics@1.0.0/manual/index.html) |
-| com.unity.modules.vectorgraphics | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.vectorgraphics@1.0.0/manual/index.html) |
-| com.unity.modules.vehicles | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.vehicles@1.0.0/manual/index.html) |
-| com.unity.modules.vehicles | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.vehicles@1.0.0/manual/index.html) |
-| com.unity.modules.video | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.video@1.0.0/manual/index.html) |
-| com.unity.modules.video | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.video@1.0.0/manual/index.html) |
-| com.unity.modules.vr | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.vr@1.0.0/manual/index.html) |
-| com.unity.modules.vr | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.vr@1.0.0/manual/index.html) |
-| com.unity.modules.wind | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.wind@1.0.0/manual/index.html) |
-| com.unity.modules.wind | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.wind@1.0.0/manual/index.html) |
-| com.unity.modules.xr | 1.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.xr@1.0.0/manual/index.html) |
-| com.unity.modules.xr | 1.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.modules.xr@1.0.0/manual/index.html) |
-| com.unity.multiplayer.center | 1.0.1 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.multiplayer.center@1.0.1/manual/index.html) |
-| com.unity.multiplayer.center | 1.0.1 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.multiplayer.center@1.0.1/manual/index.html) |
-| com.unity.netcode.gameobjects | 2.13.3 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13.3/manual/index.html) |
-| com.unity.netcode.gameobjects | 2.13.3 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13.3/manual/index.html) |
-| com.unity.nuget.mono-cecil | 1.11.6 | transitive | unverified | [source](https://docs.unity3d.com/Packages/com.unity.nuget.mono-cecil@1.11.6/manual/index.html) |
-| com.unity.nuget.newtonsoft-json | 3.2.2 | transitive | unverified | [source](https://docs.unity3d.com/Packages/com.unity.nuget.newtonsoft-json@3.2.2/manual/index.html) |
-| com.unity.render-pipelines.core | 17.3.0 | transitive | unverified | [source](https://docs.unity3d.com/Packages/com.unity.render-pipelines.core@17.3.0/manual/index.html) |
-| com.unity.render-pipelines.universal | 17.3.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@17.3.0/manual/index.html) |
-| com.unity.render-pipelines.universal | 17.3.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal@17.3.0/manual/index.html) |
-| com.unity.render-pipelines.universal-config | 17.0.3 | transitive | unverified | [source](https://docs.unity3d.com/Packages/com.unity.render-pipelines.universal-config@17.0.3/manual/index.html) |
-| com.unity.searcher | 4.9.5 | transitive | unverified | [source](https://docs.unity3d.com/Packages/com.unity.searcher@4.9.5/manual/index.html) |
-| com.unity.services.authentication | 3.8.0 | transitive | unverified | [source](https://docs.unity3d.com/Packages/com.unity.services.authentication@3.8.0/manual/index.html) |
-| com.unity.services.core | 1.18.0 | transitive | unverified | [source](https://docs.unity3d.com/Packages/com.unity.services.core@1.18.0/manual/index.html) |
-| com.unity.services.deployment | 1.7.2 | transitive | unverified | [source](https://docs.unity3d.com/Packages/com.unity.services.deployment@1.7.2/manual/index.html) |
-| com.unity.services.deployment.api | 1.1.3 | transitive | unverified | [source](https://docs.unity3d.com/Packages/com.unity.services.deployment.api@1.1.3/manual/index.html) |
-| com.unity.services.multiplayer | 2.4.1 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.services.multiplayer@2.4.1/manual/index.html) |
-| com.unity.services.multiplayer | 2.4.1 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.services.multiplayer@2.4.1/manual/index.html) |
-| com.unity.services.qos | 1.5.1 | transitive | unverified | [source](https://docs.unity3d.com/Packages/com.unity.services.qos@1.5.1/manual/index.html) |
-| com.unity.services.wire | 1.6.0 | transitive | unverified | [source](https://docs.unity3d.com/Packages/com.unity.services.wire@1.6.0/manual/index.html) |
-| com.unity.shadergraph | 17.3.0 | transitive | unverified | [source](https://docs.unity3d.com/Packages/com.unity.shadergraph@17.3.0/manual/index.html) |
-| com.unity.test-framework | 1.6.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.test-framework@1.6.0/manual/index.html) |
-| com.unity.test-framework | 1.6.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.test-framework@1.6.0/manual/index.html) |
-| com.unity.test-framework.performance | 3.5.0 | transitive | unverified | [source](https://docs.unity3d.com/Packages/com.unity.test-framework.performance@3.5.0/manual/index.html) |
-| com.unity.timeline | 1.8.13 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.timeline@1.8.13/manual/index.html) |
-| com.unity.timeline | 1.8.13 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.timeline@1.8.13/manual/index.html) |
-| com.unity.transport | 2.7.4 | transitive | unverified | [source](https://docs.unity3d.com/Packages/com.unity.transport@2.7.4/manual/index.html) |
-| com.unity.ugui | 2.0.0 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.ugui@2.0.0/manual/index.html) |
-| com.unity.ugui | 2.0.0 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.ugui@2.0.0/manual/index.html) |
-| com.unity.visualscripting | 1.9.12 | dependencies | unverified | [source](https://docs.unity3d.com/Packages/com.unity.visualscripting@1.9.12/manual/index.html) |
-| com.unity.visualscripting | 1.9.12 | direct | unverified | [source](https://docs.unity3d.com/Packages/com.unity.visualscripting@1.9.12/manual/index.html) |
+| com.unity.ai.navigation | 2.0.16 | dependencies | unverified | [Unity package registry](https://packages.unity.com/com.unity.ai.navigation) |
+| com.unity.ai.navigation | 2.0.16 | direct | unverified | [Unity package registry](https://packages.unity.com/com.unity.ai.navigation) |
+| com.unity.burst | 1.8.31 | transitive | unverified | [Unity package registry](https://packages.unity.com/com.unity.burst) |
+| com.unity.cloud.gltfast | 6.12.1 | dependencies | unverified | [Unity package registry](https://packages.unity.com/com.unity.cloud.gltfast) |
+| com.unity.cloud.gltfast | 6.12.1 | direct | unverified | [Unity package registry](https://packages.unity.com/com.unity.cloud.gltfast) |
+| com.unity.collab-proxy | 2.13.6 | dependencies | unverified | [Unity package registry](https://packages.unity.com/com.unity.collab-proxy) |
+| com.unity.collab-proxy | 2.13.6 | direct | unverified | [Unity package registry](https://packages.unity.com/com.unity.collab-proxy) |
+| com.unity.collections | 2.7.1 | transitive | unverified | [Unity package registry](https://packages.unity.com/com.unity.collections) |
+| com.unity.ext.nunit | 2.0.5 | transitive | unverified | [Unity package registry](https://packages.unity.com/com.unity.ext.nunit) |
+| com.unity.ide.rider | 3.1.0 | dependencies | unverified | [Unity package registry](https://packages.unity.com/com.unity.ide.rider) |
+| com.unity.ide.rider | 3.1.0 | direct | unverified | [Unity package registry](https://packages.unity.com/com.unity.ide.rider) |
+| com.unity.ide.visualstudio | 2.0.26 | dependencies | unverified | [Unity package registry](https://packages.unity.com/com.unity.ide.visualstudio) |
+| com.unity.ide.visualstudio | 2.0.26 | direct | unverified | [Unity package registry](https://packages.unity.com/com.unity.ide.visualstudio) |
+| com.unity.inputsystem | 1.20.1 | dependencies | unverified | [Unity package registry](https://packages.unity.com/com.unity.inputsystem) |
+| com.unity.inputsystem | 1.20.1 | direct | unverified | [Unity package registry](https://packages.unity.com/com.unity.inputsystem) |
+| com.unity.mathematics | 1.3.3 | transitive | unverified | [Unity package registry](https://packages.unity.com/com.unity.mathematics) |
+| com.unity.modules.accessibility | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.accessibility | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.adaptiveperformance | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.adaptiveperformance | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.ai | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.ai | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.androidjni | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.androidjni | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.animation | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.animation | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.assetbundle | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.assetbundle | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.audio | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.audio | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.cloth | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.cloth | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.director | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.director | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.hierarchycore | 1.0.0 | transitive | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.imageconversion | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.imageconversion | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.imgui | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.imgui | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.jsonserialize | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.jsonserialize | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.particlesystem | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.particlesystem | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.physics | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.physics | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.physics2d | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.physics2d | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.screencapture | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.screencapture | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.subsystems | 1.0.0 | transitive | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.terrain | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.terrain | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.terrainphysics | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.terrainphysics | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.tilemap | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.tilemap | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.ui | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.ui | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.uielements | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.uielements | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.umbra | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.umbra | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.unityanalytics | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.unityanalytics | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.unitywebrequest | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.unitywebrequest | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.unitywebrequestassetbundle | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.unitywebrequestassetbundle | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.unitywebrequestaudio | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.unitywebrequestaudio | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.unitywebrequesttexture | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.unitywebrequesttexture | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.unitywebrequestwww | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.unitywebrequestwww | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.vectorgraphics | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.vectorgraphics | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.vehicles | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.vehicles | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.video | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.video | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.vr | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.vr | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.wind | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.wind | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.xr | 1.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.modules.xr | 1.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.multiplayer.center | 1.0.1 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.multiplayer.center | 1.0.1 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.netcode.gameobjects | 2.13.3 | dependencies | unverified | [Unity package registry](https://packages.unity.com/com.unity.netcode.gameobjects) |
+| com.unity.netcode.gameobjects | 2.13.3 | direct | unverified | [Unity package registry](https://packages.unity.com/com.unity.netcode.gameobjects) |
+| com.unity.nuget.mono-cecil | 1.11.6 | transitive | unverified | [Unity package registry](https://packages.unity.com/com.unity.nuget.mono-cecil) |
+| com.unity.nuget.newtonsoft-json | 3.2.2 | transitive | unverified | [Unity package registry](https://packages.unity.com/com.unity.nuget.newtonsoft-json) |
+| com.unity.render-pipelines.core | 17.3.0 | transitive | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.render-pipelines.universal | 17.3.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.render-pipelines.universal | 17.3.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.render-pipelines.universal-config | 17.0.3 | transitive | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.searcher | 4.9.5 | transitive | unverified | [Unity package registry](https://packages.unity.com/com.unity.searcher) |
+| com.unity.services.authentication | 3.8.0 | transitive | unverified | [Unity package registry](https://packages.unity.com/com.unity.services.authentication) |
+| com.unity.services.core | 1.18.0 | transitive | unverified | [Unity package registry](https://packages.unity.com/com.unity.services.core) |
+| com.unity.services.deployment | 1.7.2 | transitive | unverified | [Unity package registry](https://packages.unity.com/com.unity.services.deployment) |
+| com.unity.services.deployment.api | 1.1.3 | transitive | unverified | [Unity package registry](https://packages.unity.com/com.unity.services.deployment.api) |
+| com.unity.services.multiplayer | 2.4.1 | dependencies | unverified | [Unity package registry](https://packages.unity.com/com.unity.services.multiplayer) |
+| com.unity.services.multiplayer | 2.4.1 | direct | unverified | [Unity package registry](https://packages.unity.com/com.unity.services.multiplayer) |
+| com.unity.services.qos | 1.5.1 | transitive | unverified | [Unity package registry](https://packages.unity.com/com.unity.services.qos) |
+| com.unity.services.wire | 1.6.0 | transitive | unverified | [Unity package registry](https://packages.unity.com/com.unity.services.wire) |
+| com.unity.shadergraph | 17.3.0 | transitive | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.test-framework | 1.6.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.test-framework | 1.6.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.test-framework.performance | 3.5.0 | transitive | unverified | [Unity package registry](https://packages.unity.com/com.unity.test-framework.performance) |
+| com.unity.timeline | 1.8.13 | dependencies | unverified | [Unity package registry](https://packages.unity.com/com.unity.timeline) |
+| com.unity.timeline | 1.8.13 | direct | unverified | [Unity package registry](https://packages.unity.com/com.unity.timeline) |
+| com.unity.transport | 2.7.4 | transitive | unverified | [Unity package registry](https://packages.unity.com/com.unity.transport) |
+| com.unity.ugui | 2.0.0 | dependencies | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.ugui | 2.0.0 | direct | unverified | [Unity licensing](https://unity.com/legal) |
+| com.unity.visualscripting | 1.9.12 | dependencies | unverified | [Unity package registry](https://packages.unity.com/com.unity.visualscripting) |
+| com.unity.visualscripting | 1.9.12 | direct | unverified | [Unity package registry](https://packages.unity.com/com.unity.visualscripting) |
 
 ## Bundled assets and data
 
@@ -183,3 +183,8 @@ Static import evidence identifies components used by the source. Where a version
 
 - [Original releases](https://github.com/Sipsam/Team_DES/releases) - Public release tags: [v1.0.0](https://github.com/Sipsam/Team_DES/releases/tag/v1.0.0)
 - Archive namespace: [Team_DES/v1.0.0](https://github.com/Sipsam/Archive/releases/tag/Team_DES/v1.0.0)
+
+## Release evidence by distribution
+
+- TwinEdge-v1.0.0-Developer-Windows-x64.zip - 38 notice paths recorded. See the asset-specific list in [release metadata](releases.json).
+- TwinEdge-v1.0.0-Windows-x64.zip - 38 notice paths recorded. See the asset-specific list in [release metadata](releases.json).

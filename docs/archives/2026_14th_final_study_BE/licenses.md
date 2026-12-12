@@ -78,3 +78,13 @@ Static import evidence identifies components used by the source. Where a version
 
 - [Original releases](https://github.com/Sipsam/2026_14th_final_study_BE/releases) - Public metadata unavailable.
 - Archive namespace: no matching public tag in the release listing.
+
+## Additional build and environment records
+
+- [gradle/wrapper/gradle-wrapper.properties](https://github.com/Sipsam/Archive/blob/2468cb42bb92ddf2687e7b4d6c109b1cbf2e44b2/2026_14th_final_study_BE/gradle/wrapper/gradle-wrapper.properties)
+
+| Material | Version | Use | Recorded license | Official source |
+| --- | --- | --- | --- | --- |
+| Gradle | 9.4.1 | wrapper distribution requested; bundled wrapper JAR version independently unverified | Apache-2.0 (Gradle project) | [source](https://github.com/gradle/gradle/blob/v9.4.1/LICENSE) |
+
+The bundled Gradle wrapper JAR contains its original license at `META-INF/LICENSE`. All three copies on main have Git blob `d997cfc60f4cff0e7451d19d49a82fa986695d07`. Preserve the notice with the wrapper. Its configured distribution is identified above.

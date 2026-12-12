@@ -2,7 +2,7 @@
 
 ## Project findings
 
-The archived server environment pins Ultralytics 8.4.216 and the project records ByteTrack via the Ultralytics tracker. The two fine-tuned weights, Roboflow labeling pipeline and game footage are distinct materials. Preserve the [existing AGPL-3.0 text](AGPL-3.0.txt) and applicable source and network-use obligations. The scope of any separate terms for trained weights remains unverified. The Roboflow dataset license, uploader authorization and rights in OP.GG-watermarked footage remain unresolved. Riot limits use of game IP under its fan policy, including commercial-use conditions. A watermark is insufficient evidence of a redistribution grant. [Ultralytics licensing](https://www.ultralytics.com/license) · [Riot policy](https://www.riotgames.com/en/legal) · [Roboflow terms](https://roboflow.com/terms)
+The archived server environment pins Ultralytics 8.4.216 and the project records ByteTrack via the Ultralytics tracker. The two fine-tuned weights, Roboflow labeling pipeline and game footage are distinct materials. Preserve the [existing AGPL-3.0 text](AGPL-3.0.txt) and applicable source and network-use obligations. The [archive README](../../../README.md#project-14) expressly records AGPL-3.0 for the project code and trained weights. It credits the author for recording gameplay and identifies the OP.GG watermark. The Roboflow dataset license, uploader authorization and rights in OP.GG-watermarked footage remain unresolved. Riot limits use of game IP under its fan policy, including commercial-use conditions. A watermark is insufficient evidence of a redistribution grant. [Ultralytics licensing](https://www.ultralytics.com/license) · [Riot policy](https://www.riotgames.com/en/legal) · [Roboflow terms](https://roboflow.com/terms)
 
 [License conditions and audit method](../../archive-licenses.md)
 
@@ -128,3 +128,9 @@ Static import evidence identifies components used by the source. Where a version
 
 - [Original releases](https://github.com/Sipsam/2026_ML_YOLO26/releases) - No public releases returned.
 - Archive namespace: no matching public tag in the release listing.
+
+## External asset and service references
+
+A reference identifies a provider in the cited source or document. Access terms, response data and the license of an individual CDN-hosted asset require separate evidence.
+
+- Roboflow - [archive evidence](https://github.com/Sipsam/Archive/blob/2468cb42bb92ddf2687e7b4d6c109b1cbf2e44b2/2026_ML_YOLO26/README.md) - [provider](https://roboflow.com/terms)
