@@ -1,6 +1,6 @@
 # Archive
 
-수업·스터디·해커톤·개인 실험에서 만든 12개 프로젝트의 코드와 개발 이력을 한곳에 보관합니다. 공공데이터 웹부터 AI 발표 코칭, 기억 기록, 급여 문서 검토까지 프로젝트별 목적과 구현을 살펴볼 수 있습니다.
+수업·스터디·해커톤·개인 실험에서 만든 13개 프로젝트의 코드와 개발 이력을 한곳에 보관합니다. 공공데이터 웹부터 AI 발표 코칭, 기억 기록, 급여 문서 검토까지 프로젝트별 목적과 구현을 살펴볼 수 있습니다.
 
 ## Projects
 
@@ -20,6 +20,7 @@
 | [WOOWANGTHON_TEAM_49 — 월급잇다](#project-10) | 근로 문서와 입금 기록을 검토·대조하는 월급잇다 | Next.js, FastAPI, SQLite, LangGraph, PDF/OCR | [코드](https://github.com/Sipsam/Archive/tree/main/WOOWANGTHON_TEAM_49/) |
 | [legwork_backend — Atelier Lens](#project-11) | 상품·주문·OCR·가상 착용·수선 관리 Atelier Lens | Python, FastAPI, PostgreSQL, PaddleOCR | [코드](https://github.com/Sipsam/Archive/tree/main/legwork_backend/) |
 | [Team_DES — 양날의 검 (Twin Edge)](#project-12) | 유적까지 협력하고 보석을 두고 경쟁하는 온라인 2인 3D 퍼즐 | Unity, C#, URP, NGO, Relay | [코드](https://github.com/Sipsam/Archive/tree/main/Team_DES/) |
+| [2026_ICT_Model — AI 기반 PCB 외관검사 및 품질관리 지원 시스템](#project-13) | PCB SMT 납땜부 AI 외관검사와 담당자 최종판정·품질 이력 관리 | Python, PyTorch, FastAPI, React, SQLite | [코드](https://github.com/Sipsam/Archive/tree/main/2026_ICT_Model/) |
 
 ## Project Highlights
 
@@ -141,6 +142,16 @@ main에는 주차별 Java 실습이 보관됩니다. 별도 frontend/backend 브
 - 코드: [코드](https://github.com/Sipsam/Archive/tree/main/Team_DES/) · [보존 브랜치](https://github.com/Sipsam/Archive/tree/Team_DES%2Fmain/Team_DES/) · [Windows 릴리스](https://github.com/Sipsam/Archive/releases/tag/Team_DES%2Fv1.0.0) · [복원 안내](docs/archives/Team_DES/README.md).
 - 추가 구현: [솔로 플레이·자동 리플레이 관전](https://github.com/Sipsam/Archive/tree/Team_DES%2Ffeat%2Fsolo-replay/Team_DES/)에서 두 캐릭터의 조작을 전환하거나 관전 카메라로 자동 경기를 확인할 수 있습니다.
 
+<a id="project-13"></a>
+
+### 2026_ICT_Model — AI 기반 PCB 외관검사 및 품질관리 지원 시스템
+
+PCB SMT 납땜부 이미지에서 RF-DETR Large 512가 검사 영역을 찾고, ConvNeXt V2-Tiny와 Sharded PatchCore가 분류·이상 탐지 근거를 제공합니다. 담당자는 근거를 검토해 최종판정을 기록합니다. CSV/XLSX 검사데이터를 정형화해 검사 이력과 품질관리 대시보드에서 조회하며, 사용자 인증·역할 기반 접근 제어(RBAC)·감사 이력을 지원합니다.
+
+- 기술: Python·PyTorch·FastAPI·SQLAlchemy·SQLite, React·TypeScript·Caddy.
+- 연구·배포: [모델별 학습·성능 비교 및 통합 정책 평가](2026_ICT_Model/docs/models.md) · [Windows CPU 패키지 및 복원 안내](docs/archives/2026_ICT_Model/README.md).
+- 코드: [코드](https://github.com/Sipsam/Archive/tree/main/2026_ICT_Model/) · [보존 브랜치](https://github.com/Sipsam/Archive/tree/2026_ICT_Model%2Fmain/2026_ICT_Model/).
+
 ## Repository Structure
 
 ```text
@@ -157,6 +168,7 @@ Archive/
 ├── WOOWANGTHON_TEAM_49/        # frontend + backend/agent
 ├── legwork_backend/           # Python API
 ├── Team_DES/                  # Unity 온라인 2인 3D 퍼즐
+├── 2026_ICT_Model/            # PCB 외관검사·품질관리
 ├── docs/                      # 운영 가이드·관리 설정
 ├── scripts/                   # 통합 관리 도구·격리 테스트
 └── README.md

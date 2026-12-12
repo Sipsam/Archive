@@ -3,5 +3,10 @@
     "sources": {
       "": "https://github.com/Sipsam/Team_DES.git"
     }
+  },
+  "2026_ICT_Model": {
+    "sources": {
+      "": "https://github.com/Sipsam/2026_ICT_Model.git"
+    }
   }
 }

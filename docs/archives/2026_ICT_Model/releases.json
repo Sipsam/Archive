@@ -1,0 +1,149 @@
+[
+  {
+    "source": {
+      "tag": "v0.2.0",
+      "tagObject": "7cf955fa55894491d34511f8c20b058709ecde20",
+      "targetCommit": "07b7c74754bf078aca9e7fd85c3958b9dbaa2f65",
+      "title": "ICT Inspection Application v0.2.0",
+      "draft": true,
+      "prerelease": false,
+      "publishedAt": null,
+      "assets": [
+        {
+          "name": "benchmark.pdf",
+          "bytes": 143203,
+          "sha256": "c48c005f0183dcea61cd81a975ccf12383ffba3e0089687854c0032412a82f8b"
+        },
+        {
+          "name": "ict-application-0.2.0-windows-cpu.zip",
+          "bytes": 1493177,
+          "sha256": "41e41865149f0392416e26dc0f87b936888feaa8066417c4e3d21e61d9c10958"
+        },
+        {
+          "name": "ict-demo-synthetic.zip",
+          "bytes": 10093,
+          "sha256": "fbcee619ef9ce9aab1b543c2564a37116d292bcd53dcb1ca3e7641cf6138e5a4"
+        },
+        {
+          "name": "ict-report-sources.zip",
+          "bytes": 414884,
+          "sha256": "4a31bc43ad7c298656b180e62a849ead9c3eaca8053fd1a1ae402ad1c2b7ab9e"
+        },
+        {
+          "name": "ict_pipeline-0.2.0-py3-none-any.whl",
+          "bytes": 568252,
+          "sha256": "2e2c826e0b417e101496bd2f6156f6a8fb616d774fdfabf919ec9c3eaf109160"
+        },
+        {
+          "name": "manual.pdf",
+          "bytes": 648513,
+          "sha256": "87aab1d576ba05eaaa9b2fb590601b2713b3271a536740cfec34ae8e74ce2553"
+        },
+        {
+          "name": "release-inventory.json",
+          "bytes": 2293,
+          "sha256": "3ac306f9656760641e30db61a5b366648a94bf38cc6540470edd24e006a7fe09"
+        },
+        {
+          "name": "requirement-acceptance.md",
+          "bytes": 18317,
+          "sha256": "1651827fbb1875e5686a6b65ac2f8bea97f88bdf22528433175bff36521c0ff4"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "bytes": 722,
+          "sha256": "f876a8b61cc09f37ca3b00117b7441d66971f43d51187bfc0c662677df760f7a"
+        }
+      ]
+    },
+    "archive": {
+      "tag": "2026_ICT_Model/v0.2.0",
+      "release": null,
+      "assetsMigrated": 0,
+      "reason": "Draft assets; redistribution permission unconfirmed"
+    }
+  },
+  {
+    "source": {
+      "tag": "v0.1.0",
+      "tagObject": "7dc8d6c236722a9519f0d18b449cfecd04065265",
+      "targetCommit": "d0572506c2866a8848bebf848faf80cfc759a137",
+      "title": "ICT Application v0.1.0 — Windows CPU PoC",
+      "draft": true,
+      "prerelease": false,
+      "publishedAt": null,
+      "assets": [
+        {
+          "name": "benchmark.pdf",
+          "bytes": 127647,
+          "sha256": "f75eda1bd776879f3dcaf37f5fc1b8f62dff6d2bf839d5ab25d6358762dff821"
+        },
+        {
+          "name": "ict-application-0.1.0-windows-cpu.zip",
+          "bytes": 1354514,
+          "sha256": "65cc748eba39a54862025f5926840df41a21d0645d4710966a037997319df9a6"
+        },
+        {
+          "name": "ict-report-sources.zip",
+          "bytes": 300282,
+          "sha256": "1c9800784ae2175d9a74f995a85b4995d713961bb555f15c3007b698d3cc5c6b"
+        },
+        {
+          "name": "ict_pipeline-0.1.0-py3-none-any.whl",
+          "bytes": 553491,
+          "sha256": "d5d2c53a751cffb70cda884ed566e8010d98a81c6f2ff962ac92b769028711a0"
+        },
+        {
+          "name": "manual.pdf",
+          "bytes": 488859,
+          "sha256": "b886bd32282e8d2c48bbd6a40d1280e02e2031998194adadfd893acf02df0e8b"
+        },
+        {
+          "name": "release-inventory.json",
+          "bytes": 2048,
+          "sha256": "179d21e205b7ef739fc41dd9b7d7e6f017665d9bb19d03dd975c77765737ccac"
+        },
+        {
+          "name": "requirement-acceptance.md",
+          "bytes": 10557,
+          "sha256": "70fe595e46be1b4db1af010176ccf03e76c279a324aa446f113341c560d14db3"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "bytes": 640,
+          "sha256": "105f1c01d68cfd063f170a35b6911f67f78215711b46ac56872e2e7b1b9617b3"
+        }
+      ]
+    },
+    "archive": {
+      "tag": "2026_ICT_Model/v0.1.0",
+      "release": null,
+      "assetsMigrated": 0,
+      "reason": "Draft assets; redistribution permission unconfirmed"
+    }
+  },
+  {
+    "source": {
+      "tag": "portable-model-bundle-v1.0.0",
+      "tagObject": "d16eef0fc4342d53557f3aeba545654cd4c8a124",
+      "targetCommit": "d16eef0fc4342d53557f3aeba545654cd4c8a124",
+      "title": "ict-model-p0-v1.0.0",
+      "draft": false,
+      "prerelease": false,
+      "publishedAt": "2026-12-02T00:17:50Z",
+      "assets": [
+        {
+          "name": "ict-model-p0-v1.0.0.zip",
+          "bytes": 1883503273,
+          "sha256": "7bd09665bafe0bf4b274f9c56f1b6ff6ceca25724516ae77b9a7e32b3cc1752d"
+        }
+      ]
+    },
+    "archive": {
+      "tag": "2026_ICT_Model/portable-model-bundle-v1.0.0",
+      "release": null,
+      "assetsMigrated": 0,
+      "reason": "redistribution_verified=false"
+    }
+  }
+]

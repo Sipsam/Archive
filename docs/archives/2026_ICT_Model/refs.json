@@ -1,0 +1,40 @@
+{
+  "defaultBranch": "main",
+  "reachableCommitCount": 112,
+  "branches": {
+    "deploy/vultr-linux-mvp": {
+      "head": "07b7c74754bf078aca9e7fd85c3958b9dbaa2f65",
+      "tree": "87c562ba55aa306cf1b530d2c1d344bce1d2c460"
+    },
+    "main": {
+      "head": "9270e2f68c7b19804f9d021b21f7f7235e546d3b",
+      "tree": "933e5b8b2b78583f54787630f2559295f6e7cc33"
+    },
+    "refactor/image-only-v2": {
+      "head": "24d8b88a13b56c42a643e5c2a450f2aa56701e87",
+      "tree": "8c8c75ecf2c5f290c4a9169206d0fc729b6b2ebb"
+    },
+    "release/v0.2.0-acceptance": {
+      "head": "07b7c74754bf078aca9e7fd85c3958b9dbaa2f65",
+      "tree": "87c562ba55aa306cf1b530d2c1d344bce1d2c460"
+    }
+  },
+  "tags": {
+    "portable-model-bundle-v1.0.0": {
+      "object": "d16eef0fc4342d53557f3aeba545654cd4c8a124",
+      "objectType": "commit",
+      "commit": "d16eef0fc4342d53557f3aeba545654cd4c8a124"
+    },
+    "v0.1.0": {
+      "object": "7dc8d6c236722a9519f0d18b449cfecd04065265",
+      "objectType": "tag",
+      "commit": "d0572506c2866a8848bebf848faf80cfc759a137"
+    },
+    "v0.2.0": {
+      "object": "7cf955fa55894491d34511f8c20b058709ecde20",
+      "objectType": "tag",
+      "commit": "07b7c74754bf078aca9e7fd85c3958b9dbaa2f65"
+    }
+  },
+  "archiveRefPrefix": "2026_ICT_Model/"
+}
