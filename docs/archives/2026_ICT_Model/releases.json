@@ -148,10 +148,21 @@
     "archive": {
       "tag": "2026_ICT_Model/portable-model-bundle-v1.0.0",
       "release": "https://github.com/Sipsam/Archive/releases/tag/untagged-35c3703a3f7a5423bf51",
-      "assetsMigrated": 0,
-      "reason": "No verified redistribution determination for the retained AI Hub training-image feature bank in this checkpoint. Original redistribution_verified=false.",
+      "assetsMigrated": 1,
       "draft": true,
-      "totalBytes": 0
+      "totalBytes": 1883503273,
+      "sizeAndSha256Verified": true,
+      "portableBundleId": "88cc2baf462b17acc94a4d1d394c2317b107d18b12a2dcd21c194ab5a2c8a613",
+      "research_only": true,
+      "deployment_eligible": false,
+      "redistribution_verified": false,
+      "assets": [
+        {
+          "name": "ict-model-p0-v1.0.0.zip",
+          "bytes": 1883503273,
+          "sha256": "7bd09665bafe0bf4b274f9c56f1b6ff6ceca25724516ae77b9a7e32b3cc1752d"
+        }
+      ]
     }
   }
 ]
