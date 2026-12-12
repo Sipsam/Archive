@@ -68,7 +68,7 @@ git commit -m 'docs(archive): register project sources'
 
 `security`의 `clean`과 `validate`의 `securityPassed`는 예외 적용 후 HIGH가 0이면 true다. `highFindings`와 `reviewFindings`는 규칙 일치 건수이며, `validate.securityFindings`는 둘의 합이다. `exceptedFindings`는 별도 집계한다. HIGH, Git 객체 검증 실패, 예상 밖 LFS 누락 중 하나라도 있으면 `validate`는 보고서를 작성한 뒤 종료 코드 2를 반환한다. REVIEW만 있으면 보안 검사를 통과한다.
 
-검토 후 예외를 추가하려면 `security` 결과에서 전체 객체 SHA(`object`), 탐지 유형(`type`), 줄 번호(`line`)를 복사하고 원문이 없는 사유(`reason`)를 관리 도구의 `scripts/archive-security-exceptions.json`에 기록한다. 세 식별자가 모두 일치해야 적용된다. 같은 경로라도 내용이 바뀌면 새 객체를 검사한다. 현재 예외는 animal_league의 로컬 개발 설정과 이를 인용한 두 문서의 해당 줄에 한정한다. 후보 검사에도 실행 중인 관리 도구의 예외 파일을 사용한다.
+검토 후 예외를 추가하려면 `security` 결과에서 전체 객체 SHA(`object`), 탐지 유형(`type`), 줄 번호(`line`)를 복사하고 원문이 없는 사유(`reason`)를 관리 도구의 `scripts/archive-security-exceptions.json`에 기록한다. 세 식별자가 모두 일치해야 적용된다. 같은 경로라도 내용이 바뀌면 새 객체를 검사한다. 현재 승인된 예외는 animal_league 로컬 개발 설정 1건과 이를 인용한 문서 2건, 사용자가 폐기·삭제를 확인한 Google Maps 키 2건과 SendGrid 키 3건이다. 후보 검사에도 실행 중인 관리 도구의 예외 파일을 사용한다.
 
 ## 백업·복원·추출
 

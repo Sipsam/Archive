@@ -16,5 +16,35 @@
     "type": "Credential assignment (review)",
     "line": 22,
     "reason": "Preserved local development JWT configuration in 2026_04_animal_league."
+  },
+  {
+    "object": "17f0285a73abe8e9378db6e646d9b3f65674e5cd",
+    "type": "Google API key",
+    "line": 3,
+    "reason": "The user confirmed the Google Maps key in this GymSidebar snapshot was revoked and deleted."
+  },
+  {
+    "object": "6ac1af6d614abd18c49d67b34401a8da6cf34973",
+    "type": "Google API key",
+    "line": 10,
+    "reason": "The user confirmed the same Google Maps key in this earlier GymSidebar snapshot was revoked and deleted."
+  },
+  {
+    "object": "4411213a11297334430705365c05dd3653f7618a",
+    "type": "SendGrid",
+    "line": 15,
+    "reason": "The user confirmed the SendGrid key in this EmailService snapshot was revoked and deleted."
+  },
+  {
+    "object": "3679751113838d756dfe6339d48c4480b7077c35",
+    "type": "SendGrid",
+    "line": 15,
+    "reason": "The user confirmed the same SendGrid key in this earlier EmailService snapshot was revoked and deleted."
+  },
+  {
+    "object": "07ed128de99726d4de7fe5925fc111ff8a92ce98",
+    "type": "SendGrid",
+    "line": 15,
+    "reason": "The user confirmed the same SendGrid key in this earlier EmailService snapshot was revoked and deleted."
   }
 ]
