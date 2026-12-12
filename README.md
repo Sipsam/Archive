@@ -149,7 +149,7 @@ main에는 주차별 Java 실습이 보관됩니다. 별도 frontend/backend 브
 PCB SMT 납땜부 이미지에서 RF-DETR Large 512가 검사 영역을 찾고, ConvNeXt V2-Tiny와 Sharded PatchCore가 분류·이상 탐지 근거를 제공합니다. 담당자는 근거를 검토해 최종판정을 기록합니다. CSV/XLSX 검사데이터를 정형화해 검사 이력과 품질관리 대시보드에서 조회하며, 사용자 인증·역할 기반 접근 제어(RBAC)·감사 이력을 지원합니다.
 
 - 기술: Python·PyTorch·FastAPI·SQLAlchemy·SQLite, React·TypeScript·Caddy.
-- 연구·배포: [모델별 학습·성능 비교 및 통합 정책 평가](2026_ICT_Model/docs/models.md) · [Windows CPU 패키지 및 복원 안내](docs/archives/2026_ICT_Model/README.md).
+- 연구·배포: [모델별 학습·성능 비교 및 통합 정책 평가](2026_ICT_Model/docs/models.md) · [Windows CPU v0.2.0](https://github.com/Sipsam/Archive/releases/tag/2026_ICT_Model/v0.2.0) · [이전 버전 및 복원 안내](docs/archives/2026_ICT_Model/README.md).
 - 코드: [코드](https://github.com/Sipsam/Archive/tree/main/2026_ICT_Model/) · [보존 브랜치](https://github.com/Sipsam/Archive/tree/2026_ICT_Model%2Fmain/2026_ICT_Model/).
 
 ## Repository Structure

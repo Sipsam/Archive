@@ -58,9 +58,12 @@
     },
     "archive": {
       "tag": "2026_ICT_Model/v0.2.0",
-      "release": null,
-      "assetsMigrated": 0,
-      "reason": "Draft assets; redistribution permission unconfirmed"
+      "release": "https://github.com/Sipsam/Archive/releases/tag/2026_ICT_Model/v0.2.0",
+      "draft": false,
+      "publishedAt": "2026-12-12T06:01:39Z",
+      "assetsMigrated": 9,
+      "totalBytes": 3299454,
+      "sizeAndSha256Verified": true
     }
   },
   {
@@ -117,9 +120,12 @@
     },
     "archive": {
       "tag": "2026_ICT_Model/v0.1.0",
-      "release": null,
-      "assetsMigrated": 0,
-      "reason": "Draft assets; redistribution permission unconfirmed"
+      "release": "https://github.com/Sipsam/Archive/releases/tag/2026_ICT_Model/v0.1.0",
+      "draft": false,
+      "publishedAt": "2026-12-12T06:01:24Z",
+      "assetsMigrated": 8,
+      "totalBytes": 2838038,
+      "sizeAndSha256Verified": true
     }
   },
   {
@@ -141,9 +147,11 @@
     },
     "archive": {
       "tag": "2026_ICT_Model/portable-model-bundle-v1.0.0",
-      "release": null,
+      "release": "https://github.com/Sipsam/Archive/releases/tag/untagged-35c3703a3f7a5423bf51",
       "assetsMigrated": 0,
-      "reason": "redistribution_verified=false"
+      "reason": "No verified redistribution determination for the retained AI Hub training-image feature bank in this checkpoint. Original redistribution_verified=false.",
+      "draft": true,
+      "totalBytes": 0
     }
   }
 ]
