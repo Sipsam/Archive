@@ -4,6 +4,7 @@ Git content and stderr never go to the console. Reports contain metadata only.
 import argparse
 import collections
 import datetime
+import functools
 import hashlib
 import json
 import os
@@ -123,20 +124,91 @@ def match_spans(rule, content):
 
 
 # Deliberately no matching text, value hashes or source lines in findings.
+ASSIGNMENT = re.compile(rb"""(?i)(?:password|passwd|secret|api[_-]?key|access[_-]?token|jwt[_-]?secret|aws_secret_access_key)["']?[ \t]*[=:][ \t]*["']?([^\s"'$\x60{}<>;,#]{8,})""")
+REFERENCE = re.compile(rb"""(?i)(?:process\.env[.\[]|os\.(?:getenv\(|environ[.\[])|System\.getenv\(|%[A-Z_][A-Z_0-9]*%$)""")
+PLACEHOLDER = re.compile(rb"""(?i)(?:(?:your|example|dummy|fake|test|sample)[_-](?:api[_-]?)?(?:key|password|secret|token)(?:[_-]here)?|change[_-]?me|replace[_-]?me|placeholder|x{8,})""")
+
+
+def assignment_spans(content):
+    for match in ASSIGNMENT.finditer(content):
+        value = match[1]
+        if not REFERENCE.match(value) and not PLACEHOLDER.fullmatch(value):
+            yield match.span()
+
+
+ENV_PASSWORD = re.compile(rb'\$(?:[A-Za-z_]\w*|\{[A-Za-z_]\w*\})|%[A-Za-z_]\w*%|<[A-Za-z_][\w-]*>')
+
+
+def literal_url_spans(content):
+    for start, end in credential_url_spans(content):
+        username = content.index(b'://', start, end) + 3
+        password = content[content.index(b':', username, end) + 1:end - 1]
+        if not ENV_PASSWORD.fullmatch(password) and not PLACEHOLDER.fullmatch(password):
+            yield start, end
+
+
 RULES = [
+    ('OpenAI key', rb'sk-(?:(?:proj|svcacct|admin)-(?:[A-Za-z0-9_-]{58}|[A-Za-z0-9_-]{74})T3BlbkFJ(?:[A-Za-z0-9_-]{58}|[A-Za-z0-9_-]{74})|[A-Za-z0-9]{20}T3BlbkFJ[A-Za-z0-9]{20})(?![A-Za-z0-9_-])'),
+    ('Anthropic key', rb'sk-ant-(?:api03|admin01)-[A-Za-z0-9_-]{93}AA(?![A-Za-z0-9_-])'),
+    ('Google API key', rb'AIza[A-Za-z0-9_-]{35}(?![A-Za-z0-9_-])'),
+    ('Google auth key', rb'AQ\.Ab[A-Za-z0-9_-]{48}(?![A-Za-z0-9_-])'),
+    ('Stripe live key', rb'(?:sk|rk)_live_[A-Za-z0-9]{16,}'),
+    ('Stripe test key (review)', rb'(?:sk|rk)_test_[A-Za-z0-9]{16,}'),
     ('SendGrid', rb'SG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}'),
     ('GitHub token', rb'(?:gh[pousr]_[A-Za-z0-9]{30,255}|github_pat_[A-Za-z0-9_]{30,255})'),
     ('AWS access ID', rb'(?:AKIA|ASIA)[A-Z0-9]{16}'),
     ('Private key', rb'-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----'),
     ('JWT', jwt_spans),
-    ('Credential assignment (review)', rb'''(?im)(?:password|passwd|secret|api[_-]?key|access[_-]?token|jwt[_-]?secret|aws_secret_access_key)\s*[=:]\s*["']?[^\s"'${}<>;]{8,}'''),
-    ('Credential URL (review)', credential_url_spans),
+    ('Credential assignment (review)', assignment_spans),
+    ('Credential URL (review)', literal_url_spans),
 ]
 
 
 _OBJECT_SCAN_CACHE = {}
+EXCEPTION_FILE = Path(__file__).with_name('archive-security-exceptions.json')
 
-def security(root, revisions=None):
+
+@functools.lru_cache(maxsize=4096)
+def report_string(value):
+    # Paths and ref names are supplied by the scanned repository too.
+    data = value.encode('utf-8')
+    if any(next(iter(match_spans(rule, data)), None) for _, rule in RULES):
+        return '[redacted]'
+    return value
+
+
+def report_metadata(value):
+    if isinstance(value, str):
+        return report_string(value)
+    if isinstance(value, list):
+        return [report_metadata(item) for item in value]
+    if isinstance(value, dict):
+        # Keep distinct ref entries distinguishable even if both names are masked.
+        return {(key if report_string(key) == key else '[redacted ref %d]' % index): report_metadata(item)
+                for index, (key, item) in enumerate(value.items(), 1)}
+    return value
+
+
+def reviewed_exceptions(data):
+    entries = json.loads(data)
+    if not isinstance(entries, list):
+        raise Failure('Expected a list of reviewed security exceptions')
+    result = set()
+    kinds = {kind for kind, _ in RULES}
+    for entry in entries:
+        if (not isinstance(entry, dict) or set(entry) != {'object', 'type', 'line', 'reason'}
+                or not isinstance(entry['object'], str)
+                or not re.fullmatch(r'(?:[a-f0-9]{40}|[a-f0-9]{64})', entry['object'])
+                or not isinstance(entry['type'], str) or entry['type'] not in kinds
+                or type(entry['line']) is not int or entry['line'] < 1
+                or not isinstance(entry['reason'], str) or not entry['reason'].strip()):
+            raise Failure('Invalid reviewed security exception')
+        result.add((entry['object'], entry['type'], entry['line']))
+    return result
+
+
+def security(root, revisions=None, exception_data=None):
+    exceptions = reviewed_exceptions(EXCEPTION_FILE.read_bytes() if exception_data is None else exception_data)
     args = revisions or ['--all', '--reflog']
     listing = run(['rev-list', '--objects', *args], root)
     objects = dict((line.split(' ', 1)+[''])[:2] for line in listing.splitlines())
@@ -179,6 +251,9 @@ def security(root, revisions=None):
         proc.stdin.close(); proc.stdout.close(); proc.wait()
     if proc.returncode:
         raise Failure('cat-file scan failed')
+    total = len(hits)
+    hits = [h for h in hits if (h['object'], h['type'], h['line']) not in exceptions]
+    counts = collections.Counter(h['severity'] for h in hits)
     if revisions is None:
         hit_objects={h['object'] for h in hits}
         affected=collections.defaultdict(list)
@@ -196,9 +271,10 @@ def security(root, revisions=None):
         for hit in hits:
             hit['affectedRefs']=affected[hit['object']]
             hit['changeCommits']=sorted(changes[hit['object']])
-    return dict(scanner='archive-regex-v2 (HIGH blocks; broad REVIEW diagnostics do not; limited rules)',
-                scope=args, objects=len(objects), findings=hits, lfsPointers=pointers,
-                complete=True, clean=not any(h['severity']=='HIGH' for h in hits))
+    return dict(scanner='archive-regex-v3',
+                scope=args, objects=len(objects), findings=report_metadata(hits), lfsPointers=report_metadata(pointers),
+                highFindings=counts['HIGH'], reviewFindings=counts['REVIEW'], exceptedFindings=total-len(hits),
+                complete=True, clean=counts['HIGH']==0)
 
 
 def clean(root):
@@ -248,7 +324,6 @@ def sync(root, branch, dry):
     actual = live(root)
     checked = set(re.findall(r'^branch refs/heads/(.+)$', run(['worktree','list','--porcelain'], root), re.M))
     result = []
-    saved = False
     for row in rows:
         name = row['branch']
         if excluded(name) or name in checked or row['state'] not in ('FAST_FORWARD','REMOTE_ONLY') or actual.get(name)!=row['remote']:
@@ -256,9 +331,6 @@ def sync(root, branch, dry):
             continue
         if not security(root,[row['remote']])['clean']:
             result.append(dict(branch=name,action='SECURITY_BLOCKED'));continue
-        if not saved:
-            backup(root,str(root.parent.parent/'Archive-backups'/('sync-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f'))))
-            saved=True
         if live(root).get(name)!=row['remote']:raise Failure('Remote changed during sync')
         # Atomic compare-and-swap; never checkout, merge, delete or reset.
         run(['update-ref','refs/heads/'+name,row['remote'],row['local'] or '0'*40], root)
@@ -267,7 +339,8 @@ def sync(root, branch, dry):
 
 
 def cached_security(root, commit, write=False):
-    policy=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    exception_data = EXCEPTION_FILE.read_bytes()
+    policy=hashlib.sha256(Path(__file__).read_bytes() + b'\0' + exception_data).hexdigest()
     common=Path(run(['rev-parse','--path-format=absolute','--git-common-dir'],root))
     folder=common/'archive-security-cache'; path=folder/(policy+'-'+commit+'.json')
     if path.exists():
@@ -275,7 +348,7 @@ def cached_security(root, commit, write=False):
             value=json.loads(path.read_text(encoding='utf-8'))
             if value.get('policy')==policy and value.get('commit')==commit:return value['scan']
         except (ValueError,OSError):pass
-    scan=security(root,[commit])
+    scan=security(root,[commit],exception_data)
     if write:
         folder.mkdir(exist_ok=True)
         path.write_text(json.dumps(dict(policy=policy,commit=commit,scan=scan)),encoding='utf-8')
@@ -297,14 +370,13 @@ def push(root, branch, dry):
     if dry:
         return dict(branch=branch, state='ELIGIBLE', pushed=False, whatIf=True)
     clean(root)
-    recovery=backup(root,str(root.parent.parent/'Archive-backups'/('push-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f'))))
     if live(root).get(branch)!=remote or oid(root,'refs/heads/'+branch)!=row['local']:
         raise Failure('State changed during security scan')
     # Use the scanned immutable object, not a potentially moving local branch.
     run(['push','--no-follow-tags','origin',row['local']+':refs/heads/'+branch], root)
     if live(root).get(branch)!=row['local']:
         raise Failure('Post-push verification failed')
-    return dict(branch=branch,pushed=True,commit=row['local'],backup=recovery['destination'])
+    return dict(branch=branch,pushed=True,commit=row['local'])
 
 
 def push_tag(root, tag, dry):
@@ -321,14 +393,12 @@ def push_tag(root, tag, dry):
     if dry:
         return dict(tag=tag, state='ELIGIBLE', object=obj, pushed=False, whatIf=True)
     clean(root)
-    destination = root.parent.parent/'Archive-backups'/('push-tag-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f'))
-    recovery = backup(root, str(destination))
     if ref in live_tags(root) or run(['rev-parse', '--verify', ref], root) != obj:
-        raise Failure('Tag changed during security scan or backup')
+        raise Failure('Tag changed during security scan')
     run(['push', '--no-follow-tags', 'origin', obj+':'+ref], root)
     if live_tags(root).get(ref) != obj:
         raise Failure('Post-push tag verification failed')
-    return dict(tag=tag, pushed=True, object=obj, backup=recovery['destination'])
+    return dict(tag=tag, pushed=True, object=obj)
 
 
 def extract(root, project, branch, destination, dry):
@@ -361,9 +431,15 @@ def extract(root, project, branch, destination, dry):
     return dict(destination=str(dest),commit=commit,mode='file snapshot; no standalone history; LFS pointers remain pointers')
 
 
-def add(root, project, sources, dry, updating=False, preserve_tags=False):
-    if not project or not re.fullmatch(r'[A-Za-z0-9_-]+',project):
+def check_project_namespace(project):
+    if not isinstance(project, str) or not re.fullmatch(r'[A-Za-z0-9_-]+',project):
         raise Failure('Use an ASCII project namespace')
+    if project.lower() == 'scripts':
+        raise Failure('Project namespace reserved for Archive management')
+
+
+def add(root, project, sources, dry, updating=False, preserve_tags=False):
+    check_project_namespace(project)
     sources = {k:v for k,v in sources.items() if v}
     if not sources or ('' in sources and len(sources)>1):
         raise Failure('Choose SourceRepo OR frontend/backend repositories')
@@ -452,7 +528,8 @@ def validate(root):
     return dict(objectsValid=fsck.returncode==0,fsckExit=fsck.returncode,
                 danglingLines=sum('dangling ' in s for s in fsck.stdout.decode(errors='replace').splitlines()),
                 mainDirectories=run(['ls-tree','-d','--name-only','main'],root).splitlines(),
-                branches=rows,trees=trees,securityFindings=len(scan['findings']),missingLfs=missing,
+                branches=rows,trees=trees,securityPassed=scan['clean'],highFindings=scan['highFindings'],
+                reviewFindings=scan['reviewFindings'],exceptedFindings=scan['exceptedFindings'],securityFindings=len(scan['findings']),missingLfs=missing,
                 limitations='Pointer preservation is not LFS payload recovery. Deletion intent requires a reviewed baseline.')
 
 
@@ -484,7 +561,7 @@ def promote(root, candidate_path, dry=True):
     if refs(root)!=base or live(root)!=manifest['remoteRefs']:raise Failure('STALE_CANDIDATE: local or remote refs changed')
     if 'remoteTags' in manifest and live_tags(root) != manifest['remoteTags']:
         raise Failure('STALE_CANDIDATE: remote tags changed')
-    if not re.fullmatch(r'[A-Za-z0-9_-]+',project):raise Failure('Invalid namespace')
+    check_project_namespace(project)
     for ref,commit in targets.items():
         if ref.startswith('refs/tags/'+project+'/'):
             if 'remoteTags' not in manifest or ref in base or ref in manifest['remoteTags']:
@@ -499,7 +576,7 @@ def promote(root, candidate_path, dry=True):
         run(['check-ref-format',ref],root)
         if oid(candidate,ref)!=commit:raise Failure('Candidate changed')
         if ref in base and not ancestor(candidate,base[ref],commit):raise Failure('Non fast-forward candidate')
-        paths=run(['diff','--name-only',base.get(ref,base['refs/heads/main']),commit],candidate).splitlines()
+        paths=run(['diff','--no-renames','--name-only',base.get(ref,base['refs/heads/main']),commit],candidate).splitlines()
         if any(not path.startswith(project+'/') for path in paths):raise Failure('Candidate changes outside project')
         if not security(candidate,[commit])['clean']:raise Failure('SECURITY_BLOCKED')
     if dry:return dict(state='REVIEW_REQUIRED',targets=targets,whatIf=True,requires='-Approve to apply; then push explicit refs')
@@ -509,7 +586,6 @@ def promote(root, candidate_path, dry=True):
     active=run(['worktree','list','--porcelain'],root)
     for ref in targets:
         if ref!='refs/heads/main' and 'branch '+ref+'\n' in active+'\n':raise Failure('Target checked out in another worktree')
-    saved=backup(root,str(root.parent.parent/'Archive-backups'/('promote-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f'))))
     for commit in targets.values():run(['fetch','--no-tags',str(candidate),commit],root)
     if refs(root)!=base or live(root)!=manifest['remoteRefs']:raise Failure('State changed before promotion')
     if 'remoteTags' in manifest and live_tags(root) != manifest['remoteTags']:
@@ -522,13 +598,13 @@ def promote(root, candidate_path, dry=True):
     commands+=['prepare','commit']
     run(['update-ref','--stdin'],root,data=('\n'.join(commands)+'\n').encode())
     promoted_refs = refs(root)
-    if any(promoted_refs.get(k)!=v for k,v in targets.items()):raise Failure('Post-promotion verification failed; backup retained')
+    if any(promoted_refs.get(k)!=v for k,v in targets.items()):raise Failure('Post-promotion verification failed; inspect refs against candidate manifest')
     metadata=root/'docs/archive-projects.json'
     data=json.loads(metadata.read_text(encoding='utf-8')) if metadata.exists() else {}
     data[project]={'sources':manifest['sources']}
     metadata.parent.mkdir(exist_ok=True)
     metadata.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-    return dict(state='PROMOTED',targets=targets,backup=saved,metadataRequiresCommit=True,push='Commit metadata then push each explicit branch and tag')
+    return dict(state='PROMOTED',targets=targets,metadataRequiresCommit=True,push='Commit metadata then push each explicit branch and tag')
 
 
 def update(root,project,dry):
@@ -585,15 +661,15 @@ def main():
         if not a.branch or not a.destination: raise Failure('Extract requires Branch and Destination')
         result=extract(root,a.project,a.branch,a.destination,a.what_if)
     elif c=='add': result=add(root,a.project,{'frontend':a.frontend_repo,'backend':a.backend_repo,'':a.source_repo},a.what_if,preserve_tags=a.preserve_tags)
-    output=json.dumps(result,ensure_ascii=False,indent=2)
+    output = report_metadata(result)
     if a.report and not a.what_if:
         dest=Path(a.report).resolve()
         if dest.exists(): raise Failure('Report destination already exists')
         dest.parent.mkdir(parents=True,exist_ok=True)
-        dest.write_text(output+'\n',encoding='utf-8')
-        print(json.dumps(dict(report=str(dest),command=c),ensure_ascii=False))
-    else: print(json.dumps(result,ensure_ascii=True,indent=2))
-    if isinstance(result,dict) and (result.get('state')=='SECURITY_BLOCKED' or (c=='security' and not result['clean']) or (c=='validate' and (not result['objectsValid'] or any(x['state']=='UNEXPECTED_MISSING' for x in result['missingLfs'])))):
+        dest.write_text(json.dumps(output, ensure_ascii=False, indent=2)+'\n',encoding='utf-8')
+        print(json.dumps(dict(report=report_metadata(str(dest)),command=c),ensure_ascii=False))
+    else: print(json.dumps(output,ensure_ascii=True,indent=2))
+    if isinstance(result,dict) and (result.get('state')=='SECURITY_BLOCKED' or (c=='security' and not result['clean']) or (c=='validate' and (not result['securityPassed'] or not result['objectsValid'] or any(x['state']=='UNEXPECTED_MISSING' for x in result['missingLfs'])))):
         return 2
     if isinstance(result,list) and any(r.get('state') in ('FAILED','SECURITY_BLOCKED') or r.get('security')=='SECURITY_BLOCKED' or r.get('action')=='SECURITY_BLOCKED' for r in result):return 2
     return 0

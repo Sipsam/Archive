@@ -27,5 +27,5 @@ $oldEncoding = $env:PYTHONIOENCODING
 try {
     $env:PYTHONIOENCODING = 'utf-8'
     & $python.Source @arguments
-    if ($LASTEXITCODE -ne 0) { throw "Archive manager failed (exit $LASTEXITCODE). No automatic rollback or destructive retry was performed." }
+    exit $LASTEXITCODE
 } finally { $env:PYTHONIOENCODING = $oldEncoding }

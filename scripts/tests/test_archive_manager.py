@@ -1,8 +1,10 @@
 import importlib.util
+import json
 from pathlib import Path
 import random
 import re
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -13,6 +15,11 @@ m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 
 
 class ScannerTests(unittest.TestCase):
+    def test_url_environment_references_and_literal_fallback(self):
+        for value in (b'$DB_PASSWORD', b'$' + b'{DB_PASSWORD}', b'%DB_PASSWORD%', b'your-password'):
+            self.assertFalse(list(m.literal_url_spans(b'https://user:' + value + b'@host')))
+        self.assertTrue(list(m.literal_url_spans(b'https://user:' + b'$' + b'{PASS:-fallback}@host')))
+
     def test_credential_url_spans_match_original(self):
         original = re.compile(rb'[a-zA-Z][a-zA-Z0-9+.-]*://[^\s/:]+:[^\s/@]{4,}@')
         rng = random.Random(194)
@@ -76,7 +83,8 @@ class ArchiveTests(unittest.TestCase):
         self.g('push','origin','main:remote-only'); self.g('fetch','origin')
         self.assertEqual(self.state('remote-only')['state'],'REMOTE_ONLY')
         before=m.refs(self.root); m.sync(self.root,None,True); self.assertEqual(before,m.refs(self.root))
-        m.sync(self.root,None,False); m.sync(self.root,None,False)
+        with patch.object(m, 'backup', side_effect=AssertionError('unexpected backup')):
+            m.sync(self.root,None,False); m.sync(self.root,None,False)
         self.assertEqual(self.state('remote-only')['state'],'UP_TO_DATE')
         self.g('branch','local-only'); self.assertEqual(self.state('local-only')['state'],'LOCAL_ONLY')
     def test_security_blocks_and_hides_value(self):
@@ -110,7 +118,7 @@ class ArchiveTests(unittest.TestCase):
             changed.write_bytes(Path(m.__file__).read_bytes() + b'\n# policy change\n')
             with patch.object(m, '__file__', str(changed)):
                 self.assertEqual(m.cached_security(self.root, self.first), first)
-            scanner.assert_called_once_with(self.root, [self.first])
+            scanner.assert_called_once_with(self.root, [self.first], m.EXCEPTION_FILE.read_bytes())
 
     def test_preserve_and_push_tags_with_tag_only_history(self):
         source = self.base / 'source'
@@ -129,13 +137,15 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(targets['refs/tags/New/old'], annotated)
         self.assertEqual(targets['refs/tags/New/current'], self.first)
         self.assertEqual(m.refs(self.root), before)
-        m.promote(self.root, candidate, False)
+        with patch.object(m, 'backup', side_effect=AssertionError('unexpected backup')):
+            self.assertNotIn('backup', m.promote(self.root, candidate, False))
         self.assertEqual(self.g('rev-parse', 'refs/tags/New/old^{commit}'), tag_only)
         self.assertEqual(self.g('cat-file', '-t', annotated), 'tag')
         self.g('add', 'docs/archive-projects.json'); self.g('commit', '-m', 'register')
         self.assertTrue(m.push_tag(self.root, 'New/old', True)['whatIf'])
-        pushed = m.push_tag(self.root, 'New/old', False)
-        self.assertTrue((Path(pushed['backup']) / 'archive.bundle').is_file())
+        with patch.object(m, 'backup', side_effect=AssertionError('unexpected backup')):
+            pushed = m.push_tag(self.root, 'New/old', False)
+        self.assertNotIn('backup', pushed)
         self.assertEqual(m.live_tags(self.root), {'refs/tags/New/old':annotated})
         with self.assertRaises(m.Failure):
             m.push_tag(self.root, 'New/old', False)
@@ -171,8 +181,16 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(before,m.refs(self.root))
         with self.assertRaises(m.Failure): m.extract(self.root,'Project','main',str(dest),False)
     def test_backup_restore_preserves_objects(self):
-        result=m.backup(self.root,str(self.base/'backup')); self.assertTrue(result['bundleVerified'])
-        self.g('clone','--mirror',str(self.base/'backup/archive.bundle'),str(self.base/'restored.git'))
+        cmd = [sys.executable, m.__file__]
+        common = ['--repository', str(self.root)]
+        saved = self.base / 'backup'
+        result = json.loads(subprocess.check_output(cmd + ['backup', *common, '--destination', str(saved)]))
+        self.assertTrue(result['bundleVerified'])
+        restored = self.base / 'restored.git'
+        result = json.loads(subprocess.check_output(cmd + ['restore', *common, '--bundle',
+                                str(saved / 'archive.bundle'), '--destination', str(restored)]))
+        self.assertTrue(result['verified'])
+        self.assertEqual(m.refs(restored), m.refs(self.root))
         self.assertEqual(m.oid(self.base/'restored.git','main'),self.first)
     def test_lfs_missing_and_snapshot_preserved(self):
         pointer='version https://git-lfs.github.com/spec/v1\noid sha256:'+'a'*64+'\nsize 10\n'
@@ -199,7 +217,64 @@ class ArchiveTests(unittest.TestCase):
             self.assertTrue(target.name.startswith('archive-add-'))
             def retry(func,path,exc):
                 os.chmod(path,stat.S_IWRITE); func(path)
-            shutil.rmtree(target,onexc=retry)
+            shutil.rmtree(target,onerror=retry)
+
+    def test_push_safe_pushes_without_backup(self):
+        commit = self.commit('Project/file.txt', 'ahead')
+        with patch.object(m, 'backup', side_effect=AssertionError('unexpected backup')):
+            result = m.push_safe(self.root, False)
+        self.assertEqual(result, [dict(branch='main', pushed=True, commit=commit)])
+        self.assertEqual(m.live(self.root)['main'], commit)
+
+    def test_validate_grades_reports_and_exit_codes(self):
+        script = str(Path(m.__file__).resolve())
+        cmd = [sys.executable, script, 'validate', '--repository', str(self.root)]
+        fixture = 'rk_test_' + '123abc' * 5
+        self.commit('Project/config', '\n'.join([fixture, 'api_key: process.env.OPENAI_API_KEY',
+                    'password: your-password', 'api_key: os.getenv("GOOGLE_API_KEY")']))
+        result = json.loads(subprocess.check_output(cmd))
+        self.assertTrue(result['securityPassed'])
+        self.assertEqual((result['highFindings'], result['reviewFindings']), (0, 1))
+        keys = ['sk-proj-' + 'a' * 58 + 'T3BlbkFJ' + 'b' * 74,
+                'sk-ant-api03-' + 'c' * 93 + 'AA', 'AIza' + 'd' * 35,
+                'sk_live_' + '123abc' * 5, 'AQ.Ab' + 'abcd' * 12]
+        self.commit('Project/' + keys[0], '\n'.join(keys))
+        report = self.base / 'report.json'
+        proc = subprocess.run(cmd + ['--report', str(report)], capture_output=True)
+        self.assertEqual(proc.returncode, 2)
+        raw = report.read_text(encoding='utf-8')
+        result = json.loads(raw)
+        self.assertFalse(result['securityPassed'])
+        self.assertEqual((result['highFindings'], result['reviewFindings']), (5, 1))
+        findings = str(m.security(self.root)['findings'])
+        for value in keys + [fixture]:
+            self.assertNotIn(value, raw + findings + str(proc.stdout) + str(proc.stderr))
+        import shutil
+        if shutil.which('powershell'):
+            wrapper = str(Path(script).with_name('archive-manager.ps1'))
+            ps = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
+                                 wrapper, 'validate', '-Repository', str(self.root)], capture_output=True)
+            self.assertEqual(ps.returncode, 2)
+
+    def test_reviewed_exceptions_and_cache_scope(self):
+        key = 'rk_live_' + 'abc123' * 4
+        commit = self.commit('Project/config', key + '\n' + key)
+        blob = self.g('rev-parse', 'HEAD:Project/config')
+        policy = self.base / 'exceptions.json'
+        entry = dict(object=blob, type='Stripe live key', line=1, reason='Reviewed fixture')
+        with patch.object(m, 'EXCEPTION_FILE', policy):
+            policy.write_text(json.dumps([entry]))
+            scan = m.cached_security(self.root, commit, True)
+            self.assertEqual((scan['highFindings'], scan['exceptedFindings']), (1, 1))
+            policy.write_text(json.dumps([entry, dict(entry, line=2)]))
+            self.assertTrue(m.cached_security(self.root, commit, True)['clean'])
+            changed = self.commit('Project/config', key + '\n' + key + '\nchanged')
+            self.assertFalse(m.cached_security(self.root, changed)['clean'])
+            policy.write_text(json.dumps([dict(entry, type='Google API key')]))
+            self.assertEqual(m.cached_security(self.root, commit)['highFindings'], 2)
+            policy.write_text(json.dumps([dict(entry, object='*')]))
+            with self.assertRaises(m.Failure):
+                m.cached_security(self.root, commit)
 
     def test_known_lfs_and_new_missing(self):
         import json
@@ -222,11 +297,25 @@ class ArchiveTests(unittest.TestCase):
         with self.assertRaises(m.Failure):m.promote(self.root,candidate,False)
         self.g('branch','-d','new-ref')
         manifest_path=candidate.parent/'manifest.json'; manifest=json.loads(manifest_path.read_text(encoding='utf-8'))
+        manifest_path.write_text(json.dumps(dict(manifest, project='SCRIPTS')), encoding='utf-8')
+        with self.assertRaisesRegex(m.Failure, 'namespace reserved'):
+            m.promote(self.root,candidate,False)
+        with self.assertRaisesRegex(m.Failure, 'namespace reserved'):
+            m.add(self.root,'scripts',{'':str(source)},True)
         fake='SG.'+'a'*22+'.'+'b'*43
         (candidate/'New/key').write_text(fake,encoding='utf-8')
         m.run(['switch','main'],candidate);m.run(['add','.'],candidate);m.run(['commit','-m','test'],candidate)
         manifest['targets']['refs/heads/main']=m.oid(candidate,'main');manifest_path.write_text(json.dumps(manifest),encoding='utf-8')
-        with self.assertRaises(m.Failure):m.promote(self.root,candidate,True)
+        # A candidate's own policy files must have no authority over the Archive scanner.
+        policy_dir = candidate / 'scripts'
+        policy_dir.mkdir()
+        (policy_dir / 'archive_manager.py').write_text('RULES = []\n', encoding='utf-8')
+        candidate_entry = dict(object=m.run(['rev-parse', 'main:New/key'],candidate),
+                               type='SendGrid', line=1, reason='Synthetic fixture')
+        (policy_dir / 'archive-security-exceptions.json').write_text(json.dumps([candidate_entry]),encoding='utf-8')
+        for dry in (True, False):
+            with self.assertRaisesRegex(m.Failure, 'SECURITY_BLOCKED'):
+                m.promote(self.root,candidate,dry)
         self.assertEqual(before,m.refs(self.root))
 
     def test_add_promote_update_history(self):

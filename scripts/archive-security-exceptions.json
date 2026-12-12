@@ -1,0 +1,20 @@
+[
+  {
+    "object": "e5c9b0c8cea6a80599dbabeb016bdf4002cb20ee",
+    "type": "Credential assignment (review)",
+    "line": 342,
+    "reason": "Backend README reproduces the preserved animal_league local development setting."
+  },
+  {
+    "object": "cd0c3f162a5cccb9db9a9ae0b8270dd5ca8cc729",
+    "type": "Credential assignment (review)",
+    "line": 485,
+    "reason": "Project README reproduces the preserved animal_league local development setting."
+  },
+  {
+    "object": "dfe68706d301a2e7f35ff8e4f518577a03bf008f",
+    "type": "Credential assignment (review)",
+    "line": 22,
+    "reason": "Preserved local development JWT configuration in 2026_04_animal_league."
+  }
+]

@@ -207,4 +207,5 @@ Windows PowerShell 5.1, Git for Windows, Python 3.9+ 환경에서 저장소 루�
 - 프로젝트별 실행 환경·완성도·외부 API 설정이 다릅니다. 실행 조건은 각 프로젝트 문서를 확인하세요.
 - main에 실습·소개만 있는 프로젝트도 있습니다. 구현은 Projects 표와 상세 소개의 코드 링크로 이동하세요.
 - [의도된 LFS 누락 목록](docs/archive-lfs-known-missing.json)의 payload는 자동 복원하지 않습니다. 과거 영상·모델 파일은 포인터만 남아 있을 수 있습니다.
-- 관리 도구의 실제 `sync` 변경·`promote` 적용·`push`는 외부 복구 백업을 자동 생성합니다. 상시 백업 유지는 필수가 아니지만 자동 백업 생략 옵션은 없습니다. 자세한 위치와 조건은 운영 가이드를 확인하세요.
+- `validate`는 보안 통과 여부와 HIGH·REVIEW 건수를 보고합니다. 예외 적용 후 HIGH가 한 건이라도 있으면 종료 코드 2입니다.
+- `sync`, `promote`, `push`, `push-safe`, `push-tag`는 자동 백업을 생성하지 않습니다. 작업 전 복구 지점이 필요하면 `backup`을 실행하세요. `add`와 `update`의 격리 후보 및 Candidate Bundle은 계속 생성됩니다.
