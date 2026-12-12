@@ -1,0 +1,63 @@
+# Python, packaging, and test tools
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+/build/
+/dist/
+/htmlcov/
+.coverage
+.coverage.*
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local development settings and credentials
+/.venv/
+/.ict-venv/
+/.ict-install.json
+/.ict-setup.lock
+/venv/
+.env
+.env.*
+!.env.example
+/configs/local.yaml
+/configs/local.yaml.tmp-*
+/configs/local/
+*.local.yaml
+*.local.yml
+*.key
+*.pem
+/.vscode/
+/.idea/
+.DS_Store
+Thumbs.db
+.ipynb_checkpoints/
+*.tmp
+*.swp
+
+# Dataset payloads and derived datasets
+/data/raw/
+/data/extracted/
+/data/interim/
+/data/derived/
+/data/processed/
+/data/prepared/
+
+# Protected research archive and generated run/report trees (including batch caches)
+/weights/
+/outputs/*
+/outputs/final/
+/runs/
+/mlruns/
+/wandb/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.engine
+*.safetensors
+
+# External provider utility and local historical planning notes
+/tools/aihubshell
+/PLANS.md
