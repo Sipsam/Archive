@@ -8,5 +8,10 @@
     "sources": {
       "": "https://github.com/Sipsam/2026_ICT_Model.git"
     }
+  },
+  "2026_ML_YOLO26": {
+    "sources": {
+      "": "https://github.com/Sipsam/2026_ML_YOLO26.git"
+    }
   }
 }

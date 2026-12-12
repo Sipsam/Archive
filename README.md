@@ -1,6 +1,6 @@
 # Archive
 
-수업·스터디·해커톤·개인 실험에서 만든 13개 프로젝트의 코드와 개발 이력을 한곳에 보관합니다. 공공데이터 웹부터 AI 발표 코칭, 기억 기록, 급여 문서 검토까지 프로젝트별 목적과 구현을 살펴볼 수 있습니다.
+수업·스터디·해커톤·개인 실험에서 만든 14개 프로젝트의 코드와 개발 이력을 한곳에 보관합니다. 공공데이터 웹부터 AI 발표 코칭, 기억 기록, 급여 문서 검토까지 프로젝트별 목적과 구현을 살펴볼 수 있습니다.
 
 ## Projects
 
@@ -21,6 +21,7 @@
 | [legwork_backend — Atelier Lens](#project-11) | 상품·주문·OCR·가상 착용·수선 관리 Atelier Lens | Python, FastAPI, PostgreSQL, PaddleOCR | [코드](https://github.com/Sipsam/Archive/tree/main/legwork_backend/) |
 | [Team_DES — 양날의 검 (Twin Edge)](#project-12) | 유적까지 협력하고 보석을 두고 경쟁하는 온라인 2인 3D 퍼즐 | Unity, C#, URP, NGO, Relay | [코드](https://github.com/Sipsam/Archive/tree/main/Team_DES/) |
 | [2026_ICT_Model — AI 기반 PCB 외관검사 및 품질관리 지원 시스템](#project-13) | PCB SMT 납땜부 AI 외관검사와 담당자 최종판정·품질 이력 관리 | Python, PyTorch, FastAPI, React, SQLite | [코드](https://github.com/Sipsam/Archive/tree/main/2026_ICT_Model/) |
+| [2026_ML_YOLO26 — League of Legends Object Detection & Tracking](#project-14) | 리그 오브 레전드 화면의 챔피언·미니언·오브젝트 탐지 및 추적 | Python, PyTorch, Ultralytics YOLO26, OpenCV, ByteTrack | [코드](2026_ML_YOLO26/) |
 
 ## Project Highlights
 
@@ -152,6 +153,18 @@ PCB SMT 납땜부 이미지에서 RF-DETR Large 512가 검사 영역을 찾고, 
 - 연구·배포: [모델별 학습·성능 비교 및 통합 정책 평가](2026_ICT_Model/docs/models.md) · [Windows CPU v0.2.0](https://github.com/Sipsam/Archive/releases/tag/2026_ICT_Model/v0.2.0) · [이전 버전 및 복원 안내](docs/archives/2026_ICT_Model/README.md).
 - 코드: [코드](https://github.com/Sipsam/Archive/tree/main/2026_ICT_Model/) · [보존 브랜치](https://github.com/Sipsam/Archive/tree/2026_ICT_Model%2Fmain/2026_ICT_Model/).
 
+<a id="project-14"></a>
+
+### 2026_ML_YOLO26 — League of Legends Object Detection & Tracking
+
+리그 오브 레전드 게임 화면에서 챔피언, 미니언, 오브젝트를 탐지하고 추적합니다. 수동 라벨링한 100장으로 YOLO26n을 학습한 뒤 952장의 자동 라벨을 검수했습니다. YOLO26s를 100 에포크 학습한 뒤 별도 테스트 이미지 100장에서 전체 클래스 기준 Precision 0.926, Recall 0.893, mAP50 0.910, mAP50-95 0.474를 기록했습니다.
+
+- 기술: Python·PyTorch, Ultralytics YOLO26n·YOLO26s, OpenCV·ByteTrack, Roboflow, CUDA.
+- 코드·가중치: [프로젝트 코드](2026_ML_YOLO26/) · [YOLO26n](2026_ML_YOLO26/models/fine-tuned-yolo26n-best.pt) · [YOLO26s](2026_ML_YOLO26/models/fine-tuned-yolo26s-best.pt).
+- 결과: [학습 그래프](2026_ML_YOLO26/results/fine-tuned-results.png) · [PR 곡선](2026_ML_YOLO26/results/yolo-test-BoxPR_curve.png) · [혼동행렬](2026_ML_YOLO26/results/yolo-test-confusion_matrix.png) · [5초 추적 영상](2026_ML_YOLO26/results/track-5s.mp4).
+- 라이선스: 이 프로젝트의 자체 코드와 학습 가중치는 [AGPL-3.0](docs/archives/2026_ML_YOLO26/AGPL-3.0.txt)으로 배포합니다. [Ultralytics 모델 라이선스](https://www.ultralytics.com/license)
+- 게임 영상: 제작자 본인의 플레이 영상에 탐지 결과와 이동 궤적을 표시했습니다. 화면에는 OP.GG 워터마크가 있습니다. 2026_ML_YOLO26 was created under Riot Games' ["Legal Jibber Jabber" policy](https://www.riotgames.com/en/legal) using assets owned by Riot Games. Riot Games does not endorse or sponsor this project.
+
 ## Repository Structure
 
 ```text
@@ -169,6 +182,7 @@ Archive/
 ├── legwork_backend/           # Python API
 ├── Team_DES/                  # Unity 온라인 2인 3D 퍼즐
 ├── 2026_ICT_Model/            # PCB 외관검사·품질관리
+├── 2026_ML_YOLO26/           # 게임 화면 객체 탐지·추적
 ├── docs/                      # 운영 가이드·관리 설정
 ├── scripts/                   # 통합 관리 도구·격리 테스트
 └── README.md
