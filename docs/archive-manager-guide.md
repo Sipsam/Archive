@@ -56,7 +56,7 @@ git commit -m 'docs(archive): register project sources'
 # 반환된 candidate를 promote -WhatIf → promote -Approve → 메타데이터 커밋 → 개별 push
 ```
 
-등록된 source가 있을 때만 접근을 확인하고 후보를 만든다. 초기 metadata는 빈 객체이며 기존 프로젝트의 원본 URL을 추측하지 않는다. source가 없거나 접근 불가하면 `SOURCE_UNAVAILABLE`이며 Archive 내 status/extract/backup은 계속 가능하다. source 조회 실패와 파일 I/O 오류는 숨겨서 성공 처리하지 않는다. subtree pull이 원본 commit ancestry를 사용하므로 중복 이력을 가져오지 않는다. 기존 namespaced branch를 부모로 유지하고 해당 prefix만 갱신한다. source에서 사라진 브랜치도 자동 삭제하지 않는다. source의 새 이력이 diverged되거나 subtree 충돌이면 후보 작업만 실패하고 live Archive는 유지한다. 보안 검사는 승격 시 다시 수행한다.
+등록된 source가 있을 때만 접근을 확인하고 후보를 만든다. Registry의 sources에 확인한 원본을 기록하며 미확인 원본은 빈 객체로 둔다. source가 없거나 접근 불가하면 `SOURCE_UNAVAILABLE`이며 Archive 내 status/extract/backup은 계속 가능하다. source 조회 실패와 파일 I/O 오류는 숨겨서 성공 처리하지 않는다. subtree pull이 원본 commit ancestry를 사용하므로 중복 이력을 가져오지 않는다. 기존 namespaced branch를 부모로 유지하고 해당 prefix만 갱신한다. source에서 사라진 브랜치도 자동 삭제하지 않는다. source의 새 이력이 diverged되거나 subtree 충돌이면 후보 작업만 실패하고 live Archive는 유지한다. 보안 검사는 승격 시 다시 수행한다.
 
 ## LFS 및 보안
 
@@ -95,3 +95,24 @@ python -m unittest discover -s scripts/tests -v
 ```
 
 테스트는 GitHub와 연결되지 않은 임시 Git/bare 저장소만 사용한다. 원본 서비스 빌드나 실제 외부 서비스 인증 시험은 포함하지 않는다.
+
+## 프로젝트 Registry 및 무결성 보고서
+
+```powershell
+.\scripts\archive-manager.ps1 projects
+.\scripts\archive-manager.ps1 projects -Project 2026_ICT_Model -Report ..\ict-status.json
+.\scripts\archive-manager.ps1 projects -CheckSources
+.\scripts\archive-manager.ps1 validate -RemoteLfs -Report ..\archive-integrity.json
+```
+
+Python CLI는 같은 명령에 `--project`, `--report`, `--check-sources`, `--remote-lfs`를 사용한다. 기본 조회는 로컬 전용이며 로컬 브랜치와 마지막 fetch의 origin 추적 브랜치를 비교한다. 프로젝트 태그는 원본 루트 트리를 가리킬 수 있다. 결과에는 검사 시각(UTC), 범위, ref별 commit/tree, 경로, LFS와 보안 집계가 포함된다. projects의 단일 프로젝트 필터는 출력 범위이며 보안·LFS 검사는 Archive 전체 refs와 reflog를 대상으로 한다. 과거 변경 경로, subtree split, 등록 URL과 일치하는 로컬 원본 추적 refs의 객체 집합을 근거로 프로젝트를 귀속하며, 여러 프로젝트에서 확인된 객체는 shared, 근거 없는 객체는 unclassified에 남긴다.
+
+`docs/archive-projects.json`의 최상위 키는 프로젝트 namespace다. 기존 `sources` 맵은 빈 문자열(단일 원본) 또는 frontend/backend 키를 유지한다. sources만 있는 레거시 항목도 읽는다. 확장 항목의 id/path/namespace는 해당 디렉터리와 일치해야 한다. 이름, 설명, 유형, 기술, 원본 구성과 확인된 기본 브랜치, 보존 방식, 복원 가이드, refs/releases 기록, 라이선스 확인 범위와 한계를 함께 관리한다. 동적 조회는 이 파일에 기록되지 않는다. add는 격리 후보와 원본 정보를 준비하고 promote는 승격 후 등록 정보를 기록한다. 기존 메타데이터는 유지되며 변경된 Registry를 별도로 커밋한다. 하나의 원본을 브랜치별 별도 prefix에 보존한 split-branches 프로젝트의 update는 수동 검토 대상으로 반환한다. 원본 접근 실패 원인(삭제·비공개·권한 제한)은 구별되지 않을 수 있다.
+
+validate의 기존 missingLfs는 누락 포인터 목록이다. lfsObjects는 객체별 크기, blob 및 대표 이력 경로, 판정 결과를 제공한다. AVAILABLE은 Git LFS LocalMediaDir 내 파일 크기와 SHA-256이 일치한 경우다. KNOWN_MISSING은 기준 목록에 있는 부재이며 UNEXPECTED_MISSING은 새 누락이다. 실제 파일이 손상되면 CORRUPTED, 접근 오류는 UNVERIFIED, 깨진 포인터는 INVALID_POINTER, 동일 OID 크기 충돌은 METADATA_CONFLICT다. 포인터 형식의 흔적이 전혀 없는 임의 파일에서 원래 의도를 추론할 수는 없다.
+
+-RemoteLfs는 Git LFS가 해석한 HTTPS endpoint에 download Batch 요청만 전송한다(50개 단위, 소켓 timeout 12초). 인증 요구 시 Git credential helper를 사용한다. 응답의 다운로드 동작이 확인되면 REMOTE_AVAILABLE이며 payload 해시는 검사하지 않는다. 객체별 부재 응답만 REMOTE_MISSING이다. AUTHENTICATION_FAILED, ACCESS_DENIED, NETWORK_ERROR, UNSUPPORTED, UNVERIFIED는 삭제 증거가 아니다. SSH 전용 인증 교환, 사용자 지정 transfer adapter는 지원하지 않는다. 응답 본문, 서명 URL과 헤더는 보고서에 남기지 않는다. [Git LFS Pointer 명세](https://github.com/git-lfs/git-lfs/blob/main/docs/spec.md) · [Batch API](https://github.com/git-lfs/git-lfs/blob/main/docs/api/batch.md)
+
+복원 항목은 소스 스냅샷·독립 구조·원본 이력·브랜치·태그·LFS·릴리스·모델·데이터셋·서비스·실행 환경으로 나뉜다. VERIFIED는 실제 해시 또는 기록된 Git 객체와의 대조, AVAILABLE은 Archive 내부에서 이용 가능한 자료, PARTIAL은 일부 자료나 제한된 접근, UNAVAILABLE은 확인된 부재 또는 복구 불가, UNVERIFIED는 근거 부족, NOT_APPLICABLE은 해당 없음이다. 의존성 명세만 있으면 실행 환경은 PARTIAL이다. Team_DES/ICT의 refs 기록을 실제 Git 객체와 대조한다. Release와 체크섬은 보존 당시의 기록으로 표시한다. ICT의 P0 모델은 권한이 필요한 Draft다. 빌드, 외부 API 실행, 모델·배포 파일 다운로드는 수행하지 않는다.
+
+종료 코드 0은 요청한 필수 검사 통과, 2는 결과에 기록된 무결성·Registry·보안 오류 또는 요청한 원격 검사의 실패/미확인, 1은 명령 실행 실패다. KNOWN_MISSING 및 그에 대응하는 원격 부재는 허용된다. 원격에 존재하는 의도적 누락도 자동 복원하지 않는다. REVIEW나 평가 항목의 UNVERIFIED만으로 복원 성공을 주장하지 않는다.

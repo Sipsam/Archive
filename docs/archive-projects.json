@@ -1,17 +1,410 @@
 {
-  "Team_DES": {
+  "2025-01-OpenSWBasicProject": {
+    "id": "2025-01-OpenSWBasicProject",
+    "name": "2025-01-OpenSWBasicProject — NAStock",
+    "description": "국회 의안과 산업·기업·주가 정보를 조회하는 NAStock",
+    "type": "web",
+    "path": "2025-01-OpenSWBasicProject",
+    "stack": [
+      "Django",
+      "Python",
+      "pandas",
+      "HTML/JS"
+    ],
     "sources": {
-      "": "https://github.com/Sipsam/Team_DES.git"
-    }
+      "": "https://github.com/Sipsam/2025-01-OpenSWBasicProject.git"
+    },
+    "sourceLayout": "split-branches",
+    "defaultBranches": {
+      "": "unverified"
+    },
+    "namespace": "2025-01-OpenSWBasicProject",
+    "preservation": "subtree and namespaced refs",
+    "restoreGuide": "docs/archive-manager-guide.md",
+    "refRecord": "unknown",
+    "releaseRecord": "unknown",
+    "licenseStatus": "unverified",
+    "limitations": [
+      "Original front and back branches imported into distinct subtrees",
+      "Original training checkpoints include intentionally missing LFS payloads; Assembly and finance data providers are external"
+    ]
+  },
+  "2025-02-OpenSWDevProject": {
+    "id": "2025-02-OpenSWDevProject",
+    "name": "2025-02-OpenSWDevProject",
+    "description": "Java 실습과 별도 브랜치의 공동구매·커뮤니티 서비스",
+    "type": "coursework",
+    "path": "2025-02-OpenSWDevProject",
+    "stack": [
+      "Java",
+      "Spring",
+      "JPA",
+      "WebSocket",
+      "HTML/JS"
+    ],
+    "sources": {
+      "": "https://github.com/Sipsam/2025-02-OpenSWDevProject.git"
+    },
+    "sourceLayout": "single",
+    "defaultBranches": {
+      "": "unverified"
+    },
+    "namespace": "2025-02-OpenSWDevProject",
+    "preservation": "subtree and namespaced refs",
+    "restoreGuide": "docs/archive-manager-guide.md",
+    "refRecord": "unknown",
+    "releaseRecord": "unknown",
+    "licenseStatus": "unverified",
+    "limitations": [
+      "Backend build manifest unverified"
+    ]
+  },
+  "2026_01_OpenSWWebProject": {
+    "id": "2026_01_OpenSWWebProject",
+    "name": "2026_01_OpenSWWebProject — Hill / No Sweat, No Sweet",
+    "description": "운동·식단·수면과 AI 코칭을 연결하는 Hill",
+    "type": "web",
+    "path": "2026_01_OpenSWWebProject",
+    "stack": [
+      "React",
+      "Vite",
+      "Flask",
+      "SQLAlchemy"
+    ],
+    "sources": {
+      "": "https://github.com/Sipsam/2026_01_OpenSWWebProject.git"
+    },
+    "sourceLayout": "single",
+    "defaultBranches": {
+      "": "unverified"
+    },
+    "namespace": "2026_01_OpenSWWebProject",
+    "preservation": "subtree and namespaced refs",
+    "restoreGuide": "docs/archive-manager-guide.md",
+    "refRecord": "unknown",
+    "releaseRecord": "unknown",
+    "licenseStatus": "unverified",
+    "limitations": [
+      "Fitbit and AI provider integration require external services"
+    ]
+  },
+  "2026_04_animal_league": {
+    "id": "2026_04_animal_league",
+    "name": "2026_04_animal_league — Utopia Planner",
+    "description": "학습 계획과 집중 방해 설계를 결합한 Utopia Planner",
+    "type": "web",
+    "path": "2026_04_animal_league",
+    "stack": [
+      "Java",
+      "Spring Boot",
+      "MySQL",
+      "Vite"
+    ],
+    "sources": {
+      "": "https://github.com/Sipsam/2026_04_animal_league.git"
+    },
+    "sourceLayout": "single",
+    "defaultBranches": {
+      "": "unverified"
+    },
+    "namespace": "2026_04_animal_league",
+    "preservation": "subtree and namespaced refs",
+    "restoreGuide": "docs/archive-manager-guide.md",
+    "refRecord": "unknown",
+    "releaseRecord": "unknown",
+    "licenseStatus": "unverified",
+    "limitations": []
+  },
+  "2026_14th_final_study_BE": {
+    "id": "2026_14th_final_study_BE",
+    "name": "2026_14th_final_study_BE",
+    "description": "프론트·백 협업용 베이스와 인증·사용자 구현 브랜치",
+    "type": "coursework",
+    "path": "2026_14th_final_study_BE",
+    "stack": [
+      "Java",
+      "Spring Boot",
+      "JPA",
+      "JWT"
+    ],
+    "sources": {
+      "": "https://github.com/Sipsam/2026_14th_final_study_BE.git"
+    },
+    "sourceLayout": "single",
+    "defaultBranches": {
+      "": "unverified"
+    },
+    "namespace": "2026_14th_final_study_BE",
+    "preservation": "subtree and namespaced refs",
+    "restoreGuide": "docs/archive-manager-guide.md",
+    "refRecord": "unknown",
+    "releaseRecord": "unknown",
+    "licenseStatus": "unverified",
+    "limitations": []
   },
   "2026_ICT_Model": {
     "sources": {
       "": "https://github.com/Sipsam/2026_ICT_Model.git"
-    }
+    },
+    "id": "2026_ICT_Model",
+    "name": "2026_ICT_Model — AI 기반 PCB 외관검사 및 품질관리 지원 시스템",
+    "description": "PCB SMT 납땜부 AI 외관검사와 담당자 최종판정·품질 이력 관리",
+    "type": "inspection",
+    "path": "2026_ICT_Model",
+    "stack": [
+      "Python",
+      "PyTorch",
+      "FastAPI",
+      "React",
+      "SQLite"
+    ],
+    "sourceLayout": "single",
+    "defaultBranches": {
+      "": "main"
+    },
+    "namespace": "2026_ICT_Model",
+    "preservation": "subtree and namespaced refs",
+    "restoreGuide": "docs/archives/2026_ICT_Model/README.md",
+    "refRecord": "docs/archives/2026_ICT_Model/refs.json",
+    "releaseRecord": "docs/archives/2026_ICT_Model/releases.json",
+    "licenseStatus": "component notices documented",
+    "limitations": [
+      "P0 model draft requires write access; public redistribution unverified",
+      "Vultr deployment retired"
+    ]
+  },
+  "2026_KIT_Vibe": {
+    "id": "2026_KIT_Vibe",
+    "name": "2026_KIT_Vibe — AI Pitch Master / AI Pitch-Perfect",
+    "description": "영상 분석 → 음성 Q&A → 코칭 리포트",
+    "type": "web",
+    "path": "2026_KIT_Vibe",
+    "stack": [
+      "React",
+      "TypeScript",
+      "FastAPI",
+      "Gemini",
+      "gTTS"
+    ],
+    "sources": {
+      "": "https://github.com/Sipsam/2026_KIT_Vibe.git"
+    },
+    "sourceLayout": "single",
+    "defaultBranches": {
+      "": "unverified"
+    },
+    "namespace": "2026_KIT_Vibe",
+    "preservation": "subtree and namespaced refs",
+    "restoreGuide": "docs/archive-manager-guide.md",
+    "refRecord": "unknown",
+    "releaseRecord": "unknown",
+    "licenseStatus": "unverified",
+    "limitations": [
+      "Implementation snapshots are on the frontend and backend branches"
+    ]
   },
   "2026_ML_YOLO26": {
     "sources": {
       "": "https://github.com/Sipsam/2026_ML_YOLO26.git"
-    }
+    },
+    "id": "2026_ML_YOLO26",
+    "name": "2026_ML_YOLO26 — League of Legends Object Detection & Tracking",
+    "description": "리그 오브 레전드 화면의 챔피언·미니언·오브젝트 탐지 및 추적",
+    "type": "research",
+    "path": "2026_ML_YOLO26",
+    "stack": [
+      "Python",
+      "PyTorch",
+      "Ultralytics YOLO26",
+      "OpenCV",
+      "ByteTrack"
+    ],
+    "sourceLayout": "single",
+    "defaultBranches": {
+      "": "main"
+    },
+    "namespace": "2026_ML_YOLO26",
+    "preservation": "subtree and namespaced refs",
+    "restoreGuide": "docs/archive-manager-guide.md",
+    "refRecord": "unknown",
+    "releaseRecord": "unknown",
+    "licenseStatus": "AGPL-3.0 (project code and trained weights)",
+    "limitations": [
+      "CUDA and PyTorch environment required for GPU training; runtime recreation unverified"
+    ]
+  },
+  "2026_likelion_study": {
+    "id": "2026_likelion_study",
+    "name": "2026_likelion_study",
+    "description": "회원·게시글 API와 응답·예외 처리 학습",
+    "type": "coursework",
+    "path": "2026_likelion_study",
+    "stack": [
+      "Java",
+      "Spring Boot",
+      "JPA",
+      "MySQL"
+    ],
+    "sources": {
+      "": "https://github.com/Sipsam/2026_likelion_study.git"
+    },
+    "sourceLayout": "single",
+    "defaultBranches": {
+      "": "unverified"
+    },
+    "namespace": "2026_likelion_study",
+    "preservation": "subtree and namespaced refs",
+    "restoreGuide": "docs/archive-manager-guide.md",
+    "refRecord": "unknown",
+    "releaseRecord": "unknown",
+    "licenseStatus": "unverified",
+    "limitations": []
+  },
+  "QAgent": {
+    "id": "QAgent",
+    "name": "QAgent",
+    "description": "전투 로그 기반 밸런스 후보·가상 패치 검토 자료",
+    "type": "research",
+    "path": "QAgent",
+    "stack": [
+      "Streamlit",
+      "pandas",
+      "FastAPI",
+      "OpenAI SDK"
+    ],
+    "sources": {},
+    "sourceLayout": "unknown",
+    "defaultBranches": {},
+    "namespace": "QAgent",
+    "preservation": "subtree and namespaced refs",
+    "restoreGuide": "docs/archive-manager-guide.md",
+    "refRecord": "unknown",
+    "releaseRecord": "unknown",
+    "licenseStatus": "unverified",
+    "limitations": [
+      "Original repository URL unverified; OpenAI-backed workflows require external service access"
+    ]
+  },
+  "Remory": {
+    "id": "Remory",
+    "name": "Remory",
+    "description": "기억 자료 기반 페르소나·대화·사진 기억·스토리북",
+    "type": "web",
+    "path": "Remory",
+    "stack": [
+      "React",
+      "TypeScript",
+      "FastAPI",
+      "MySQL"
+    ],
+    "sources": {
+      "frontend": "https://github.com/Sipsam/remoryFE.git",
+      "backend": "https://github.com/Sipsam/remoryBE.git"
+    },
+    "sourceLayout": "multiple",
+    "defaultBranches": {
+      "frontend": "unverified",
+      "backend": "unverified"
+    },
+    "namespace": "Remory",
+    "preservation": "subtree and namespaced refs",
+    "restoreGuide": "docs/archive-manager-guide.md",
+    "refRecord": "unknown",
+    "releaseRecord": "unknown",
+    "licenseStatus": "unverified",
+    "limitations": [
+      "Mock voice mode and live provider integration have different dependencies"
+    ]
+  },
+  "Team_DES": {
+    "sources": {
+      "": "https://github.com/Sipsam/Team_DES.git"
+    },
+    "id": "Team_DES",
+    "name": "Team_DES — 양날의 검 (Twin Edge)",
+    "description": "유적까지 협력하고 보석을 두고 경쟁하는 온라인 2인 3D 퍼즐",
+    "type": "game",
+    "path": "Team_DES",
+    "stack": [
+      "Unity",
+      "C#",
+      "URP",
+      "NGO",
+      "Relay"
+    ],
+    "sourceLayout": "single",
+    "defaultBranches": {
+      "": "main"
+    },
+    "namespace": "Team_DES",
+    "preservation": "subtree and namespaced refs",
+    "restoreGuide": "docs/archives/Team_DES/README.md",
+    "refRecord": "docs/archives/Team_DES/refs.json",
+    "releaseRecord": "docs/archives/Team_DES/releases.json",
+    "licenseStatus": "component notices documented",
+    "limitations": [
+      "Unity Relay and Authentication require external services"
+    ]
+  },
+  "WOOWANGTHON_TEAM_49": {
+    "id": "WOOWANGTHON_TEAM_49",
+    "name": "WOOWANGTHON_TEAM_49 — 월급잇다",
+    "description": "근로 문서와 입금 기록을 검토·대조하는 월급잇다",
+    "type": "web",
+    "path": "WOOWANGTHON_TEAM_49",
+    "stack": [
+      "Next.js",
+      "FastAPI",
+      "SQLite",
+      "LangGraph",
+      "PDF/OCR"
+    ],
+    "sources": {
+      "frontend": "https://github.com/woowangthon/WOOWANGTHON_TEAM_49_FE.git",
+      "backend": "https://github.com/woowangthon/WOOWANGTHON_TEAM_49_BE.git"
+    },
+    "sourceLayout": "multiple",
+    "defaultBranches": {
+      "frontend": "main",
+      "backend": "main"
+    },
+    "namespace": "WOOWANGTHON_TEAM_49",
+    "preservation": "subtree and namespaced refs",
+    "restoreGuide": "docs/archive-manager-guide.md",
+    "refRecord": "unknown",
+    "releaseRecord": "unknown",
+    "licenseStatus": "unverified",
+    "limitations": [
+      "Live model and OCR behavior has not been verified"
+    ]
+  },
+  "legwork_backend": {
+    "id": "legwork_backend",
+    "name": "legwork_backend — Atelier Lens",
+    "description": "상품·주문·OCR·가상 착용·수선 관리 Atelier Lens",
+    "type": "backend",
+    "path": "legwork_backend",
+    "stack": [
+      "Python",
+      "FastAPI",
+      "PostgreSQL",
+      "PaddleOCR"
+    ],
+    "sources": {
+      "": "https://github.com/legworkteam/legwork_backend.git"
+    },
+    "sourceLayout": "single",
+    "defaultBranches": {
+      "": "main"
+    },
+    "namespace": "legwork_backend",
+    "preservation": "subtree and namespaced refs",
+    "restoreGuide": "docs/archive-manager-guide.md",
+    "refRecord": "unknown",
+    "releaseRecord": "unknown",
+    "licenseStatus": "unverified",
+    "limitations": [
+      "Provider-backed fitting and OCR have external dependencies"
+    ]
   }
 }

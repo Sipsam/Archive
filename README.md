@@ -209,3 +209,15 @@ Windows PowerShell 5.1, Git for Windows, Python 3.9+ 환경에서 저장소 루�
 - [의도된 LFS 누락 목록](docs/archive-lfs-known-missing.json)의 payload는 자동 복원하지 않습니다. 과거 영상·모델 파일은 포인터만 남아 있을 수 있습니다.
 - `validate`는 보안 통과 여부와 HIGH·REVIEW 건수를 보고합니다. 예외 적용 후 HIGH가 한 건이라도 있으면 종료 코드 2입니다.
 - `sync`, `promote`, `push`, `push-safe`, `push-tag`는 자동 백업을 생성하지 않습니다. 작업 전 복구 지점이 필요하면 `backup`을 실행하세요. `add`와 `update`의 격리 후보 및 Candidate Bundle은 계속 생성됩니다.
+
+## 프로젝트 보존 상태 조회
+
+14개 프로젝트의 식별자, 경로, 기술 스택, 원본 구성과 복원 문서는 [프로젝트 Registry](docs/archive-projects.json)에 있습니다. 아래 명령은 현재 Git 객체와 로컬 LFS 저장소를 읽어 보존 상태를 JSON으로 출력합니다.
+
+```powershell
+.\scripts\archive-manager.ps1 projects -Project Team_DES
+.\scripts\archive-manager.ps1 projects -Report ..\all-projects.json
+.\scripts\archive-manager.ps1 validate -RemoteLfs
+```
+
+원본 Git 접근 여부는 `projects -CheckSources`로 확인합니다. 원격 LFS 검사는 다운로드 가능 여부만 질의합니다. 복원 항목별 판정, 검사 범위와 부분 실패의 의미는 [Archive Manager 안내](docs/archive-manager-guide.md)에 정리했습니다.

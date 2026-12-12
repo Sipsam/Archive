@@ -10,6 +10,7 @@ import time
 import unittest
 from unittest.mock import patch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 spec=importlib.util.spec_from_file_location('manager',Path(__file__).parents[1]/'archive_manager.py')
 m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 
@@ -325,6 +326,12 @@ class ArchiveTests(unittest.TestCase):
         promoted=m.promote(self.root,candidate,False)
         self.assertEqual(promoted['state'],'PROMOTED')
         self.assertEqual((self.root/'New/Project/file.txt').read_text(),'base')
+        registry = self.root/'docs/archive-projects.json'
+        entries = json.loads(registry.read_text(encoding='utf8'))
+        self.assertEqual(entries['New']['defaultBranches'], {'':'main'})
+        entries['New']['description'] = 'Reviewed description'
+        entries['New']['custom'] = ['preserve on update']
+        registry.write_text(json.dumps(entries), encoding='utf8')
         self.g('add','docs/archive-projects.json');self.g('commit','-m','register source')
         old=m.oid(self.root,'New/main')
         m.run(['config','user.name','Test'],source);m.run(['config','user.email','test@localhost'],source)
@@ -332,6 +339,7 @@ class ArchiveTests(unittest.TestCase):
         candidate2=Path(m.update(self.root,'New',False)['candidate'])
         self.assertTrue(m.ancestor(candidate2,old,m.oid(candidate2,'New/main')))
         m.promote(self.root,candidate2,False)
+        self.assertEqual(json.loads(registry.read_text(encoding='utf8')), entries)
         self.assertEqual((self.root/'New/Project/file.txt').read_text(),'new source')
         self.assertEqual((self.root/'Project/file.txt').read_text(),'base')
 
